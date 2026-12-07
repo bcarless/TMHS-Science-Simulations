@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "id": "wiens-displacement",
+    "title": "Stellar Colour, Temperature &amp; Wien's Displacement Law",
+    "level": "A-Level",
+    "specCode": "H556 5.5.2",
+    "topic": "Astrophysics",
+    "description": "Explore how a star",
+    "file": "./simulations/wiens_displacement.html",
+    "keywords": [
+      "wien"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <defs>\n      <linearGradient id=\"visBand\" x1=\"68\" y1=\"0\" x2=\"112\" y2=\"0\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\"0%\" stop-color=\"#8b5cf6\" stop-opacity=\"0.35\"/>\n        <stop offset=\"35%\" stop-color=\"#38bdf8\" stop-opacity=\"0.35\"/>\n        <stop offset=\"65%\" stop-color=\"#22c55e\" stop-opacity=\"0.35\"/>\n        <stop offset=\"100%\" stop-color=\"#ef4444\" stop-opacity=\"0.35\"/>\n      </linearGradient>\n    </defs>\n    <!-- Visible spectrum band -->\n    <rect x=\"68\" y=\"18\" width=\"44\" height=\"82\" fill=\"url(#visBand)\" rx=\"2\"/>\n    <!-- Axes -->\n    <path d=\"M32 16V100H216\" stroke=\"#64748b\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <!-- Cool star curve (Red/Orange) -->\n    <path d=\"M46 100C68 100 96 64 134 64C168 64 188 90 212 96\" stroke=\"#fb923c\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <!-- Hot star curve (Blue/Cyan) -->\n    <path d=\"M38 100C50 100 62 24 80 24C102 24 128 84 212 94\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <!-- Peak wavelength dashed marker -->\n    <line x1=\"80\" y1=\"24\" x2=\"80\" y2=\"100\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n    <circle cx=\"80\" cy=\"24\" r=\"4.5\" fill=\"#38bdf8\"/>\n    <circle cx=\"134\" cy=\"64\" r=\"3.5\" fill=\"#fb923c\"/>\n  </svg>"
+  }
+]
