@@ -1,5 +1,23 @@
 [
   {
+    "id": "energy-levels-spectra",
+    "title": "Atomic Energy Levels &amp; Spectra Lab — OCR A Physics (H556)",
+    "level": "A-Level",
+    "specCode": "H556 5.5.2",
+    "topic": "Quantum & Nuclear",
+    "description": "Explore discrete atomic energy levels, photon absorption, de-excitation, and ionisation in hydrogen, mercury, and helium atoms. Compare continuous, emission, and absorption line spectra alongside an interactive investigation into phosphor fluorescence in LED streetlights.",
+    "file": "./simulations/Energy_levels_spectra.html",
+    "keywords": [
+      "atomic energy levels",
+      "emission spectrum",
+      "absorption spectrum",
+      "photon energy",
+      "ionisation",
+      "bohr model",
+      "fluorescence"
+    ]
+  },
+  {
     "id": "ripple-tank",
     "title": "Ripple Tank Simulation — Deriving nλ = d sin(θ)",
     "level": "A-Level",
