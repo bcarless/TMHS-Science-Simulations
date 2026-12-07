@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 6.2">
+<meta name="sim-topic" content="Fields">
+<meta name="description" content="Explore 2D electric field lines, equipotential contours, and 3D potential landscapes for point charges and charged parallel plates. Measure field strength and potential with an interactive probe, locate null points, and release test charges to observe their trajectories.">
+<meta name="keywords" content="electric fields, electric potential, equipotentials, coulomb's law, parallel plates, field lines, test charge, dipole">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Zero-potential bisector & equipotential rings -->
+    <line x1="120" y1="10" x2="120" y2="110" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4" stroke-opacity="0.65"/>
+    <circle cx="64" cy="60" r="24" stroke="#FB7185" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity="0.55"/>
+    <circle cx="176" cy="60" r="24" stroke="#38BDF8" stroke-width="1.4" stroke-dasharray="3 3" stroke-opacity="0.55"/>
+
+    <!-- Dipole electric field lines -->
+    <line x1="78" y1="60" x2="162" y2="60" stroke="#94A3B8" stroke-width="2"/>
+    <path d="M74 50 C96 26, 144 26, 166 50" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M74 70 C96 94, 144 94, 166 70" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
+    <path d="M68 46 C86 10, 154 10, 172 46" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.8"/>
+    <path d="M68 74 C86 110, 154 110, 172 74" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.8"/>
+
+    <!-- Outer radial field lines -->
+    <path d="M50 60 L20 60" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.7"/>
+    <path d="M54 50 C40 36, 30 28, 22 20" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.6"/>
+    <path d="M54 70 C40 84, 30 92, 22 100" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.6"/>
+    <path d="M190 60 L220 60" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.7"/>
+    <path d="M186 50 C200 36, 210 28, 218 20" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.6"/>
+    <path d="M186 70 C200 84, 210 92, 218 100" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.6"/>
+
+    <!-- Directional arrowheads (pointing + to -) -->
+    <path d="M117 56 L125 60 L117 64" fill="#94A3B8"/>
+    <path d="M117 28 L125 32 L117 36" fill="#94A3B8"/>
+    <path d="M117 84 L125 88 L117 92" fill="#94A3B8"/>
+
+    <!-- Positive charge (+Q) -->
+    <circle cx="64" cy="60" r="14" fill="#F43F5E" stroke="#FFE4E6" stroke-width="2"/>
+    <path d="M64 54 V66 M58 60 H70" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+
+    <!-- Negative charge (-Q) -->
+    <circle cx="176" cy="60" r="14" fill="#06B6D4" stroke="#CFFAFE" stroke-width="2"/>
+    <path d="M170 60 H182" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Level Physics: Electric Field & Potential Viewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f1f5f9;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        /* Custom Range Slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #1e293b;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0f172a;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.7);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- Top Navigation & Mode Bar -->
+    <header class="h-14 border-b border-slate-800 bg-slate-950/90 px-4 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-rose-500 via-purple-500 to-cyan-500 flex items-center justify-center shadow-md shadow-purple-500/20">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+                    Electric Field &amp; Potential Lab
+                    <span class="hidden md:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                        A-Level Physics
+                    </span>
+                </h1>
+            </div>
+        </div>
+
+        <!-- Central 2D / 3D Hills & Valleys Toggle Switch -->
+        <div class="flex items-center gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+            <button id="btnMode2D" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                </svg>
+                <span>2D Field Map</span>
+            </button>
+            <button id="btnMode3D" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                </svg>
+                <span>3D Hills &amp; Valleys</span>
+            </button>
+        </div>
+
+        <!-- Quick Presets & Clear -->
+        <div class="flex items-center gap-2">
+            <select id="presetSelect" class="bg-slate-900 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500 hidden sm:block">
+                <option value="dipole">Preset: Electric Dipole (+Q / -Q)</option>
+                <option value="repulsion">Preset: Two Equal Positive Charges (+5 μC / +5 μC)</option>
+                <option value="parallel">Preset: Parallel Charged Plates (E = V/d)</option>
+                <option value="point_plate">Preset: Point Charge + Plate</option>
+                <option value="isolated">Preset: Single Isolated Charge</option>
+                <option value="quadrupole">Preset: Electric Quadrupole</option>
+            </select>
+            <button id="btnClearAll" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 border border-slate-800 hover:border-rose-700/50 transition">
+                Clear All
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+        <!-- Left / Bottom Control Sidebar -->
+        <aside class="w-full lg:w-80 bg-slate-950 border-t lg:border-t-0 lg:border-r border-slate-800 flex flex-col shrink-0 z-10 max-h-[44vh] lg:max-h-full overflow-y-auto custom-scroll order-2 lg:order-1">
+
+            <!-- 1. Selected Charge / Plate Inspector -->
+            <div class="p-4 border-b border-slate-800">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Charge Inspector</span>
+                    <span id="inspectorBadge" class="text-[11px] mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Point Charge</span>
+                </div>
+
+                <div id="inspectorCard" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span id="inspectorTitle" class="text-xs font-medium text-slate-300">Selected Charge (Q)</span>
+                        <span id="chargeValueDisplay" class="text-sm font-bold mono text-rose-400">+5.0 μC</span>
+                    </div>
+
+                    <input id="chargeSlider" type="range" min="-10" max="10" step="0.5" value="5" class="w-full">
+
+                    <div class="flex justify-between text-[10px] mono text-slate-500">
+                        <span>-10 μC (Valley)</span>
+                        <span>0</span>
+                        <span>+10 μC (Hill)</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <button id="btnFlipPolarity" class="flex-1 py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+                            Invert Sign (±)
+                        </button>
+                        <button id="btnDeleteSelected" class="py-1.5 px-3 rounded-lg bg-rose-950/60 hover:bg-rose-900/80 text-xs font-medium text-rose-300 border border-rose-800/50 transition">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Default New Charge Setting when clicking empty space -->
+                <div class="mt-3 flex items-center justify-between px-1">
+                    <span class="text-xs text-slate-400">New Placed Charge Default:</span>
+                    <div class="flex items-center gap-1">
+                        <button id="btnNewPos" class="px-2 py-0.5 rounded text-xs font-semibold bg-rose-600 text-white border border-rose-500">+5 μC</button>
+                        <button id="btnNewNeg" class="px-2 py-0.5 rounded text-xs font-semibold bg-slate-800 text-cyan-400 border border-slate-700">-5 μC</button>
+                    </div>
+                </div>
+
+                <!-- Charged Plate Physics Mode (Constant V vs Constant Q) -->
+                <div id="plateModePanel" class="mt-3 pt-3 border-t border-slate-800/90 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-400">Plate Pair Physics (E = V / d)</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                        <button id="btnPlateConstV" class="py-1 px-2 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition">
+                            Constant V (E = V/d)
+                        </button>
+                        <button id="btnPlateConstQ" class="py-1 px-2 rounded text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition">
+                            Isolated Plate (Const Q)
+                        </button>
+                    </div>
+                    <p id="plateModeDesc" class="text-[11px] text-slate-400 leading-snug">
+                        Connected to fixed supply V: moving plates closer (↓d) increases E = V/d, induces more charge (Q = CV), and packs field lines closer together.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. Visualisation Layers & Toggles -->
+            <div class="p-4 border-b border-slate-800 space-y-3">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-sky-400">Field &amp; Potential Layers</h2>
+
+                <label class="flex items-center justify-between cursor-pointer group">
+                    <span class="text-xs text-slate-200 group-hover:text-white">Electric Field Lines (E)</span>
+                    <input id="chkFieldLines" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer group">
+                    <span class="text-xs text-slate-200 group-hover:text-white">Electric Potential Heatmap (V)</span>
+                    <input id="chkPotentialMap" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer group">
+                    <span class="text-xs text-slate-200 group-hover:text-white">Equipotential Contour Lines</span>
+                    <input id="chkEquipotentials" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer group">
+                    <span class="text-xs text-slate-200 group-hover:text-white">E-Field Vector Compass Grid</span>
+                    <input id="chkVectorGrid" type="checkbox" class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <label class="flex items-center justify-between cursor-pointer group">
+                    <span class="text-xs text-slate-200 group-hover:text-white">Interactive Sensor Probe</span>
+                    <input id="chkProbe" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer">
+                </label>
+
+                <div class="pt-1">
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-slate-400">Field Line Density</span>
+                        <span id="densityLabel" class="mono text-slate-300">Medium (16/charge)</span>
+                    </div>
+                    <input id="densitySlider" type="range" min="8" max="28" step="4" value="16" class="w-full">
+                </div>
+            </div>
+
+            <!-- 3. Dynamic Test Charge Particle Launcher -->
+            <div class="p-4 border-b border-slate-800 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Dynamic Test Particles (q)</h2>
+                    <button id="btnClearParticles" class="text-[11px] text-slate-400 hover:text-white underline">Clear Trails</button>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Drop a test charge (+q or -q) at the probe. At a neutral point (E = 0), the test charge remains completely stationary.
+                </p>
+                <div class="flex items-center justify-between bg-slate-950 p-1 rounded-lg border border-slate-800 text-[11px]">
+                    <button id="btnTrackLines" class="flex-1 py-1 px-2 rounded font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition">
+                        Follow Field Line
+                    </button>
+                    <button id="btnFreeInertia" class="flex-1 py-1 px-2 rounded font-semibold text-slate-400 hover:text-slate-200 transition">
+                        Free Inertia (F = qE)
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btnDropPosTest" class="py-1.5 px-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-700/60 text-emerald-300 text-xs font-medium transition flex items-center justify-center gap-1">
+                        <span>+ Drop +q at Probe</span>
+                    </button>
+                    <button id="btnDropNegTest" class="py-1.5 px-2 rounded-lg bg-indigo-950/70 hover:bg-indigo-900/80 border border-indigo-700/60 text-indigo-300 text-xs font-medium transition flex items-center justify-center gap-1">
+                        <span>- Drop -q at Probe</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. A-Level Physics Equations & Concept Reference -->
+            <div class="p-4 space-y-2 text-xs text-slate-300">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-purple-400">A-Level Key Relationships</h2>
+                <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 space-y-1.5 mono text-[11px]">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Point Field:</span>
+                        <span class="text-sky-300">E = Q / (4πε₀r²)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Point Potential:</span>
+                        <span class="text-rose-300">V = Q / (4πε₀r)</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Uniform Plates:</span>
+                        <span class="text-amber-300">E = ΔV / d</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Potential Gradient:</span>
+                        <span class="text-emerald-300">E = −dV / dr</span>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-normal pt-1">
+                    <strong class="text-slate-200">Hills &amp; Valleys Analogy:</strong> Positive charges create potential hills (+V) and negative charges create deep valleys (-V). The electric field <span class="mono text-sky-300">E = -∇V</span> always points down the steepest slope, perpendicular to equipotential contour lines.
+                </p>
+            </div>
+        </aside>
+
+        <!-- Interactive Canvas Viewport -->
+        <main class="flex-1 relative bg-slate-950 overflow-hidden order-1 lg:order-2">
+            <canvas id="simCanvas"></canvas>
+
+            <!-- Top-Left Instruction Banner -->
+            <div class="absolute top-3 left-3 right-3 sm:right-auto pointer-events-none flex flex-col gap-1.5 max-w-md">
+                <div class="glass-panel px-3.5 py-2 rounded-xl shadow-lg">
+                    <p id="modeHintText" class="text-xs text-slate-200 flex items-center gap-2">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span><strong>Short Click</strong> empty space to place a point charge. <strong>Click &amp; Hold Drag</strong> empty space to draw a charged plate.</span>
+                    </p>
+                </div>
+                <!-- Live Parallel Plate E = V / d Readout Banner -->
+                <div id="plateReadoutBanner" class="hidden glass-panel px-3.5 py-2.5 rounded-xl shadow-lg border-amber-500/40 pointer-events-auto">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            Uniform Field Between Plates (E = V / d)
+                        </span>
+                        <span id="plateModeTag" class="text-[10px] mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-500/30">Const V</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-xs mono pt-1 border-t border-slate-800/80">
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Separation d</span>
+                            <span id="plateDistVal" class="text-slate-100 font-semibold">1.70 m</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Supply p.d. V</span>
+                            <span id="plateVoltVal" class="text-sky-300 font-semibold">120 kV</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] text-slate-400 block">Field E = V/d</span>
+                            <span id="plateFieldVal" class="text-amber-300 font-semibold">7.06×10⁴ V m⁻¹</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Camera Controls Overlay (Visible only in 3D mode) -->
+            <div id="controls3DOverlay" class="hidden absolute top-3 right-3 glass-panel p-3 rounded-xl shadow-lg space-y-2 w-56">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-sky-300">3D Surface Controls</span>
+                    <button id="btnResetCamera" class="text-[11px] text-slate-400 hover:text-white underline">Reset View</button>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>Peak Relief Height</span>
+                        <span id="reliefVal" class="mono text-slate-200">1.1x</span>
+                    </div>
+                    <input id="reliefSlider" type="range" min="0.4" max="2.2" step="0.1" value="1.1" class="w-full">
+                </div>
+                <p class="text-[11px] text-slate-400 leading-tight">
+                    Drag anywhere on the 3D view to orbit camera angle.
+                </p>
+            </div>
+
+            <!-- Floating Sensor Probe Readout HUD -->
+            <div id="probeHUD" class="absolute bottom-3 right-3 glass-panel p-3.5 rounded-xl shadow-xl w-64 pointer-events-none transition-opacity">
+                <div class="flex items-center justify-between mb-1.5 border-b border-slate-800 pb-1.5">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Sensor Probe Readout</span>
+                    </div>
+                    <span class="text-[10px] mono text-slate-400">Drag Crosshair</span>
+                </div>
+                <div class="space-y-1 mono text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">|E| Field:</span>
+                        <span id="hudE" class="text-sky-300 font-semibold">0.00 V m⁻¹</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Force/Charge:</span>
+                        <span id="hudENC" class="text-sky-200">0.00 N C⁻¹</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Potential V:</span>
+                        <span id="hudV" class="text-rose-300 font-semibold">0.00 V</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-400">Direction θ:</span>
+                        <span id="hudAngle" class="text-emerald-300">0.0°</span>
+                    </div>
+                    <div class="flex justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/80">
+                        <span id="hudEx">Eₓ: 0.0</span>
+                        <span id="hudEy">Eᵧ: 0.0</span>
+                    </div>
+                    <div id="hudEquilibriumBadge" class="hidden mt-1.5 pt-1.5 border-t border-emerald-800/60 text-[11px] text-emerald-300 font-semibold flex items-center justify-between">
+                        <span>★ Null Point (E = 0)</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-[10px]">Equilibrium</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /**
+         * A-Level Physics Electric Field & Potential Viewer
+         * Supports Point Charges, Distributed Linear Charged Plates, RK4 Field Lines,
+         * Marching Squares Equipotentials, Interactive Sensor Probe, Test Particles,
+         * Null-Field Equilibrium Snap, Field-Line Tracking, Constant V Plate Mode (E = V / d),
+         * and an Interactive 3D Potential Landscape ("Hills & Valleys") with surface contours.
+         */
+
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Physical scaling constants for classroom clarity
+        // Coordinate system: 100 pixels = 1.0 metre in lab space
+        const PIXELS_PER_METRE = 100;
+        const K_COULOMB = 8.98755e9; // 1 / (4 * pi * epsilon_0) in N m^2 C^-2
+        const PLATE_SEGMENTS = 24;   // Quadrature segments for linear charged plate
+
+        // Application State
+        const state = {
+            mode3D: false,
+            items: [], // Array of { id, type: 'point'|'plate', q: number (in uC), baseQ: number, x, y, x1, y1, x2, y2 }
+            selectedId: null,
+            defaultNewCharge: 5.0, // in uC
+            showFieldLines: true,
+            showVectorGrid: false,
+            showPotentialMap: true,
+            showEquipotentials: true,
+            showProbe: true,
+            linesPerUnitCharge: 16, // Base density for 5 uC
+            probe: { x: 0, y: -90, dragging: false, atEquilibrium: false },
+            testParticles: [], // Array of { x, y, vx, vy, qSign: 1|-1, trail: [{x,y}], fieldLineGuide: [{x,y}], isEquilibrium: false }
+            particleFollowFieldLines: true, // Default: strictly follow field lines to reinforce A-level definition
+            plateConstantVMode: true,       // Default: Constant V supply mode so moving plates closer increases E = V/d and line density
+            plateRefSeparationPx: 170,      // Reference separation for Constant V scaling
+            // Interaction tracking
+            pointer: {
+                down: false,
+                startX: 0,
+                startY: 0,
+                currX: 0,
+                currY: 0,
+                action: null, // 'dragItem' | 'dragPlateEnd1' | 'dragPlateEnd2' | 'dragProbe' | 'createOnEmpty' | 'orbit3D'
+                targetItem: null,
+                dragOffsetX: 0,
+                dragOffsetY: 0,
+                isCreatingPlate: false
+            },
+            // 3D Camera State
+            camera3D: {
+                yaw: -0.65,
+                pitch: 0.72,
+                reliefScale: 1.1
+            },
+            // Offscreen potential buffer for fast 2D rendering
+            potentialGrid: null,
+            gridCols: 0,
+            gridRows: 0,
+            gridStep: 8,
+            needsFieldUpdate: true
+        };
+
+        let nextId = 1;
+
+        // Offscreen canvas for smooth heatmap rendering
+        const heatmapCanvas = document.createElement('canvas');
+        const heatmapCtx = heatmapCanvas.getContext('2d');
+
+        // DOM Elements
+        const btnMode2D = document.getElementById('btnMode2D');
+        const btnMode3D = document.getElementById('btnMode3D');
+        const presetSelect = document.getElementById('presetSelect');
+        const btnClearAll = document.getElementById('btnClearAll');
+
+        const inspectorTitle = document.getElementById('inspectorTitle');
+        const inspectorBadge = document.getElementById('inspectorBadge');
+        const chargeSlider = document.getElementById('chargeSlider');
+        const chargeValueDisplay = document.getElementById('chargeValueDisplay');
+        const btnFlipPolarity = document.getElementById('btnFlipPolarity');
+        const btnDeleteSelected = document.getElementById('btnDeleteSelected');
+        const btnNewPos = document.getElementById('btnNewPos');
+        const btnNewNeg = document.getElementById('btnNewNeg');
+
+        const btnPlateConstV = document.getElementById('btnPlateConstV');
+        const btnPlateConstQ = document.getElementById('btnPlateConstQ');
+        const plateModeDesc = document.getElementById('plateModeDesc');
+        const plateReadoutBanner = document.getElementById('plateReadoutBanner');
+        const plateModeTag = document.getElementById('plateModeTag');
+        const plateDistVal = document.getElementById('plateDistVal');
+        const plateVoltVal = document.getElementById('plateVoltVal');
+        const plateFieldVal = document.getElementById('plateFieldVal');
+
+        const chkFieldLines = document.getElementById('chkFieldLines');
+        const chkVectorGrid = document.getElementById('chkVectorGrid');
+        const chkPotentialMap = document.getElementById('chkPotentialMap');
+        const chkEquipotentials = document.getElementById('chkEquipotentials');
+        const chkProbe = document.getElementById('chkProbe');
+        const densitySlider = document.getElementById('densitySlider');
+        const densityLabel = document.getElementById('densityLabel');
+
+        const btnTrackLines = document.getElementById('btnTrackLines');
+        const btnFreeInertia = document.getElementById('btnFreeInertia');
+        const btnDropPosTest = document.getElementById('btnDropPosTest');
+        const btnDropNegTest = document.getElementById('btnDropNegTest');
+        const btnClearParticles = document.getElementById('btnClearParticles');
+
+        const modeHintText = document.getElementById('modeHintText');
+        const controls3DOverlay = document.getElementById('controls3DOverlay');
+        const btnResetCamera = document.getElementById('btnResetCamera');
+        const reliefSlider = document.getElementById('reliefSlider');
+        const reliefVal = document.getElementById('reliefVal');
+
+        const probeHUD = document.getElementById('probeHUD');
+        const hudE = document.getElementById('hudE');
+        const hudENC = document.getElementById('hudENC');
+        const hudV = document.getElementById('hudV');
+        const hudAngle = document.getElementById('hudAngle');
+        const hudEx = document.getElementById('hudEx');
+        const hudEy = document.getElementById('hudEy');
+        const hudEquilibriumBadge = document.getElementById('hudEquilibriumBadge');
+
+        // Coordinate conversion helpers (World (0,0) is centre of canvas)
+        function screenToWorld(sx, sy) {
+            return {
+                x: sx - canvas.width / 2,
+                y: sy - canvas.height / 2
+            };
+        }
+
+        function distToSegment(px, py, x1, y1, x2, y2) {
+            const l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+            if (l2 === 0) return Math.hypot(px - x1, py - y1);
+            let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+            t = Math.max(0, Math.min(1, t));
+            return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+        }
+
+        /**
+         * Physics Engine: Calculate Electric Field Vector (Ex, Ey) and Potential (V)
+         * at any world coordinate (wx, wy) in pixels.
+         * Returns { Ex, Ey, E, V } in SI units (V m^-1 and Volts).
+         */
+        function computeFieldAndPotential(wx, wy) {
+            let Ex = 0;
+            let Ey = 0;
+            let V = 0;
+            const softeningPx = 14; // Prevents infinite singularity right at r = 0
+
+            for (let i = 0; i < state.items.length; i++) {
+                const item = state.items[i];
+                const qCoulombs = item.q * 1e-6; // Convert uC to C
+
+                if (item.type === 'point') {
+                    const dxPx = wx - item.x;
+                    const dyPx = wy - item.y;
+                    const r2Px = dxPx * dxPx + dyPx * dyPx + softeningPx * softeningPx;
+                    const rPx = Math.sqrt(r2Px);
+
+                    const rMetres = rPx / PIXELS_PER_METRE;
+                    const E_mag = (K_COULOMB * qCoulombs) / (rMetres * rMetres);
+
+                    Ex += E_mag * (dxPx / rPx);
+                    Ey += E_mag * (dyPx / rPx);
+                    V += (K_COULOMB * qCoulombs) / rMetres;
+                } else if (item.type === 'plate') {
+                    // Discretise linear charged plate into N sub-charges
+                    const dq = qCoulombs / PLATE_SEGMENTS;
+                    const segLenX = (item.x2 - item.x1) / PLATE_SEGMENTS;
+                    const segLenY = (item.y2 - item.y1) / PLATE_SEGMENTS;
+
+                    for (let s = 0; s < PLATE_SEGMENTS; s++) {
+                        const sx = item.x1 + (s + 0.5) * segLenX;
+                        const sy = item.y1 + (s + 0.5) * segLenY;
+                        const dxPx = wx - sx;
+                        const dyPx = wy - sy;
+                        const r2Px = dxPx * dxPx + dyPx * dyPx + softeningPx * softeningPx;
+                        const rPx = Math.sqrt(r2Px);
+
+                        const rMetres = rPx / PIXELS_PER_METRE;
+                        const dE = (K_COULOMB * dq) / (rMetres * rMetres);
+
+                        Ex += dE * (dxPx / rPx);
+                        Ey += dE * (dyPx / rPx);
+                        V += (K_COULOMB * dq) / rMetres;
+                    }
+                }
+            }
+
+            const E = Math.hypot(Ex, Ey);
+            return { Ex, Ey, E, V };
+        }
+
+        /**
+         * Detect and Snap to a Null-Field Saddle / Equilibrium Point (where E_net = 0)
+         * Uses damped 2D Newton-Raphson on (Ex, Ey) so placing the probe or a test charge
+         * near the neutral point between like charges locks onto exact E = 0.
+         */
+        function findNearbyNullFieldPoint(wx, wy, snapRadiusPx = 18) {
+            if (state.items.length < 2) return null;
+
+            let minDistToCharge = Infinity;
+            for (let i = 0; i < state.items.length; i++) {
+                const it = state.items[i];
+                if (Math.abs(it.q) < 0.1) continue;
+                const cx = it.type === 'point' ? it.x : 0.5 * (it.x1 + it.x2);
+                const cy = it.type === 'point' ? it.y : 0.5 * (it.y1 + it.y2);
+                minDistToCharge = Math.min(minDistToCharge, Math.hypot(wx - cx, wy - cy));
+            }
+            if (minDistToCharge > 340 || minDistToCharge < 22) return null;
+
+            let cx = wx;
+            let cy = wy;
+            const h = 0.5;
+
+            for (let iter = 0; iter < 16; iter++) {
+                const f0 = computeFieldAndPotential(cx, cy);
+                if (f0.E < 25) {
+                    const distMoved = Math.hypot(cx - wx, cy - wy);
+                    if (distMoved <= snapRadiusPx) {
+                        return { x: cx, y: cy };
+                    }
+                    return null;
+                }
+
+                const fx = computeFieldAndPotential(cx + h, cy);
+                const fy = computeFieldAndPotential(cx, cy + h);
+
+                const dEx_dx = (fx.Ex - f0.Ex) / h;
+                const dEy_dx = (fx.Ey - f0.Ey) / h;
+                const dEx_dy = (fy.Ex - f0.Ex) / h;
+                const dEy_dy = (fy.Ey - f0.Ey) / h;
+
+                const det = dEx_dx * dEy_dy - dEx_dy * dEy_dx;
+                if (Math.abs(det) < 1e-6) break;
+
+                const stepX = (dEy_dy * f0.Ex - dEx_dy * f0.Ey) / det;
+                const stepY = (-dEy_dx * f0.Ex + dEx_dx * f0.Ey) / det;
+
+                const stepMag = Math.hypot(stepX, stepY);
+                const clamp = stepMag > 8 ? 8 / stepMag : 1;
+
+                cx -= stepX * clamp;
+                cy -= stepY * clamp;
+
+                if (Math.hypot(cx - wx, cy - wy) > snapRadiusPx + 6) {
+                    return null;
+                }
+            }
+
+            const finalF = computeFieldAndPotential(cx, cy);
+            if (finalF.E < 120 && Math.hypot(cx - wx, cy - wy) <= snapRadiusPx) {
+                return { x: cx, y: cy };
+            }
+            return null;
+        }
+
+        /**
+         * Trace a single complete bi-directional electric field line passing through (wx, wy)
+         * Used to visually highlight the exact field line a dropped test charge (+q or -q) travels along.
+         */
+        function traceSingleFieldLineThrough(wx, wy) {
+            const stepSize = 5;
+            const maxSteps = 260;
+            const halfW = canvas.width / 2 + 120;
+            const halfH = canvas.height / 2 + 120;
+
+            function rk4UnitStep(x, y, ds) {
+                const f1 = computeFieldAndPotential(x, y);
+                if (f1.E < 5) return null;
+                const k1x = f1.Ex / f1.E, k1y = f1.Ey / f1.E;
+
+                const f2 = computeFieldAndPotential(x + 0.5 * ds * k1x, y + 0.5 * ds * k1y);
+                if (f2.E < 5) return null;
+                const k2x = f2.Ex / f2.E, k2y = f2.Ey / f2.E;
+
+                const f3 = computeFieldAndPotential(x + 0.5 * ds * k2x, y + 0.5 * ds * k2y);
+                if (f3.E < 5) return null;
+                const k3x = f3.Ex / f3.E, k3y = f3.Ey / f3.E;
+
+                const f4 = computeFieldAndPotential(x + ds * k3x, y + ds * k3y);
+                if (f4.E < 5) return null;
+                const k4x = f4.Ex / f4.E, k4y = f4.Ey / f4.E;
+
+                return {
+                    x: x + (ds / 6) * (k1x + 2 * k2x + 2 * k3x + k4x),
+                    y: y + (ds / 6) * (k1y + 2 * k2y + 2 * k3y + k4y)
+                };
+            }
+
+            function nearAnyCharge(x, y) {
+                for (let i = 0; i < state.items.length; i++) {
+                    const it = state.items[i];
+                    if (Math.abs(it.q) < 0.05) continue;
+                    if (it.type === 'point' && Math.hypot(x - it.x, y - it.y) < 12) return true;
+                    if (it.type === 'plate' && distToSegment(x, y, it.x1, it.y1, it.x2, it.y2) < 9) return true;
+                }
+                return false;
+            }
+
+            const backwardPts = [];
+            let bx = wx, by = wy;
+            for (let s = 0; s < maxSteps; s++) {
+                const nxt = rk4UnitStep(bx, by, -stepSize);
+                if (!nxt) break;
+                bx = nxt.x; by = nxt.y;
+                backwardPts.push({ x: bx, y: by });
+                if (Math.abs(bx) > halfW || Math.abs(by) > halfH || nearAnyCharge(bx, by)) break;
+            }
+            backwardPts.reverse();
+
+            const forwardPts = [{ x: wx, y: wy }];
+            let fx = wx, fy = wy;
+            for (let s = 0; s < maxSteps; s++) {
+                const nxt = rk4UnitStep(fx, fy, stepSize);
+                if (!nxt) break;
+                fx = nxt.x; fy = nxt.y;
+                forwardPts.push({ x: fx, y: fy });
+                if (Math.abs(fx) > halfW || Math.abs(fy) > halfH || nearAnyCharge(fx, fy)) break;
+            }
+
+            return backwardPts.concat(forwardPts);
+        }
+
+        /**
+         * Evaluate Oppositely Charged Plate Pair for E = V / d Constant Supply Voltage vs Constant Charge
+         * When two opposite plates are present in Constant V mode, moving them closer (decreasing d)
+         * increases induced charge Q = C * V (as C = epsilon_0 A / d) and packs field lines closer together.
+         */
+        function updatePlatePairPhysics() {
+            const plates = state.items.filter(it => it.type === 'plate' && Math.abs(it.q) >= 0.1);
+
+            if (plates.length === 2 && plates[0].q * plates[1].q < 0) {
+                const p1 = plates[0];
+                const p2 = plates[1];
+
+                if (p1.baseQ === undefined) p1.baseQ = p1.q;
+                if (p2.baseQ === undefined) p2.baseQ = p2.q;
+
+                const m1x = 0.5 * (p1.x1 + p1.x2);
+                const m1y = 0.5 * (p1.y1 + p1.y2);
+                const m2x = 0.5 * (p2.x1 + p2.x2);
+                const m2y = 0.5 * (p2.y1 + p2.y2);
+
+                const distPx = Math.max(28, Math.hypot(m2x - m1x, m2y - m1y));
+                const dMetres = distPx / PIXELS_PER_METRE;
+
+                if (state.plateConstantVMode) {
+                    const ratio = Math.max(0.45, Math.min(2.6, state.plateRefSeparationPx / distPx));
+                    p1.q = Math.max(-20, Math.min(20, p1.baseQ * ratio));
+                    p2.q = Math.max(-20, Math.min(20, p2.baseQ * ratio));
+                } else {
+                    p1.q = p1.baseQ;
+                    p2.q = p2.baseQ;
+                }
+
+                const midX = 0.5 * (m1x + m2x);
+                const midY = 0.5 * (m1y + m2y);
+                const { E } = computeFieldAndPotential(midX, midY);
+                const effectiveV = E * dMetres;
+
+                plateReadoutBanner.classList.remove('hidden');
+                plateModeTag.textContent = state.plateConstantVMode ? 'Const V (Supply)' : 'Const Q (Isolated)';
+                plateDistVal.textContent = `${dMetres.toFixed(2)} m`;
+                plateVoltVal.textContent = `${(effectiveV / 1000).toFixed(0)} kV`;
+                plateFieldVal.textContent = `${(E / 1e4).toFixed(2)}×10⁴ V m⁻¹`;
+
+                const sel = state.items.find(it => it.id === state.selectedId);
+                if (sel && sel.type === 'plate') {
+                    updateChargeBadgeText(sel.q);
+                }
+            } else {
+                plateReadoutBanner.classList.add('hidden');
+            }
+        }
+
+        /**
+         * Presets Initialisation
+         */
+        function loadPreset(presetName) {
+            state.items = [];
+            state.testParticles = [];
+            state.selectedId = null;
+
+            if (presetName === 'dipole') {
+                state.items.push({ id: nextId++, type: 'point', x: -130, y: 0, q: 5.0 });
+                state.items.push({ id: nextId++, type: 'point', x: 130, y: 0, q: -5.0 });
+                state.probe.x = 0;
+                state.probe.y = -85;
+            } else if (presetName === 'isolated') {
+                state.items.push({ id: nextId++, type: 'point', x: 0, y: 0, q: 6.0 });
+                state.probe.x = 120;
+                state.probe.y = -60;
+            } else if (presetName === 'repulsion') {
+                state.items.push({ id: nextId++, type: 'point', x: -120, y: 0, q: 5.0 });
+                state.items.push({ id: nextId++, type: 'point', x: 120, y: 0, q: 5.0 });
+                // Place probe right at the midpoint equilibrium (0, 0) so students immediately see E = 0
+                state.probe.x = 0;
+                state.probe.y = 0;
+            } else if (presetName === 'parallel') {
+                state.plateRefSeparationPx = 170;
+                state.items.push({ id: nextId++, type: 'plate', x1: -160, y1: -85, x2: 160, y2: -85, q: 8.0, baseQ: 8.0 });
+                state.items.push({ id: nextId++, type: 'plate', x1: -160, y1: 85, x2: 160, y2: 85, q: -8.0, baseQ: -8.0 });
+                state.probe.x = 0;
+                state.probe.y = 0;
+            } else if (presetName === 'point_plate') {
+                state.items.push({ id: nextId++, type: 'point', x: 0, y: -95, q: 6.0 });
+                state.items.push({ id: nextId++, type: 'plate', x1: -180, y1: 85, x2: 180, y2: 85, q: -6.0, baseQ: -6.0 });
+                state.probe.x = 50;
+                state.probe.y = 0;
+            } else if (presetName === 'quadrupole') {
+                state.items.push({ id: nextId++, type: 'point', x: -110, y: -110, q: 5.0 });
+                state.items.push({ id: nextId++, type: 'point', x: 110, y: -110, q: -5.0 });
+                state.items.push({ id: nextId++, type: 'point', x: -110, y: 110, q: -5.0 });
+                state.items.push({ id: nextId++, type: 'point', x: 110, y: 110, q: 5.0 });
+                state.probe.x = 0;
+                state.probe.y = 0;
+            }
+
+            if (state.items.length > 0) {
+                state.selectedId = state.items[0].id;
+            }
+            updatePlatePairPhysics();
+            syncInspectorUI();
+            state.needsFieldUpdate = true;
+        }
+
+        /**
+         * Synchronise Sidebar Inspector with currently selected charge or plate
+         */
+        function syncInspectorUI() {
+            const selected = state.items.find(it => it.id === state.selectedId);
+
+            if (selected) {
+                inspectorBadge.textContent = selected.type === 'point' ? 'Point Charge' : 'Charged Plate';
+                inspectorTitle.textContent = selected.type === 'point' ? `Point Charge #${selected.id}` : `Charged Plate #${selected.id}`;
+                const displayQ = selected.baseQ !== undefined ? selected.baseQ : selected.q;
+                chargeSlider.value = displayQ;
+                updateChargeBadgeText(selected.q);
+                btnDeleteSelected.disabled = false;
+                btnDeleteSelected.classList.remove('opacity-40', 'cursor-not-allowed');
+            } else {
+                inspectorBadge.textContent = 'None Selected';
+                inspectorTitle.textContent = 'Default New Charge';
+                chargeSlider.value = state.defaultNewCharge;
+                updateChargeBadgeText(state.defaultNewCharge);
+                btnDeleteSelected.disabled = true;
+                btnDeleteSelected.classList.add('opacity-40', 'cursor-not-allowed');
+            }
+
+            if (state.defaultNewCharge >= 0) {
+                btnNewPos.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-rose-600 text-white border border-rose-500';
+                btnNewNeg.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-slate-800 text-cyan-400 border border-slate-700';
+            } else {
+                btnNewPos.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-slate-800 text-rose-400 border border-slate-700';
+                btnNewNeg.className = 'px-2 py-0.5 rounded text-xs font-semibold bg-cyan-600 text-slate-950 border border-cyan-400';
+            }
+        }
+
+        function updateChargeBadgeText(q) {
+            const sign = q > 0 ? '+' : '';
+            chargeValueDisplay.textContent = `${sign}${Number(q).toFixed(1)} μC`;
+            if (q > 0) {
+                chargeValueDisplay.className = 'text-sm font-bold mono text-rose-400';
+            } else if (q < 0) {
+                chargeValueDisplay.className = 'text-sm font-bold mono text-cyan-400';
+            } else {
+                chargeValueDisplay.className = 'text-sm font-bold mono text-slate-400';
+            }
+        }
+
+        /**
+         * Map Potential V (Volts) to an intuitive Diverging Colour Palette
+         * Negative (-V): Deep Cyan/Blue, Zero (0V): Dark Slate, Positive (+V): Warm Rose/Amber
+         */
+        function potentialToRGB(V) {
+            // Normalise using hyperbolic tangent for high dynamic range near charges
+            const norm = Math.tanh(V / 65000); // [-1, 1]
+            let r, g, b;
+
+            if (norm >= 0) {
+                const t = norm;
+                r = Math.round(12 + 232 * Math.pow(t, 0.75));
+                g = Math.round(18 + 65 * Math.pow(t, 1.3));
+                b = Math.round(32 + 65 * (1 - t));
+            } else {
+                const t = -norm;
+                r = Math.round(12 + 10 * (1 - t));
+                g = Math.round(18 + 165 * Math.pow(t, 0.85));
+                b = Math.round(32 + 215 * Math.pow(t, 0.7));
+            }
+            return [r, g, b];
+        }
+
+        /**
+         * Compute 2D Potential Grid & Update Offscreen Heatmap Image
+         */
+        function updatePotentialHeatmapBuffer() {
+            const step = state.gridStep;
+            const cols = Math.ceil(canvas.width / step) + 1;
+            const rows = Math.ceil(canvas.height / step) + 1;
+
+            state.gridCols = cols;
+            state.gridRows = rows;
+            state.potentialGrid = new Float32Array(cols * rows);
+
+            heatmapCanvas.width = cols;
+            heatmapCanvas.height = rows;
+            const imgData = heatmapCtx.createImageData(cols, rows);
+            const data = imgData.data;
+
+            const halfW = canvas.width / 2;
+            const halfH = canvas.height / 2;
+
+            let idx = 0;
+            for (let r = 0; r < rows; r++) {
+                const wy = r * step - halfH;
+                for (let c = 0; c < cols; c++) {
+                    const wx = c * step - halfW;
+                    const { V } = computeFieldAndPotential(wx, wy);
+                    state.potentialGrid[idx] = V;
+
+                    const [red, green, blue] = potentialToRGB(V);
+                    const pIdx = idx * 4;
+                    data[pIdx] = red;
+                    data[pIdx + 1] = green;
+                    data[pIdx + 2] = blue;
+                    data[pIdx + 3] = 255;
+                    idx++;
+                }
+            }
+
+            heatmapCtx.putImageData(imgData, 0, 0);
+            state.needsFieldUpdate = false;
+        }
+
+        /**
+         * Draw Marching Squares Equipotential Contour Lines from state.potentialGrid
+         */
+        function drawEquipotentialContours() {
+            if (!state.potentialGrid) return;
+
+            const cols = state.gridCols;
+            const rows = state.gridRows;
+            const step = state.gridStep;
+            const grid = state.potentialGrid;
+
+            const levels = [
+                -180000, -110000, -70000, -42000, -24000, -12000, -5000,
+                0,
+                5000, 12000, 24000, 42000, 70000, 110000, 180000
+            ];
+
+            ctx.save();
+            ctx.lineWidth = 1.2;
+
+            for (let l = 0; l < levels.length; l++) {
+                const iso = levels[l];
+                if (iso === 0) {
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+                    ctx.setLineDash([5, 5]);
+                } else if (iso > 0) {
+                    ctx.strokeStyle = 'rgba(251, 113, 133, 0.42)';
+                    ctx.setLineDash([]);
+                } else {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+                    ctx.setLineDash([]);
+                }
+
+                ctx.beginPath();
+
+                for (let r = 0; r < rows - 1; r++) {
+                    const y0 = r * step;
+                    const y1 = (r + 1) * step;
+
+                    for (let c = 0; c < cols - 1; c++) {
+                        const x0 = c * step;
+                        const x1 = (c + 1) * step;
+
+                        const i00 = r * cols + c;
+                        const v00 = grid[i00] - iso;
+                        const v10 = grid[i00 + 1] - iso;
+                        const v11 = grid[i00 + cols + 1] - iso;
+                        const v01 = grid[i00 + cols] - iso;
+
+                        let mask = 0;
+                        if (v00 > 0) mask |= 1;
+                        if (v10 > 0) mask |= 2;
+                        if (v11 > 0) mask |= 4;
+                        if (v01 > 0) mask |= 8;
+
+                        if (mask === 0 || mask === 15) continue;
+
+                        const topX = x0 + step * (v00 / (v00 - v10));
+                        const topY = y0;
+                        const rightX = x1;
+                        const rightY = y0 + step * (v10 / (v10 - v11));
+                        const bottomX = x0 + step * (v01 / (v01 - v11));
+                        const bottomY = y1;
+                        const leftX = x0;
+                        const leftY = y0 + step * (v00 / (v00 - v01));
+
+                        switch (mask) {
+                            case 1:
+                            case 14:
+                                ctx.moveTo(leftX, leftY); ctx.lineTo(topX, topY);
+                                break;
+                            case 2:
+                            case 13:
+                                ctx.moveTo(topX, topY); ctx.lineTo(rightX, rightY);
+                                break;
+                            case 3:
+                            case 12:
+                                ctx.moveTo(leftX, leftY); ctx.lineTo(rightX, rightY);
+                                break;
+                            case 4:
+                            case 11:
+                                ctx.moveTo(rightX, rightY); ctx.lineTo(bottomX, bottomY);
+                                break;
+                            case 5:
+                                ctx.moveTo(leftX, leftY); ctx.lineTo(bottomX, bottomY);
+                                ctx.moveTo(topX, topY); ctx.lineTo(rightX, rightY);
+                                break;
+                            case 6:
+                            case 9:
+                                ctx.moveTo(topX, topY); ctx.lineTo(bottomX, bottomY);
+                                break;
+                            case 7:
+                            case 8:
+                                ctx.moveTo(leftX, leftY); ctx.lineTo(bottomX, bottomY);
+                                break;
+                            case 10:
+                                ctx.moveTo(leftX, leftY); ctx.lineTo(topX, topY);
+                                ctx.moveTo(rightX, rightY); ctx.lineTo(bottomX, bottomY);
+                                break;
+                        }
+                    }
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Draw Normalized E-Field Vector Compass Grid
+         */
+        function drawVectorCompassGrid() {
+            const spacing = 48;
+            const halfW = canvas.width / 2;
+            const halfH = canvas.height / 2;
+
+            ctx.save();
+            ctx.lineWidth = 1.3;
+
+            for (let sy = spacing / 2; sy < canvas.height; sy += spacing) {
+                for (let sx = spacing / 2; sx < canvas.width; sx += spacing) {
+                    const wx = sx - halfW;
+                    const wy = sy - halfH;
+                    const { Ex, Ey, E } = computeFieldAndPotential(wx, wy);
+                    if (E < 100) continue;
+
+                    const angle = Math.atan2(Ey, Ex);
+                    const alpha = Math.min(0.75, Math.max(0.18, Math.log10(E) / 6));
+                    const len = 14;
+
+                    ctx.strokeStyle = `rgba(148, 163, 184, ${alpha})`;
+                    ctx.fillStyle = `rgba(148, 163, 184, ${alpha})`;
+
+                    const x1 = sx - Math.cos(angle) * (len * 0.5);
+                    const y1 = sy - Math.sin(angle) * (len * 0.5);
+                    const x2 = sx + Math.cos(angle) * (len * 0.5);
+                    const y2 = sy + Math.sin(angle) * (len * 0.5);
+
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(x2, y2);
+                    ctx.lineTo(x2 - 5 * Math.cos(angle - 0.5), y2 - 5 * Math.sin(angle - 0.5));
+                    ctx.lineTo(x2 - 5 * Math.cos(angle + 0.5), y2 - 5 * Math.sin(angle + 0.5));
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Generate Seed Points and Integrate Continuous Electric Field Lines using 4th-Order Runge-Kutta (RK4)
+         */
+        function computeFieldLinePaths() {
+            const paths = [];
+            if (state.items.length === 0) return paths;
+
+            const baseSeeds = state.linesPerUnitCharge;
+            const positiveSeeds = [];
+            const negativeSeeds = [];
+
+            for (let i = 0; i < state.items.length; i++) {
+                const it = state.items[i];
+                if (Math.abs(it.q) < 0.1) continue;
+
+                const count = Math.max(4, Math.round((Math.abs(it.q) / 5.0) * baseSeeds));
+
+                if (it.type === 'point') {
+                    const radius = 14;
+                    for (let k = 0; k < count; k++) {
+                        const theta = (2 * Math.PI * k) / count;
+                        const seed = {
+                            x: it.x + radius * Math.cos(theta),
+                            y: it.y + radius * Math.sin(theta),
+                            dir: it.q > 0 ? 1 : -1,
+                            sourceId: it.id
+                        };
+                        if (it.q > 0) positiveSeeds.push(seed);
+                        else negativeSeeds.push(seed);
+                    }
+                } else if (it.type === 'plate') {
+                    const dx = it.x2 - it.x1;
+                    const dy = it.y2 - it.y1;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const nx = -dy / len;
+                    const ny = dx / len;
+
+                    // Boost seed density based on local E so moving two plates closer visibly packs field lines closer together (E = V / d)
+                    const midX = 0.5 * (it.x1 + it.x2);
+                    const midY = 0.5 * (it.y1 + it.y2);
+                    const sampleE = computeFieldAndPotential(midX + nx * 18, midY + ny * 18).E;
+                    const sampleE2 = computeFieldAndPotential(midX - nx * 18, midY - ny * 18).E;
+                    const maxSideE = Math.max(sampleE, sampleE2);
+
+                    const fieldBoost = Math.max(1.0, Math.min(2.4, maxSideE / 55000));
+                    const halfCount = Math.max(3, Math.round((count / 2) * fieldBoost));
+
+                    for (let k = 0; k < halfCount; k++) {
+                        const t = (k + 0.5) / halfCount;
+                        const bx = it.x1 + t * dx;
+                        const by = it.y1 + t * dy;
+
+                        const s1 = { x: bx + nx * 10, y: by + ny * 10, dir: it.q > 0 ? 1 : -1, sourceId: it.id };
+                        const s2 = { x: bx - nx * 10, y: by - ny * 10, dir: it.q > 0 ? 1 : -1, sourceId: it.id };
+                        if (it.q > 0) {
+                            positiveSeeds.push(s1, s2);
+                        } else {
+                            negativeSeeds.push(s1, s2);
+                        }
+                    }
+                }
+            }
+
+            const endpointsNearNegative = [];
+
+            // 1. Trace forward from all positive seeds
+            for (let s = 0; s < positiveSeeds.length; s++) {
+                const seed = positiveSeeds[s];
+                const line = traceStreamline(seed.x, seed.y, 1);
+                if (line.length > 2) {
+                    paths.push({ points: line, dir: 1 });
+                    const lastPt = line[line.length - 1];
+                    endpointsNearNegative.push(lastPt);
+                }
+            }
+
+            // 2. Trace backward from negative seeds only if not already represented by a terminated positive streamline
+            for (let s = 0; s < negativeSeeds.length; s++) {
+                const seed = negativeSeeds[s];
+                let alreadyCovered = false;
+                for (let e = 0; e < endpointsNearNegative.length; e++) {
+                    const ep = endpointsNearNegative[e];
+                    if (Math.hypot(seed.x - ep.x, seed.y - ep.y) < 20) {
+                        alreadyCovered = true;
+                        break;
+                    }
+                }
+                if (!alreadyCovered) {
+                    const line = traceStreamline(seed.x, seed.y, -1);
+                    if (line.length > 2) {
+                        paths.push({ points: line, dir: -1 });
+                    }
+                }
+            }
+
+            return paths;
+        }
+
+        /**
+         * RK4 Streamline Integrator
+         */
+        function traceStreamline(startX, startY, dir) {
+            const pts = [{ x: startX, y: startY }];
+            let x = startX;
+            let y = startY;
+            const stepSize = 6 * dir;
+            const maxSteps = 280;
+            const halfW = canvas.width / 2 + 120;
+            const halfH = canvas.height / 2 + 120;
+
+            for (let step = 0; step < maxSteps; step++) {
+                const f1 = computeFieldAndPotential(x, y);
+                if (f1.E < 5) break;
+                const k1x = f1.Ex / f1.E;
+                const k1y = f1.Ey / f1.E;
+
+                const f2 = computeFieldAndPotential(x + 0.5 * stepSize * k1x, y + 0.5 * stepSize * k1y);
+                if (f2.E < 5) break;
+                const k2x = f2.Ex / f2.E;
+                const k2y = f2.Ey / f2.E;
+
+                const f3 = computeFieldAndPotential(x + 0.5 * stepSize * k2x, y + 0.5 * stepSize * k2y);
+                if (f3.E < 5) break;
+                const k3x = f3.Ex / f3.E;
+                const k3y = f3.Ey / f3.E;
+
+                const f4 = computeFieldAndPotential(x + stepSize * k3x, y + stepSize * k3y);
+                if (f4.E < 5) break;
+                const k4x = f4.Ex / f4.E;
+                const k4y = f4.Ey / f4.E;
+
+                const nx = x + (stepSize / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+                const ny = y + (stepSize / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+
+                x = nx;
+                y = ny;
+                pts.push({ x, y });
+
+                if (Math.abs(x) > halfW || Math.abs(y) > halfH) break;
+
+                let hitCharge = false;
+                for (let i = 0; i < state.items.length; i++) {
+                    const it = state.items[i];
+                    if (Math.abs(it.q) < 0.05) continue;
+                    if (it.type === 'point') {
+                        if (Math.hypot(x - it.x, y - it.y) < 12) {
+                            hitCharge = true;
+                            break;
+                        }
+                    } else if (it.type === 'plate') {
+                        if (distToSegment(x, y, it.x1, it.y1, it.x2, it.y2) < 8) {
+                            hitCharge = true;
+                            break;
+                        }
+                    }
+                }
+                if (hitCharge && step > 2) break;
+            }
+            return pts;
+        }
+
+        /**
+         * Draw 2D Field Lines with Directional Arrows
+         */
+        function drawFieldLines2D() {
+            const paths = computeFieldLinePaths();
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+            ctx.fillStyle = 'rgba(248, 250, 252, 0.95)';
+            ctx.lineWidth = 1.6;
+
+            for (let p = 0; p < paths.length; p++) {
+                const { points, dir } = paths[p];
+                ctx.beginPath();
+                for (let i = 0; i < points.length; i++) {
+                    const sx = points[i].x + cx;
+                    const sy = points[i].y + cy;
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+
+                // Draw directional chevrons along the field line
+                const arrowInterval = 22;
+                for (let i = 10; i < points.length - 6; i += arrowInterval) {
+                    const p0 = points[i];
+                    const p1 = points[i + 1];
+                    let angle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+                    if (dir === -1) angle += Math.PI;
+
+                    const ax = p0.x + cx;
+                    const ay = p0.y + cy;
+
+                    ctx.save();
+                    ctx.translate(ax, ay);
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(5, 0);
+                    ctx.lineTo(-4, -3.8);
+                    ctx.lineTo(-2, 0);
+                    ctx.lineTo(-4, 3.8);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Draw Point Charges and Distributed Charged Plates in 2D
+         */
+        function drawChargesAndPlates2D() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            for (let i = 0; i < state.items.length; i++) {
+                const it = state.items[i];
+                const isSelected = it.id === state.selectedId;
+                const isPos = it.q > 0;
+                const isNeutral = Math.abs(it.q) < 0.05;
+
+                const mainColor = isNeutral ? '#64748b' : (isPos ? '#f43f5e' : '#06b6d4');
+                const glowColor = isNeutral ? 'rgba(100,116,139,0.3)' : (isPos ? 'rgba(244,63,94,0.45)' : 'rgba(6,182,212,0.45)');
+
+                if (it.type === 'point') {
+                    const sx = it.x + cx;
+                    const sy = it.y + cy;
+                    const radius = 16 + Math.min(8, Math.abs(it.q) * 0.6);
+
+                    ctx.save();
+                    if (isSelected) {
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, radius + 6, 0, Math.PI * 2);
+                        ctx.strokeStyle = '#facc15';
+                        ctx.lineWidth = 2.2;
+                        ctx.setLineDash([4, 3]);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    ctx.shadowColor = glowColor;
+                    ctx.shadowBlur = 18;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = mainColor;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(isNeutral ? '0' : (isPos ? '+' : '−'), sx, sy);
+
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText(`${it.q > 0 ? '+' : ''}${it.q.toFixed(1)} μC`, sx, sy + radius + 14);
+                    ctx.restore();
+
+                } else if (it.type === 'plate') {
+                    const sx1 = it.x1 + cx;
+                    const sy1 = it.y1 + cy;
+                    const sx2 = it.x2 + cx;
+                    const sy2 = it.y2 + cy;
+
+                    ctx.save();
+                    if (isSelected) {
+                        ctx.beginPath();
+                        ctx.moveTo(sx1, sy1);
+                        ctx.lineTo(sx2, sy2);
+                        ctx.strokeStyle = 'rgba(250, 204, 21, 0.7)';
+                        ctx.lineWidth = 18;
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
+                    }
+
+                    ctx.shadowColor = glowColor;
+                    ctx.shadowBlur = 16;
+                    ctx.beginPath();
+                    ctx.moveTo(sx1, sy1);
+                    ctx.lineTo(sx2, sy2);
+                    ctx.strokeStyle = mainColor;
+                    ctx.lineWidth = 12;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    ctx.beginPath();
+                    ctx.moveTo(sx1, sy1);
+                    ctx.lineTo(sx2, sy2);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    const len = Math.hypot(sx2 - sx1, sy2 - sy1);
+                    const steps = Math.max(3, Math.floor(len / 28));
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    for (let s = 1; s < steps; s++) {
+                        const t = s / steps;
+                        const px = sx1 + t * (sx2 - sx1);
+                        const py = sy1 + t * (sy2 - sy1);
+                        ctx.fillText(isNeutral ? '0' : (isPos ? '+' : '−'), px, py);
+                    }
+
+                    // Endpoint handles for resizing/rotating plate
+                    [{ x: sx1, y: sy1 }, { x: sx2, y: sy2 }].forEach(pt => {
+                        ctx.beginPath();
+                        ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fill();
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = isSelected ? '#facc15' : '#cbd5e1';
+                        ctx.stroke();
+                    });
+
+                    const midX = (sx1 + sx2) / 2;
+                    const midY = (sy1 + sy2) / 2;
+                    const dx = sx2 - sx1;
+                    const dy = sy2 - sy1;
+                    const nx = -dy / (len || 1);
+                    const ny = dx / (len || 1);
+
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.fillText(`Plate ${it.q > 0 ? '+' : ''}${it.q.toFixed(1)} μC`, midX + nx * 20, midY + ny * 20);
+                    ctx.restore();
+                }
+            }
+
+            // Draw subtle Null-Point Equilibrium indicator if two like charges create a saddle point near the probe
+            const probeNull = findNearbyNullFieldPoint(state.probe.x, state.probe.y, 18);
+            if (probeNull) {
+                const nsx = probeNull.x + cx;
+                const nsy = probeNull.y + cy;
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(nsx, nsy, 16, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(52, 211, 153, 0.7)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([3, 3]);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Live Preview while Click-and-Dragging to create a new plate
+            if (state.pointer.down && state.pointer.isCreatingPlate) {
+                const sx1 = state.pointer.startX + cx;
+                const sy1 = state.pointer.startY + cy;
+                const sx2 = state.pointer.currX + cx;
+                const sy2 = state.pointer.currY + cy;
+                const isPos = state.defaultNewCharge >= 0;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(sx1, sy1);
+                ctx.lineTo(sx2, sy2);
+                ctx.strokeStyle = isPos ? 'rgba(244, 63, 94, 0.8)' : 'rgba(6, 182, 212, 0.8)';
+                ctx.lineWidth = 12;
+                ctx.lineCap = 'round';
+                ctx.setLineDash([8, 6]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '600 12px Inter, sans-serif';
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText(`New Charged Plate (${state.defaultNewCharge > 0 ? '+' : ''}${state.defaultNewCharge} μC)`, sx2 + 12, sy2 - 12);
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Update and Draw Dynamic Test Particles (+q / -q)
+         * Supports:
+         * 1. Exact Stationary Equilibrium at Null Points (E = 0)
+         * 2. Strict Field-Line Tracking Mode (RK4 along +E for +q and -E for -q) with active field-line highlight
+         * 3. Free Inertia Mode (F = qE)
+         */
+        function updateAndDrawTestParticles2D() {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const halfW = canvas.width / 2 + 80;
+            const halfH = canvas.height / 2 + 80;
+
+            function reachedChargeSurface(wx, wy) {
+                for (let i = 0; i < state.items.length; i++) {
+                    const it = state.items[i];
+                    if (Math.abs(it.q) < 0.05) continue;
+                    if (it.type === 'point' && Math.hypot(wx - it.x, wy - it.y) < 14) return true;
+                    if (it.type === 'plate' && distToSegment(wx, wy, it.x1, it.y1, it.x2, it.y2) < 11) return true;
+                }
+                return false;
+            }
+
+            for (let i = state.testParticles.length - 1; i >= 0; i--) {
+                const p = state.testParticles[i];
+                const { Ex, Ey, E } = computeFieldAndPotential(p.x, p.y);
+
+                const nullPt = findNearbyNullFieldPoint(p.x, p.y, 12);
+                if (nullPt && (p.isEquilibrium || Math.hypot(p.vx, p.vy) < 0.4)) {
+                    p.x = nullPt.x;
+                    p.y = nullPt.y;
+                    p.vx = 0;
+                    p.vy = 0;
+                    p.isEquilibrium = true;
+                } else {
+                    p.isEquilibrium = false;
+
+                    if (!p.stopped && E > 15 && !reachedChargeSurface(p.x, p.y)) {
+                        if (state.particleFollowFieldLines) {
+                            const ds = Math.min(3.6, Math.max(0.35, (E / 35000) * 1.8)) * p.qSign;
+
+                            const f1 = { Ex, Ey, E };
+                            const k1x = f1.Ex / f1.E, k1y = f1.Ey / f1.E;
+
+                            const f2 = computeFieldAndPotential(p.x + 0.5 * ds * k1x, p.y + 0.5 * ds * k1y);
+                            const k2x = f2.E > 1 ? f2.Ex / f2.E : k1x;
+                            const k2y = f2.E > 1 ? f2.Ey / f2.E : k1y;
+
+                            const f3 = computeFieldAndPotential(p.x + 0.5 * ds * k2x, p.y + 0.5 * ds * k2y);
+                            const k3x = f3.E > 1 ? f3.Ex / f3.E : k2x;
+                            const k3y = f3.E > 1 ? f3.Ey / f3.E : k2y;
+
+                            const f4 = computeFieldAndPotential(p.x + ds * k3x, p.y + ds * k3y);
+                            const k4x = f4.E > 1 ? f4.Ex / f4.E : k3x;
+                            const k4y = f4.E > 1 ? f4.Ey / f4.E : k3y;
+
+                            const dx = (ds / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+                            const dy = (ds / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+
+                            p.vx = dx;
+                            p.vy = dy;
+                            p.x += dx;
+                            p.y += dy;
+                        } else {
+                            const accelScale = 0.22;
+                            const dirX = (Ex / E) * p.qSign;
+                            const dirY = (Ey / E) * p.qSign;
+                            const mag = Math.min(2.5, Math.log10(E + 10) * accelScale);
+
+                            p.vx = p.vx * 0.90 + dirX * mag;
+                            p.vy = p.vy * 0.90 + dirY * mag;
+                            p.x += p.vx;
+                            p.y += p.vy;
+                        }
+
+                        if (reachedChargeSurface(p.x, p.y) || Math.abs(p.x) > halfW || Math.abs(p.y) > halfH) {
+                            p.stopped = true;
+                        }
+                    } else if (E <= 15) {
+                        p.vx = 0;
+                        p.vy = 0;
+                    }
+                }
+
+                if (!p.isEquilibrium && (p.trail.length === 0 || Math.hypot(p.x - p.trail[p.trail.length - 1].x, p.y - p.trail[p.trail.length - 1].y) > 3)) {
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 220) p.trail.shift();
+                }
+
+                ctx.save();
+
+                // 1. Draw the complete underlying Field Line Guide that passes through this particle's path
+                if (state.particleFollowFieldLines && p.fieldLineGuide && p.fieldLineGuide.length > 2 && !p.isEquilibrium) {
+                    ctx.beginPath();
+                    for (let g = 0; g < p.fieldLineGuide.length; g++) {
+                        const gx = p.fieldLineGuide[g].x + cx;
+                        const gy = p.fieldLineGuide[g].y + cy;
+                        if (g === 0) ctx.moveTo(gx, gy);
+                        else ctx.lineTo(gx, gy);
+                    }
+                    ctx.strokeStyle = p.qSign > 0 ? 'rgba(52, 211, 153, 0.32)' : 'rgba(129, 140, 248, 0.32)';
+                    ctx.lineWidth = 3.5;
+                    ctx.setLineDash([5, 4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // 2. Draw glowing trajectory trail
+                if (p.trail.length > 1) {
+                    ctx.beginPath();
+                    for (let t = 0; t < p.trail.length; t++) {
+                        const tx = p.trail[t].x + cx;
+                        const ty = p.trail[t].y + cy;
+                        if (t === 0) ctx.moveTo(tx, ty);
+                        else ctx.lineTo(tx, ty);
+                    }
+                    ctx.strokeStyle = p.qSign > 0 ? 'rgba(16, 185, 129, 0.95)' : 'rgba(99, 102, 241, 0.95)';
+                    ctx.lineWidth = 2.6;
+                    ctx.stroke();
+                }
+
+                // 3. Draw glowing particle head
+                const px = p.x + cx;
+                const py = p.y + cy;
+
+                if (p.isEquilibrium) {
+                    ctx.beginPath();
+                    ctx.arc(px, py, 13, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.2)';
+                    ctx.fill();
+                    ctx.strokeStyle = '#34d399';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.font = '600 11px "JetBrains Mono", monospace';
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Stationary (Resultant E = 0)', px, py - 18);
+                }
+
+                ctx.beginPath();
+                ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+                ctx.fillStyle = p.qSign > 0 ? '#10b981' : '#6366f1';
+                ctx.fill();
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.qSign > 0 ? '+' : '−', px, py);
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Draw Interactive Sensor Probe Crosshair & Live Vector Arrow
+         */
+        function drawProbe2D() {
+            const nullPt = findNearbyNullFieldPoint(state.probe.x, state.probe.y, 14);
+            let { Ex, Ey, E, V } = computeFieldAndPotential(state.probe.x, state.probe.y);
+
+            if (nullPt && Math.hypot(state.probe.x - nullPt.x, state.probe.y - nullPt.y) < 3) {
+                Ex = 0;
+                Ey = 0;
+                E = 0;
+                state.probe.atEquilibrium = true;
+            } else {
+                state.probe.atEquilibrium = false;
+            }
+
+            updateProbeHUDReadouts(Ex, Ey, E, V, state.probe.atEquilibrium);
+
+            if (!state.showProbe) return;
+
+            const sx = state.probe.x + canvas.width / 2;
+            const sy = state.probe.y + canvas.height / 2;
+
+            ctx.save();
+
+            if (E > 50 && !state.probe.atEquilibrium) {
+                const angle = Math.atan2(Ey, Ex);
+                const vecLen = Math.min(95, Math.max(24, Math.log10(E) * 14));
+                const endX = sx + Math.cos(angle) * vecLen;
+                const endY = sy + Math.sin(angle) * vecLen;
+
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(endX, sy);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.strokeStyle = '#fbbf24';
+                ctx.fillStyle = '#fbbf24';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(sx, sy);
+                ctx.lineTo(endX, endY);
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(endX, endY);
+                ctx.rotate(angle);
+                ctx.beginPath();
+                ctx.moveTo(4, 0);
+                ctx.lineTo(-6, -4.5);
+                ctx.lineTo(-6, 4.5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, 12, 0, Math.PI * 2);
+            ctx.fillStyle = state.probe.atEquilibrium ? 'rgba(16, 185, 129, 0.25)' : 'rgba(251, 191, 36, 0.15)';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = state.probe.atEquilibrium ? '#34d399' : '#fbbf24';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(sx - 17, sy);
+            ctx.lineTo(sx + 17, sy);
+            ctx.moveTo(sx, sy - 17);
+            ctx.lineTo(sx, sy + 17);
+            ctx.strokeStyle = state.probe.atEquilibrium ? '#34d399' : '#fbbf24';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            if (state.probe.atEquilibrium) {
+                ctx.fillStyle = '#6ee7b7';
+                ctx.fillText(`Null Point: E = 0 V m⁻¹ (${(V / 1000).toFixed(1)} kV)`, sx + 16, sy - 12);
+            } else {
+                ctx.fillStyle = '#fde68a';
+                const vStr = `${(V / 1000).toFixed(1)} kV`;
+                ctx.fillText(`Probe (${vStr})`, sx + 16, sy - 12);
+            }
+
+            ctx.restore();
+        }
+
+        function updateProbeHUDReadouts(Ex, Ey, E, V, isEquilibrium = false) {
+            if (isEquilibrium || E < 15) {
+                hudE.textContent = `0.00 V m⁻¹ (Null)`;
+                hudENC.textContent = `0.00 N C⁻¹`;
+                hudV.textContent = `${(V / 1000).toFixed(1)} kV`;
+                hudAngle.textContent = `— (No net force)`;
+                hudEx.textContent = `Eₓ: 0.0`;
+                hudEy.textContent = `Eᵧ: 0.0`;
+                hudEquilibriumBadge.classList.remove('hidden');
+                return;
+            }
+
+            hudEquilibriumBadge.classList.add('hidden');
+            const eScaled = E / 1e4;
+            hudE.textContent = `${eScaled.toFixed(2)} × 10⁴ V m⁻¹`;
+            hudENC.textContent = `${eScaled.toFixed(2)} × 10⁴ N C⁻¹`;
+            hudV.textContent = `${(V / 1000).toFixed(1)} kV`;
+
+            const deg = (Math.atan2(-Ey, Ex) * 180) / Math.PI;
+            hudAngle.textContent = `${deg.toFixed(1)}°`;
+            hudEx.textContent = `Eₓ: ${(Ex / 1e4).toFixed(1)}×10⁴`;
+            hudEy.textContent = `Eᵧ: ${(-Ey / 1e4).toFixed(1)}×10⁴`;
+        }
+
+        /**
+         * 3D "Hills and Valleys" Potential Surface Renderer
+         */
+        function project3DPoint(wx, wy, wz) {
+            const { yaw, pitch } = state.camera3D;
+            const cosY = Math.cos(yaw);
+            const sinY = Math.sin(yaw);
+            const cosP = Math.cos(pitch);
+            const sinP = Math.sin(pitch);
+
+            const rx = wx * cosY - wy * sinY;
+            const ry = wx * sinY + wy * cosY;
+
+            const sx = rx;
+            const sy = ry * sinP - wz * cosP;
+            const depth = ry * cosP + wz * sinP;
+
+            const fov = 950;
+            const camDist = 1100;
+            const scale = fov / Math.max(200, camDist + depth);
+
+            return {
+                x: canvas.width / 2 + sx * scale,
+                y: canvas.height / 2 + sy * scale,
+                depth: depth,
+                scale: scale
+            };
+        }
+
+        function potentialToHeightZ(V) {
+            return Math.tanh(V / 85000) * 155 * state.camera3D.reliefScale;
+        }
+
+        function render3DHillsAndValleys() {
+            ctx.fillStyle = '#070b14';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const spanX = Math.min(420, canvas.width * 0.44);
+            const spanY = Math.min(340, canvas.height * 0.42);
+            const gridN = 46;
+            const stepX = (spanX * 2) / gridN;
+            const stepY = (spanY * 2) / gridN;
+
+            const vertices = [];
+            for (let r = 0; r <= gridN; r++) {
+                const wy = -spanY + r * stepY;
+                const row = [];
+                for (let c = 0; c <= gridN; c++) {
+                    const wx = -spanX + c * stepX;
+                    const { V } = computeFieldAndPotential(wx, wy);
+                    const wz = potentialToHeightZ(V);
+                    const proj = project3DPoint(wx, wy, wz);
+                    row.push({ wx, wy, wz, V, proj });
+                }
+                vertices.push(row);
+            }
+
+            // Build and depth-sort quads for Painter's Algorithm
+            const quads = [];
+            for (let r = 0; r < gridN; r++) {
+                for (let c = 0; c < gridN; c++) {
+                    const v00 = vertices[r][c];
+                    const v10 = vertices[r][c + 1];
+                    const v11 = vertices[r + 1][c + 1];
+                    const v01 = vertices[r + 1][c];
+
+                    const avgDepth = 0.25 * (v00.proj.depth + v10.proj.depth + v11.proj.depth + v01.proj.depth);
+                    const avgV = 0.25 * (v00.V + v10.V + v11.V + v01.V);
+                    quads.push({ v00, v10, v11, v01, avgDepth, avgV });
+                }
+            }
+
+            quads.sort((a, b) => b.avgDepth - a.avgDepth);
+
+            // Draw zero-potential reference plane frame
+            const corners = [
+                project3DPoint(-spanX, -spanY, 0),
+                project3DPoint(spanX, -spanY, 0),
+                project3DPoint(spanX, spanY, 0),
+                project3DPoint(-spanX, spanY, 0)
+            ];
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(corners[0].x, corners[0].y);
+            for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+            ctx.closePath();
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // Render Surface Quads
+            for (let i = 0; i < quads.length; i++) {
+                const q = quads[i];
+                const { v00, v10, v11, v01, avgV } = q;
+
+                ctx.beginPath();
+                ctx.moveTo(v00.proj.x, v00.proj.y);
+                ctx.lineTo(v10.proj.x, v10.proj.y);
+                ctx.lineTo(v11.proj.x, v11.proj.y);
+                ctx.lineTo(v01.proj.x, v01.proj.y);
+                ctx.closePath();
+
+                if (state.showPotentialMap) {
+                    const [r, g, b] = potentialToRGB(avgV);
+                    const dzdx = (v10.wz - v00.wz) / stepX;
+                    const dzdy = (v01.wz - v00.wz) / stepY;
+                    const shade = Math.max(0.65, Math.min(1.35, 1.0 + (dzdx * 0.25 - dzdy * 0.25)));
+                    ctx.fillStyle = `rgb(${Math.min(255, Math.round(r * shade))}, ${Math.min(255, Math.round(g * shade))}, ${Math.min(255, Math.round(b * shade))})`;
+                } else {
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                }
+                ctx.fill();
+
+                ctx.strokeStyle = state.showEquipotentials
+                    ? 'rgba(148, 163, 184, 0.24)'
+                    : 'rgba(51, 65, 85, 0.2)';
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+            }
+
+            // Draw 3D Field Lines draped directly onto the 3D Potential Landscape
+            if (state.showFieldLines) {
+                const paths = computeFieldLinePaths();
+                ctx.save();
+                ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+                ctx.lineWidth = 1.6;
+
+                for (let p = 0; p < paths.length; p++) {
+                    const pts = paths[p].points;
+                    ctx.beginPath();
+                    let started = false;
+                    for (let k = 0; k < pts.length; k++) {
+                        const wx = pts[k].x;
+                        const wy = pts[k].y;
+                        if (Math.abs(wx) > spanX || Math.abs(wy) > spanY) {
+                            started = false;
+                            continue;
+                        }
+                        const { V } = computeFieldAndPotential(wx, wy);
+                        const wz = potentialToHeightZ(V) + 3;
+                        const proj = project3DPoint(wx, wy, wz);
+                        if (!started) {
+                            ctx.moveTo(proj.x, proj.y);
+                            started = true;
+                        } else {
+                            ctx.lineTo(proj.x, proj.y);
+                        }
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // Draw Rolling Test Marbles on the 3D Surface
+            for (let i = 0; i < state.testParticles.length; i++) {
+                const p = state.testParticles[i];
+                const { Ex, Ey, E } = computeFieldAndPotential(p.x, p.y);
+                const nullPt = findNearbyNullFieldPoint(p.x, p.y, 12);
+
+                if (nullPt && (p.isEquilibrium || Math.hypot(p.vx, p.vy) < 0.4)) {
+                    p.x = nullPt.x;
+                    p.y = nullPt.y;
+                    p.vx = 0;
+                    p.vy = 0;
+                    p.isEquilibrium = true;
+                } else if (!p.stopped && E > 15) {
+                    const ds = Math.min(3.2, Math.max(0.35, (E / 35000) * 1.6)) * p.qSign;
+                    p.vx = (Ex / E) * ds;
+                    p.vy = (Ey / E) * ds;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                }
+
+                if (!p.isEquilibrium && (p.trail.length === 0 || Math.hypot(p.x - p.trail[p.trail.length - 1].x, p.y - p.trail[p.trail.length - 1].y) > 4)) {
+                    p.trail.push({ x: p.x, y: p.y });
+                    if (p.trail.length > 140) p.trail.shift();
+                }
+
+                if (p.trail.length > 1) {
+                    ctx.beginPath();
+                    for (let t = 0; t < p.trail.length; t++) {
+                        const { V } = computeFieldAndPotential(p.trail[t].x, p.trail[t].y);
+                        const pr = project3DPoint(p.trail[t].x, p.trail[t].y, potentialToHeightZ(V) + 5);
+                        if (t === 0) ctx.moveTo(pr.x, pr.y);
+                        else ctx.lineTo(pr.x, pr.y);
+                    }
+                    ctx.strokeStyle = p.qSign > 0 ? '#10b981' : '#6366f1';
+                    ctx.lineWidth = 2.4;
+                    ctx.stroke();
+                }
+
+                const { V: curV } = computeFieldAndPotential(p.x, p.y);
+                const headProj = project3DPoint(p.x, p.y, potentialToHeightZ(curV) + 7);
+                ctx.beginPath();
+                ctx.arc(headProj.x, headProj.y, 6.5, 0, Math.PI * 2);
+                ctx.fillStyle = p.qSign > 0 ? '#10b981' : '#6366f1';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+
+            // Draw 3D Sensor Probe Pin
+            const { Ex, Ey, E, V } = computeFieldAndPotential(state.probe.x, state.probe.y);
+            const nullPt = findNearbyNullFieldPoint(state.probe.x, state.probe.y, 14);
+            const isEq = Boolean(nullPt && Math.hypot(state.probe.x - nullPt.x, state.probe.y - nullPt.y) < 3);
+            updateProbeHUDReadouts(Ex, Ey, E, V, isEq);
+
+            if (state.showProbe) {
+                const pz = potentialToHeightZ(V);
+                const baseProj = project3DPoint(state.probe.x, state.probe.y, 0);
+                const surfProj = project3DPoint(state.probe.x, state.probe.y, pz);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(baseProj.x, baseProj.y);
+                ctx.lineTo(surfProj.x, surfProj.y);
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.beginPath();
+                ctx.arc(surfProj.x, surfProj.y, 7, 0, Math.PI * 2);
+                ctx.fillStyle = isEq ? '#34d399' : '#fbbf24';
+                ctx.fill();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Hit-Testing for Point Charges, Plate Endpoints, Plate Bodies, and Sensor Probe
+         */
+        function hitTestWorld(wx, wy) {
+            if (state.showProbe && Math.hypot(wx - state.probe.x, wy - state.probe.y) <= 18) {
+                return { action: 'dragProbe', item: null };
+            }
+
+            for (let i = state.items.length - 1; i >= 0; i--) {
+                const it = state.items[i];
+                if (it.type === 'plate') {
+                    if (Math.hypot(wx - it.x1, wy - it.y1) <= 14) {
+                        return { action: 'dragPlateEnd1', item: it };
+                    }
+                    if (Math.hypot(wx - it.x2, wy - it.y2) <= 14) {
+                        return { action: 'dragPlateEnd2', item: it };
+                    }
+                }
+            }
+
+            for (let i = state.items.length - 1; i >= 0; i--) {
+                const it = state.items[i];
+                if (it.type === 'point') {
+                    if (Math.hypot(wx - it.x, wy - it.y) <= 22) {
+                        return { action: 'dragItem', item: it };
+                    }
+                } else if (it.type === 'plate') {
+                    if (distToSegment(wx, wy, it.x1, it.y1, it.x2, it.y2) <= 14) {
+                        return { action: 'dragItem', item: it };
+                    }
+                }
+            }
+
+            return { action: 'createOnEmpty', item: null };
+        }
+
+        /**
+         * Unified Pointer Events (Mouse + Touch)
+         */
+        function getCanvasRelativeCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                sx: clientX - rect.left,
+                sy: clientY - rect.top
+            };
+        }
+
+        function onPointerDown(e) {
+            if (e.button !== undefined && e.button !== 0) return;
+            const { sx, sy } = getCanvasRelativeCoords(e);
+            const { x: wx, y: wy } = screenToWorld(sx, sy);
+
+            state.pointer.down = true;
+            state.pointer.startX = wx;
+            state.pointer.startY = wy;
+            state.pointer.currX = wx;
+            state.pointer.currY = wy;
+            state.pointer.isCreatingPlate = false;
+
+            if (state.mode3D) {
+                state.pointer.action = 'orbit3D';
+                return;
+            }
+
+            const hit = hitTestWorld(wx, wy);
+            state.pointer.action = hit.action;
+            state.pointer.targetItem = hit.item;
+
+            if (hit.item) {
+                state.selectedId = hit.item.id;
+                syncInspectorUI();
+                if (hit.action === 'dragItem') {
+                    if (hit.item.type === 'point') {
+                        state.pointer.dragOffsetX = wx - hit.item.x;
+                        state.pointer.dragOffsetY = wy - hit.item.y;
+                    } else {
+                        const midX = (hit.item.x1 + hit.item.x2) / 2;
+                        const midY = (hit.item.y1 + hit.item.y2) / 2;
+                        state.pointer.dragOffsetX = wx - midX;
+                        state.pointer.dragOffsetY = wy - midY;
+                    }
+                }
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!state.pointer.down) return;
+            const { sx, sy } = getCanvasRelativeCoords(e);
+            const { x: wx, y: wy } = screenToWorld(sx, sy);
+
+            if (state.mode3D && state.pointer.action === 'orbit3D') {
+                const dx = wx - state.pointer.currX;
+                const dy = wy - state.pointer.currY;
+                state.camera3D.yaw += dx * 0.007;
+                state.camera3D.pitch = Math.max(0.25, Math.min(1.35, state.camera3D.pitch + dy * 0.007));
+                state.pointer.currX = wx;
+                state.pointer.currY = wy;
+                return;
+            }
+
+            state.pointer.currX = wx;
+            state.pointer.currY = wy;
+
+            const action = state.pointer.action;
+            const item = state.pointer.targetItem;
+
+            if (action === 'dragProbe') {
+                const nullPt = findNearbyNullFieldPoint(wx, wy, 15);
+                if (nullPt) {
+                    state.probe.x = nullPt.x;
+                    state.probe.y = nullPt.y;
+                } else {
+                    state.probe.x = wx;
+                    state.probe.y = wy;
+                }
+            } else if (action === 'dragItem' && item) {
+                if (item.type === 'point') {
+                    item.x = wx - state.pointer.dragOffsetX;
+                    item.y = wy - state.pointer.dragOffsetY;
+                } else if (item.type === 'plate') {
+                    const halfDx = (item.x2 - item.x1) / 2;
+                    const halfDy = (item.y2 - item.y1) / 2;
+                    const newMidX = wx - state.pointer.dragOffsetX;
+                    const newMidY = wy - state.pointer.dragOffsetY;
+                    item.x1 = newMidX - halfDx;
+                    item.y1 = newMidY - halfDy;
+                    item.x2 = newMidX + halfDx;
+                    item.y2 = newMidY + halfDy;
+                }
+                updatePlatePairPhysics();
+                state.needsFieldUpdate = true;
+            } else if (action === 'dragPlateEnd1' && item) {
+                item.x1 = wx;
+                item.y1 = wy;
+                updatePlatePairPhysics();
+                state.needsFieldUpdate = true;
+            } else if (action === 'dragPlateEnd2' && item) {
+                item.x2 = wx;
+                item.y2 = wy;
+                updatePlatePairPhysics();
+                state.needsFieldUpdate = true;
+            } else if (action === 'createOnEmpty') {
+                const dragDist = Math.hypot(wx - state.pointer.startX, wy - state.pointer.startY);
+                if (dragDist > 18) {
+                    state.pointer.isCreatingPlate = true;
+                }
+            }
+        }
+
+        function onPointerUp() {
+            if (!state.pointer.down) return;
+
+            if (!state.mode3D && state.pointer.action === 'createOnEmpty') {
+                const dx = state.pointer.currX - state.pointer.startX;
+                const dy = state.pointer.currY - state.pointer.startY;
+                const dist = Math.hypot(dx, dy);
+
+                if (state.pointer.isCreatingPlate && dist > 18) {
+                    const newPlate = {
+                        id: nextId++,
+                        type: 'plate',
+                        x1: state.pointer.startX,
+                        y1: state.pointer.startY,
+                        x2: state.pointer.currX,
+                        y2: state.pointer.currY,
+                        q: state.defaultNewCharge,
+                        baseQ: state.defaultNewCharge
+                    };
+                    state.items.push(newPlate);
+                    state.selectedId = newPlate.id;
+                } else {
+                    const newPoint = {
+                        id: nextId++,
+                        type: 'point',
+                        x: state.pointer.startX,
+                        y: state.pointer.startY,
+                        q: state.defaultNewCharge
+                    };
+                    state.items.push(newPoint);
+                    state.selectedId = newPoint.id;
+                }
+
+                updatePlatePairPhysics();
+                syncInspectorUI();
+                state.needsFieldUpdate = true;
+            }
+
+            state.pointer.down = false;
+            state.pointer.action = null;
+            state.pointer.targetItem = null;
+            state.pointer.isCreatingPlate = false;
+        }
+
+        // Attach Canvas Listeners
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onPointerDown(e); }, { passive: false });
+        window.addEventListener('touchmove', (e) => { if (state.pointer.down) e.preventDefault(); onPointerMove(e); }, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // UI Control Listeners
+        function setViewMode(is3D) {
+            state.mode3D = is3D;
+            if (is3D) {
+                btnMode3D.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5';
+                btnMode2D.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+                controls3DOverlay.classList.remove('hidden');
+                modeHintText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-sky-400 shrink-0"></span><span><strong>3D Hills &amp; Valleys Mode:</strong> Drag to rotate the electric potential surface V(x,y). Positive charges form hills; negative charges form valleys.</span>`;
+            } else {
+                btnMode2D.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-500 text-slate-950 shadow-sm flex items-center gap-1.5';
+                btnMode3D.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-1.5';
+                controls3DOverlay.classList.add('hidden');
+                modeHintText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span><strong>Short Click</strong> empty space to place a point charge. <strong>Click &amp; Hold Drag</strong> empty space to draw a charged plate.</span>`;
+                state.needsFieldUpdate = true;
+            }
+        }
+
+        btnMode2D.addEventListener('click', () => setViewMode(false));
+        btnMode3D.addEventListener('click', () => setViewMode(true));
+
+        presetSelect.addEventListener('change', (e) => loadPreset(e.target.value));
+
+        btnClearAll.addEventListener('click', () => {
+            state.items = [];
+            state.testParticles = [];
+            state.selectedId = null;
+            updatePlatePairPhysics();
+            syncInspectorUI();
+            state.needsFieldUpdate = true;
+        });
+
+        // Charge Inspector Slider & Buttons
+        chargeSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            const selected = state.items.find(it => it.id === state.selectedId);
+            if (selected) {
+                selected.q = val;
+                selected.baseQ = val;
+                updatePlatePairPhysics();
+                state.needsFieldUpdate = true;
+            } else {
+                state.defaultNewCharge = val;
+            }
+            updateChargeBadgeText(val);
+        });
+
+        btnFlipPolarity.addEventListener('click', () => {
+            const selected = state.items.find(it => it.id === state.selectedId);
+            if (selected) {
+                selected.q = -selected.q;
+                selected.baseQ = selected.q;
+                updatePlatePairPhysics();
+                state.needsFieldUpdate = true;
+            } else {
+                state.defaultNewCharge = -state.defaultNewCharge;
+            }
+            syncInspectorUI();
+        });
+
+        btnDeleteSelected.addEventListener('click', () => {
+            if (state.selectedId === null) return;
+            state.items = state.items.filter(it => it.id !== state.selectedId);
+            state.selectedId = state.items.length > 0 ? state.items[state.items.length - 1].id : null;
+            updatePlatePairPhysics();
+            syncInspectorUI();
+            state.needsFieldUpdate = true;
+        });
+
+        btnNewPos.addEventListener('click', () => {
+            state.defaultNewCharge = 5.0;
+            syncInspectorUI();
+        });
+
+        btnNewNeg.addEventListener('click', () => {
+            state.defaultNewCharge = -5.0;
+            syncInspectorUI();
+        });
+
+        // Plate Mode Toggle (Constant V vs Constant Q)
+        function setPlateConstantVMode(isConstV) {
+            state.plateConstantVMode = isConstV;
+            if (isConstV) {
+                btnPlateConstV.className = 'py-1 px-2 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition';
+                btnPlateConstQ.className = 'py-1 px-2 rounded text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition';
+                plateModeDesc.textContent = 'Connected to fixed supply V: moving plates closer (↓d) increases E = V/d, induces more charge (Q = CV), and packs field lines closer together.';
+            } else {
+                btnPlateConstQ.className = 'py-1 px-2 rounded text-[11px] font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition';
+                btnPlateConstV.className = 'py-1 px-2 rounded text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition';
+                plateModeDesc.textContent = 'Isolated plates (Constant Q): total charge Q on each plate stays fixed as separation d changes.';
+            }
+            updatePlatePairPhysics();
+            state.needsFieldUpdate = true;
+        }
+
+        btnPlateConstV.addEventListener('click', () => setPlateConstantVMode(true));
+        btnPlateConstQ.addEventListener('click', () => setPlateConstantVMode(false));
+
+        // Particle Tracking Mode Toggle (Follow Field Lines vs Free Inertia)
+        function setParticleFollowMode(followLines) {
+            state.particleFollowFieldLines = followLines;
+            if (followLines) {
+                btnTrackLines.className = 'flex-1 py-1 px-2 rounded font-semibold bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition';
+                btnFreeInertia.className = 'flex-1 py-1 px-2 rounded font-semibold text-slate-400 hover:text-slate-200 transition';
+            } else {
+                btnFreeInertia.className = 'flex-1 py-1 px-2 rounded font-semibold bg-sky-600/30 text-sky-300 border border-sky-500/40 transition';
+                btnTrackLines.className = 'flex-1 py-1 px-2 rounded font-semibold text-slate-400 hover:text-slate-200 transition';
+            }
+        }
+
+        btnTrackLines.addEventListener('click', () => setParticleFollowMode(true));
+        btnFreeInertia.addEventListener('click', () => setParticleFollowMode(false));
+
+        // Layer Checkboxes
+        chkFieldLines.addEventListener('change', (e) => { state.showFieldLines = e.target.checked; });
+        chkVectorGrid.addEventListener('change', (e) => { state.showVectorGrid = e.target.checked; });
+        chkPotentialMap.addEventListener('change', (e) => { state.showPotentialMap = e.target.checked; });
+        chkEquipotentials.addEventListener('change', (e) => { state.showEquipotentials = e.target.checked; });
+        chkProbe.addEventListener('change', (e) => {
+            state.showProbe = e.target.checked;
+            probeHUD.style.opacity = e.target.checked ? '1' : '0.45';
+        });
+
+        densitySlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            state.linesPerUnitCharge = val;
+            const labelMap = { 8: 'Low', 12: 'Moderate', 16: 'Medium', 20: 'High', 24: 'Very High', 28: 'Ultra' };
+            densityLabel.textContent = `${labelMap[val] || 'Custom'} (${val}/charge)`;
+        });
+
+        // Dynamic Test Particles
+        function spawnTestParticle(qSign) {
+            const nullPt = findNearbyNullFieldPoint(state.probe.x, state.probe.y, 16);
+
+            if (nullPt) {
+                state.probe.x = nullPt.x;
+                state.probe.y = nullPt.y;
+                state.testParticles.push({
+                    x: nullPt.x,
+                    y: nullPt.y,
+                    vx: 0,
+                    vy: 0,
+                    qSign: qSign,
+                    trail: [{ x: nullPt.x, y: nullPt.y }],
+                    fieldLineGuide: [],
+                    isEquilibrium: true,
+                    stopped: false
+                });
+                return;
+            }
+
+            const startX = state.probe.x;
+            const startY = state.probe.y;
+            const guideLine = traceSingleFieldLineThrough(startX, startY);
+
+            state.testParticles.push({
+                x: startX,
+                y: startY,
+                vx: 0,
+                vy: 0,
+                qSign: qSign,
+                trail: [{ x: startX, y: startY }],
+                fieldLineGuide: guideLine,
+                isEquilibrium: false,
+                stopped: false
+            });
+        }
+
+        btnDropPosTest.addEventListener('click', () => spawnTestParticle(1));
+        btnDropNegTest.addEventListener('click', () => spawnTestParticle(-1));
+        btnClearParticles.addEventListener('click', () => { state.testParticles = []; });
+
+        // 3D Controls
+        btnResetCamera.addEventListener('click', () => {
+            state.camera3D.yaw = -0.65;
+            state.camera3D.pitch = 0.72;
+            state.camera3D.reliefScale = 1.1;
+            reliefSlider.value = 1.1;
+            reliefVal.textContent = '1.1x';
+        });
+
+        reliefSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            state.camera3D.reliefScale = val;
+            reliefVal.textContent = `${val.toFixed(1)}x`;
+        });
+
+        // Responsive Canvas Sizing
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = Math.max(300, Math.floor(rect.width));
+            canvas.height = Math.max(300, Math.floor(rect.height));
+            state.needsFieldUpdate = true;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * Main Render Loop
+         */
+        function renderLoop() {
+            if (state.mode3D) {
+                render3DHillsAndValleys();
+            } else {
+                if (state.needsFieldUpdate) {
+                    updatePotentialHeatmapBuffer();
+                }
+
+                if (state.showPotentialMap) {
+                    ctx.drawImage(heatmapCanvas, 0, 0, canvas.width, canvas.height);
+                } else {
+                    ctx.fillStyle = '#090d16';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                if (state.showEquipotentials) {
+                    drawEquipotentialContours();
+                }
+
+                if (state.showVectorGrid) {
+                    drawVectorCompassGrid();
+                }
+
+                if (state.showFieldLines) {
+                    drawFieldLines2D();
+                }
+
+                updateAndDrawTestParticles2D();
+                drawChargesAndPlates2D();
+                drawProbe2D();
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Start Application on Window Load
+        window.onload = function () {
+            resizeCanvas();
+            loadPreset('dipole');
+            renderLoop();
+        };
+    </script>
+</body>
+</html>
