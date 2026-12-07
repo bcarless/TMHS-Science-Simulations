@@ -423,146 +423,44 @@
      *
      * Supported levels: ["GCSE"], ["A-Level"], or ["GCSE", "A-Level"]
      */
+    let SIMULATIONS = []
     let SIMULATIONS = [];
 
-async function loadSimulations() {
-  try {
-    const response = await fetch('./simulations.json?v=' + Date.now());
-    if (!response.ok) throw new Error('Could not load simulations.json');
-    SIMULATIONS = await response.json();
-    
-    // Re-run your page's filter and render functions once data arrives
-    if (typeof renderTopicPills === 'function') renderTopicPills();
-    if (typeof renderGrid === 'function') renderGrid();
-    else if (typeof renderSimulations === 'function') renderSimulations();
-  } catch (error) {
-    console.error('Error loading simulations:', error);
-  }
-}
+    async function loadSimulations() {
+      try {
+        const response = await fetch('./simulations.json?v=' + Date.now());
+        if (!response.ok) throw new Error('Could not load simulations.json');
+        const rawData = await response.json();
 
-document.addEventListener('DOMContentLoaded', loadSimulations);
-      {
-        id: 'ripple-tank',
-        title: 'Ripple Tank & Wave Behaviour',
-        description: 'Investigate reflection, refraction, diffraction through gaps, and wavelength measurement in a virtual ripple tank.',
-        levels: ['GCSE', 'A-Level'],
-        ocrCode: 'P5 / Mod 4',
-        topic: 'Waves & Optics',
-        keywords: ['waves', 'diffraction', 'refraction', 'reflection', 'wavelength', 'frequency', 'ripple'],
-        url: './simulations/ripple-tank.html',
-        icon: 'ripple'
-      },
-      {
-        id: 'wave-interference',
-        title: 'Wave Interference & Superposition',
-        description: 'Explore two-source coherent interference, path difference, phase relationships, and stationary standing waves.',
-        levels: ['A-Level'],
-        ocrCode: 'Mod 4.4',
-        topic: 'Waves & Optics',
-        keywords: ['interference', 'superposition', 'path difference', 'standing waves', 'nodes', 'antinodes', 'coherence'],
-        url: './simulations/wave-interference.html',
-        icon: 'interference'
-      },
-      {
-        id: 'reflection-refraction',
-        title: 'Reflection & Refraction Practical',
-        description: 'Use a virtual ray box, glass block, and movable protractor to measure angles and verify Snell\'s Law.',
-        levels: ['GCSE', 'A-Level'],
-        ocrCode: 'P5 / Mod 4',
-        topic: 'Waves & Optics',
-        keywords: ['optics', 'ray box', 'glass block', 'protractor', 'snell', 'refractive index', 'critical angle'],
-        url: './simulations/reflection-refraction.html',
-        icon: 'optics'
-      },
-      {
-        id: 'fluid-pressure',
-        title: 'Fluid Pressure & Depth',
-        description: 'Explore how hydrostatic pressure varies with depth, fluid density, and gravitational field strength.',
-        levels: ['GCSE'],
-        ocrCode: 'P1.3',
-        topic: 'Pressure & Fluids',
-        keywords: ['pressure', 'hydrostatic', 'depth', 'density', 'gravity', 'liquids', 'pascals'],
-        url: './simulations/fluid-pressure.html',
-        icon: 'fluid'
-      },
-      {
-        id: 'atmospheric-pressure',
-        title: 'Atmospheric Pressure & Altitude',
-        description: 'Visualise air column weight, particle density, and how atmospheric pressure decreases with altitude.',
-        levels: ['GCSE'],
-        ocrCode: 'P1.3',
-        topic: 'Pressure & Fluids',
-        keywords: ['atmosphere', 'altitude', 'air pressure', 'particles', 'barometer', 'density'],
-        url: './simulations/atmospheric-pressure.html',
-        icon: 'atmosphere'
-      },
-      {
-        id: 'thermal-conduction',
-        title: 'Thermal Conduction & Insulation',
-        description: 'Compare heat transfer rates across metals, non-metals, and layered insulating materials.',
-        levels: ['GCSE'],
-        ocrCode: 'P1 / P6',
-        topic: 'Thermal & Matter',
-        keywords: ['heat', 'conduction', 'insulation', 'thermal conductivity', 'energy transfer', 'metals'],
-        url: './simulations/thermal-conduction.html',
-        icon: 'conduction'
-      },
-      {
-        id: 'latent-heat',
-        title: 'Specific Latent Heat & Heating Curves',
-        description: 'Track temperature and internal energy changes during heating, melting, and boiling state transitions.',
-        levels: ['GCSE', 'A-Level'],
-        ocrCode: 'P1.2 / Mod 5.1',
-        topic: 'Thermal & Matter',
-        keywords: ['latent heat', 'heating curve', 'internal energy', 'melting', 'boiling', 'specific heat capacity'],
-        url: './simulations/latent-heat.html',
-        icon: 'heating-curve'
-      },
-      {
-        id: 'thermistors-ldrs',
-        title: 'Thermistors & LDRs in Circuits',
-        description: 'Investigate resistance changes with temperature and light intensity inside sensing potential divider circuits.',
-        levels: ['GCSE', 'A-Level'],
-        ocrCode: 'P3 / Mod 4.2',
-        topic: 'Electricity',
-        keywords: ['circuits', 'thermistor', 'ldr', 'potential divider', 'resistance', 'sensing', 'voltage'],
-        url: './simulations/thermistors-ldrs.html',
-        icon: 'circuit'
-      },
-      {
-        id: 'electric-magnetic-fields',
-        title: 'Electric & Magnetic Fields',
-        description: 'Plot electric field lines, equipotential surfaces, and charged particle trajectories in uniform and radial fields.',
-        levels: ['A-Level'],
-        ocrCode: 'Mod 6.2 & 6.3',
-        topic: 'Fields',
-        keywords: ['electric field', 'magnetic field', 'equipotentials', 'charge', 'lorentz', 'trajectories'],
-        url: './simulations/electric-magnetic-fields.html',
-        icon: 'fields'
-      },
-      {
-        id: 'atomic-spectra',
-        title: 'Atomic Spectra & Energy Levels',
-        description: 'Observe discrete emission and absorption line spectra alongside quantised electron energy level transitions.',
-        levels: ['A-Level'],
-        ocrCode: 'Mod 4.5',
-        topic: 'Quantum & Spectra',
-        keywords: ['quantum', 'spectra', 'emission', 'absorption', 'photons', 'energy levels', 'electron'],
-        url: './simulations/atomic-spectra.html',
-        icon: 'spectra'
-      },
-      {
-        id: 'blackbody-radiation',
-        title: 'Blackbody Radiation & UV Catastrophe',
-        description: 'Compare classical Rayleigh-Jeans predictions with Planck\'s quantum radiation curves across temperatures.',
-        levels: ['A-Level'],
-        ocrCode: 'Mod 4.5',
-        topic: 'Quantum & Spectra',
-        keywords: ['blackbody', 'planck', 'wien', 'uv catastrophe', 'quantum', 'radiation', 'wavelength'],
-        url: './simulations/blackbody-radiation.html',
-        icon: 'blackbody'
+        // Map fields from simulations.json to match what the page expects
+        SIMULATIONS = rawData.map(sim => ({
+          id: sim.id,
+          title: sim.title,
+          description: sim.description,
+          levels: Array.isArray(sim.levels) ? sim.levels : [sim.level || 'A-Level'],
+          ocrCode: sim.ocrCode || sim.specCode || 'OCR Physics',
+          topic: sim.topic || 'General',
+          keywords: Array.isArray(sim.keywords) ? sim.keywords : [],
+          url: sim.url || sim.file || '#',
+          icon: sim.icon || 'ripple'
+        }));
+
+        // Automatically add any new topics (like Astrophysics) to the filter pills
+        SIMULATIONS.forEach(sim => {
+          if (sim.topic && !TOPICS.includes(sim.topic)) {
+            TOPICS.push(sim.topic);
+          }
+        });
+
+        updateSummaryCounters();
+        renderTopicPills();
+        renderSimulations();
+      } catch (error) {
+        console.error('Error loading simulations:', error);
       }
-    ];
+    }
+
+    document.addEventListener('DOMContentLoaded', loadSimulations);
 
     /**
      * Topic colour palette mapping (Tailwind classes for light and dark mode).
