@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "ripple-tank",
+    "title": "Ripple Tank Simulation — Deriving nλ = d sin(θ)",
+    "level": "A-Level",
+    "specCode": "H556 4.4.3",
+    "topic": "Waves",
+    "description": "Explore top-down wave interference through multiple slits in a ripple tank to derive the diffraction grating equation nλ = d sin(θ). Adjust wavelength, slit separation, and slit number, toggle wavefront and derivation triangle overlays, and measure path differences directly on screen.",
+    "file": "./simulations/ripple_tank.html",
+    "keywords": [
+      "ripple tank",
+      "wave interference",
+      "diffraction grating",
+      "path difference",
+      "superposition",
+      "wavefronts",
+      "constructive interference"
+    ]
+  }
+]
