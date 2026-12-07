@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 5.5.2">
+<meta name="sim-topic" content="Astrophysics">
+<meta name="description" content="Explore how a star's surface temperature determines its perceived colour, spectral class, and peak emission wavelength using Wien's displacement law. Compare quantum Planck blackbody curves against the classical Rayleigh-Jeans ultraviolet catastrophe and pin multiple temperatures.">
+<meta name="keywords" content="wien's displacement law, blackbody radiation, stellar colour, planck curve, ultraviolet catastrophe, spectral class, astrophysics, peak wavelength">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="visBand" x1="68" y1="0" x2="112" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+        <stop offset="35%" stop-color="#38bdf8" stop-opacity="0.35"/>
+        <stop offset="65%" stop-color="#22c55e" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#ef4444" stop-opacity="0.35"/>
+      </linearGradient>
+    </defs>
+    <!-- Visible spectrum band -->
+    <rect x="68" y="18" width="44" height="82" fill="url(#visBand)" rx="2"/>
+    <!-- Axes -->
+    <path d="M32 16V100H216" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Cool star curve (Red/Orange) -->
+    <path d="M46 100C68 100 96 64 134 64C168 64 188 90 212 96" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Hot star curve (Blue/Cyan) -->
+    <path d="M38 100C50 100 62 24 80 24C102 24 128 84 212 94" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+    <!-- Peak wavelength dashed marker -->
+    <line x1="80" y1="24" x2="80" y2="100" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <circle cx="80" cy="24" r="4.5" fill="#38bdf8"/>
+    <circle cx="134" cy="64" r="3.5" fill="#fb923c"/>
+  </svg>
+</template>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Colour, Temperature &amp; Wien's Displacement Law</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#050811',
+                            900: '#0b1120',
+                            800: '#131c31',
+                            700: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #050811;
+        }
+
+        /* Allow vertical scroll only on very small mobile/portrait screens */
+        @media (max-width: 820px), (max-height: 580px) {
+            html, body {
+                height: auto;
+                min-height: 100vh;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].temp-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: linear-gradient(
+                to right,
+                #ff4500 0%,
+                #ff8c42 10%,
+                #ffd8a8 18%,
+                #ffffff 28%,
+                #cfe2ff 45%,
+                #8ab4ff 75%,
+                #5c94ff 100%
+            );
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].temp-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid #0f172a;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"].temp-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type="range"].temp-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid #0f172a;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+            cursor: pointer;
+        }
+
+        .panel {
+            background: rgba(13, 20, 36, 0.88);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            backdrop-filter: blur(10px);
+        }
+
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: minmax(300px, 340px) 1fr;
+            gap: 12px;
+            padding: 10px 14px 12px;
+        }
+
+        @media (max-width: 820px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-100 font-sans antialiased flex flex-col selection:bg-sky-500/30">
+
+    <!-- COMPACT TOP HEADER (~44px) -->
+    <header class="h-[46px] shrink-0 border-b border-slate-800/90 bg-space-900/95 px-4 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 via-white to-sky-400 flex items-center justify-center shadow-md shadow-sky-500/20 shrink-0">
+                <svg class="w-4 h-4 text-slate-950" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
+                </svg>
+            </div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">
+                Stellar Colour, Temperature &amp; Wien's Displacement Law
+            </h1>
+        </div>
+
+        <!-- Prominent Segmented Mode Toggle: Quantum (Planck) vs Classical (UV Catastrophe) -->
+        <div class="inline-flex items-center rounded-xl bg-slate-950 p-1 border border-slate-700/90 shrink-0 shadow-inner" role="group" aria-label="Physics Model Toggle">
+            <button id="btnModeQuantum" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition-all">
+                Quantum (Planck)
+            </button>
+            <button id="btnModeClassical" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all">
+                Classical (UV Catastrophe)
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN SINGLE-SCREEN WORKSPACE -->
+    <main class="workspace-grid flex-1 min-h-0 w-full">
+
+        <!-- LEFT COLUMN: Star Visualiser & Controls -->
+        <section class="flex flex-col gap-3 min-h-0">
+
+            <!-- 1. Star Visualiser Card (fills available vertical space) -->
+            <div class="panel rounded-2xl overflow-hidden shadow-xl flex-1 min-h-[210px] relative">
+                <canvas id="starCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Top-Left Badge: Spectral Class -->
+                <div class="absolute top-2.5 left-2.5 pointer-events-none bg-slate-950/80 backdrop-blur-md border border-slate-700/70 rounded-lg px-2.5 py-1 shadow">
+                    <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Spectral Class</div>
+                    <div id="badgeClass" class="text-sm font-bold text-amber-300 leading-tight mt-0.5">G-type</div>
+                </div>
+
+                <!-- Top-Right Badge: Perceived Colour -->
+                <div class="absolute top-2.5 right-2.5 pointer-events-none bg-slate-950/80 backdrop-blur-md border border-slate-700/70 rounded-lg px-2.5 py-1 shadow text-right">
+                    <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Perceived Colour</div>
+                    <div class="flex items-center justify-end gap-1.5 mt-0.5">
+                        <span id="colourSwatch" class="w-2.5 h-2.5 rounded-full border border-white/50 inline-block"></span>
+                        <span id="badgeColour" class="text-xs font-semibold text-white leading-tight">Pure White</span>
+                    </div>
+                </div>
+
+                <!-- Bottom Contextual Note (Sun White-Light OR Classical UV Warning) -->
+                <div id="starBottomNote" class="absolute bottom-2.5 left-2.5 right-2.5 rounded-lg px-2.5 py-1.5 text-[11px] leading-snug backdrop-blur-md shadow-lg transition-all duration-200 pointer-events-none bg-sky-950/90 border border-sky-400/40 text-sky-100">
+                    <strong class="text-white">White Light:</strong> Balanced RGB emission makes the Sun appear white even though λₘₐₓ is in the green.
+                </div>
+            </div>
+
+            <!-- 2. Temperature & Star Presets Card (compact fixed padding) -->
+            <div class="panel rounded-2xl p-3.5 shadow-xl shrink-0 flex flex-col gap-3">
+                <!-- Header Row -->
+                <div class="flex items-baseline justify-between gap-2">
+                    <label for="tempSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+                        Surface Temperature (T)
+                    </label>
+                    <div id="tempReadout" class="font-mono text-xl font-extrabold text-white tracking-tight">
+                        5,778 K
+                    </div>
+                </div>
+
+                <!-- Slider -->
+                <div>
+                    <input
+                        type="range"
+                        id="tempSlider"
+                        min="2000"
+                        max="25000"
+                        step="10"
+                        value="5778"
+                        class="w-full temp-slider"
+                    >
+                    <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                        <span>2,000 K</span>
+                        <span>5,778 K</span>
+                        <span>12,000 K</span>
+                        <span>25,000 K</span>
+                    </div>
+                </div>
+
+                <!-- 6 Preset Star Buttons (3x2 Compact Grid) -->
+                <div class="grid grid-cols-2 gap-1.5" id="presetContainer">
+                    <button type="button" data-temp="3040" class="preset-btn text-left px-2.5 py-1.5 rounded-lg bg-slate-800/75 hover:bg-slate-700/80 border border-slate-700/80 transition">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#ff7b3b] shrink-0"></span>
+                            <span class="text-[11px] font-bold text-white truncate">Proxima Centauri</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pl-3.5">3,040 K · M</div>
+                    </button>
+
+                    <button type="button" data-temp="3500" class="preset-btn text-left px-2.5 py-1.5 rounded-lg bg-slate-800/75 hover:bg-slate-700/80 border border-slate-700/80 transition">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#ff9b54] shrink-0"></span>
+                            <span class="text-[11px] font-bold text-white truncate">Betelgeuse</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pl-3.5">3,500 K · M</div>
+                    </button>
+
+                    <button type="button" data-temp="5778" class="preset-btn text-left px-2.5 py-1.5 rounded-lg bg-slate-800/75 hover:bg-slate-700/80 border border-slate-700/80 transition">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#fff9f0] shrink-0"></span>
+                            <span class="text-[11px] font-bold text-white truncate">The Sun</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pl-3.5">5,778 K · G</div>
+                    </button>
+
+                    <button type="button" data-temp="9940" class="preset-btn text-left px-2.5 py-1.5 rounded-lg bg-slate-800/75 hover:bg-slate-700/80 border border-slate-700/80 transition">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#cfe0ff] shrink-0"></span>
+                            <span class="text-[11px] font-bold text-white truncate">Sirius A</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pl-3.5">9,940 K · A</div>
+                    </button>
+
+                    <button type="button" data-temp="12100" class="preset-btn text-left px-2.5 py-1.5 rounded-lg bg-slate-800/75 hover:bg-slate-700/80 border border-slate-700/80 transition">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#b5cfff] shrink-0"></span>
+                            <span class="text-[11px] font-bold text-white truncate">Rigel</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pl-3.5">12,100 K · B</div>
+                    </button>
+
+                    <button type="button" data-temp="25000" class="preset-btn text-left px-2.5 py-1.5 rounded-lg bg-slate-800/75 hover:bg-slate-700/80 border border-slate-700/80 transition">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#8cb5ff] shrink-0"></span>
+                            <span class="text-[11px] font-bold text-white truncate">Mintaka</span>
+                        </div>
+                        <div class="text-[10px] font-mono text-slate-400 pl-3.5">25,000 K · O</div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Spectral Intensity Graph & Bottom Physics Strip -->
+        <section class="flex flex-col gap-3 min-h-0">
+
+            <!-- 1. Spectral Intensity vs Wavelength Graph Card -->
+            <div class="panel rounded-2xl p-3 shadow-xl flex-1 min-h-[260px] flex flex-col gap-2">
+                <!-- Compact Toolbar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xs sm:text-sm font-bold text-white">
+                            Spectral Intensity vs Wavelength
+                        </h2>
+                        <!-- Inline Pinned Legend -->
+                        <div id="pinnedLegend" class="hidden xl:flex items-center gap-1.5 text-[10px] font-mono"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <!-- Scale Toggle -->
+                        <div class="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-700/80 text-[11px] font-medium">
+                            <button id="btnAutoScale" type="button" class="px-2 py-1 rounded-md bg-sky-500 text-slate-950 font-semibold transition">
+                                Auto-scale Peak
+                            </button>
+                            <button id="btnTrueScale" type="button" class="px-2 py-1 rounded-md text-slate-300 hover:text-white transition">
+                                True Relative Scale
+                            </button>
+                        </div>
+
+                        <!-- Wavelength Range Toggle -->
+                        <button id="btnZoomX" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition">
+                            0–2,500 nm
+                        </button>
+
+                        <!-- Pin & Clear -->
+                        <button id="btnPinCurve" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold transition">
+                            + Pin Curve
+                        </button>
+                        <button id="btnClearPins" type="button" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-medium transition disabled:opacity-40 disabled:cursor-not-allowed" disabled>
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Graph Canvas Container (fills remaining card height) -->
+                <div class="relative flex-1 min-h-0 w-full bg-space-950 rounded-xl border border-slate-800 overflow-hidden">
+                    <canvas id="graphCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+                    <!-- Hover Readout Pill -->
+                    <div id="hoverReadout" class="hidden absolute top-2.5 right-2.5 bg-slate-900/95 border border-slate-600/80 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-slate-100 shadow-lg pointer-events-none space-y-0.5">
+                        <div id="hoverLambda" class="text-sky-300 font-semibold">λ = 500 nm (Visible)</div>
+                        <div id="hoverPlanck" class="text-slate-200">Planck: 1.00</div>
+                        <div id="hoverClassical" class="hidden text-rose-400 font-semibold">Classical: 1.45</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Bottom Physics Strip (Compact ~108px height, 2-column horizontal layout) -->
+            <div class="panel rounded-2xl px-4 py-3 shadow-xl shrink-0 min-h-[106px] flex items-center">
+
+                <!-- QUANTUM (PLANCK) MODE CONTENT -->
+                <div id="stripQuantum" class="w-full grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                    <!-- Left Half: Live Wien's Displacement Law -->
+                    <div class="md:col-span-6 flex items-center justify-between gap-3 md:border-r md:border-slate-800 md:pr-4">
+                        <div class="font-mono text-xs space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-sans text-[10px] font-bold uppercase tracking-wider text-sky-400">Wien's Displacement Law</span>
+                                <span class="text-slate-400 text-[11px]">λₘₐₓ = b / T</span>
+                            </div>
+                            <div class="text-slate-300">
+                                λₘₐₓ = (2.898 × 10⁻³ m·K) / <span id="calcTemp" class="text-amber-300 font-bold">5,778</span>
+                            </div>
+                            <div class="flex flex-wrap items-baseline gap-2">
+                                <span class="text-white font-bold">
+                                    λₘₐₓ = <span id="calcMetres" class="text-emerald-300">5.02 × 10⁻⁷ m</span>
+                                </span>
+                                <span class="text-slate-500">=</span>
+                                <span id="calcNanometres" class="text-sm font-extrabold text-sky-300">502 nm</span>
+                            </div>
+                        </div>
+
+                        <!-- Peak Region Badge -->
+                        <div class="shrink-0 bg-slate-900/90 border border-slate-700/80 rounded-xl px-3 py-2 text-right">
+                            <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">Peak Region</div>
+                            <div id="peakRegionBadge" class="text-xs sm:text-sm font-bold text-emerald-400 mt-0.5">Visible (Green)</div>
+                        </div>
+                    </div>
+
+                    <!-- Right Half: Concise Live Physics Takeaway -->
+                    <div class="md:col-span-6 text-xs text-slate-200 leading-relaxed flex items-start gap-2">
+                        <span class="text-sky-400 font-bold text-sm leading-none mt-0.5">→</span>
+                        <p id="dynamicSummary">
+                            At 5,778 K, λₘₐₓ is 502 nm (Visible — Green). Increasing temperature shifts λₘₐₓ inversely toward shorter, bluer wavelengths and raises total radiated intensity.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- CLASSICAL (UV CATASTROPHE) MODE CONTENT -->
+                <div id="stripClassical" class="hidden w-full grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                    <!-- Left Half: Rayleigh-Jeans Law & Failure Indicator -->
+                    <div class="md:col-span-5 flex items-center justify-between gap-2 md:border-r md:border-slate-800 md:pr-4">
+                        <div class="font-mono text-xs space-y-1">
+                            <div class="font-sans text-[10px] font-bold uppercase tracking-wider text-rose-400">
+                                Classical Rayleigh-Jeans Law
+                            </div>
+                            <div class="text-white font-bold text-sm">
+                                B(λ, T) = 2ck_BT / λ⁴
+                            </div>
+                            <div class="text-slate-400 text-[11px]">
+                                Intensity ∝ T / λ⁴
+                            </div>
+                        </div>
+                        <div class="shrink-0 bg-rose-950/70 border border-rose-500/40 rounded-xl px-2.5 py-1.5 font-mono text-[11px] text-rose-200 space-y-0.5 text-right">
+                            <div>λₘₐₓ → <strong class="text-rose-400">0 nm</strong></div>
+                            <div>Energy → <strong class="text-rose-400">∞</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Half: Classroom Explanation of UV Catastrophe -->
+                    <div class="md:col-span-7 text-xs text-slate-200 leading-snug">
+                        <strong class="text-rose-400">The Ultraviolet Catastrophe:</strong> Classical wave theory matches observations at long wavelengths (IR), but predicts infinite intensity at short wavelengths (UV). In 1900, <strong class="text-white">Max Planck</strong> solved this by proposing that electromagnetic energy is emitted in discrete quanta (<span class="font-mono text-sky-300 font-semibold">E = hf</span>).
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * Stellar Colour, Temperature & Wien's Displacement Law
+         * Single-screen (100vh) physics simulation with Quantum (Planck) & Classical (UV Catastrophe) modes.
+         */
+
+        // =========================================================================
+        // 1. PHYSICAL CONSTANTS & STATE
+        // =========================================================================
+        const H_PLANCK = 6.62607015e-34;     // Planck's constant (J s)
+        const C_LIGHT  = 2.99792458e8;       // Speed of light (m/s)
+        const K_BOLTZ  = 1.380649e-23;       // Boltzmann constant (J/K)
+        const WIEN_B   = 2.898e-3;           // Wien's displacement constant (m K)
+        const SUN_TEMP = 5778;               // Solar effective temperature (K)
+
+        const state = {
+            mode: 'quantum',                 // 'quantum' | 'classical'
+            temperature: 5778,               // Surface temperature (K)
+            autoScaleY: true,                // true = Auto-scale Peak, false = True Relative Scale
+            maxWavelengthNm: 2500,           // 2500 or 1500 nm
+            pinnedCurves: [],                // Up to 4 { temp, color, dash }
+            hoverNm: null                    // Cursor wavelength on graph (nm)
+        };
+
+        const PIN_STYLES = [
+            { color: '#f472b6', dash: [6, 4] },
+            { color: '#fbbf24', dash: [8, 4] },
+            { color: '#34d399', dash: [4, 4] },
+            { color: '#a78bfa', dash: [10, 4, 2, 4] }
+        ];
+
+        // =========================================================================
+        // 2. PHYSICS & COLOUR SCIENCE FUNCTIONS
+        // =========================================================================
+
+        /** Planck's Blackbody Spectral Radiance B(lambda, T) in W sr^-1 m^-3 */
+        function planckRadiance(lambdaNm, T) {
+            if (lambdaNm <= 0 || T <= 0) return 0;
+            const lambda = lambdaNm * 1e-9;
+            const exponent = (H_PLANCK * C_LIGHT) / (lambda * K_BOLTZ * T);
+            if (exponent > 700) return 0;
+            return (2 * H_PLANCK * C_LIGHT * C_LIGHT) / (Math.pow(lambda, 5) * (Math.exp(exponent) - 1));
+        }
+
+        /** Classical Rayleigh-Jeans Spectral Radiance B_RJ(lambda, T) = 2 c k_B T / lambda^4 */
+        function rayleighJeansRadiance(lambdaNm, T) {
+            if (lambdaNm <= 0 || T <= 0) return Infinity;
+            const lambda = lambdaNm * 1e-9;
+            return (2 * C_LIGHT * K_BOLTZ * T) / Math.pow(lambda, 4);
+        }
+
+        /** Wien's Displacement Law: peak wavelength in nanometres */
+        function wienPeakNm(T) {
+            return (WIEN_B / T) * 1e9;
+        }
+
+        const SUN_PEAK_RADIANCE = planckRadiance(wienPeakNm(SUN_TEMP), SUN_TEMP);
+
+        /** Format number in clean Unicode standard form */
+        function formatStandardForm(value) {
+            if (value === 0) return '0';
+            const exp = Math.floor(Math.log10(Math.abs(value)));
+            const mantissa = (value / Math.pow(10, exp)).toFixed(2);
+            const superMap = {
+                '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³',
+                '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+            };
+            const expStr = String(exp).split('').map(ch => superMap[ch] || ch).join('');
+            return `${mantissa} × 10${expStr}`;
+        }
+
+        /** Tanner Helland / Planckian Locus RGB approximation (2,000 K – 25,000 K) */
+        function temperatureToRGB(kelvin) {
+            const temp = Math.max(1000, Math.min(40000, kelvin)) / 100;
+            let r, g, b;
+
+            if (temp <= 66) {
+                r = 255;
+            } else {
+                r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+                r = Math.max(0, Math.min(255, r));
+            }
+
+            if (temp <= 66) {
+                g = 99.4708025861 * Math.log(temp) - 161.1195681661;
+            } else {
+                g = 288.1221695283 * Math.pow(temp - 60, -0.0755148492);
+            }
+            g = Math.max(0, Math.min(255, g));
+
+            if (temp >= 66) {
+                b = 255;
+            } else if (temp <= 19) {
+                b = 0;
+            } else {
+                b = 138.5177312231 * Math.log(temp - 10) - 305.0447927307;
+                b = Math.max(0, Math.min(255, b));
+            }
+
+            if (kelvin > 10000) {
+                const factor = Math.min(1, (kelvin - 10000) / 15000);
+                r = r * (1 - 0.18 * factor);
+                g = g * (1 - 0.08 * factor);
+            }
+
+            return {
+                r: Math.round(r),
+                g: Math.round(g),
+                b: Math.round(b),
+                css: `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`
+            };
+        }
+
+        function getStarClassification(T) {
+            let spectralClass, classColour;
+            if (T >= 24500)      { spectralClass = 'O-type'; classColour = '#60a5fa'; }
+            else if (T >= 10000) { spectralClass = 'B-type'; classColour = '#93c5fd'; }
+            else if (T >= 7500)  { spectralClass = 'A-type'; classColour = '#dbeafe'; }
+            else if (T >= 6000)  { spectralClass = 'F-type'; classColour = '#f8fafc'; }
+            else if (T >= 5200)  { spectralClass = 'G-type'; classColour = '#fde68a'; }
+            else if (T >= 3700)  { spectralClass = 'K-type'; classColour = '#fdba74'; }
+            else                 { spectralClass = 'M-type'; classColour = '#fb923c'; }
+
+            let perceivedColour;
+            if (T < 2800)        perceivedColour = 'Deep Red-Orange';
+            else if (T < 3600)   perceivedColour = 'Red-Orange';
+            else if (T < 4500)   perceivedColour = 'Warm Orange';
+            else if (T < 5200)   perceivedColour = 'Yellow-White';
+            else if (T < 6600)   perceivedColour = 'Pure White';
+            else if (T < 9500)   perceivedColour = 'Crisp Blue-White';
+            else if (T < 15000)  perceivedColour = 'Bright Blue-White';
+            else                 perceivedColour = 'Intense Blue';
+
+            return { spectralClass, classColour, perceivedColour };
+        }
+
+        function getSpectralRegion(nm) {
+            if (nm < 380) {
+                return { label: 'Ultraviolet', short: 'Ultraviolet', colour: '#a855f7' };
+            } else if (nm <= 750) {
+                let vis = 'Visible', hex = '#ffffff';
+                if (nm < 450)      { vis = 'Violet'; hex = '#8b5cf6'; }
+                else if (nm < 495) { vis = 'Blue';   hex = '#3b82f6'; }
+                else if (nm < 570) { vis = 'Green';  hex = '#22c55e'; }
+                else if (nm < 590) { vis = 'Yellow'; hex = '#eab308'; }
+                else if (nm < 620) { vis = 'Orange'; hex = '#f97316'; }
+                else               { vis = 'Red';    hex = '#ef4444'; }
+                return { label: `Visible (${vis})`, short: `Visible — ${vis}`, colour: hex };
+            } else {
+                return { label: 'Infrared', short: 'Infrared', colour: '#f87171' };
+            }
+        }
+
+        // =========================================================================
+        // 3. DOM REFERENCES
+        // =========================================================================
+        const starCanvas       = document.getElementById('starCanvas');
+        const starCtx          = starCanvas.getContext('2d');
+        const graphCanvas      = document.getElementById('graphCanvas');
+        const graphCtx         = graphCanvas.getContext('2d');
+
+        const btnModeQuantum   = document.getElementById('btnModeQuantum');
+        const btnModeClassical = document.getElementById('btnModeClassical');
+
+        const tempSlider       = document.getElementById('tempSlider');
+        const tempReadout      = document.getElementById('tempReadout');
+        const badgeClass       = document.getElementById('badgeClass');
+        const badgeColour      = document.getElementById('badgeColour');
+        const colourSwatch     = document.getElementById('colourSwatch');
+        const starBottomNote   = document.getElementById('starBottomNote');
+
+        const btnAutoScale     = document.getElementById('btnAutoScale');
+        const btnTrueScale     = document.getElementById('btnTrueScale');
+        const btnZoomX         = document.getElementById('btnZoomX');
+        const btnPinCurve      = document.getElementById('btnPinCurve');
+        const btnClearPins     = document.getElementById('btnClearPins');
+        const pinnedLegend     = document.getElementById('pinnedLegend');
+
+        const hoverReadout     = document.getElementById('hoverReadout');
+        const hoverLambda      = document.getElementById('hoverLambda');
+        const hoverPlanck      = document.getElementById('hoverPlanck');
+        const hoverClassical   = document.getElementById('hoverClassical');
+
+        const stripQuantum     = document.getElementById('stripQuantum');
+        const stripClassical   = document.getElementById('stripClassical');
+        const calcTemp         = document.getElementById('calcTemp');
+        const calcMetres       = document.getElementById('calcMetres');
+        const calcNanometres   = document.getElementById('calcNanometres');
+        const peakRegionBadge  = document.getElementById('peakRegionBadge');
+        const dynamicSummary   = document.getElementById('dynamicSummary');
+
+        // =========================================================================
+        // 4. HIGH-DPI CANVAS SIZING (ResizeObserver)
+        // =========================================================================
+        function syncCanvasSize(canvas) {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(1, Math.round(rect.width * dpr));
+            const h = Math.max(1, Math.round(rect.height * dpr));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+            return { width: rect.width, height: rect.height, dpr };
+        }
+
+        const ro = new ResizeObserver(() => {
+            drawGraph();
+        });
+        ro.observe(graphCanvas.parentElement);
+        ro.observe(starCanvas.parentElement);
+
+        // =========================================================================
+        // 5. STAR VISUALISER RENDERER
+        // =========================================================================
+        const bgStars = Array.from({ length: 75 }, () => ({
+            x: Math.random(),
+            y: Math.random(),
+            r: Math.random() * 1.2 + 0.35,
+            phase: Math.random() * Math.PI * 2,
+            speed: Math.random() * 1.4 + 0.5
+        }));
+
+        function drawStarViewport(timeSec) {
+            const { width, height, dpr } = syncCanvasSize(starCanvas);
+            if (width <= 1 || height <= 1) return;
+
+            starCtx.save();
+            starCtx.scale(dpr, dpr);
+
+            // Deep space background
+            const bgGrad = starCtx.createRadialGradient(
+                width * 0.5, height * 0.5, 8,
+                width * 0.5, height * 0.5, Math.max(width, height) * 0.75
+            );
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(1, '#040711');
+            starCtx.fillStyle = bgGrad;
+            starCtx.fillRect(0, 0, width, height);
+
+            // Twinkling starfield
+            for (const s of bgStars) {
+                const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase));
+                starCtx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+                starCtx.beginPath();
+                starCtx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+                starCtx.fill();
+            }
+
+            const cx = width * 0.5;
+            const cy = height * 0.48;
+            const baseRadius = Math.min(width, height) * 0.21;
+            const rgb = temperatureToRGB(state.temperature);
+            const tempNorm = (state.temperature - 2000) / (25000 - 2000);
+            const pulse = 1 + 0.015 * Math.sin(timeSec * 2.2);
+            const coronaRadius = baseRadius * (2.2 + tempNorm * 1.05) * pulse;
+
+            // Corona glow
+            const outerGlow = starCtx.createRadialGradient(cx, cy, baseRadius * 0.8, cx, cy, coronaRadius);
+            outerGlow.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.65)`);
+            outerGlow.addColorStop(0.38, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.22)`);
+            outerGlow.addColorStop(0.72, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.05)`);
+            outerGlow.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+            starCtx.fillStyle = outerGlow;
+            starCtx.beginPath();
+            starCtx.arc(cx, cy, coronaRadius, 0, Math.PI * 2);
+            starCtx.fill();
+
+            // Subtle diffraction spikes for hotter stars
+            if (tempNorm > 0.15) {
+                const spikeAlpha = Math.min(0.32, tempNorm * 0.32);
+                const spikeLen = baseRadius * (1.7 + tempNorm * 1.2);
+                starCtx.save();
+                starCtx.translate(cx, cy);
+                for (let i = 0; i < 2; i++) {
+                    const grad = starCtx.createLinearGradient(-spikeLen, 0, spikeLen, 0);
+                    grad.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+                    grad.addColorStop(0.5, `rgba(255, 255, 255, ${spikeAlpha.toFixed(2)})`);
+                    grad.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+                    starCtx.fillStyle = grad;
+                    starCtx.fillRect(-spikeLen, -1, spikeLen * 2, 2);
+                    starCtx.rotate(Math.PI / 2);
+                }
+                starCtx.restore();
+            }
+
+            // Photosphere with limb darkening
+            const sphereGrad = starCtx.createRadialGradient(
+                cx - baseRadius * 0.18, cy - baseRadius * 0.18, baseRadius * 0.05,
+                cx, cy, baseRadius
+            );
+            sphereGrad.addColorStop(0, `rgb(${Math.min(255, rgb.r + 55)}, ${Math.min(255, rgb.g + 55)}, ${Math.min(255, rgb.b + 55)})`);
+            sphereGrad.addColorStop(0.65, `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`);
+            sphereGrad.addColorStop(1, `rgb(${Math.round(rgb.r * 0.72)}, ${Math.round(rgb.g * 0.72)}, ${Math.round(rgb.b * 0.72)})`);
+
+            starCtx.fillStyle = sphereGrad;
+            starCtx.beginPath();
+            starCtx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+            starCtx.fill();
+
+            starCtx.restore();
+        }
+
+        // =========================================================================
+        // 6. SPECTRAL INTENSITY GRAPH RENDERER (QUANTUM & CLASSICAL MODES)
+        // =========================================================================
+        const GRAPH_PAD = { top: 24, right: 20, bottom: 40, left: 48 };
+
+        function drawGraph() {
+            const { width, height, dpr } = syncCanvasSize(graphCanvas);
+            if (width <= 1 || height <= 1) return;
+
+            graphCtx.save();
+            graphCtx.scale(dpr, dpr);
+
+            const plotW = width - GRAPH_PAD.left - GRAPH_PAD.right;
+            const plotH = height - GRAPH_PAD.top - GRAPH_PAD.bottom;
+            const maxNm = state.maxWavelengthNm;
+            const nmToX = (nm) => GRAPH_PAD.left + (nm / maxNm) * plotW;
+
+            // Background
+            graphCtx.fillStyle = '#050811';
+            graphCtx.fillRect(0, 0, width, height);
+
+            // --- A. Shaded Spectral Regions (UV, Visible, IR) ---
+            const x380 = nmToX(380);
+            const x750 = nmToX(750);
+
+            graphCtx.fillStyle = 'rgba(139, 92, 246, 0.12)';
+            graphCtx.fillRect(GRAPH_PAD.left, GRAPH_PAD.top, x380 - GRAPH_PAD.left, plotH);
+
+            const visGrad = graphCtx.createLinearGradient(x380, 0, x750, 0);
+            visGrad.addColorStop(0.00, 'rgba(139, 92, 246, 0.28)');
+            visGrad.addColorStop(0.18, 'rgba(59, 130, 246, 0.28)');
+            visGrad.addColorStop(0.35, 'rgba(6, 182, 212, 0.26)');
+            visGrad.addColorStop(0.50, 'rgba(34, 197, 94, 0.26)');
+            visGrad.addColorStop(0.68, 'rgba(234, 179, 8, 0.28)');
+            visGrad.addColorStop(0.84, 'rgba(249, 115, 22, 0.28)');
+            visGrad.addColorStop(1.00, 'rgba(239, 68, 68, 0.28)');
+            graphCtx.fillStyle = visGrad;
+            graphCtx.fillRect(x380, GRAPH_PAD.top, x750 - x380, plotH);
+
+            graphCtx.fillStyle = 'rgba(239, 68, 68, 0.06)';
+            graphCtx.fillRect(x750, GRAPH_PAD.top, (GRAPH_PAD.left + plotW) - x750, plotH);
+
+            // Region labels
+            graphCtx.font = '600 10px Inter, sans-serif';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillStyle = 'rgba(196, 181, 253, 0.85)';
+            graphCtx.fillText('UV', (GRAPH_PAD.left + x380) / 2, GRAPH_PAD.top + 13);
+            graphCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            graphCtx.fillText('Visible', (x380 + x750) / 2, GRAPH_PAD.top + 13);
+            graphCtx.fillStyle = 'rgba(252, 165, 165, 0.8)';
+            graphCtx.fillText('Infrared (IR)', (x750 + GRAPH_PAD.left + plotW) / 2, GRAPH_PAD.top + 13);
+
+            // Gridlines & X-axis ticks
+            const tickStep = maxNm === 2500 ? 500 : 250;
+            graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            graphCtx.lineWidth = 1;
+            graphCtx.font = '500 10px JetBrains Mono, monospace';
+            graphCtx.fillStyle = '#94a3b8';
+            graphCtx.textAlign = 'center';
+
+            for (let nm = 0; nm <= maxNm; nm += tickStep) {
+                const x = nmToX(nm);
+                graphCtx.beginPath();
+                graphCtx.moveTo(x, GRAPH_PAD.top);
+                graphCtx.lineTo(x, GRAPH_PAD.top + plotH);
+                graphCtx.stroke();
+                graphCtx.fillText(nm.toLocaleString('en-GB'), x, GRAPH_PAD.top + plotH + 15);
+            }
+
+            for (let i = 1; i <= 4; i++) {
+                const y = GRAPH_PAD.top + (plotH * i) / 4;
+                graphCtx.beginPath();
+                graphCtx.moveTo(GRAPH_PAD.left, y);
+                graphCtx.lineTo(GRAPH_PAD.left + plotW, y);
+                graphCtx.stroke();
+            }
+
+            // --- B. Y-Axis Scaling (Anchored to Planck Curve) ---
+            const currentPeakNm = wienPeakNm(state.temperature);
+            const currentPeakVal = planckRadiance(currentPeakNm, state.temperature);
+
+            let maxYValue;
+            if (state.autoScaleY) {
+                maxYValue = currentPeakVal / 0.84;
+            } else {
+                let highestPeak = Math.max(currentPeakVal, SUN_PEAK_RADIANCE);
+                for (const pin of state.pinnedCurves) {
+                    const pVal = planckRadiance(wienPeakNm(pin.temp), pin.temp);
+                    if (pVal > highestPeak) highestPeak = pVal;
+                }
+                maxYValue = highestPeak * 1.15;
+            }
+
+            const valToY = (val, curvePeak) => {
+                const denom = state.autoScaleY ? (curvePeak / 0.84) : maxYValue;
+                const norm = val / denom;
+                return GRAPH_PAD.top + plotH - norm * plotH;
+            };
+
+            // Clip curves to plot area so Rayleigh-Jeans cleanly shoots off the top
+            graphCtx.save();
+            graphCtx.beginPath();
+            graphCtx.rect(GRAPH_PAD.left, GRAPH_PAD.top, plotW, plotH);
+            graphCtx.clip();
+
+            // Helper: Plot Planck curve
+            function plotPlanckCurve(T, strokeStyle, lineWidth, dash, fillAlpha = 0) {
+                const peakVal = planckRadiance(wienPeakNm(T), T);
+                const samples = 240;
+
+                graphCtx.save();
+                graphCtx.beginPath();
+                for (let i = 0; i <= samples; i++) {
+                    const nm = (i / samples) * maxNm;
+                    const x = nmToX(nm);
+                    const y = valToY(planckRadiance(nm, T), peakVal);
+                    if (i === 0) graphCtx.moveTo(x, y);
+                    else graphCtx.lineTo(x, y);
+                }
+
+                if (fillAlpha > 0) {
+                    graphCtx.lineTo(nmToX(maxNm), GRAPH_PAD.top + plotH);
+                    graphCtx.lineTo(nmToX(0), GRAPH_PAD.top + plotH);
+                    graphCtx.closePath();
+                    const rgb = temperatureToRGB(T);
+                    const fillGrad = graphCtx.createLinearGradient(0, GRAPH_PAD.top, 0, GRAPH_PAD.top + plotH);
+                    fillGrad.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${fillAlpha})`);
+                    fillGrad.addColorStop(1, 'rgba(5, 8, 17, 0)');
+                    graphCtx.fillStyle = fillGrad;
+                    graphCtx.fill();
+
+                    // Re-stroke top path
+                    graphCtx.beginPath();
+                    for (let i = 0; i <= samples; i++) {
+                        const nm = (i / samples) * maxNm;
+                        const x = nmToX(nm);
+                        const y = valToY(planckRadiance(nm, T), peakVal);
+                        if (i === 0) graphCtx.moveTo(x, y);
+                        else graphCtx.lineTo(x, y);
+                    }
+                }
+
+                graphCtx.strokeStyle = strokeStyle;
+                graphCtx.lineWidth = lineWidth;
+                graphCtx.setLineDash(dash);
+                graphCtx.stroke();
+                graphCtx.restore();
+            }
+
+            // --- C. Draw Pinned Comparison Curves ---
+            for (const pin of state.pinnedCurves) {
+                plotPlanckCurve(pin.temp, pin.color, 1.8, pin.dash, 0);
+            }
+
+            const activeRGB = temperatureToRGB(state.temperature);
+
+            if (state.mode === 'quantum') {
+                // --- QUANTUM (PLANCK) MODE ---
+                plotPlanckCurve(state.temperature, activeRGB.css, 3, [], 0.22);
+
+                // Peak wavelength marker (λ_max)
+                if (currentPeakNm <= maxNm) {
+                    const peakX = nmToX(currentPeakNm);
+                    const peakY = valToY(currentPeakVal, currentPeakVal);
+
+                    graphCtx.save();
+                    graphCtx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+                    graphCtx.lineWidth = 1.5;
+                    graphCtx.setLineDash([5, 4]);
+                    graphCtx.beginPath();
+                    graphCtx.moveTo(peakX, peakY);
+                    graphCtx.lineTo(peakX, GRAPH_PAD.top + plotH);
+                    graphCtx.stroke();
+                    graphCtx.restore();
+
+                    // Glowing dot
+                    graphCtx.save();
+                    graphCtx.shadowColor = activeRGB.css;
+                    graphCtx.shadowBlur = 12;
+                    graphCtx.fillStyle = '#ffffff';
+                    graphCtx.beginPath();
+                    graphCtx.arc(peakX, peakY, 5, 0, Math.PI * 2);
+                    graphCtx.fill();
+                    graphCtx.restore();
+
+                    // λ_max pill
+                    const labelText = `λₘₐₓ = ${Math.round(currentPeakNm).toLocaleString('en-GB')} nm`;
+                    graphCtx.font = '600 11px JetBrains Mono, monospace';
+                    const textW = graphCtx.measureText(labelText).width;
+                    let boxX = peakX + 10;
+                    if (boxX + textW + 14 > GRAPH_PAD.left + plotW) boxX = peakX - textW - 22;
+                    const boxY = Math.max(GRAPH_PAD.top + 20, peakY - 12);
+
+                    graphCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                    graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+                    graphCtx.lineWidth = 1;
+                    graphCtx.beginPath();
+                    graphCtx.roundRect(boxX, boxY, textW + 12, 22, 6);
+                    graphCtx.fill();
+                    graphCtx.stroke();
+
+                    graphCtx.fillStyle = '#38bdf8';
+                    graphCtx.textAlign = 'left';
+                    graphCtx.fillText(labelText, boxX + 6, boxY + 14.5);
+                }
+            } else {
+                // --- CLASSICAL (UV CATASTROPHE) MODE ---
+                // 1. Fainter dashed reference curve for Observed (Planck)
+                plotPlanckCurve(state.temperature, 'rgba(148, 163, 184, 0.85)', 2, [6, 5], 0.08);
+
+                // Label for Observed (Planck) near its peak
+                if (currentPeakNm <= maxNm) {
+                    const px = nmToX(currentPeakNm);
+                    const py = valToY(currentPeakVal, currentPeakVal);
+                    graphCtx.font = '600 10px Inter, sans-serif';
+                    graphCtx.fillStyle = '#cbd5e1';
+                    graphCtx.textAlign = 'left';
+                    const lx = Math.min(px + 8, GRAPH_PAD.left + plotW - 105);
+                    graphCtx.fillText('Observed (Planck)', lx, Math.max(GRAPH_PAD.top + 32, py + 16));
+                }
+
+                // 2. Bold Crimson/Orange-Red Classical Rayleigh-Jeans Curve
+                const samples = 260;
+                let exitX = null;
+                graphCtx.save();
+                graphCtx.beginPath();
+                let started = false;
+                for (let i = 1; i <= samples; i++) {
+                    const nm = (i / samples) * maxNm;
+                    const x = nmToX(nm);
+                    const rjVal = rayleighJeansRadiance(nm, state.temperature);
+                    const y = valToY(rjVal, currentPeakVal);
+
+                    if (y >= GRAPH_PAD.top - 40) {
+                        if (!started) {
+                            graphCtx.moveTo(x, y);
+                            started = true;
+                        } else {
+                            graphCtx.lineTo(x, y);
+                        }
+                    } else {
+                        // Track where curve shoots off the top edge
+                        exitX = x;
+                    }
+                }
+                graphCtx.strokeStyle = '#f43f5e';
+                graphCtx.lineWidth = 3;
+                graphCtx.shadowColor = 'rgba(244, 63, 94, 0.55)';
+                graphCtx.shadowBlur = 8;
+                graphCtx.stroke();
+                graphCtx.restore();
+
+                // Upward arrow & UV Catastrophe annotation near top-left
+                const arrowX = Math.max(GRAPH_PAD.left + 28, Math.min(exitX || (GRAPH_PAD.left + 90), GRAPH_PAD.left + plotW - 220));
+                const arrowY = GRAPH_PAD.top + 22;
+
+                // Upward arrow head
+                graphCtx.save();
+                graphCtx.fillStyle = '#f43f5e';
+                graphCtx.beginPath();
+                graphCtx.moveTo(arrowX, arrowY - 12);
+                graphCtx.lineTo(arrowX - 6, arrowY);
+                graphCtx.lineTo(arrowX + 6, arrowY);
+                graphCtx.closePath();
+                graphCtx.fill();
+
+                // Annotation pill
+                const catText = 'UV Catastrophe: Intensity → ∞ as λ → 0';
+                graphCtx.font = '700 11px Inter, sans-serif';
+                const catW = graphCtx.measureText(catText).width;
+                const pillX = Math.min(arrowX + 12, GRAPH_PAD.left + plotW - catW - 20);
+                const pillY = GRAPH_PAD.top + 22;
+
+                graphCtx.fillStyle = 'rgba(76, 5, 25, 0.92)';
+                graphCtx.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+                graphCtx.lineWidth = 1;
+                graphCtx.beginPath();
+                graphCtx.roundRect(pillX, pillY, catW + 14, 24, 6);
+                graphCtx.fill();
+                graphCtx.stroke();
+
+                graphCtx.fillStyle = '#fda4af';
+                graphCtx.textAlign = 'left';
+                graphCtx.fillText(catText, pillX + 7, pillY + 15.5);
+                graphCtx.restore();
+            }
+
+            // --- D. Hover Crosshair ---
+            if (state.hoverNm !== null && state.hoverNm > 0 && state.hoverNm <= maxNm) {
+                const hx = nmToX(state.hoverNm);
+                const pVal = planckRadiance(state.hoverNm, state.temperature);
+                const py = valToY(pVal, currentPeakVal);
+
+                graphCtx.save();
+                graphCtx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+                graphCtx.lineWidth = 1;
+                graphCtx.setLineDash([3, 3]);
+                graphCtx.beginPath();
+                graphCtx.moveTo(hx, GRAPH_PAD.top);
+                graphCtx.lineTo(hx, GRAPH_PAD.top + plotH);
+                graphCtx.stroke();
+
+                graphCtx.fillStyle = '#38bdf8';
+                graphCtx.beginPath();
+                graphCtx.arc(hx, py, 3.8, 0, Math.PI * 2);
+                graphCtx.fill();
+
+                if (state.mode === 'classical') {
+                    const rjVal = rayleighJeansRadiance(state.hoverNm, state.temperature);
+                    const rjy = valToY(rjVal, currentPeakVal);
+                    if (rjy >= GRAPH_PAD.top && rjy <= GRAPH_PAD.top + plotH) {
+                        graphCtx.fillStyle = '#f43f5e';
+                        graphCtx.beginPath();
+                        graphCtx.arc(hx, rjy, 4, 0, Math.PI * 2);
+                        graphCtx.fill();
+                    }
+                }
+                graphCtx.restore();
+            }
+
+            graphCtx.restore(); // end plot clip
+
+            // --- E. Axes & Titles ---
+            graphCtx.strokeStyle = '#64748b';
+            graphCtx.lineWidth = 1.5;
+            graphCtx.beginPath();
+            graphCtx.moveTo(GRAPH_PAD.left, GRAPH_PAD.top);
+            graphCtx.lineTo(GRAPH_PAD.left, GRAPH_PAD.top + plotH);
+            graphCtx.lineTo(GRAPH_PAD.left + plotW, GRAPH_PAD.top + plotH);
+            graphCtx.stroke();
+
+            graphCtx.fillStyle = '#cbd5e1';
+            graphCtx.font = '600 11px Inter, sans-serif';
+            graphCtx.textAlign = 'center';
+            graphCtx.fillText('Wavelength λ (nanometres, nm)', GRAPH_PAD.left + plotW / 2, height - 8);
+
+            graphCtx.save();
+            graphCtx.translate(15, GRAPH_PAD.top + plotH / 2);
+            graphCtx.rotate(-Math.PI / 2);
+            graphCtx.fillText(
+                state.autoScaleY ? 'Spectral Intensity (normalised)' : 'Spectral Intensity (relative)',
+                0, 0
+            );
+            graphCtx.restore();
+
+            graphCtx.restore();
+        }
+
+        // =========================================================================
+        // 7. UI SYNCHRONISATION
+        // =========================================================================
+        function updateUI() {
+            const T = state.temperature;
+            const rgb = temperatureToRGB(T);
+            const info = getStarClassification(T);
+            const peakNm = wienPeakNm(T);
+            const peakM = WIEN_B / T;
+            const region = getSpectralRegion(peakNm);
+
+            // Header mode toggle styling
+            if (state.mode === 'quantum') {
+                btnModeQuantum.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow-sm transition-all';
+                btnModeClassical.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+                stripQuantum.classList.remove('hidden');
+                stripQuantum.classList.add('grid');
+                stripClassical.classList.add('hidden');
+                stripClassical.classList.remove('grid');
+            } else {
+                btnModeClassical.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-500 text-white shadow-sm transition-all';
+                btnModeQuantum.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition-all';
+                stripClassical.classList.remove('hidden');
+                stripClassical.classList.add('grid');
+                stripQuantum.classList.add('hidden');
+                stripQuantum.classList.remove('grid');
+            }
+
+            // Temperature readout & slider
+            tempSlider.value = T;
+            tempReadout.textContent = `${T.toLocaleString('en-GB')} K`;
+
+            // Star badges
+            badgeClass.textContent = info.spectralClass;
+            badgeClass.style.color = info.classColour;
+            badgeColour.textContent = info.perceivedColour;
+            colourSwatch.style.backgroundColor = rgb.css;
+
+            // Star bottom contextual note
+            if (state.mode === 'classical') {
+                starBottomNote.className = 'absolute bottom-2.5 left-2.5 right-2.5 rounded-lg px-2.5 py-1.5 text-[11px] leading-snug backdrop-blur-md shadow-lg pointer-events-none bg-rose-950/90 border border-rose-500/50 text-rose-100 opacity-100';
+                starBottomNote.innerHTML = '<strong class="text-rose-300">Warning:</strong> Classical model predicts infinite UV radiation!';
+            } else if (T >= 5000 && T <= 6500) {
+                starBottomNote.className = 'absolute bottom-2.5 left-2.5 right-2.5 rounded-lg px-2.5 py-1.5 text-[11px] leading-snug backdrop-blur-md shadow-lg pointer-events-none bg-sky-950/90 border border-sky-400/40 text-sky-100 opacity-100';
+                starBottomNote.innerHTML = '<strong class="text-white">White Light:</strong> Balanced RGB emission makes the Sun appear white even though λₘₐₓ is in the green.';
+            } else {
+                starBottomNote.className = 'absolute bottom-2.5 left-2.5 right-2.5 rounded-lg px-2.5 py-1.5 text-[11px] leading-snug pointer-events-none opacity-0';
+            }
+
+            // Highlight active preset
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                if (Number(btn.dataset.temp) === T) {
+                    btn.classList.add('ring-2', 'ring-sky-400', 'bg-slate-700/90');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-sky-400', 'bg-slate-700/90');
+                }
+            });
+
+            // Wien's Law Strip
+            calcTemp.textContent = T.toLocaleString('en-GB');
+            calcMetres.textContent = `${formatStandardForm(peakM)} m`;
+            calcNanometres.textContent = `${Math.round(peakNm).toLocaleString('en-GB')} nm`;
+            peakRegionBadge.textContent = region.label;
+            peakRegionBadge.style.color = region.colour;
+
+            // Live physics takeaway
+            if (T < 4000) {
+                dynamicSummary.textContent = `At ${T.toLocaleString('en-GB')} K, λₘₐₓ lies at ${Math.round(peakNm).toLocaleString('en-GB')} nm (${region.short}). Lower temperature shifts the peak to longer wavelengths, so visible light is dominated by red.`;
+            } else if (T <= 6600) {
+                dynamicSummary.textContent = `At ${T.toLocaleString('en-GB')} K, λₘₐₓ is ${Math.round(peakNm).toLocaleString('en-GB')} nm (${region.short}). Emission spans the visible band evenly, producing pure white light.`;
+            } else {
+                dynamicSummary.textContent = `At ${T.toLocaleString('en-GB')} K, λₘₐₓ shifts inversely to ${Math.round(peakNm).toLocaleString('en-GB')} nm (${region.short}). Intense short-wavelength emission makes the star appear ${info.perceivedColour.toLowerCase()}.`;
+            }
+
+            drawGraph();
+        }
+
+        function renderPinnedLegend() {
+            btnClearPins.disabled = state.pinnedCurves.length === 0;
+            btnPinCurve.disabled = state.pinnedCurves.length >= 4;
+            btnPinCurve.classList.toggle('opacity-50', state.pinnedCurves.length >= 4);
+
+            pinnedLegend.innerHTML = state.pinnedCurves.map(pin => `
+                <span class="inline-flex items-center gap-1 bg-slate-900 border border-slate-700/80 px-1.5 py-0.5 rounded text-slate-200">
+                    <span class="w-2.5 h-0.5 inline-block" style="background:${pin.color}"></span>
+                    ${pin.temp.toLocaleString('en-GB')}K
+                </span>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 8. EVENT LISTENERS
+        // =========================================================================
+        btnModeQuantum.addEventListener('click', () => {
+            state.mode = 'quantum';
+            updateUI();
+        });
+
+        btnModeClassical.addEventListener('click', () => {
+            state.mode = 'classical';
+            updateUI();
+        });
+
+        tempSlider.addEventListener('input', (e) => {
+            state.temperature = Number(e.target.value);
+            updateUI();
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.temperature = Number(btn.dataset.temp);
+                updateUI();
+            });
+        });
+
+        btnAutoScale.addEventListener('click', () => {
+            state.autoScaleY = true;
+            btnAutoScale.className = 'px-2 py-1 rounded-md bg-sky-500 text-slate-950 font-semibold transition';
+            btnTrueScale.className = 'px-2 py-1 rounded-md text-slate-300 hover:text-white transition';
+            drawGraph();
+        });
+
+        btnTrueScale.addEventListener('click', () => {
+            state.autoScaleY = false;
+            btnTrueScale.className = 'px-2 py-1 rounded-md bg-sky-500 text-slate-950 font-semibold transition';
+            btnAutoScale.className = 'px-2 py-1 rounded-md text-slate-300 hover:text-white transition';
+            drawGraph();
+        });
+
+        btnZoomX.addEventListener('click', () => {
+            state.maxWavelengthNm = state.maxWavelengthNm === 2500 ? 1500 : 2500;
+            btnZoomX.textContent = `0–${state.maxWavelengthNm.toLocaleString('en-GB')} nm`;
+            drawGraph();
+        });
+
+        btnPinCurve.addEventListener('click', () => {
+            if (state.pinnedCurves.length >= 4) return;
+            if (state.pinnedCurves.some(p => p.temp === state.temperature)) return;
+            const style = PIN_STYLES[state.pinnedCurves.length];
+            state.pinnedCurves.push({ temp: state.temperature, color: style.color, dash: style.dash });
+            renderPinnedLegend();
+            drawGraph();
+        });
+
+        btnClearPins.addEventListener('click', () => {
+            state.pinnedCurves = [];
+            renderPinnedLegend();
+            drawGraph();
+        });
+
+        // Graph Hover Crosshair
+        function handleGraphPointer(clientX) {
+            const rect = graphCanvas.getBoundingClientRect();
+            const plotW = rect.width - GRAPH_PAD.left - GRAPH_PAD.right;
+            const relX = clientX - rect.left - GRAPH_PAD.left;
+
+            if (relX > 0 && relX <= plotW) {
+                const nm = (relX / plotW) * state.maxWavelengthNm;
+                state.hoverNm = nm;
+
+                const region = getSpectralRegion(nm);
+                const peakVal = planckRadiance(wienPeakNm(state.temperature), state.temperature);
+                const pVal = planckRadiance(nm, state.temperature);
+                const rjVal = rayleighJeansRadiance(nm, state.temperature);
+
+                const denom = state.autoScaleY ? peakVal : SUN_PEAK_RADIANCE;
+                const pRel = pVal / denom;
+                const rjRel = rjVal / denom;
+
+                hoverLambda.textContent = `λ = ${Math.round(nm).toLocaleString('en-GB')} nm (${region.short})`;
+                hoverPlanck.textContent = `Planck: ${pRel < 0.01 && pRel > 0 ? pRel.toExponential(2) : pRel.toFixed(2)}`;
+
+                if (state.mode === 'classical') {
+                    hoverClassical.classList.remove('hidden');
+                    hoverClassical.textContent = `Classical: ${rjRel > 999 ? rjRel.toExponential(2) : rjRel.toFixed(2)}`;
+                } else {
+                    hoverClassical.classList.add('hidden');
+                }
+
+                hoverReadout.classList.remove('hidden');
+                drawGraph();
+            } else {
+                clearGraphHover();
+            }
+        }
+
+        function clearGraphHover() {
+            state.hoverNm = null;
+            hoverReadout.classList.add('hidden');
+            drawGraph();
+        }
+
+        graphCanvas.addEventListener('mousemove', (e) => handleGraphPointer(e.clientX));
+        graphCanvas.addEventListener('mouseleave', clearGraphHover);
+        graphCanvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) handleGraphPointer(e.touches[0].clientX);
+        }, { passive: true });
+        graphCanvas.addEventListener('touchend', clearGraphHover);
+
+        // =========================================================================
+        // 9. ANIMATION LOOP
+        // =========================================================================
+        function animate(timestamp) {
+            drawStarViewport(timestamp * 0.001);
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            updateUI();
+            renderPinnedLegend();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
