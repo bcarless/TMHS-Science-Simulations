@@ -1,5 +1,22 @@
 [
   {
+    "id": "electric-field-viewer",
+    "title": "A-Level Physics: Electric Field & Potential Viewer",
+    "level": "A-Level",
+    "specCode": "H556 6.2",
+    "topic": "Fields",
+    "description": "Explore 2D electric field lines, equipotential contours, and 3D potential landscapes for point charges and charged parallel plates. Measure field strength and potential with an interactive probe, locate null points, and release test charges to observe their trajectories.",
+    "file": "./simulations/Electric_field_viewer.html",
+    "keywords": [
+      "electric fields",
+      "electric potential",
+      "equipotentials",
+      "coulomb"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <!-- Zero-potential bisector & equipotential rings -->\n    <line x1=\"120\" y1=\"10\" x2=\"120\" y2=\"110\" stroke=\"#94A3B8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" stroke-opacity=\"0.65\"/>\n    <circle cx=\"64\" cy=\"60\" r=\"24\" stroke=\"#FB7185\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\" stroke-opacity=\"0.55\"/>\n    <circle cx=\"176\" cy=\"60\" r=\"24\" stroke=\"#38BDF8\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\" stroke-opacity=\"0.55\"/>\n\n    <!-- Dipole electric field lines -->\n    <line x1=\"78\" y1=\"60\" x2=\"162\" y2=\"60\" stroke=\"#94A3B8\" stroke-width=\"2\"/>\n    <path d=\"M74 50 C96 26, 144 26, 166 50\" stroke=\"#94A3B8\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M74 70 C96 94, 144 94, 166 70\" stroke=\"#94A3B8\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M68 46 C86 10, 154 10, 172 46\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.8\"/>\n    <path d=\"M68 74 C86 110, 154 110, 172 74\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.8\"/>\n\n    <!-- Outer radial field lines -->\n    <path d=\"M50 60 L20 60\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.7\"/>\n    <path d=\"M54 50 C40 36, 30 28, 22 20\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <path d=\"M54 70 C40 84, 30 92, 22 100\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <path d=\"M190 60 L220 60\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.7\"/>\n    <path d=\"M186 50 C200 36, 210 28, 218 20\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <path d=\"M186 70 C200 84, 210 92, 218 100\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n\n    <!-- Directional arrowheads (pointing + to -) -->\n    <path d=\"M117 56 L125 60 L117 64\" fill=\"#94A3B8\"/>\n    <path d=\"M117 28 L125 32 L117 36\" fill=\"#94A3B8\"/>\n    <path d=\"M117 84 L125 88 L117 92\" fill=\"#94A3B8\"/>\n\n    <!-- Positive charge (+Q) -->\n    <circle cx=\"64\" cy=\"60\" r=\"14\" fill=\"#F43F5E\" stroke=\"#FFE4E6\" stroke-width=\"2\"/>\n    <path d=\"M64 54 V66 M58 60 H70\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n\n    <!-- Negative charge (-Q) -->\n    <circle cx=\"176\" cy=\"60\" r=\"14\" fill=\"#06B6D4\" stroke=\"#CFFAFE\" stroke-width=\"2\"/>\n    <path d=\"M170 60 H182\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n  </svg>"
+  },
+  {
     "id": "pressure-in-a-liquid-column-p-h-g-simulation",
     "title": "Pressure in a Liquid Column (p = hρg) | GCSE Physics Revision",
     "level": "GCSE",
