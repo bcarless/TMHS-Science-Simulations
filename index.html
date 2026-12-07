@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Simulations | OCR Gateway GCSE &amp; OCR A A-Level</title>
+  <meta name="description" content="Interactive HTML5 physics simulations aligned with OCR Gateway GCSE Physics (J249) and OCR A A-Level Physics (H156 / H556)." />
+
+  <!-- Google Fonts: Inter for UI and JetBrains Mono for OCR specification codes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Logo -->
+      <a href="#" class="flex items-center gap-3 group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 dark:bg-blue-500 flex items-center justify-center text-white shadow-sm group-hover:bg-blue-700 dark:group-hover:bg-blue-400 transition-colors">
+          <!-- Atom / Wave Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"></ellipse>
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block leading-tight">Physics Simulations</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">OCR GCSE (J249) &amp; A-Level (H156 / H556)</span>
+        </div>
+      </a>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="open-host-guide-top"
+          type="button"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          Hosting Guide
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HERO SECTION WITH SUBTLE PHYSICS GEOMETRIC BACKGROUND                 -->
+  <!-- ===================================================================== -->
+  <section class="relative overflow-hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <!-- Subtle Coordinate Grid & Sine Wave Background SVG -->
+    <div class="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+      <svg class="w-full h-full opacity-[0.06] dark:opacity-[0.09] text-blue-700 dark:text-blue-400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="physics-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#physics-grid)" />
+      </svg>
+      <svg class="absolute -bottom-8 left-0 w-full h-48 opacity-20 dark:opacity-15 text-blue-500 dark:text-cyan-400" viewBox="0 0 1440 200" preserveAspectRatio="none" fill="none">
+        <path d="M0 100 Q 90 20, 180 100 T 360 100 T 540 100 T 720 100 T 900 100 T 1080 100 T 1260 100 T 1440 100" stroke="currentColor" stroke-width="2" />
+        <path d="M0 120 Q 120 40, 240 120 T 480 120 T 720 120 T 960 120 T 1200 120 T 1440 120" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 6" />
+      </svg>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/80 text-blue-700 dark:text-blue-300 text-xs font-semibold tracking-wide uppercase mb-5">
+          <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400"></span>
+          Interactive HTML5 Classroom Resources
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+          Physics Simulations
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+          A curated collection of interactive physics practicals, models, and visualisations mapped directly to
+          <span class="font-semibold text-slate-800 dark:text-slate-100">OCR Gateway GCSE Physics (J249)</span> and
+          <span class="font-semibold text-slate-800 dark:text-slate-100">OCR A A-Level Physics (H156 / H556)</span>.
+          Built for interactive whiteboards, laptops, and student tablets.
+        </p>
+
+        <!-- Quick Summary Counters -->
+        <div class="mt-8 grid grid-cols-3 gap-3 sm:gap-5 max-w-lg">
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
+            <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">0</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Total Sims</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
+            <div id="stat-gcse" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">0</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">GCSE (J249)</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
+            <div id="stat-alevel" class="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-blue-400 font-mono">0</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">A-Level (H556)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT: SEARCH, FILTERS & SIMULATION CARDS GRID                 -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- Search & Filter Controls -->
+    <section aria-label="Filter simulations" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-4">
+        <!-- Search Input -->
+        <div class="relative flex-1">
+          <label for="search-input" class="sr-only">Search simulations</label>
+          <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search by title, OCR code (e.g. P5, Mod 4.5), or keyword..."
+            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+          />
+        </div>
+
+        <!-- Qualification Filter Tabs -->
+        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start lg:self-auto" role="tablist" aria-label="Qualification level">
+          <button
+            type="button"
+            data-level="all"
+            class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            data-level="GCSE"
+            class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all"
+          >
+            GCSE (J249)
+          </button>
+          <button
+            type="button"
+            data-level="A-Level"
+            class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all"
+          >
+            A-Level (H556)
+          </button>
+        </div>
+      </div>
+
+      <!-- Topic / Module Filter Pills & Result Counter -->
+      <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="topic-pills" class="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
+          <!-- Populated dynamically by JavaScript -->
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 text-sm">
+          <span id="result-count" class="text-slate-500 dark:text-slate-400 font-medium">
+            Showing 0 simulations
+          </span>
+          <button
+            id="clear-filters-btn"
+            type="button"
+            class="hidden text-blue-600 dark:text-blue-400 hover:underline font-semibold text-sm px-2 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            Clear filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulation Cards Grid -->
+    <section aria-label="Simulations list">
+      <div id="simulations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Cards rendered dynamically by JavaScript -->
+      </div>
+
+      <!-- Empty State (shown when no simulations match filters) -->
+      <div id="empty-state" class="hidden text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">No simulations found</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          Try adjusting your search terms or clearing the qualification and topic filters.
+        </p>
+        <button
+          id="empty-reset-btn"
+          type="button"
+          class="mt-5 inline-flex items-center px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+        >
+          Reset all filters
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <p>
+        Built for OCR Gateway GCSE Physics (J249) and OCR A A-Level Physics (H156 / H556).
+      </p>
+      <div class="flex items-center gap-4">
+        <button
+          id="open-host-guide-footer"
+          type="button"
+          class="font-semibold text-blue-600 dark:text-blue-400 hover:underline focus:outline-none"
+        >
+          How to Host &amp; Add Simulations
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- SIMULATION LAUNCH / PREVIEW MODAL                                     -->
+  <!-- ===================================================================== -->
+  <div
+    id="sim-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sim-modal-title"
+  >
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full overflow-hidden">
+      <!-- Modal Thumbnail Banner -->
+      <div id="sim-modal-thumb" class="h-40 bg-slate-100 dark:bg-slate-800 flex items-center justify-center border-b border-slate-200 dark:border-slate-800 relative">
+        <!-- Injected SVG -->
+      </div>
+
+      <div class="p-6">
+        <div id="sim-modal-badges" class="flex flex-wrap items-center gap-2 mb-3"></div>
+        <h2 id="sim-modal-title" class="text-xl font-bold text-slate-900 dark:text-white"></h2>
+        <p id="sim-modal-desc" class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+
+        <!-- File Location Info Box -->
+        <div class="mt-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Simulation File Path
+          </div>
+          <code id="sim-modal-path" class="text-xs sm:text-sm font-mono text-blue-700 dark:text-blue-300 break-all"></code>
+          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            Place your standalone HTML simulation file at this relative path in your website folder. Once hosted, you can also set <code class="font-mono">PREVIEW_MODAL_MODE = false</code> in the script to launch directly on click.
+          </p>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+          <button
+            id="sim-modal-close"
+            type="button"
+            class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors"
+          >
+            Close
+          </button>
+          <a
+            id="sim-modal-launch"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors"
+          >
+            Open Direct Link
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HOW TO HOST & ADD SIMULATIONS MODAL                                   -->
+  <!-- ===================================================================== -->
+  <div
+    id="host-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="host-modal-title"
+  >
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="host-modal-title" class="text-xl font-bold text-slate-900 dark:text-white">How to Host &amp; Add Simulations</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Simple steps to publish your collection online for free.</p>
+        </div>
+        <button
+          id="host-modal-close-x"
+          type="button"
+          aria-label="Close hosting guide"
+          class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="mt-5 space-y-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">1. Organise your files</h3>
+          <p>
+            Save this landing page as <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">index.html</code> and create a subfolder named <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">simulations/</code> for your individual HTML5 simulation files (for example, <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">./simulations/ripple-tank.html</code>).
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">2. Add or edit entries in the script</h3>
+          <p>
+            Open <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">index.html</code> in any text editor and locate <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">const SIMULATIONS = [...]</code> at the top of the script. Copy an existing object to add a new simulation, update its title, OCR reference, topic, and URL, and save.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">3. Publish with GitHub Pages or Netlify</h3>
+          <ul class="list-disc pl-5 space-y-1.5 mt-1">
+            <li><strong class="text-slate-900 dark:text-white">GitHub Pages:</strong> Upload your folder to a public GitHub repository, open <em>Settings &gt; Pages</em>, and select the main branch as the source.</li>
+            <li><strong class="text-slate-900 dark:text-white">Netlify Drop:</strong> Drag and drop your entire project folder into Netlify Drop for an instant HTTPS link ready for classroom use.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end">
+        <button
+          id="host-modal-close"
+          type="button"
+          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
+        >
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT                                                    -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * CONFIGURATION & SIMULATIONS DATA
+     * =========================================================================
+     * Set PREVIEW_MODAL_MODE to `false` once your simulation HTML files are
+     * uploaded so clicking "Launch Simulation" opens the file directly.
+     */
+    const PREVIEW_MODAL_MODE = true;
+
+    /**
+     * Edit this single array to add, remove, or update your physics simulations.
+     *
+     * Supported topics (for colour-coded badges & filtering):
+     * - "Waves & Optics"
+     * - "Thermal & Matter"
+     * - "Pressure & Fluids"
+     * - "Electricity"
+     * - "Fields"
+     * - "Quantum & Spectra"
+     *
+     * Supported levels: ["GCSE"], ["A-Level"], or ["GCSE", "A-Level"]
+     */
+    const SIMULATIONS = [
+      {
+        id: 'ripple-tank',
+        title: 'Ripple Tank & Wave Behaviour',
+        description: 'Investigate reflection, refraction, diffraction through gaps, and wavelength measurement in a virtual ripple tank.',
+        levels: ['GCSE', 'A-Level'],
+        ocrCode: 'P5 / Mod 4',
+        topic: 'Waves & Optics',
+        keywords: ['waves', 'diffraction', 'refraction', 'reflection', 'wavelength', 'frequency', 'ripple'],
+        url: './simulations/ripple-tank.html',
+        icon: 'ripple'
+      },
+      {
+        id: 'wave-interference',
+        title: 'Wave Interference & Superposition',
+        description: 'Explore two-source coherent interference, path difference, phase relationships, and stationary standing waves.',
+        levels: ['A-Level'],
+        ocrCode: 'Mod 4.4',
+        topic: 'Waves & Optics',
+        keywords: ['interference', 'superposition', 'path difference', 'standing waves', 'nodes', 'antinodes', 'coherence'],
+        url: './simulations/wave-interference.html',
+        icon: 'interference'
+      },
+      {
+        id: 'reflection-refraction',
+        title: 'Reflection & Refraction Practical',
+        description: 'Use a virtual ray box, glass block, and movable protractor to measure angles and verify Snell\'s Law.',
+        levels: ['GCSE', 'A-Level'],
+        ocrCode: 'P5 / Mod 4',
+        topic: 'Waves & Optics',
+        keywords: ['optics', 'ray box', 'glass block', 'protractor', 'snell', 'refractive index', 'critical angle'],
+        url: './simulations/reflection-refraction.html',
+        icon: 'optics'
+      },
+      {
+        id: 'fluid-pressure',
+        title: 'Fluid Pressure & Depth',
+        description: 'Explore how hydrostatic pressure varies with depth, fluid density, and gravitational field strength.',
+        levels: ['GCSE'],
+        ocrCode: 'P1.3',
+        topic: 'Pressure & Fluids',
+        keywords: ['pressure', 'hydrostatic', 'depth', 'density', 'gravity', 'liquids', 'pascals'],
+        url: './simulations/fluid-pressure.html',
+        icon: 'fluid'
+      },
+      {
+        id: 'atmospheric-pressure',
+        title: 'Atmospheric Pressure & Altitude',
+        description: 'Visualise air column weight, particle density, and how atmospheric pressure decreases with altitude.',
+        levels: ['GCSE'],
+        ocrCode: 'P1.3',
+        topic: 'Pressure & Fluids',
+        keywords: ['atmosphere', 'altitude', 'air pressure', 'particles', 'barometer', 'density'],
+        url: './simulations/atmospheric-pressure.html',
+        icon: 'atmosphere'
+      },
+      {
+        id: 'thermal-conduction',
+        title: 'Thermal Conduction & Insulation',
+        description: 'Compare heat transfer rates across metals, non-metals, and layered insulating materials.',
+        levels: ['GCSE'],
+        ocrCode: 'P1 / P6',
+        topic: 'Thermal & Matter',
+        keywords: ['heat', 'conduction', 'insulation', 'thermal conductivity', 'energy transfer', 'metals'],
+        url: './simulations/thermal-conduction.html',
+        icon: 'conduction'
+      },
+      {
+        id: 'latent-heat',
+        title: 'Specific Latent Heat & Heating Curves',
+        description: 'Track temperature and internal energy changes during heating, melting, and boiling state transitions.',
+        levels: ['GCSE', 'A-Level'],
+        ocrCode: 'P1.2 / Mod 5.1',
+        topic: 'Thermal & Matter',
+        keywords: ['latent heat', 'heating curve', 'internal energy', 'melting', 'boiling', 'specific heat capacity'],
+        url: './simulations/latent-heat.html',
+        icon: 'heating-curve'
+      },
+      {
+        id: 'thermistors-ldrs',
+        title: 'Thermistors & LDRs in Circuits',
+        description: 'Investigate resistance changes with temperature and light intensity inside sensing potential divider circuits.',
+        levels: ['GCSE', 'A-Level'],
+        ocrCode: 'P3 / Mod 4.2',
+        topic: 'Electricity',
+        keywords: ['circuits', 'thermistor', 'ldr', 'potential divider', 'resistance', 'sensing', 'voltage'],
+        url: './simulations/thermistors-ldrs.html',
+        icon: 'circuit'
+      },
+      {
+        id: 'electric-magnetic-fields',
+        title: 'Electric & Magnetic Fields',
+        description: 'Plot electric field lines, equipotential surfaces, and charged particle trajectories in uniform and radial fields.',
+        levels: ['A-Level'],
+        ocrCode: 'Mod 6.2 & 6.3',
+        topic: 'Fields',
+        keywords: ['electric field', 'magnetic field', 'equipotentials', 'charge', 'lorentz', 'trajectories'],
+        url: './simulations/electric-magnetic-fields.html',
+        icon: 'fields'
+      },
+      {
+        id: 'atomic-spectra',
+        title: 'Atomic Spectra & Energy Levels',
+        description: 'Observe discrete emission and absorption line spectra alongside quantised electron energy level transitions.',
+        levels: ['A-Level'],
+        ocrCode: 'Mod 4.5',
+        topic: 'Quantum & Spectra',
+        keywords: ['quantum', 'spectra', 'emission', 'absorption', 'photons', 'energy levels', 'electron'],
+        url: './simulations/atomic-spectra.html',
+        icon: 'spectra'
+      },
+      {
+        id: 'blackbody-radiation',
+        title: 'Blackbody Radiation & UV Catastrophe',
+        description: 'Compare classical Rayleigh-Jeans predictions with Planck\'s quantum radiation curves across temperatures.',
+        levels: ['A-Level'],
+        ocrCode: 'Mod 4.5',
+        topic: 'Quantum & Spectra',
+        keywords: ['blackbody', 'planck', 'wien', 'uv catastrophe', 'quantum', 'radiation', 'wavelength'],
+        url: './simulations/blackbody-radiation.html',
+        icon: 'blackbody'
+      }
+    ];
+
+    /**
+     * Topic colour palette mapping (Tailwind classes for light and dark mode).
+     */
+    const TOPIC_STYLES = {
+      'Waves & Optics': {
+        badge: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/80',
+        thumbBg: 'from-cyan-50 to-blue-50 dark:from-cyan-950/40 dark:to-blue-950/40',
+        accent: '#0891b2'
+      },
+      'Thermal & Matter': {
+        badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80',
+        thumbBg: 'from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/40',
+        accent: '#d97706'
+      },
+      'Pressure & Fluids': {
+        badge: 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/80',
+        thumbBg: 'from-rose-50 to-pink-50 dark:from-rose-950/40 dark:to-pink-950/40',
+        accent: '#e11d48'
+      },
+      'Electricity': {
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80',
+        thumbBg: 'from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40',
+        accent: '#059669'
+      },
+      'Fields': {
+        badge: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80',
+        thumbBg: 'from-indigo-50 to-violet-50 dark:from-indigo-950/40 dark:to-violet-950/40',
+        accent: '#4f46e5'
+      },
+      'Quantum & Spectra': {
+        badge: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/80',
+        thumbBg: 'from-violet-50 to-purple-50 dark:from-violet-950/40 dark:to-purple-950/40',
+        accent: '#7c3aed'
+      }
+    };
+
+    const TOPICS = [
+      'All Topics',
+      'Waves & Optics',
+      'Thermal & Matter',
+      'Pressure & Fluids',
+      'Electricity',
+      'Fields',
+      'Quantum & Spectra'
+    ];
+
+    /**
+     * Bespoke inline SVG illustrations for each physics concept.
+     */
+    function getThumbnailSVG(iconName) {
+      const svgs = {
+        ripple: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="30" y1="20" x2="30" y2="100" stroke="#0891b2" stroke-width="2.5" opacity="0.4"/>
+            <line x1="50" y1="20" x2="50" y2="100" stroke="#0891b2" stroke-width="2.5" opacity="0.65"/>
+            <line x1="70" y1="20" x2="70" y2="100" stroke="#0891b2" stroke-width="2.5" opacity="0.9"/>
+            <rect x="92" y="14" width="8" height="34" rx="2" fill="#334155" class="dark:fill-slate-400"/>
+            <rect x="92" y="72" width="8" height="34" rx="2" fill="#334155" class="dark:fill-slate-400"/>
+            <path d="M106 48 A 22 22 0 0 1 106 72" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M112 36 A 40 40 0 0 1 112 84" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+            <path d="M118 24 A 58 58 0 0 1 118 96" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            <path d="M124 14 A 76 76 0 0 1 124 106" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
+          </svg>`,
+
+        interference: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="88" cy="60" r="16" stroke="#0284c7" stroke-width="2" opacity="0.9"/>
+            <circle cx="88" cy="60" r="32" stroke="#0284c7" stroke-width="2" opacity="0.7"/>
+            <circle cx="88" cy="60" r="48" stroke="#0284c7" stroke-width="2" opacity="0.45"/>
+            <circle cx="152" cy="60" r="16" stroke="#2563eb" stroke-width="2" opacity="0.9"/>
+            <circle cx="152" cy="60" r="32" stroke="#2563eb" stroke-width="2" opacity="0.7"/>
+            <circle cx="152" cy="60" r="48" stroke="#2563eb" stroke-width="2" opacity="0.45"/>
+            <circle cx="88" cy="60" r="4" fill="#0284c7"/>
+            <circle cx="152" cy="60" r="4" fill="#2563eb"/>
+            <line x1="120" y1="12" x2="120" y2="108" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 4"/>
+          </svg>`,
+
+        optics: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="82" y="34" width="76" height="52" rx="4" fill="#38bdf8" fill-opacity="0.18" stroke="#0284c7" stroke-width="2"/>
+            <line x1="104" y1="14" x2="104" y2="106" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="46" y1="14" x2="104" y2="34" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="104" y1="34" x2="126" y2="86" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="126" y1="86" x2="184" y2="106" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M92 30 A 14 14 0 0 1 104 20" stroke="#0284c7" stroke-width="1.5"/>
+            <circle cx="104" cy="34" r="2.5" fill="#ef4444"/>
+          </svg>`,
+
+        fluid: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M72 22 V98 C72 102 75 105 79 105 H161 C165 105 168 102 168 98 V22" stroke="#475569" class="dark:stroke-slate-400" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M74 36 H166 V98 C166 101 163 103 160 103 H80 C77 103 74 101 74 98 V36 Z" fill="#fb7185" fill-opacity="0.22"/>
+            <line x1="74" y1="36" x2="166" y2="36" stroke="#e11d48" stroke-width="2"/>
+            <line x1="110" y1="52" x2="132" y2="52" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+            <line x1="100" y1="70" x2="144" y2="70" stroke="#e11d48" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="88" y1="88" x2="156" y2="88" stroke="#e11d48" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="156,88 148,84 148,92" fill="#e11d48"/>
+            <polygon points="144,70 137,66.5 137,73.5" fill="#e11d48"/>
+            <polygon points="132,52 126,49 126,55" fill="#e11d48"/>
+          </svg>`,
+
+        atmosphere: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M36 102 L92 38 L136 82 L166 56 L208 102 Z" fill="#94a3b8" fill-opacity="0.25" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="62" cy="92" r="2.5" fill="#e11d48"/>
+            <circle cx="78" cy="88" r="2.5" fill="#e11d48"/>
+            <circle cx="96" cy="94" r="2.5" fill="#e11d48"/>
+            <circle cx="118" cy="90" r="2.5" fill="#e11d48"/>
+            <circle cx="148" cy="93" r="2.5" fill="#e11d48"/>
+            <circle cx="176" cy="89" r="2.5" fill="#e11d48"/>
+            <circle cx="68" cy="70" r="2.2" fill="#e11d48" opacity="0.7"/>
+            <circle cx="114" cy="66" r="2.2" fill="#e11d48" opacity="0.7"/>
+            <circle cx="152" cy="72" r="2.2" fill="#e11d48" opacity="0.7"/>
+            <circle cx="84" cy="44" r="2" fill="#e11d48" opacity="0.45"/>
+            <circle cx="138" cy="40" r="2" fill="#e11d48" opacity="0.45"/>
+            <circle cx="110" cy="22" r="1.8" fill="#e11d48" opacity="0.25"/>
+          </svg>`,
+
+        conduction: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="heatGrad" x1="40" y1="60" x2="200" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ef4444"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+            <rect x="40" y="42" width="160" height="36" rx="6" fill="url(#heatGrad)" fill-opacity="0.85"/>
+            <line x1="94" y1="42" x2="94" y2="78" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="146" y1="42" x2="146" y2="78" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M56 60 H182" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+            <polygon points="186,60 176,54 176,66" fill="#ffffff"/>
+          </svg>`,
+
+        'heating-curve': `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="46" y1="20" x2="46" y2="98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <line x1="46" y1="98" x2="202" y2="98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <polyline points="52,92 84,72 118,72 148,44 182,44 198,26" stroke="#d97706" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="84" cy="72" r="3" fill="#d97706"/>
+            <circle cx="118" cy="72" r="3" fill="#d97706"/>
+            <circle cx="148" cy="44" r="3" fill="#d97706"/>
+            <circle cx="182" cy="44" r="3" fill="#d97706"/>
+          </svg>`,
+
+        circuit: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="52" y="24" width="136" height="72" rx="4" stroke="#059669" stroke-width="2.2"/>
+            <rect x="96" y="16" width="48" height="16" rx="2" fill="#ecfdf5" class="dark:fill-slate-900" stroke="#059669" stroke-width="2.2"/>
+            <rect x="96" y="88" width="48" height="16" rx="2" fill="#ecfdf5" class="dark:fill-slate-900" stroke="#059669" stroke-width="2.2"/>
+            <path d="M100 108 L140 84" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+            <line x1="140" y1="84" x2="148" y2="84" stroke="#059669" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="52" cy="60" r="10" fill="#ecfdf5" class="dark:fill-slate-900" stroke="#059669" stroke-width="2.2"/>
+            <text x="52" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">V</text>
+          </svg>`,
+
+        fields: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M74 60 C96 20, 144 20, 166 60" stroke="#4f46e5" stroke-width="2"/>
+            <path d="M74 60 C96 100, 144 100, 166 60" stroke="#4f46e5" stroke-width="2"/>
+            <path d="M74 60 C102 38, 138 38, 166 60" stroke="#6366f1" stroke-width="1.8"/>
+            <path d="M74 60 C102 82, 138 82, 166 60" stroke="#6366f1" stroke-width="1.8"/>
+            <line x1="74" y1="60" x2="166" y2="60" stroke="#4f46e5" stroke-width="2"/>
+            <circle cx="74" cy="60" r="11" fill="#ef4444"/>
+            <text x="74" y="64.5" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">+</text>
+            <circle cx="166" cy="60" r="11" fill="#3b82f6"/>
+            <text x="166" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">-</text>
+          </svg>`,
+
+        spectra: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="48" y1="22" x2="192" y2="22" stroke="#64748b" stroke-width="1.8"/>
+            <line x1="48" y1="42" x2="192" y2="42" stroke="#64748b" stroke-width="1.8"/>
+            <line x1="48" y1="68" x2="192" y2="68" stroke="#64748b" stroke-width="2.2"/>
+            <line x1="84" y1="22" x2="84" y2="64" stroke="#8b5cf6" stroke-width="2.5"/>
+            <polygon points="84,68 79,59 89,59" fill="#8b5cf6"/>
+            <line x1="124" y1="42" x2="124" y2="64" stroke="#06b6d4" stroke-width="2.5"/>
+            <polygon points="124,68 119,59 129,59" fill="#06b6d4"/>
+            <line x1="160" y1="22" x2="160" y2="38" stroke="#ef4444" stroke-width="2.5"/>
+            <polygon points="160,42 155,33 165,33" fill="#ef4444"/>
+            <rect x="48" y="84" width="144" height="18" rx="4" fill="#0f172a"/>
+            <line x1="78" y1="85" x2="78" y2="101" stroke="#8b5cf6" stroke-width="3"/>
+            <line x1="112" y1="85" x2="112" y2="101" stroke="#06b6d4" stroke-width="3"/>
+            <line x1="162" y1="85" x2="162" y2="101" stroke="#ef4444" stroke-width="3"/>
+          </svg>`,
+
+        blackbody: `
+          <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <line x1="46" y1="20" x2="46" y2="98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <line x1="46" y1="98" x2="202" y2="98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M74 20 C84 68, 128 88, 198 95" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 4"/>
+            <path d="M50 98 C66 96, 78 32, 100 32 C122 32, 140 88, 198 96" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="100" cy="32" r="3.5" fill="#7c3aed"/>
+          </svg>`
+      };
+
+      return svgs[iconName] || svgs.ripple;
+    }
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      search: '',
+      level: 'all',
+      topic: 'All Topics'
+    };
+
+    // DOM Elements
+    const gridEl = document.getElementById('simulations-grid');
+    const emptyStateEl = document.getElementById('empty-state');
+    const topicPillsEl = document.getElementById('topic-pills');
+    const searchInputEl = document.getElementById('search-input');
+    const resultCountEl = document.getElementById('result-count');
+    const clearFiltersBtn = document.getElementById('clear-filters-btn');
+    const emptyResetBtn = document.getElementById('empty-reset-btn');
+    const levelTabs = document.querySelectorAll('.level-tab');
+
+    // Modals
+    const simModal = document.getElementById('sim-modal');
+    const simModalThumb = document.getElementById('sim-modal-thumb');
+    const simModalBadges = document.getElementById('sim-modal-badges');
+    const simModalTitle = document.getElementById('sim-modal-title');
+    const simModalDesc = document.getElementById('sim-modal-desc');
+    const simModalPath = document.getElementById('sim-modal-path');
+    const simModalLaunch = document.getElementById('sim-modal-launch');
+    const simModalClose = document.getElementById('sim-modal-close');
+
+    const hostModal = document.getElementById('host-modal');
+    const hostModalClose = document.getElementById('host-modal-close');
+    const hostModalCloseX = document.getElementById('host-modal-close-x');
+    const openHostGuideTop = document.getElementById('open-host-guide-top');
+    const openHostGuideFooter = document.getElementById('open-host-guide-footer');
+
+    // =========================================================================
+    // THEME (DARK MODE) MANAGEMENT
+    // =========================================================================
+    const themeToggleBtn = document.getElementById('theme-toggle');
+    const iconSun = document.getElementById('icon-sun');
+    const iconMoon = document.getElementById('icon-moon');
+
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      iconSun.classList.toggle('hidden', !isDark);
+      iconMoon.classList.toggle('hidden', isDark);
+      try {
+        localStorage.setItem('physics-sims-theme', isDark ? 'dark' : 'light');
+      } catch (e) {
+        // Ignore storage errors in restricted iframes
+      }
+    }
+
+    function initTheme() {
+      let saved = null;
+      try {
+        saved = localStorage.getItem('physics-sims-theme');
+      } catch (e) {
+        saved = null;
+      }
+      // Default to light theme unless user previously selected dark
+      applyTheme(saved === 'dark');
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isCurrentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!isCurrentlyDark);
+    });
+
+    // =========================================================================
+    // STATS & FILTER RENDERING
+    // =========================================================================
+    function updateSummaryCounters() {
+      const total = SIMULATIONS.length;
+      const gcseCount = SIMULATIONS.filter(s => s.levels.includes('GCSE')).length;
+      const alevelCount = SIMULATIONS.filter(s => s.levels.includes('A-Level')).length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-gcse').textContent = gcseCount;
+      document.getElementById('stat-alevel').textContent = alevelCount;
+    }
+
+    function updateLevelTabsUI() {
+      levelTabs.forEach(tab => {
+        const isActive = tab.dataset.level === state.level;
+        if (isActive) {
+          tab.className = 'level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm';
+          tab.setAttribute('aria-selected', 'true');
+        } else {
+          tab.className = 'level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+          tab.setAttribute('aria-selected', 'false');
+        }
+      });
+    }
+
+    function renderTopicPills() {
+      topicPillsEl.innerHTML = TOPICS.map(topic => {
+        const isActive = state.topic === topic;
+        const activeClasses = 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 border-slate-900 dark:border-white';
+        const inactiveClasses = 'bg-white dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700';
+
+        return `
+          <button
+            type="button"
+            data-topic="${topic}"
+            class="topic-pill px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors ${isActive ? activeClasses : inactiveClasses}"
+          >
+            ${topic}
+          </button>
+        `;
+      }).join('');
+
+      topicPillsEl.querySelectorAll('.topic-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.topic = btn.dataset.topic;
+          renderTopicPills();
+          renderSimulations();
+        });
+      });
+    }
+
+    function getFilteredSimulations() {
+      const q = state.search.trim().toLowerCase();
+
+      return SIMULATIONS.filter(sim => {
+        const matchesLevel = state.level === 'all' || sim.levels.includes(state.level);
+        const matchesTopic = state.topic === 'All Topics' || sim.topic === state.topic;
+
+        if (!matchesLevel || !matchesTopic) return false;
+        if (!q) return true;
+
+        const searchable = [
+          sim.title,
+          sim.description,
+          sim.ocrCode,
+          sim.topic,
+          ...sim.levels,
+          ...sim.keywords
+        ].join(' ').toLowerCase();
+
+        return searchable.includes(q);
+      });
+    }
+
+    function renderLevelBadges(levels) {
+      return levels.map(level => {
+        if (level === 'GCSE') {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">GCSE</span>`;
+        }
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800/80">A-Level</span>`;
+      }).join('');
+    }
+
+    function renderSimulations() {
+      const filtered = getFilteredSimulations();
+      const hasActiveFilters = state.search.trim() !== '' || state.level !== 'all' || state.topic !== 'All Topics';
+
+      resultCountEl.textContent = `Showing ${filtered.length} of ${SIMULATIONS.length} simulation${SIMULATIONS.length === 1 ? '' : 's'}`;
+      clearFiltersBtn.classList.toggle('hidden', !hasActiveFilters);
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '';
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyStateEl.classList.add('hidden');
+
+      gridEl.innerHTML = filtered.map(sim => {
+        const style = TOPIC_STYLES[sim.topic] || TOPIC_STYLES['Waves & Optics'];
+
+        return `
+          <article class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col overflow-hidden">
+            <!-- SVG Thumbnail -->
+            <div class="h-36 bg-gradient-to-br ${style.thumbBg} border-b border-slate-100 dark:border-slate-800 relative flex items-center justify-center overflow-hidden">
+              <div class="w-full h-full group-hover:scale-[1.03] transition-transform duration-300">
+                ${getThumbnailSVG(sim.icon)}
+              </div>
+              <span class="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-sm">
+                ${sim.ocrCode}
+              </span>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-1 flex flex-col">
+              <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                ${renderLevelBadges(sim.levels)}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style.badge}">
+                  ${sim.topic}
+                </span>
+              </div>
+
+              <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
+                ${sim.title}
+              </h3>
+
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 flex-1">
+                ${sim.description}
+              </p>
+
+              <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <button
+                  type="button"
+                  data-sim-id="${sim.id}"
+                  class="launch-sim-btn w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
+                >
+                  Launch Simulation
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach click handlers to launch buttons
+      gridEl.querySelectorAll('.launch-sim-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sim = SIMULATIONS.find(s => s.id === btn.dataset.simId);
+          if (!sim) return;
+
+          if (PREVIEW_MODAL_MODE) {
+            openSimModal(sim);
+          } else {
+            window.open(sim.url, '_blank', 'noopener,noreferrer');
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // MODAL HANDLERS
+    // =========================================================================
+    function openSimModal(sim) {
+      const style = TOPIC_STYLES[sim.topic] || TOPIC_STYLES['Waves & Optics'];
+      simModalThumb.className = `h-40 bg-gradient-to-br ${style.thumbBg} flex items-center justify-center border-b border-slate-200 dark:border-slate-800 relative`;
+      simModalThumb.innerHTML = getThumbnailSVG(sim.icon);
+
+      simModalBadges.innerHTML = `
+        ${renderLevelBadges(sim.levels)}
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+          ${sim.ocrCode}
+        </span>
+        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style.badge}">
+          ${sim.topic}
+        </span>
+      `;
+
+      simModalTitle.textContent = sim.title;
+      simModalDesc.textContent = sim.description;
+      simModalPath.textContent = sim.url;
+      simModalLaunch.href = sim.url;
+
+      simModal.classList.remove('hidden');
+      simModal.classList.add('flex');
+    }
+
+    function closeSimModal() {
+      simModal.classList.add('hidden');
+      simModal.classList.remove('flex');
+    }
+
+    function openHostModal() {
+      hostModal.classList.remove('hidden');
+      hostModal.classList.add('flex');
+    }
+
+    function closeHostModal() {
+      hostModal.classList.add('hidden');
+      hostModal.classList.remove('flex');
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.level = 'all';
+      state.topic = 'All Topics';
+      searchInputEl.value = '';
+      updateLevelTabsUI();
+      renderTopicPills();
+      renderSimulations();
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INITIALISATION
+    // =========================================================================
+    searchInputEl.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderSimulations();
+    });
+
+    levelTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.level = tab.dataset.level;
+        updateLevelTabsUI();
+        renderSimulations();
+      });
+    });
+
+    clearFiltersBtn.addEventListener('click', resetFilters);
+    emptyResetBtn.addEventListener('click', resetFilters);
+
+    simModalClose.addEventListener('click', closeSimModal);
+    simModal.addEventListener('click', (e) => {
+      if (e.target === simModal) closeSimModal();
+    });
+
+    openHostGuideTop.addEventListener('click', openHostModal);
+    openHostGuideFooter.addEventListener('click', openHostModal);
+    hostModalClose.addEventListener('click', closeHostModal);
+    hostModalCloseX.addEventListener('click', closeHostModal);
+    hostModal.addEventListener('click', (e) => {
+      if (e.target === hostModal) closeHostModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeSimModal();
+        closeHostModal();
+      }
+    });
+
+    // Initialise page
+    initTheme();
+    updateSummaryCounters();
+    updateLevelTabsUI();
+    renderTopicPills();
+    renderSimulations();
+  </script>
+</body>
+</html>
