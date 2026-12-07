@@ -29,15 +29,11 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
 
-  <!-- ===================================================================== -->
-  <!-- TOP NAVIGATION BAR                                                    -->
-  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR -->
   <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand / Logo -->
       <a href="#" class="flex items-center gap-3 group focus:outline-none">
         <div class="w-9 h-9 rounded-xl bg-blue-600 dark:bg-blue-500 flex items-center justify-center text-white shadow-sm group-hover:bg-blue-700 dark:group-hover:bg-blue-400 transition-colors">
-          <!-- Atom / Wave Icon -->
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
             <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"></ellipse>
@@ -51,7 +47,6 @@
         </div>
       </a>
 
-      <!-- Right Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
         <button
           id="open-host-guide-top"
@@ -66,14 +61,12 @@
           Hosting Guide
         </button>
 
-        <!-- Dark Mode Toggle -->
         <button
           id="theme-toggle"
           type="button"
           aria-label="Toggle dark mode"
           class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          <!-- Sun Icon (shown in dark mode) -->
           <svg id="icon-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -85,7 +78,6 @@
             <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
             <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
           </svg>
-          <!-- Moon Icon (shown in light mode) -->
           <svg id="icon-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
@@ -94,11 +86,8 @@
     </div>
   </header>
 
-  <!-- ===================================================================== -->
-  <!-- HERO SECTION WITH SUBTLE PHYSICS GEOMETRIC BACKGROUND                 -->
-  <!-- ===================================================================== -->
+  <!-- HERO SECTION -->
   <section class="relative overflow-hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
-    <!-- Subtle Coordinate Grid & Sine Wave Background SVG -->
     <div class="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
       <svg class="w-full h-full opacity-[0.06] dark:opacity-[0.09] text-blue-700 dark:text-blue-400" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -132,7 +121,6 @@
           Built for interactive whiteboards, laptops, and student tablets.
         </p>
 
-        <!-- Quick Summary Counters -->
         <div class="mt-8 grid grid-cols-3 gap-3 sm:gap-5 max-w-lg">
           <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
             <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">0</div>
@@ -151,15 +139,10 @@
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN CONTENT: SEARCH, FILTERS & SIMULATION CARDS GRID                 -->
-  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-
-    <!-- Search & Filter Controls -->
     <section aria-label="Filter simulations" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 mb-8">
       <div class="flex flex-col lg:flex-row lg:items-center gap-4">
-        <!-- Search Input -->
         <div class="relative flex-1">
           <label for="search-input" class="sr-only">Search simulations</label>
           <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -176,42 +159,18 @@
           />
         </div>
 
-        <!-- Qualification Filter Tabs -->
         <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start lg:self-auto" role="tablist" aria-label="Qualification level">
-          <button
-            type="button"
-            data-level="all"
-            class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all"
-          >
-            All
-          </button>
-          <button
-            type="button"
-            data-level="GCSE"
-            class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all"
-          >
-            GCSE (J249)
-          </button>
-          <button
-            type="button"
-            data-level="A-Level"
-            class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all"
-          >
-            A-Level (H556)
-          </button>
+          <button type="button" data-level="all" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">All</button>
+          <button type="button" data-level="GCSE" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">GCSE (J249)</button>
+          <button type="button" data-level="A-Level" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">A-Level (H556)</button>
         </div>
       </div>
 
-      <!-- Topic / Module Filter Pills & Result Counter -->
       <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div id="topic-pills" class="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
-          <!-- Populated dynamically by JavaScript -->
-        </div>
+        <div id="topic-pills" class="flex flex-wrap gap-2" role="group" aria-label="Filter by topic"></div>
 
         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 text-sm">
-          <span id="result-count" class="text-slate-500 dark:text-slate-400 font-medium">
-            Showing 0 simulations
-          </span>
+          <span id="result-count" class="text-slate-500 dark:text-slate-400 font-medium">Showing 0 simulations</span>
           <button
             id="clear-filters-btn"
             type="button"
@@ -223,13 +182,9 @@
       </div>
     </section>
 
-    <!-- Simulation Cards Grid -->
     <section aria-label="Simulations list">
-      <div id="simulations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Cards rendered dynamically by JavaScript -->
-      </div>
+      <div id="simulations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-      <!-- Empty State (shown when no simulations match filters) -->
       <div id="empty-state" class="hidden text-center py-16 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
         <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center mb-4">
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -252,74 +207,38 @@
     </section>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- FOOTER                                                                -->
-  <!-- ===================================================================== -->
+  <!-- FOOTER -->
   <footer class="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
-      <p>
-        Built for OCR Gateway GCSE Physics (J249) and OCR A A-Level Physics (H156 / H556).
-      </p>
+      <p>Built for OCR Gateway GCSE Physics (J249) and OCR A A-Level Physics (H156 / H556).</p>
       <div class="flex items-center gap-4">
-        <button
-          id="open-host-guide-footer"
-          type="button"
-          class="font-semibold text-blue-600 dark:text-blue-400 hover:underline focus:outline-none"
-        >
+        <button id="open-host-guide-footer" type="button" class="font-semibold text-blue-600 dark:text-blue-400 hover:underline focus:outline-none">
           How to Host &amp; Add Simulations
         </button>
       </div>
     </div>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- SIMULATION LAUNCH / PREVIEW MODAL                                     -->
-  <!-- ===================================================================== -->
-  <div
-    id="sim-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="sim-modal-title"
-  >
+  <!-- SIMULATION PREVIEW MODAL -->
+  <div id="sim-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="sim-modal-title">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-lg w-full overflow-hidden">
-      <!-- Modal Thumbnail Banner -->
-      <div id="sim-modal-thumb" class="h-40 bg-slate-100 dark:bg-slate-800 flex items-center justify-center border-b border-slate-200 dark:border-slate-800 relative">
-        <!-- Injected SVG -->
-      </div>
+      <div id="sim-modal-thumb" class="h-40 bg-slate-100 dark:bg-slate-800 flex items-center justify-center border-b border-slate-200 dark:border-slate-800 relative"></div>
 
       <div class="p-6">
         <div id="sim-modal-badges" class="flex flex-wrap items-center gap-2 mb-3"></div>
         <h2 id="sim-modal-title" class="text-xl font-bold text-slate-900 dark:text-white"></h2>
         <p id="sim-modal-desc" class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
 
-        <!-- File Location Info Box -->
         <div class="mt-5 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-            Simulation File Path
-          </div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Simulation File Path</div>
           <code id="sim-modal-path" class="text-xs sm:text-sm font-mono text-blue-700 dark:text-blue-300 break-all"></code>
-          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Place your standalone HTML simulation file at this relative path in your website folder. Once hosted, you can also set <code class="font-mono">PREVIEW_MODAL_MODE = false</code> in the script to launch directly on click.
-          </p>
         </div>
 
-        <!-- Modal Actions -->
         <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
-          <button
-            id="sim-modal-close"
-            type="button"
-            class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors"
-          >
+          <button id="sim-modal-close" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors">
             Close
           </button>
-          <a
-            id="sim-modal-launch"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors"
-          >
+          <a id="sim-modal-launch" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-colors">
             Open Direct Link
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -332,28 +251,15 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- HOW TO HOST & ADD SIMULATIONS MODAL                                   -->
-  <!-- ===================================================================== -->
-  <div
-    id="host-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="host-modal-title"
-  >
+  <!-- HOSTING GUIDE MODAL -->
+  <div id="host-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="host-modal-title">
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6">
       <div class="flex items-start justify-between gap-4">
         <div>
           <h2 id="host-modal-title" class="text-xl font-bold text-slate-900 dark:text-white">How to Host &amp; Add Simulations</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Simple steps to publish your collection online for free.</p>
         </div>
-        <button
-          id="host-modal-close-x"
-          type="button"
-          aria-label="Close hosting guide"
-          class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-        >
+        <button id="host-modal-close-x" type="button" aria-label="Close hosting guide" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -363,110 +269,27 @@
 
       <div class="mt-5 space-y-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
         <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">1. Organise your files</h3>
-          <p>
-            Save this landing page as <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">index.html</code> and create a subfolder named <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">simulations/</code> for your individual HTML5 simulation files (for example, <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">./simulations/ripple-tank.html</code>).
-          </p>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">1. Add metadata and icon</h3>
+          <p>Include the five <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">&lt;meta&gt;</code> tags and <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">&lt;template id="sim-icon"&gt;</code> inside the <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">&lt;head&gt;</code> of each simulation HTML file.</p>
         </div>
-
         <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">2. Add or edit entries in the script</h3>
-          <p>
-            Open <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">index.html</code> in any text editor and locate <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">const SIMULATIONS = [...]</code> at the top of the script. Copy an existing object to add a new simulation, update its title, OCR reference, topic, and URL, and save.
-          </p>
-        </div>
-
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">3. Publish with GitHub Pages or Netlify</h3>
-          <ul class="list-disc pl-5 space-y-1.5 mt-1">
-            <li><strong class="text-slate-900 dark:text-white">GitHub Pages:</strong> Upload your folder to a public GitHub repository, open <em>Settings &gt; Pages</em>, and select the main branch as the source.</li>
-            <li><strong class="text-slate-900 dark:text-white">Netlify Drop:</strong> Drag and drop your entire project folder into Netlify Drop for an instant HTTPS link ready for classroom use.</li>
-          </ul>
+          <h3 class="font-bold text-slate-900 dark:text-white mb-1.5">2. Upload to the simulations folder</h3>
+          <p>Upload your HTML file into the <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">simulations/</code> folder on GitHub. The GitHub Action will automatically rebuild <code class="font-mono text-xs bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded">simulations.json</code> within a minute.</p>
         </div>
       </div>
 
       <div class="mt-6 flex justify-end">
-        <button
-          id="host-modal-close"
-          type="button"
-          class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
-        >
-          Got it
-        </button>
+        <button id="host-modal-close" type="button" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors">Got it</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- APPLICATION SCRIPT                                                    -->
-  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT -->
   <script>
-    /**
-     * =========================================================================
-     * CONFIGURATION & SIMULATIONS DATA
-     * =========================================================================
-     * Set PREVIEW_MODAL_MODE to `false` once your simulation HTML files are
-     * uploaded so clicking "Launch Simulation" opens the file directly.
-     */
     const PREVIEW_MODAL_MODE = false;
 
-    /**
-     * Edit this single array to add, remove, or update your physics simulations.
-     *
-     * Supported topics (for colour-coded badges & filtering):
-     * - "Waves & Optics"
-     * - "Thermal & Matter"
-     * - "Pressure & Fluids"
-     * - "Electricity"
-     * - "Fields"
-     * - "Quantum & Spectra"
-     *
-     * Supported levels: ["GCSE"], ["A-Level"], or ["GCSE", "A-Level"]
-     */
     let SIMULATIONS = [];
 
-    async function loadSimulations() {
-      try {
-        const response = await fetch('./simulations.json?v=' + Date.now());
-        if (!response.ok) throw new Error('Could not load simulations.json');
-        const rawData = await response.json();
-
-        // Map fields from simulations.json to match what the page expects
-        SIMULATIONS = rawData.map(sim => ({
-          id: sim.id,
-          title: sim.title,
-          description: sim.description,
-          levels: Array.isArray(sim.levels)
-            ? sim.levels
-            : (sim.level || 'A-Level').split(',').map(l => l.trim()).filter(Boolean),
-          ocrCode: sim.ocrCode || sim.specCode || 'OCR Physics',
-          topic: sim.topic || 'General',
-          keywords: Array.isArray(sim.keywords) ? sim.keywords : [],
-          url: sim.url || sim.file || '#',
-          icon: sim.icon || 'ripple',
-          iconSvg: sim.iconSvg || null
-        }));
-
-        // Automatically add any new topics (like Astrophysics) to the filter pills
-        SIMULATIONS.forEach(sim => {
-          if (sim.topic && !TOPICS.includes(sim.topic)) {
-            TOPICS.push(sim.topic);
-          }
-        });
-
-        updateSummaryCounters();
-        renderTopicPills();
-        renderSimulations();
-      } catch (error) {
-        console.error('Error loading simulations:', error);
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', loadSimulations);
-
-    /**
-     * Topic colour palette mapping (Tailwind classes for light and dark mode).
-     */
     const TOPIC_STYLES = {
       'Waves & Optics': {
         badge: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/80',
@@ -497,6 +320,11 @@
         badge: 'bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/80',
         thumbBg: 'from-violet-50 to-purple-50 dark:from-violet-950/40 dark:to-purple-950/40',
         accent: '#7c3aed'
+      },
+      'Astrophysics': {
+        badge: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/80',
+        thumbBg: 'from-sky-50 to-indigo-50 dark:from-sky-950/40 dark:to-indigo-950/40',
+        accent: '#0284c7'
       }
     };
 
@@ -510,9 +338,46 @@
       'Quantum & Spectra'
     ];
 
-    /**
-     * Bespoke inline SVG illustrations for each physics concept.
-     */
+    async function loadSimulations() {
+      try {
+        const response = await fetch('./simulations.json?v=' + Date.now());
+        if (!response.ok) throw new Error('Could not load simulations.json');
+        const rawData = await response.json();
+
+        SIMULATIONS = rawData.map(sim => ({
+          id: sim.id,
+          title: sim.title,
+          description: sim.description,
+          levels: Array.isArray(sim.levels)
+            ? sim.levels
+            : (sim.level || 'A-Level').split(',').map(l => l.trim()).filter(Boolean),
+          ocrCode: (sim.ocrCode || sim.specCode || 'OCR Physics')
+            .split(',').map(s => s.trim()).filter(Boolean).join(' / '),
+          topics: Array.isArray(sim.topics)
+            ? sim.topics
+            : (sim.topic || 'General').split(',').map(t => t.trim()).filter(Boolean),
+          keywords: Array.isArray(sim.keywords) ? sim.keywords : [],
+          url: sim.url || sim.file || '#',
+          icon: sim.icon || 'ripple',
+          iconSvg: sim.iconSvg || null
+        }));
+
+        SIMULATIONS.forEach(sim => {
+          sim.topics.forEach(topic => {
+            if (topic && !TOPICS.includes(topic)) {
+              TOPICS.push(topic);
+            }
+          });
+        });
+
+        updateSummaryCounters();
+        renderTopicPills();
+        renderSimulations();
+      } catch (error) {
+        console.error('Error loading simulations:', error);
+      }
+    }
+
     function getThumbnailSVG(iconName) {
       const svgs = {
         ripple: `
@@ -527,7 +392,6 @@
             <path d="M118 24 A 58 58 0 0 1 118 96" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
             <path d="M124 14 A 76 76 0 0 1 124 106" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" opacity="0.4"/>
           </svg>`,
-
         interference: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <circle cx="88" cy="60" r="16" stroke="#0284c7" stroke-width="2" opacity="0.9"/>
@@ -540,7 +404,6 @@
             <circle cx="152" cy="60" r="4" fill="#2563eb"/>
             <line x1="120" y1="12" x2="120" y2="108" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 4"/>
           </svg>`,
-
         optics: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="82" y="34" width="76" height="52" rx="4" fill="#38bdf8" fill-opacity="0.18" stroke="#0284c7" stroke-width="2"/>
@@ -551,7 +414,6 @@
             <path d="M92 30 A 14 14 0 0 1 104 20" stroke="#0284c7" stroke-width="1.5"/>
             <circle cx="104" cy="34" r="2.5" fill="#ef4444"/>
           </svg>`,
-
         fluid: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M72 22 V98 C72 102 75 105 79 105 H161 C165 105 168 102 168 98 V22" stroke="#475569" class="dark:stroke-slate-400" stroke-width="2.5" stroke-linecap="round"/>
@@ -564,7 +426,6 @@
             <polygon points="144,70 137,66.5 137,73.5" fill="#e11d48"/>
             <polygon points="132,52 126,49 126,55" fill="#e11d48"/>
           </svg>`,
-
         atmosphere: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M36 102 L92 38 L136 82 L166 56 L208 102 Z" fill="#94a3b8" fill-opacity="0.25" stroke="#64748b" stroke-width="2" stroke-linejoin="round"/>
@@ -581,7 +442,6 @@
             <circle cx="138" cy="40" r="2" fill="#e11d48" opacity="0.45"/>
             <circle cx="110" cy="22" r="1.8" fill="#e11d48" opacity="0.25"/>
           </svg>`,
-
         conduction: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <defs>
@@ -597,7 +457,6 @@
             <path d="M56 60 H182" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
             <polygon points="186,60 176,54 176,66" fill="#ffffff"/>
           </svg>`,
-
         'heating-curve': `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <line x1="46" y1="20" x2="46" y2="98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
@@ -608,7 +467,6 @@
             <circle cx="148" cy="44" r="3" fill="#d97706"/>
             <circle cx="182" cy="44" r="3" fill="#d97706"/>
           </svg>`,
-
         circuit: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="52" y="24" width="136" height="72" rx="4" stroke="#059669" stroke-width="2.2"/>
@@ -619,7 +477,6 @@
             <circle cx="52" cy="60" r="10" fill="#ecfdf5" class="dark:fill-slate-900" stroke="#059669" stroke-width="2.2"/>
             <text x="52" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">V</text>
           </svg>`,
-
         fields: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <path d="M74 60 C96 20, 144 20, 166 60" stroke="#4f46e5" stroke-width="2"/>
@@ -632,7 +489,6 @@
             <circle cx="166" cy="60" r="11" fill="#3b82f6"/>
             <text x="166" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">-</text>
           </svg>`,
-
         spectra: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <line x1="48" y1="22" x2="192" y2="22" stroke="#64748b" stroke-width="1.8"/>
@@ -649,7 +505,6 @@
             <line x1="112" y1="85" x2="112" y2="101" stroke="#06b6d4" stroke-width="3"/>
             <line x1="162" y1="85" x2="162" y2="101" stroke="#ef4444" stroke-width="3"/>
           </svg>`,
-
         blackbody: `
           <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <line x1="46" y1="20" x2="46" y2="98" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
@@ -663,16 +518,12 @@
       return svgs[iconName] || svgs.ripple;
     }
 
-    // =========================================================================
-    // APPLICATION STATE
-    // =========================================================================
     const state = {
       search: '',
       level: 'all',
       topic: 'All Topics'
     };
 
-    // DOM Elements
     const gridEl = document.getElementById('simulations-grid');
     const emptyStateEl = document.getElementById('empty-state');
     const topicPillsEl = document.getElementById('topic-pills');
@@ -682,7 +533,6 @@
     const emptyResetBtn = document.getElementById('empty-reset-btn');
     const levelTabs = document.querySelectorAll('.level-tab');
 
-    // Modals
     const simModal = document.getElementById('sim-modal');
     const simModalThumb = document.getElementById('sim-modal-thumb');
     const simModalBadges = document.getElementById('sim-modal-badges');
@@ -698,9 +548,6 @@
     const openHostGuideTop = document.getElementById('open-host-guide-top');
     const openHostGuideFooter = document.getElementById('open-host-guide-footer');
 
-    // =========================================================================
-    // THEME (DARK MODE) MANAGEMENT
-    // =========================================================================
     const themeToggleBtn = document.getElementById('theme-toggle');
     const iconSun = document.getElementById('icon-sun');
     const iconMoon = document.getElementById('icon-moon');
@@ -711,9 +558,7 @@
       iconMoon.classList.toggle('hidden', isDark);
       try {
         localStorage.setItem('physics-sims-theme', isDark ? 'dark' : 'light');
-      } catch (e) {
-        // Ignore storage errors in restricted iframes
-      }
+      } catch (e) {}
     }
 
     function initTheme() {
@@ -723,7 +568,6 @@
       } catch (e) {
         saved = null;
       }
-      // Default to light theme unless user previously selected dark
       applyTheme(saved === 'dark');
     }
 
@@ -732,9 +576,6 @@
       applyTheme(!isCurrentlyDark);
     });
 
-    // =========================================================================
-    // STATS & FILTER RENDERING
-    // =========================================================================
     function updateSummaryCounters() {
       const total = SIMULATIONS.length;
       const gcseCount = SIMULATIONS.filter(s => s.levels.includes('GCSE')).length;
@@ -789,7 +630,7 @@
 
       return SIMULATIONS.filter(sim => {
         const matchesLevel = state.level === 'all' || sim.levels.includes(state.level);
-        const matchesTopic = state.topic === 'All Topics' || sim.topic === state.topic;
+        const matchesTopic = state.topic === 'All Topics' || sim.topics.includes(state.topic);
 
         if (!matchesLevel || !matchesTopic) return false;
         if (!q) return true;
@@ -798,7 +639,7 @@
           sim.title,
           sim.description,
           sim.ocrCode,
-          sim.topic,
+          ...sim.topics,
           ...sim.levels,
           ...sim.keywords
         ].join(' ').toLowerCase();
@@ -813,6 +654,13 @@
           return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">GCSE</span>`;
         }
         return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800/80">A-Level</span>`;
+      }).join('');
+    }
+
+    function renderTopicBadges(topics) {
+      return topics.map(topic => {
+        const style = TOPIC_STYLES[topic] || TOPIC_STYLES['Waves & Optics'];
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style.badge}">${topic}</span>`;
       }).join('');
     }
 
@@ -832,11 +680,10 @@
       emptyStateEl.classList.add('hidden');
 
       gridEl.innerHTML = filtered.map(sim => {
-        const style = TOPIC_STYLES[sim.topic] || TOPIC_STYLES['Waves & Optics'];
+        const style = TOPIC_STYLES[sim.topics[0]] || TOPIC_STYLES['Waves & Optics'];
 
         return `
           <article class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-200 flex flex-col overflow-hidden">
-            <!-- SVG Thumbnail -->
             <div class="h-36 bg-gradient-to-br ${style.thumbBg} border-b border-slate-100 dark:border-slate-800 relative flex items-center justify-center overflow-hidden">
               <div class="w-full h-full group-hover:scale-[1.03] transition-transform duration-300">
                 ${sim.iconSvg || getThumbnailSVG(sim.icon)}
@@ -846,13 +693,10 @@
               </span>
             </div>
 
-            <!-- Card Body -->
             <div class="p-5 flex-1 flex flex-col">
               <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
                 ${renderLevelBadges(sim.levels)}
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style.badge}">
-                  ${sim.topic}
-                </span>
+                ${renderTopicBadges(sim.topics)}
               </div>
 
               <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
@@ -881,7 +725,6 @@
         `;
       }).join('');
 
-      // Attach click handlers to launch buttons
       gridEl.querySelectorAll('.launch-sim-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const sim = SIMULATIONS.find(s => s.id === btn.dataset.simId);
@@ -896,11 +739,8 @@
       });
     }
 
-    // =========================================================================
-    // MODAL HANDLERS
-    // =========================================================================
     function openSimModal(sim) {
-      const style = TOPIC_STYLES[sim.topic] || TOPIC_STYLES['Waves & Optics'];
+      const style = TOPIC_STYLES[sim.topics[0]] || TOPIC_STYLES['Waves & Optics'];
       simModalThumb.className = `h-40 bg-gradient-to-br ${style.thumbBg} flex items-center justify-center border-b border-slate-200 dark:border-slate-800 relative`;
       simModalThumb.innerHTML = sim.iconSvg || getThumbnailSVG(sim.icon);
 
@@ -909,9 +749,7 @@
         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
           ${sim.ocrCode}
         </span>
-        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style.badge}">
-          ${sim.topic}
-        </span>
+        ${renderTopicBadges(sim.topics)}
       `;
 
       simModalTitle.textContent = sim.title;
@@ -948,9 +786,6 @@
       renderSimulations();
     }
 
-    // =========================================================================
-    // EVENT LISTENERS & INITIALISATION
-    // =========================================================================
     searchInputEl.addEventListener('input', (e) => {
       state.search = e.target.value;
       renderSimulations();
@@ -987,12 +822,12 @@
       }
     });
 
-    // Initialise page
     initTheme();
     updateSummaryCounters();
     updateLevelTabsUI();
     renderTopicPills();
     renderSimulations();
+    document.addEventListener('DOMContentLoaded', loadSimulations);
   </script>
 </body>
 </html>
