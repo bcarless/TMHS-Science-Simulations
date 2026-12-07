@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P7.2">
+<meta name="sim-topic" content="Thermal &amp; Matter">
+<meta name="description" content="Compare thermal conduction in metals and non-metals using an interactive particle model with lattice vibrations, delocalised electrons, melting wax pins, and a live temperature-time graph. Switch between copper, aluminium, iron, glass, plastic, and wood to observe how thermal conductivity affects the rate of energy transfer.">
+<meta name="keywords" content="thermal conduction, metals, non-metals, delocalised electrons, lattice vibrations, thermal conductivity, insulators, wax pins">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="tc-metal-grad" x1="48" y1="0" x2="224" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#facc15" stop-opacity="0.55"/>
+        <stop offset="38%" stop-color="#f97316" stop-opacity="0.45"/>
+        <stop offset="72%" stop-color="#8b5cf6" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.28"/>
+      </linearGradient>
+      <linearGradient id="tc-nonmetal-grad" x1="48" y1="0" x2="224" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#facc15" stop-opacity="0.55"/>
+        <stop offset="18%" stop-color="#f97316" stop-opacity="0.35"/>
+        <stop offset="38%" stop-color="#3b82f6" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#2563eb" stop-opacity="0.22"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Heat source bar and flames -->
+    <rect x="12" y="16" width="12" height="86" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+    <path d="M24 22 Q44 31 24 40 Z" fill="#f97316"/>
+    <path d="M24 26 Q36 31 24 36 Z" fill="#facc15"/>
+    <path d="M24 78 Q44 87 24 96 Z" fill="#f97316"/>
+    <path d="M24 82 Q36 87 24 92 Z" fill="#facc15"/>
+
+    <!-- Top rod: Metal -->
+    <rect x="48" y="16" width="176" height="30" rx="6" fill="url(#tc-metal-grad)" stroke="#3b82f6" stroke-width="2"/>
+    <circle cx="64" cy="31" r="6" fill="#facc15" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="92" cy="31" r="6" fill="#fb923c" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="120" cy="31" r="6" fill="#f97316" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="148" cy="31" r="6" fill="#a855f7" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="176" cy="31" r="6" fill="#6366f1" stroke="#ffffff" stroke-width="1.2"/>
+    <circle cx="204" cy="31" r="6" fill="#3b82f6" stroke="#ffffff" stroke-width="1.2"/>
+
+    <!-- Delocalised electrons with motion trails -->
+    <path d="M70 23 L82 23" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="82" cy="23" r="2.4" fill="#fef08a"/>
+    <path d="M98 39 L111 39" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="111" cy="39" r="2.4" fill="#fef08a"/>
+    <path d="M126 23 L139 23" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="139" cy="23" r="2.4" fill="#fef08a"/>
+    <path d="M154 39 L167 39" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="167" cy="39" r="2.4" fill="#bae6fd"/>
+    <path d="M182 23 L194 23" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="194" cy="23" r="2.4" fill="#bae6fd"/>
+
+    <!-- Metal rod wax pins (left two melted/falling, right attached) -->
+    <g transform="translate(92, 56) rotate(22)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#94a3b8" stroke-width="1.6"/>
+      <circle cx="0" cy="10" r="3" fill="#94a3b8"/>
+    </g>
+    <g transform="translate(148, 51) rotate(-14)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#94a3b8" stroke-width="1.6"/>
+      <circle cx="0" cy="10" r="3" fill="#94a3b8"/>
+    </g>
+    <circle cx="204" cy="48" r="3" fill="#fde68a"/>
+    <line x1="204" y1="49" x2="204" y2="57" stroke="#94a3b8" stroke-width="1.6"/>
+    <circle cx="204" cy="58" r="3" fill="#ef4444"/>
+
+    <!-- Bottom rod: Non-metal -->
+    <rect x="48" y="72" width="176" height="30" rx="6" fill="url(#tc-nonmetal-grad)" stroke="#10b981" stroke-width="2"/>
+    <circle cx="64" cy="87" r="5.5" fill="#fb923c" stroke="#cbd5e1" stroke-width="1.2"/>
+    <circle cx="92" cy="87" r="5.5" fill="#6366f1" stroke="#cbd5e1" stroke-width="1.2"/>
+    <circle cx="120" cy="87" r="5.5" fill="#3b82f6" stroke="#cbd5e1" stroke-width="1.2"/>
+    <circle cx="148" cy="87" r="5.5" fill="#2563eb" stroke="#cbd5e1" stroke-width="1.2"/>
+    <circle cx="176" cy="87" r="5.5" fill="#2563eb" stroke="#cbd5e1" stroke-width="1.2"/>
+    <circle cx="204" cy="87" r="5.5" fill="#2563eb" stroke="#cbd5e1" stroke-width="1.2"/>
+
+    <!-- Non-metal rod wax pins (all attached) -->
+    <circle cx="92" cy="104" r="3" fill="#fde68a"/>
+    <line x1="92" y1="105" x2="92" y2="113" stroke="#94a3b8" stroke-width="1.6"/>
+    <circle cx="92" cy="114" r="3" fill="#ef4444"/>
+
+    <circle cx="148" cy="104" r="3" fill="#fde68a"/>
+    <line x1="148" y1="105" x2="148" y2="113" stroke="#94a3b8" stroke-width="1.6"/>
+    <circle cx="148" cy="114" r="3" fill="#ef4444"/>
+
+    <circle cx="204" cy="104" r="3" fill="#fde68a"/>
+    <line x1="204" y1="105" x2="204" y2="113" stroke="#94a3b8" stroke-width="1.6"/>
+    <circle cx="204" cy="114" r="3" fill="#ef4444"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thermal Conduction: Metals vs Non-Metals (GCSE Physics)</title>
+  <!-- Tailwind CSS for responsive, high-contrast classroom styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter font for crisp legibility on interactive whiteboards -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    /* Custom range slider styling for touchscreens and whiteboards */
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header & Primary Controls -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          Thermal Conduction: Metals vs Non-Metals
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 font-medium">
+          GCSE Physics Particle Model &amp; Energy Transfer Simulation
+        </p>
+      </div>
+
+      <!-- Primary Action Buttons & Timer -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Elapsed Timer -->
+        <div class="bg-slate-900 text-white px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-inner">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5M9 2h6"></path>
+          </svg>
+          <span class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Time</span>
+          <span id="timerDisplay" class="font-mono font-bold text-base tabular-nums">0.0 s</span>
+        </div>
+
+        <!-- Heat Source Toggle -->
+        <button id="btnHeat" type="button"
+          class="px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white active:scale-95">
+          <span id="heatIcon" class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-300 animate-pulse"></span>
+          <span id="heatBtnText">Heat Source: ON</span>
+        </button>
+
+        <!-- Play / Pause Toggle -->
+        <button id="btnPlayPause" type="button"
+          class="px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-sm bg-blue-600 hover:bg-blue-700 text-white active:scale-95">
+          Pause
+        </button>
+
+        <!-- Reset Button -->
+        <button id="btnReset" type="button"
+          class="px-4 py-2 rounded-xl font-bold text-sm transition-all shadow-sm bg-slate-200 hover:bg-slate-300 text-slate-800 active:scale-95">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left / Main Column: Simulation Canvas + Controls (8 cols on lg) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Simulation Stage Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- Material Selectors Bar -->
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <!-- Top Rod Selector -->
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full bg-blue-600"></span>
+              <label for="metalSelect" class="text-sm font-bold text-slate-700">Top Rod (Metal):</label>
+              <select id="metalSelect"
+                class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="copper" selected>Copper (High)</option>
+                <option value="aluminium">Aluminium (Medium-High)</option>
+                <option value="iron">Iron (Moderate)</option>
+              </select>
+            </div>
+
+            <!-- Bottom Rod Selector -->
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3 h-3 rounded-full bg-emerald-600"></span>
+              <label for="nonMetalSelect" class="text-sm font-bold text-slate-700">Bottom Rod (Non-metal):</label>
+              <select id="nonMetalSelect"
+                class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="glass" selected>Glass (Low)</option>
+                <option value="plastic">Plastic (Very Low)</option>
+                <option value="wood">Wood (Insulator)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Temperature Colour Scale Legend -->
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <span>20 °C</span>
+            <div class="w-24 sm:w-32 h-3 rounded-full border border-slate-300"
+              style="background: linear-gradient(90deg, #2563eb 0%, #7c3aed 33%, #ea580c 66%, #ef4444 85%, #facc15 100%);">
+            </div>
+            <span>150 °C</span>
+          </div>
+        </div>
+
+        <!-- Responsive Simulation Canvas Container -->
+        <div id="simCanvasWrapper" class="relative w-full h-[430px] sm:h-[470px] bg-slate-900">
+          <canvas id="simCanvas"></canvas>
+        </div>
+
+        <!-- Visualisation Toggles & Speed Control -->
+        <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+          <!-- Speed Slider -->
+          <div class="flex items-center gap-3 min-w-[220px]">
+            <label for="speedSlider" class="text-sm font-bold text-slate-700 whitespace-nowrap">
+              Speed: <span id="speedValue" class="text-blue-700 font-mono">1.00×</span>
+            </label>
+            <input id="speedSlider" type="range" min="0.25" max="2.0" step="0.25" value="1.0"
+              class="w-32 sm:w-40 cursor-pointer" />
+          </div>
+
+          <!-- Toggle Checkboxes -->
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-semibold text-slate-700">
+              <input id="togglePins" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+              <span>Show Wax Pins (60 °C)</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-semibold text-slate-700">
+              <input id="toggleElectrons" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+              <span>Highlight Delocalised Electrons</span>
+            </label>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-sm font-semibold text-slate-700">
+              <input id="toggleGradient" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+              <span>Show Temperature Gradient</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key / Legend Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Particle &amp; Apparatus Key</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+          <div class="flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-sm shrink-0">+</span>
+            <span class="font-semibold text-slate-800 leading-tight">Positive Metal Ion</span>
+          </div>
+          <div class="flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="w-7 h-7 rounded-full bg-amber-300 text-slate-900 font-extrabold flex items-center justify-center text-xs shadow-sm ring-2 ring-amber-400/60 shrink-0">e⁻</span>
+            <span class="font-semibold text-slate-800 leading-tight">Delocalised Electron</span>
+          </div>
+          <div class="flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="w-7 h-7 rounded-full bg-slate-500 border-2 border-slate-300 flex items-center justify-center shrink-0"></span>
+            <span class="font-semibold text-slate-800 leading-tight">Non-metal Atom</span>
+          </div>
+          <div class="flex items-center gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <span class="w-7 h-7 rounded-full bg-amber-100 border border-amber-400 flex items-center justify-center text-amber-800 font-bold text-xs shrink-0">📍</span>
+            <span class="font-semibold text-slate-800 leading-tight">Wax Pin (melts 60 °C)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Graph + GCSE Explanation (4 cols on lg) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Real-Time Temperature vs Time Graph -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Far-Right Temperature vs Time</h2>
+            <p class="text-xs text-slate-500 font-medium">Comparing the right-hand probe of both rods</p>
+          </div>
+        </div>
+
+        <!-- Graph Legend -->
+        <div class="flex items-center gap-4 text-xs font-bold mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-1.5 rounded-full bg-blue-600 inline-block"></span>
+            <span id="graphMetalLabel" class="text-slate-700">Copper (Metal)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-1.5 rounded-full bg-emerald-600 inline-block"></span>
+            <span id="graphNonMetalLabel" class="text-slate-700">Glass (Non-metal)</span>
+          </div>
+        </div>
+
+        <!-- Responsive Graph Canvas -->
+        <div id="graphCanvasWrapper" class="w-full h-[220px] bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- GCSE Physics Explanation Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <svg class="w-5 h-5 text-blue-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            GCSE Physics: How Conduction Works
+          </h2>
+
+          <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+            <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-3">
+              <h3 class="font-bold text-blue-900 mb-1">1. Metals (Good Thermal Conductors)</h3>
+              <p>
+                Heating increases the <strong>thermal store</strong> at the left end, making positive metal ions vibrate faster.
+                They collide with neighbouring ions, passing on kinetic energy. Crucially, metals also contain
+                <strong>delocalised (free) electrons</strong> that gain kinetic energy, move rapidly through the lattice,
+                and collide with cooler ions further along—transferring energy much faster.
+              </p>
+            </div>
+
+            <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3">
+              <h3 class="font-bold text-emerald-900 mb-1">2. Non-metals (Thermal Insulators)</h3>
+              <p>
+                Non-metals have <strong>no delocalised electrons</strong>. Energy can only be transferred slowly from
+                particle to particle through vibrations in the fixed lattice. As a result, the far end heats up much
+                more slowly and the wax pins take far longer to melt.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 font-medium border-t border-slate-100 pt-2">
+          Tip: Use <strong>0.25× Slow Motion</strong> to point out lattice vibrations and delocalised electron collisions on the board.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * Thermal Conduction Simulation (Metals vs Non-Metals)
+     * GCSE Physics Interactive Whiteboard Resource (British English)
+     *
+     * Architecture:
+     * - 1D Finite-Difference Thermal Diffusion Model (60 nodes per rod)
+     * - Realistic relative thermal conductivities for Copper, Aluminium, Iron, Glass, Plastic, Wood
+     * - Particle-level lattice vibrations scaling with local temperature (20 °C to 150 °C)
+     * - Delocalised electron gas in the metal rod with energy exchange & visual trails
+     * - Wax-attached drawing pins melting and falling at 60 °C
+     * - Live temperature probes (Left, Middle, Right) & real-time Temperature vs Time graph
+     */
+
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. MATERIAL PROPERTIES & CONSTANTS
+      // =========================================================================
+      const MATERIALS = {
+        // Metals (relative thermal diffusivity tuned for clear classroom timescales)
+        copper:    { name: 'Copper',    type: 'metal',    k: 1.00, baseTint: '#b45309' },
+        aluminium: { name: 'Aluminium', type: 'metal',    k: 0.62, baseTint: '#64748b' },
+        iron:      { name: 'Iron',      type: 'metal',    k: 0.26, baseTint: '#475569' },
+
+        // Non-metals (significantly lower thermal conductivity)
+        glass:     { name: 'Glass',     type: 'nonmetal', k: 0.032, baseTint: '#0d9488' },
+        plastic:   { name: 'Plastic',   type: 'nonmetal', k: 0.014, baseTint: '#4f46e5' },
+        wood:      { name: 'Wood',      type: 'nonmetal', k: 0.008, baseTint: '#78350f' }
+      };
+
+      const T_AMBIENT = 20.0;   // Room temperature (°C)
+      const T_SOURCE  = 150.0;  // Bunsen burner / heater target (°C)
+      const T_MELT    = 60.0;   // Wax melting point (°C)
+      const NODES     = 60;     // Number of 1D thermal nodes per rod
+
+      // Lattice dimensions
+      const LATTICE_COLS = 16;
+      const LATTICE_ROWS = 3;
+      const NUM_ELECTRONS = 38;
+      const NUM_PINS = 5;
+
+      // =========================================================================
+      // 2. DOM ELEMENTS & CANVAS CONTEXTS
+      // =========================================================================
+      const simCanvas = document.getElementById('simCanvas');
+      const simCtx = simCanvas.getContext('2d');
+      const simWrapper = document.getElementById('simCanvasWrapper');
+
+      const graphCanvas = document.getElementById('graphCanvas');
+      const graphCtx = graphCanvas.getContext('2d');
+      const graphWrapper = document.getElementById('graphCanvasWrapper');
+
+      const timerDisplay = document.getElementById('timerDisplay');
+      const btnHeat = document.getElementById('btnHeat');
+      const heatBtnText = document.getElementById('heatBtnText');
+      const heatIcon = document.getElementById('heatIcon');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnReset = document.getElementById('btnReset');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedValue = document.getElementById('speedValue');
+      const metalSelect = document.getElementById('metalSelect');
+      const nonMetalSelect = document.getElementById('nonMetalSelect');
+      const togglePins = document.getElementById('togglePins');
+      const toggleElectrons = document.getElementById('toggleElectrons');
+      const toggleGradient = document.getElementById('toggleGradient');
+      const graphMetalLabel = document.getElementById('graphMetalLabel');
+      const graphNonMetalLabel = document.getElementById('graphNonMetalLabel');
+
+      // =========================================================================
+      // 3. SIMULATION STATE
+      // =========================================================================
+      const state = {
+        running: true,
+        heatOn: true,
+        speed: 1.0,
+        elapsedTime: 0,
+        metalKey: 'copper',
+        nonMetalKey: 'glass',
+        showPins: true,
+        highlightElectrons: true,
+        showGradient: true,
+
+        // Thermal arrays (length = NODES)
+        metalTemp: new Float32Array(NODES),
+        nonMetalTemp: new Float32Array(NODES),
+
+        // Lattice particles (phase offsets for organic vibration)
+        metalParticles: [],
+        nonMetalParticles: [],
+
+        // Delocalised electrons (metal rod only)
+        electrons: [],
+
+        // Wax pins for each rod
+        metalPins: [],
+        nonMetalPins: [],
+
+        // Graph data history: { t, metalR, nonMetalR }
+        graphData: [],
+        lastGraphSample: -1
+      };
+
+      // =========================================================================
+      // 4. INITIALISATION & RESET
+      // =========================================================================
+      function initSimulation() {
+        state.elapsedTime = 0;
+        state.lastGraphSample = -1;
+        state.graphData = [{ t: 0, metalR: T_AMBIENT, nonMetalR: T_AMBIENT }];
+
+        // Reset temperatures to ambient 20 °C
+        state.metalTemp.fill(T_AMBIENT);
+        state.nonMetalTemp.fill(T_AMBIENT);
+
+        // Build metal lattice particles (regular crystalline grid)
+        state.metalParticles = [];
+        for (let r = 0; r < LATTICE_ROWS; r++) {
+          for (let c = 0; c < LATTICE_COLS; c++) {
+            state.metalParticles.push({
+              u: (c + 0.5) / LATTICE_COLS, // normalised x [0..1]
+              v: (r + 0.5) / LATTICE_ROWS, // normalised y [0..1]
+              phaseX: Math.random() * Math.PI * 2,
+              phaseY: Math.random() * Math.PI * 2,
+              freqOffset: 0.85 + Math.random() * 0.3
+            });
+          }
+        }
+
+        // Build non-metal lattice particles (slightly irregular solid structure)
+        state.nonMetalParticles = [];
+        for (let r = 0; r < LATTICE_ROWS; r++) {
+          for (let c = 0; c < LATTICE_COLS; c++) {
+            const jitterU = (Math.random() - 0.5) * 0.018;
+            const jitterV = (Math.random() - 0.5) * 0.08;
+            state.nonMetalParticles.push({
+              u: Math.max(0.03, Math.min(0.97, (c + 0.5) / LATTICE_COLS + jitterU)),
+              v: Math.max(0.14, Math.min(0.86, (r + 0.5) / LATTICE_ROWS + jitterV)),
+              phaseX: Math.random() * Math.PI * 2,
+              phaseY: Math.random() * Math.PI * 2,
+              freqOffset: 0.85 + Math.random() * 0.3
+            });
+          }
+        }
+
+        // Build delocalised electrons in the metal rod
+        state.electrons = [];
+        for (let i = 0; i < NUM_ELECTRONS; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          state.electrons.push({
+            u: Math.random(),
+            v: 0.1 + Math.random() * 0.8,
+            du: Math.cos(angle),
+            dv: Math.sin(angle),
+            energyTemp: T_AMBIENT,
+            trail: []
+          });
+        }
+
+        // Build wax-attached drawing pins along the underside of both rods
+        state.metalPins = [];
+        state.nonMetalPins = [];
+        for (let i = 0; i < NUM_PINS; i++) {
+          const u = 0.18 + (i / (NUM_PINS - 1)) * 0.74;
+          state.metalPins.push({ u, melted: false, yOffset: 0, vy: 0, rot: 0, vRot: 0 });
+          state.nonMetalPins.push({ u, melted: false, yOffset: 0, vy: 0, rot: 0, vRot: 0 });
+        }
+
+        updateLabels();
+        timerDisplay.textContent = '0.0 s';
+      }
+
+      function updateLabels() {
+        graphMetalLabel.textContent = `${MATERIALS[state.metalKey].name} (Metal)`;
+        graphNonMetalLabel.textContent = `${MATERIALS[state.nonMetalKey].name} (Non-metal)`;
+      }
+
+      // =========================================================================
+      // 5. COLOUR MAPPING (20 °C Blue -> Purple -> Orange -> 150 °C Red/Yellow)
+      // =========================================================================
+      function tempToRGB(temp) {
+        const t = Math.max(0, Math.min(1, (temp - T_AMBIENT) / (T_SOURCE - T_AMBIENT)));
+        // Piecewise linear interpolation across 5 key stops
+        const stops = [
+          { p: 0.00, r: 37,  g: 99,  b: 235 }, // Cool Blue (20 °C)
+          { p: 0.33, r: 124, g: 58,  b: 237 }, // Purple (~63 °C)
+          { p: 0.66, r: 234, g: 88,  b: 12  }, // Orange (~106 °C)
+          { p: 0.86, r: 239, g: 68,  b: 68  }, // Hot Red (~132 °C)
+          { p: 1.00, r: 250, g: 204, b: 21  }  // Glowing Yellow (150 °C)
+        ];
+
+        for (let i = 0; i < stops.length - 1; i++) {
+          const s0 = stops[i];
+          const s1 = stops[i + 1];
+          if (t >= s0.p && t <= s1.p) {
+            const f = (t - s0.p) / (s1.p - s0.p);
+            const r = Math.round(s0.r + (s1.r - s0.r) * f);
+            const g = Math.round(s0.g + (s1.g - s0.g) * f);
+            const b = Math.round(s0.b + (s1.b - s0.b) * f);
+            return `rgb(${r}, ${g}, ${b})`;
+          }
+        }
+        return 'rgb(250, 204, 21)';
+      }
+
+      // Helper to sample temperature at normalised position u in [0, 1]
+      function sampleTemp(tempArray, u) {
+        const pos = Math.max(0, Math.min(1, u)) * (NODES - 1);
+        const i0 = Math.floor(pos);
+        const i1 = Math.min(NODES - 1, i0 + 1);
+        const frac = pos - i0;
+        return tempArray[i0] * (1 - frac) + tempArray[i1] * frac;
+      }
+
+      // =========================================================================
+      // 6. PHYSICS UPDATE (1D Thermal Diffusion + Electrons + Pins)
+      // =========================================================================
+      function stepThermalDiffusion(tempArray, k, dt) {
+        const subSteps = 10;
+        const subDt = dt / subSteps;
+        // Scale factor chosen so Copper reaches ~100 °C at far right in ~25-30s
+        const alpha = k * 145.0;
+        const next = new Float32Array(NODES);
+
+        for (let s = 0; s < subSteps; s++) {
+          for (let i = 0; i < NODES; i++) {
+            const tCenter = tempArray[i];
+            const tLeft = i > 0 ? tempArray[i - 1] : tCenter;
+            const tRight = i < NODES - 1 ? tempArray[i + 1] : tCenter;
+
+            // Discrete Laplacian (1D heat equation)
+            let dT = alpha * (tLeft - 2 * tCenter + tRight) * subDt;
+
+            // Slight ambient cooling so rods cool down naturally when heat is turned off
+            const coolingRate = state.heatOn ? 0.004 : 0.045;
+            dT -= coolingRate * (tCenter - T_AMBIENT) * subDt;
+
+            next[i] = tCenter + dT;
+          }
+
+          // Left-end heat source boundary condition
+          if (state.heatOn) {
+            const heatRate = 2.8 * subDt;
+            next[0] += (T_SOURCE - next[0]) * Math.min(1, heatRate);
+            next[1] += (T_SOURCE - next[1]) * Math.min(1, heatRate * 0.85);
+          }
+
+          // Copy back
+          for (let i = 0; i < NODES; i++) {
+            tempArray[i] = Math.max(T_AMBIENT, Math.min(T_SOURCE, next[i]));
+          }
+        }
+      }
+
+      function updateElectrons(dt) {
+        const kMetal = MATERIALS[state.metalKey].k;
+        // Higher conductivity metals have slightly faster electron drift/scattering efficiency
+        const speedFactor = 0.55 + kMetal * 0.45;
+
+        for (let i = 0; i < state.electrons.length; i++) {
+          const e = state.electrons[i];
+          const localT = sampleTemp(state.metalTemp, e.u);
+
+          // Electron exchanges energy with local lattice ions
+          e.energyTemp += (localT - e.energyTemp) * Math.min(1, dt * 3.5);
+
+          // Speed scales visibly with electron energy
+          const normE = (e.energyTemp - T_AMBIENT) / (T_SOURCE - T_AMBIENT);
+          const speedU = (0.16 + normE * 0.42) * speedFactor;
+          const speedV = (0.55 + normE * 1.15) * speedFactor;
+
+          // Record short motion trail
+          e.trail.push({ u: e.u, v: e.v });
+          if (e.trail.length > 7) e.trail.shift();
+
+          // Move electron
+          e.u += e.du * speedU * dt;
+          e.v += e.dv * speedV * dt;
+
+          // Reflect off rod boundaries
+          if (e.u < 0.015) {
+            e.u = 0.015;
+            e.du = Math.abs(e.du);
+          } else if (e.u > 0.985) {
+            e.u = 0.985;
+            e.du = -Math.abs(e.du);
+          }
+
+          if (e.v < 0.08) {
+            e.v = 0.08;
+            e.dv = Math.abs(e.dv);
+          } else if (e.v > 0.92) {
+            e.v = 0.92;
+            e.dv = -Math.abs(e.dv);
+          }
+
+          // Random scattering collisions with lattice ions
+          if (Math.random() < dt * (2.2 + normE * 2.5)) {
+            const angle = Math.random() * Math.PI * 2;
+            e.du = Math.cos(angle);
+            e.dv = Math.sin(angle);
+          }
+        }
+      }
+
+      function updatePins(pins, tempArray, dt) {
+        for (let i = 0; i < pins.length; i++) {
+          const pin = pins[i];
+          if (!pin.melted) {
+            const localT = sampleTemp(tempArray, pin.u);
+            if (localT >= T_MELT) {
+              pin.melted = true;
+              pin.vRot = (Math.random() - 0.5) * 4.0;
+            }
+          } else if (pin.yOffset < 36) {
+            pin.vy += 190 * dt; // Gravity
+            pin.yOffset = Math.min(36, pin.yOffset + pin.vy * dt);
+            pin.rot += pin.vRot * dt;
+          }
+        }
+      }
+
+      function updatePhysics(rawDt) {
+        if (!state.running) return;
+        const dt = Math.min(rawDt, 0.05) * state.speed;
+        state.elapsedTime += dt;
+
+        // Step 1D thermal diffusion for both rods
+        stepThermalDiffusion(state.metalTemp, MATERIALS[state.metalKey].k, dt);
+        stepThermalDiffusion(state.nonMetalTemp, MATERIALS[state.nonMetalKey].k, dt);
+
+        // Update delocalised electrons
+        updateElectrons(dt);
+
+        // Update wax pins
+        updatePins(state.metalPins, state.metalTemp, dt);
+        updatePins(state.nonMetalPins, state.nonMetalTemp, dt);
+
+        // Sample graph data every 0.4 simulated seconds
+        if (state.elapsedTime - state.lastGraphSample >= 0.4) {
+          state.lastGraphSample = state.elapsedTime;
+          state.graphData.push({
+            t: state.elapsedTime,
+            metalR: sampleTemp(state.metalTemp, 0.88),
+            nonMetalR: sampleTemp(state.nonMetalTemp, 0.88)
+          });
+          // Cap history length for smooth performance
+          if (state.graphData.length > 600) {
+            state.graphData.shift();
+          }
+        }
+
+        timerDisplay.textContent = `${state.elapsedTime.toFixed(1)} s`;
+      }
+
+      // =========================================================================
+      // 7. RENDERING: MAIN SIMULATION CANVAS
+      // =========================================================================
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+
+        const simRect = simWrapper.getBoundingClientRect();
+        simCanvas.width = Math.max(1, Math.floor(simRect.width * dpr));
+        simCanvas.height = Math.max(1, Math.floor(simRect.height * dpr));
+        simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const graphRect = graphWrapper.getBoundingClientRect();
+        graphCanvas.width = Math.max(1, Math.floor(graphRect.width * dpr));
+        graphCanvas.height = Math.max(1, Math.floor(graphRect.height * dpr));
+        graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawBunsenBurner(ctx, x, yTop, yBottom, isOn, time) {
+        const midY = (yTop + yBottom) / 2;
+        // Burner base & vertical heater bar positioned at left of both rods
+        ctx.save();
+
+        // Heater housing
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x - 34, yTop - 6, 26, (yBottom - yTop) + 12, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Label
+        ctx.save();
+        ctx.translate(x - 21, midY);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('HEAT SOURCE', 0, 0);
+        ctx.restore();
+
+        // Animated flames pointing at the left end of each rod
+        if (isOn) {
+          const rodCentres = [yTop + 42, yBottom - 42];
+          for (let i = 0; i < rodCentres.length; i++) {
+            const cy = rodCentres[i];
+            const flicker = Math.sin(time * 22 + i * 2.1) * 3.5;
+
+            // Outer orange flame
+            const grad = ctx.createRadialGradient(x - 4, cy, 2, x + 6, cy, 24);
+            grad.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+            grad.addColorStop(0.45, 'rgba(249, 115, 22, 0.85)');
+            grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(x - 8, cy - 15);
+            ctx.quadraticCurveTo(x + 16 + flicker, cy, x - 8, cy + 15);
+            ctx.closePath();
+            ctx.fill();
+
+            // Inner blue Bunsen cone
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.beginPath();
+            ctx.moveTo(x - 8, cy - 7);
+            ctx.quadraticCurveTo(x + 6 + flicker * 0.4, cy, x - 8, cy + 7);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawRod(ctx, config) {
+        const {
+          x, y, w, h,
+          title, subtitle, accentColor,
+          tempArray, particles, isMetal, pins, time
+        } = config;
+
+        ctx.save();
+
+        // Rod Header Title
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(title, x, y - 28);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 12px Inter, sans-serif';
+        ctx.fillText(subtitle, x + ctx.measureText(title).width + 10, y - 28);
+
+        // Rod Background Container
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 10);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+
+        // Optional Temperature Gradient Heatmap inside rod
+        if (state.showGradient) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, 10);
+          ctx.clip();
+
+          const grad = ctx.createLinearGradient(x, 0, x + w, 0);
+          const stops = 12;
+          for (let s = 0; s <= stops; s++) {
+            const u = s / stops;
+            const t = sampleTemp(tempArray, u);
+            grad.addColorStop(u, tempToRGB(t));
+          }
+          ctx.globalAlpha = 0.34;
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, w, h);
+          ctx.restore();
+        }
+
+        // Rod Border
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 10);
+        ctx.strokeStyle = accentColor;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw Lattice Particles
+        const radius = isMetal ? 9.5 : 8.5;
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const localT = sampleTemp(tempArray, p.u);
+          const normT = Math.max(0, Math.min(1, (localT - T_AMBIENT) / (T_SOURCE - T_AMBIENT)));
+
+          // Vibration amplitude and frequency scale visibly with local temperature
+          const amp = 0.8 + normT * 5.8;
+          const freq = (5.0 + normT * 18.0) * p.freqOffset;
+
+          const px = x + p.u * w + Math.sin(time * freq + p.phaseX) * amp;
+          const py = y + p.v * h + Math.cos(time * freq * 1.13 + p.phaseY) * amp;
+
+          ctx.beginPath();
+          ctx.arc(px, py, radius, 0, Math.PI * 2);
+          ctx.fillStyle = tempToRGB(localT);
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = isMetal ? 'rgba(255,255,255,0.65)' : 'rgba(226,232,240,0.45)';
+          ctx.stroke();
+
+          // Positive sign (+) on metal ions
+          if (isMetal) {
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+', px, py + 0.5);
+          }
+        }
+
+        // Draw Delocalised Electrons (Metal Rod Only)
+        if (isMetal) {
+          for (let i = 0; i < state.electrons.length; i++) {
+            const e = state.electrons[i];
+            const ex = x + e.u * w;
+            const ey = y + e.v * h;
+            const normE = Math.max(0, Math.min(1, (e.energyTemp - T_AMBIENT) / (T_SOURCE - T_AMBIENT)));
+
+            // Motion trail when highlighted
+            if (state.highlightElectrons && e.trail.length > 1) {
+              ctx.beginPath();
+              for (let j = 0; j < e.trail.length; j++) {
+                const tx = x + e.trail[j].u * w;
+                const ty = y + e.trail[j].v * h;
+                if (j === 0) ctx.moveTo(tx, ty);
+                else ctx.lineTo(tx, ty);
+              }
+              ctx.strokeStyle = normE > 0.45
+                ? `rgba(253, 224, 71, ${0.35 + normE * 0.4})`
+                : 'rgba(125, 211, 252, 0.35)';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            }
+
+            // Highlight halo
+            if (state.highlightElectrons) {
+              ctx.beginPath();
+              ctx.arc(ex, ey, 6.5, 0, Math.PI * 2);
+              ctx.fillStyle = normE > 0.45
+                ? 'rgba(250, 204, 21, 0.32)'
+                : 'rgba(56, 189, 248, 0.25)';
+              ctx.fill();
+            }
+
+            // Electron core
+            ctx.beginPath();
+            ctx.arc(ex, ey, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = normE > 0.45 ? '#fef08a' : '#7dd3fc';
+            ctx.fill();
+          }
+        }
+
+        // Draw 3 Temperature Probes (Left, Middle, Right)
+        const probePositions = [
+          { label: 'L', u: 0.12 },
+          { label: 'M', u: 0.50 },
+          { label: 'R', u: 0.88 }
+        ];
+        for (let i = 0; i < probePositions.length; i++) {
+          const pr = probePositions[i];
+          const px = x + pr.u * w;
+          const temp = sampleTemp(tempArray, pr.u);
+
+          // Probe stem
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, y);
+          ctx.lineTo(px, y - 9);
+          ctx.stroke();
+
+          // Probe badge
+          const badgeW = 54;
+          const badgeH = 20;
+          ctx.fillStyle = '#0f172a';
+          ctx.strokeStyle = tempToRGB(temp);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(px - badgeW / 2, y - 24, badgeW, badgeH, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${Math.round(temp)} °C`, px, y - 14);
+        }
+
+        // Draw Optional Wax-Attached Drawing Pins along underside
+        if (state.showPins) {
+          for (let i = 0; i < pins.length; i++) {
+            const pin = pins[i];
+            const px = x + pin.u * w;
+            const py = y + h + pin.yOffset;
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(pin.rot);
+
+            // Wax blob (only visible while attached)
+            if (!pin.melted) {
+              ctx.fillStyle = '#fde68a';
+              ctx.beginPath();
+              ctx.arc(0, 2, 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Drawing pin needle & head
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(0, 3);
+            ctx.lineTo(0, 15);
+            ctx.stroke();
+
+            ctx.fillStyle = pin.melted ? '#94a3b8' : '#ef4444';
+            ctx.beginPath();
+            ctx.arc(0, 16, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function renderSimulation(nowSec) {
+        const w = simWrapper.clientWidth;
+        const h = simWrapper.clientHeight;
+        simCtx.clearRect(0, 0, w, h);
+
+        // Subtle dark lab background
+        simCtx.fillStyle = '#0f172a';
+        simCtx.fillRect(0, 0, w, h);
+
+        // Layout coordinates
+        const leftMargin = 64;
+        const rightMargin = 24;
+        const rodW = Math.max(200, w - leftMargin - rightMargin);
+        const rodH = 88;
+        const topRodY = 58;
+        const bottomRodY = h - rodH - 64;
+
+        // Draw shared Bunsen burner / heat source at left
+        drawBunsenBurner(simCtx, leftMargin - 4, topRodY, bottomRodY + rodH, state.heatOn, nowSec);
+
+        // Draw Top Rod (Metal)
+        drawRod(simCtx, {
+          x: leftMargin,
+          y: topRodY,
+          w: rodW,
+          h: rodH,
+          title: `Metal: ${MATERIALS[state.metalKey].name}`,
+          subtitle: '(Lattice vibrations + delocalised electrons)',
+          accentColor: '#3b82f6',
+          tempArray: state.metalTemp,
+          particles: state.metalParticles,
+          isMetal: true,
+          pins: state.metalPins,
+          time: nowSec
+        });
+
+        // Draw Bottom Rod (Non-metal)
+        drawRod(simCtx, {
+          x: leftMargin,
+          y: bottomRodY,
+          w: rodW,
+          h: rodH,
+          title: `Non-metal: ${MATERIALS[state.nonMetalKey].name}`,
+          subtitle: '(Lattice vibrations only — no free electrons)',
+          accentColor: '#10b981',
+          tempArray: state.nonMetalTemp,
+          particles: state.nonMetalParticles,
+          isMetal: false,
+          pins: state.nonMetalPins,
+          time: nowSec
+        });
+      }
+
+      // =========================================================================
+      // 8. RENDERING: REAL-TIME TEMPERATURE VS TIME GRAPH
+      // =========================================================================
+      function renderGraph() {
+        const w = graphWrapper.clientWidth;
+        const h = graphWrapper.clientHeight;
+        graphCtx.clearRect(0, 0, w, h);
+
+        const padL = 44;
+        const padR = 14;
+        const padT = 14;
+        const padB = 30;
+        const plotW = Math.max(10, w - padL - padR);
+        const plotH = Math.max(10, h - padT - padB);
+
+        // Background
+        graphCtx.fillStyle = '#ffffff';
+        graphCtx.fillRect(0, 0, w, h);
+
+        // Determine X-axis max time (minimum 30s, expands smoothly)
+        const maxT = Math.max(30, Math.ceil(state.elapsedTime / 10) * 10);
+
+        // Horizontal gridlines & Y-axis labels (20 to 150 °C)
+        const yTicks = [20, 60, 100, 140];
+        graphCtx.font = '500 10px Inter, sans-serif';
+        graphCtx.textAlign = 'right';
+        graphCtx.textBaseline = 'middle';
+
+        for (let i = 0; i < yTicks.length; i++) {
+          const temp = yTicks[i];
+          const py = padT + plotH - ((temp - T_AMBIENT) / (T_SOURCE - T_AMBIENT)) * plotH;
+
+          graphCtx.strokeStyle = temp === T_MELT ? '#fde68a' : '#e2e8f0';
+          graphCtx.lineWidth = temp === T_MELT ? 1.5 : 1;
+          graphCtx.beginPath();
+          graphCtx.moveTo(padL, py);
+          graphCtx.lineTo(padL + plotW, py);
+          graphCtx.stroke();
+
+          graphCtx.fillStyle = '#64748b';
+          graphCtx.fillText(`${temp}°`, padL - 6, py);
+        }
+
+        // Wax melt reference label
+        const meltY = padT + plotH - ((T_MELT - T_AMBIENT) / (T_SOURCE - T_AMBIENT)) * plotH;
+        graphCtx.fillStyle = '#b45309';
+        graphCtx.font = '600 9px Inter, sans-serif';
+        graphCtx.textAlign = 'right';
+        graphCtx.fillText('Wax melts (60 °C)', padL + plotW - 4, meltY - 6);
+
+        // Vertical gridlines & X-axis labels
+        graphCtx.textAlign = 'center';
+        graphCtx.textBaseline = 'top';
+        const xTicks = 4;
+        for (let i = 0; i <= xTicks; i++) {
+          const tVal = (maxT / xTicks) * i;
+          const px = padL + (tVal / maxT) * plotW;
+
+          graphCtx.strokeStyle = '#f1f5f9';
+          graphCtx.lineWidth = 1;
+          graphCtx.beginPath();
+          graphCtx.moveTo(px, padT);
+          graphCtx.lineTo(px, padT + plotH);
+          graphCtx.stroke();
+
+          graphCtx.fillStyle = '#64748b';
+          graphCtx.font = '500 10px Inter, sans-serif';
+          graphCtx.fillText(`${Math.round(tVal)}s`, px, padT + plotH + 6);
+        }
+
+        // Axes border
+        graphCtx.strokeStyle = '#94a3b8';
+        graphCtx.lineWidth = 1.5;
+        graphCtx.beginPath();
+        graphCtx.moveTo(padL, padT);
+        graphCtx.lineTo(padL, padT + plotH);
+        graphCtx.lineTo(padL + plotW, padT + plotH);
+        graphCtx.stroke();
+
+        // Plot helper
+        function plotSeries(key, colour) {
+          if (state.graphData.length < 2) return;
+          graphCtx.strokeStyle = colour;
+          graphCtx.lineWidth = 2.5;
+          graphCtx.lineJoin = 'round';
+          graphCtx.beginPath();
+
+          for (let i = 0; i < state.graphData.length; i++) {
+            const pt = state.graphData[i];
+            const px = padL + (pt.t / maxT) * plotW;
+            const py = padT + plotH - ((pt[key] - T_AMBIENT) / (T_SOURCE - T_AMBIENT)) * plotH;
+            if (i === 0) graphCtx.moveTo(px, py);
+            else graphCtx.lineTo(px, py);
+          }
+          graphCtx.stroke();
+        }
+
+        plotSeries('nonMetalR', '#059669'); // Emerald for Non-metal
+        plotSeries('metalR', '#2563eb');    // Blue for Metal
+      }
+
+      // =========================================================================
+      // 9. EVENT LISTENERS & CONTROLS
+      // =========================================================================
+      btnHeat.addEventListener('click', () => {
+        state.heatOn = !state.heatOn;
+        if (state.heatOn) {
+          btnHeat.classList.remove('bg-slate-600', 'hover:bg-slate-700');
+          btnHeat.classList.add('bg-orange-600', 'hover:bg-orange-700');
+          heatBtnText.textContent = 'Heat Source: ON';
+          heatIcon.classList.remove('bg-slate-400');
+          heatIcon.classList.add('bg-yellow-300', 'animate-pulse');
+        } else {
+          btnHeat.classList.remove('bg-orange-600', 'hover:bg-orange-700');
+          btnHeat.classList.add('bg-slate-600', 'hover:bg-slate-700');
+          heatBtnText.textContent = 'Heat Source: OFF';
+          heatIcon.classList.remove('bg-yellow-300', 'animate-pulse');
+          heatIcon.classList.add('bg-slate-400');
+        }
+      });
+
+      btnPlayPause.addEventListener('click', () => {
+        state.running = !state.running;
+        btnPlayPause.textContent = state.running ? 'Pause' : 'Play';
+        if (state.running) {
+          btnPlayPause.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          btnPlayPause.classList.add('bg-blue-600', 'hover:bg-blue-700');
+        } else {
+          btnPlayPause.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+          btnPlayPause.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        initSimulation();
+      });
+
+      speedSlider.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        speedValue.textContent = `${state.speed.toFixed(2)}×`;
+      });
+
+      metalSelect.addEventListener('change', (e) => {
+        state.metalKey = e.target.value;
+        initSimulation();
+      });
+
+      nonMetalSelect.addEventListener('change', (e) => {
+        state.nonMetalKey = e.target.value;
+        initSimulation();
+      });
+
+      togglePins.addEventListener('change', (e) => {
+        state.showPins = e.target.checked;
+      });
+
+      toggleElectrons.addEventListener('change', (e) => {
+        state.highlightElectrons = e.target.checked;
+      });
+
+      toggleGradient.addEventListener('change', (e) => {
+        state.showGradient = e.target.checked;
+      });
+
+      window.addEventListener('resize', () => {
+        resizeCanvases();
+        renderSimulation(performance.now() / 1000);
+        renderGraph();
+      });
+
+      // =========================================================================
+      // 10. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastFrameTime = performance.now();
+
+      function animate(now) {
+        const rawDt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+
+        updatePhysics(rawDt);
+        renderSimulation(now / 1000);
+        renderGraph();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeCanvases();
+        initSimulation();
+        lastFrameTime = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>

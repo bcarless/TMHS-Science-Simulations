@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P4.1">
+<meta name="sim-topic" content="Fields">
+<meta name="description" content="Explore magnetic field patterns around bar magnets, attracting and repelling poles, uniform fields, current-carrying wires, solenoids, and Earth's magnetic dipole. Use the draggable plotting compass, flux density meter, and iron filings overlay to investigate field strength and direction.">
+<meta name="keywords" content="magnetic fields, bar magnet, attraction and repulsion, solenoid, current-carrying wire, plotting compass, earth magnetic field">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 86 48 C 86 24, 154 24, 154 48"/>
+      <path d="M 86 72 C 86 96, 154 96, 154 72"/>
+      <path d="M 76 54 C 36 4, 204 4, 164 54" stroke-opacity="0.75"/>
+      <path d="M 76 66 C 36 116, 204 116, 164 66" stroke-opacity="0.75"/>
+      <path d="M 76 60 H 24"/>
+      <path d="M 216 60 H 164"/>
+      <path d="M 76 57 C 56 54, 40 44, 28 28" stroke-opacity="0.55"/>
+      <path d="M 76 63 C 56 66, 40 76, 28 92" stroke-opacity="0.55"/>
+      <path d="M 212 28 C 200 44, 184 54, 164 57" stroke-opacity="0.55"/>
+      <path d="M 212 92 C 200 76, 184 66, 164 63" stroke-opacity="0.55"/>
+      <path d="M 117 26.5 L 123 30 L 117 33.5"/>
+      <path d="M 117 86.5 L 123 90 L 117 93.5"/>
+      <path d="M 117 13 L 123 16.5 L 117 20"/>
+      <path d="M 117 100 L 123 103.5 L 117 107"/>
+      <path d="M 47 56.5 L 41 60 L 47 63.5"/>
+      <path d="M 199 56.5 L 193 60 L 199 63.5"/>
+    </g>
+    <path d="M 80 48 H 120 V 72 H 80 A 4 4 0 0 1 76 68 V 52 A 4 4 0 0 1 80 48 Z" fill="#ef4444"/>
+    <path d="M 120 48 H 160 A 4 4 0 0 1 164 52 V 68 A 4 4 0 0 1 160 72 H 120 Z" fill="#3b82f6"/>
+    <rect x="76" y="48" width="88" height="24" rx="4" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.45"/>
+    <path d="M 94 65 V 55 L 102 65 V 55" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 145 56.5 C 145 54.8, 139 54.8, 139 57.2 C 139 59.5, 145 59.8, 145 62.5 C 145 65.2, 139 65.2, 139 63.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Physics: Magnetic Field Viewer & Practical Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.35);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+            border: 2px solid #ffffff;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 dark:bg-slate-950 dark:text-slate-100 light:bg-slate-50 light:text-slate-900 h-screen w-screen flex flex-col transition-colors duration-200">
+
+    <!-- Top Navigation & Mode Selector Bar -->
+    <header class="h-auto min-h-[60px] px-4 py-2 bg-slate-900/95 dark:bg-slate-900/95 border-b border-slate-800 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-md" id="topHeader">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-red-500 via-purple-600 to-blue-600 flex items-center justify-center shadow-inner font-bold text-white text-sm tracking-tighter">
+                N/S
+            </div>
+            <div>
+                <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight flex items-center gap-2">
+                    GCSE Physics: Magnetic Field Viewer
+                    <span class="hidden md:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">Interactive Lab</span>
+                </h1>
+                <p class="text-xs text-slate-400 hidden sm:block">Explore flux density, attraction, repulsion, and electromagnetic fields</p>
+            </div>
+        </div>
+
+        <!-- Mode Preset Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5" id="modeSelector">
+            <button data-mode="single" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm">
+                1. Single Bar Magnet
+            </button>
+            <button data-mode="attraction" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300">
+                2. Attraction (N - S)
+            </button>
+            <button data-mode="repulsion" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300">
+                3. Repulsion (Like Poles)
+            </button>
+            <button data-mode="uniform" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300">
+                4. Uniform Field
+            </button>
+            <button data-mode="wire" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300">
+                5. Straight Wire
+            </button>
+            <button data-mode="solenoid" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300">
+                6. Solenoid (Coil)
+            </button>
+            <button data-mode="earth" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300">
+                7. Earth's Field
+            </button>
+        </div>
+
+        <!-- Theme Toggle & Reset -->
+        <div class="flex items-center gap-2">
+            <button id="themeToggleBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center gap-1.5 transition" title="Switch between Dark Projector Mode and Light Whiteboard Mode">
+                <span id="themeIcon">☀️</span>
+                <span id="themeLabel" class="hidden sm:inline">Whiteboard Mode</span>
+            </button>
+            <button id="resetPositionsBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Reset positions & clear dots">
+                ↺ Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Workspace -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+        <!-- Left Interactive Controls Sidebar -->
+        <aside id="sidebarPanel" class="w-full lg:w-80 xl:w-88 bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between overflow-y-auto custom-scroll z-10 shrink-0 max-h-[42vh] lg:max-h-full p-4 space-y-4">
+            
+            <div class="space-y-4">
+                <!-- Dynamic Source Parameters Card -->
+                <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-3" id="sourceControlsContainer">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-blue-400" id="sourceControlsTitle">Magnet Parameters</h2>
+                        <span class="text-[11px] font-mono text-slate-400">Drag on canvas</span>
+                    </div>
+
+                    <!-- Bar Magnet Controls (Modes 1, 2, 3, 4) -->
+                    <div id="magnetControlsGroup" class="space-y-3">
+                        <!-- Magnet 1 Strength -->
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1">
+                                <span id="mag1Label">Magnet 1 Strength</span>
+                                <span id="mag1ValueLabel" class="font-mono font-bold text-emerald-400">Medium (50%)</span>
+                            </div>
+                            <input type="range" id="mag1StrengthSlider" min="1" max="10" step="1" value="5" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                                <span>Weak (Fewer lines)</span>
+                                <span>Strong (Closer lines)</span>
+                            </div>
+                        </div>
+
+                        <!-- Magnet 2 Strength (Hidden in Single & Uniform modes) -->
+                        <div id="mag2ControlWrapper" class="hidden pt-2 border-t border-slate-700/60">
+                            <div class="flex justify-between text-xs font-medium mb-1">
+                                <span>Magnet 2 Strength</span>
+                                <span id="mag2ValueLabel" class="font-mono font-bold text-emerald-400">Medium (50%)</span>
+                            </div>
+                            <input type="range" id="mag2StrengthSlider" min="1" max="10" step="1" value="5" class="w-full">
+                        </div>
+
+                        <!-- Pole Orientation / Flip Actions -->
+                        <div class="flex flex-wrap gap-2 pt-1" id="poleButtonsWrapper">
+                            <button id="flipMag1Btn" class="flex-1 py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition flex items-center justify-center gap-1">
+                                ⇄ Flip Magnet 1
+                            </button>
+                            <button id="flipMag2Btn" class="hidden flex-1 py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition flex items-center justify-center gap-1">
+                                ⇄ Flip Magnet 2
+                            </button>
+                        </div>
+
+                        <!-- Repulsion N-N vs S-S Quick Toggle -->
+                        <div id="repulsionQuickToggle" class="hidden pt-1">
+                            <label class="text-[11px] text-slate-400 block mb-1">Facing Like Poles Preset:</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button id="repelNNBtn" class="py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white text-xs font-bold transition">
+                                    North - North (N - N)
+                                </button>
+                                <button id="repelSSBtn" class="py-1.5 rounded-lg bg-slate-700 hover:bg-blue-600 text-slate-200 text-xs font-bold transition">
+                                    South - South (S - S)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Show Force Vectors Toggle -->
+                        <div id="forceVectorsToggleWrapper" class="pt-1 flex items-center justify-between">
+                            <label for="showForcesToggle" class="text-xs font-medium cursor-pointer">Show Magnetic Force Vectors</label>
+                            <input type="checkbox" id="showForcesToggle" checked class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Straight Wire Controls (Mode 5) -->
+                    <div id="wireControlsGroup" class="hidden space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1">
+                                <span>Current (I)</span>
+                                <span id="wireCurrentLabel" class="font-mono font-bold text-amber-400">5.0 A</span>
+                            </div>
+                            <input type="range" id="wireCurrentSlider" min="1" max="10" step="1" value="5" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                                <span>1 A (Wide spacing)</span>
+                                <span>10 A (Close circles)</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button id="reverseWireCurrentBtn" class="py-2 px-2.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition flex items-center justify-center gap-1 shadow">
+                                ⇅ Reverse Current
+                            </button>
+                            <button id="toggleWire3DBtn" class="py-2 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition flex items-center justify-center gap-1">
+                                📐 3D Tilt View: OFF
+                            </button>
+                        </div>
+
+                        <!-- Right-Hand Grip Rule Interactive Helper Box -->
+                        <div class="p-2.5 rounded-lg bg-slate-900/90 border border-amber-500/30 text-xs space-y-1">
+                            <div class="font-bold text-amber-400 flex items-center justify-between">
+                                <span>👍 Right-Hand Grip Rule</span>
+                                <span id="wireDirBadge" class="px-1.5 py-0.5 rounded bg-amber-500/20 font-mono text-[11px]">⊙ OUT OF PAGE</span>
+                            </div>
+                            <p class="text-[11px] text-slate-300 leading-relaxed" id="gripRuleExplanation">
+                                Point your <strong>right thumb</strong> OUT OF the screen towards you. Your curled fingers show the field points <strong>anticlockwise</strong>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Solenoid Controls (Mode 6) -->
+                    <div id="solenoidControlsGroup" class="hidden space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1">
+                                <span>Solenoid Current (I)</span>
+                                <span id="solenoidCurrentLabel" class="font-mono font-bold text-amber-400">6.0 A</span>
+                            </div>
+                            <input type="range" id="solenoidCurrentSlider" min="1" max="10" step="1" value="6" class="w-full">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1">
+                                <span>Number of Turns (N)</span>
+                                <span id="solenoidTurnsLabel" class="font-mono font-bold text-blue-400">8 Turns</span>
+                            </div>
+                            <input type="range" id="solenoidTurnsSlider" min="4" max="12" step="2" value="8" class="w-full">
+                        </div>
+
+                        <button id="reverseSolenoidBtn" class="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition shadow">
+                            ⇅ Reverse Current Direction (Swap Poles)
+                        </button>
+                    </div>
+
+                    <!-- Earth's Magnetic Field Controls (Mode 7) -->
+                    <div id="earthControlsGroup" class="hidden space-y-2.5">
+                        <label class="flex items-center justify-between text-xs font-medium cursor-pointer py-1 px-2 rounded-lg bg-slate-900/70 border border-slate-700/70">
+                            <span class="flex items-center gap-2">
+                                <span>🧲</span>
+                                Reveal Internal Bar Magnet
+                            </span>
+                            <input type="checkbox" id="toggleEarthMagnet" class="w-4 h-4 accent-red-500 rounded cursor-pointer">
+                        </label>
+                        <p class="text-[11px] text-slate-400 leading-snug px-0.5">
+                            Ask students which magnetic pole must be at the top before revealing the hidden magnet!
+                        </p>
+
+                        <label class="flex items-center justify-between text-xs font-medium cursor-pointer py-0.5">
+                            <span>Show Geographic &amp; Magnetic Axes</span>
+                            <input type="checkbox" id="toggleEarthAxes" checked class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                        </label>
+
+                        <label class="flex items-center justify-between text-xs font-medium cursor-pointer py-0.5">
+                            <span>Show Magnetic Core</span>
+                            <input type="checkbox" id="toggleEarthCore" checked class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Visualisation Layers Card -->
+                <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-2.5">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-blue-400">Visualisation Overlays</h2>
+
+                    <label class="flex items-center justify-between text-xs font-medium cursor-pointer py-0.5">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
+                            Continuous Field Lines
+                        </span>
+                        <input type="checkbox" id="toggleFieldLines" checked class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                    </label>
+
+                    <label class="flex items-center justify-between text-xs font-medium cursor-pointer py-0.5">
+                        <span class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>
+                            Compass Grid Overlay
+                        </span>
+                        <input type="checkbox" id="toggleCompassGrid" class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                    </label>
+
+                    <div class="space-y-1.5 pt-0.5">
+                        <label class="flex items-center justify-between text-xs font-medium cursor-pointer">
+                            <span class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span>
+                                Iron Filings Simulation
+                            </span>
+                            <input type="checkbox" id="toggleIronFilings" class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+                        </label>
+                        <button id="tapPaperBtn" class="hidden w-full py-1.5 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-amber-300 transition border border-amber-500/30">
+                            👋 Tap Paper / Rescatter Filings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- GCSE Practical: Plotting Compass & Flux Meter Card -->
+                <div class="p-3.5 rounded-xl bg-slate-800/70 border border-slate-700/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">GCSE Compass Practical</h2>
+                        <input type="checkbox" id="toggleLargeCompass" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" title="Show/Hide Draggable Plotting Compass">
+                    </div>
+
+                    <p class="text-[11px] text-slate-300 leading-snug">
+                        Drag the large <strong>Plotting Compass</strong> on the canvas. Mark pencil dots at the tip of the red North needle to trace a field line!
+                    </p>
+
+                    <!-- Live Flux Density Readout -->
+                    <div class="p-2.5 rounded-lg bg-slate-950/90 border border-slate-700 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Local Flux Density (B)</div>
+                            <div id="fluxMeterValue" class="font-mono text-base font-bold text-emerald-400">14.2 mT</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400">Needle Angle</div>
+                            <div id="compassAngleValue" class="font-mono text-xs font-semibold text-slate-300">0°</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="stampDotBtn" class="py-2 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow flex items-center justify-center gap-1" title="Shortcut: Press Spacebar">
+                            ✏️ Stamp Dot (Space)
+                        </button>
+                        <button id="clearDotsBtn" class="py-2 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1">
+                            🗑️ Clear Dots (<span id="dotCountLabel">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GCSE Key Exam Notes Box -->
+            <div class="p-3.5 rounded-xl bg-gradient-to-br from-blue-950/90 to-slate-900 border border-blue-500/40 space-y-1.5 shrink-0" id="examNotesCard">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-blue-300 uppercase tracking-wider">
+                    <span>📘</span>
+                    <span id="examNoteTitle">GCSE Key Concept: Bar Magnet</span>
+                </div>
+                <ul id="examNoteList" class="text-xs text-slate-200 space-y-1.5 list-disc list-inside leading-relaxed">
+                    <li>Magnetic field lines always point from <strong>North to South</strong> outside the magnet.</li>
+                    <li><strong>Closer field lines</strong> indicate a <strong>stronger magnetic field</strong> (higher magnetic flux density, B).</li>
+                    <li>The field is strongest right at the poles where lines are most tightly packed.</li>
+                </ul>
+            </div>
+
+        </aside>
+
+        <!-- Interactive Physics Canvas Area -->
+        <main class="flex-1 relative overflow-hidden bg-slate-950" id="canvasContainer">
+            <canvas id="fieldCanvas"></canvas>
+
+            <!-- Floating Interactive Hint Pill -->
+            <div class="absolute top-3 left-3 pointer-events-none flex flex-wrap items-center gap-2">
+                <div class="px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur border border-slate-700/80 text-xs text-slate-300 flex items-center gap-2 shadow-lg" id="floatingHintPill">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="canvasHintText">Drag magnets or the plotting compass anywhere • Press <strong>Spacebar</strong> to stamp a pencil dot</span>
+                </div>
+            </div>
+
+            <!-- Legend Pill (Bottom Right) -->
+            <div class="absolute bottom-3 right-3 pointer-events-none hidden sm:flex items-center gap-4 px-3.5 py-2 rounded-xl bg-slate-900/85 backdrop-blur border border-slate-700/80 text-xs text-slate-300 shadow-lg" id="canvasLegend">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-sm bg-red-600 inline-block"></span>
+                    <span>North Pole (N)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-sm bg-blue-600 inline-block"></span>
+                    <span>South Pole (S)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-0.5 bg-cyan-400 inline-block"></span>
+                    <span>Field Direction (N → S)</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /**
+         * GCSE Physics Magnetic Field Viewer & Practical Simulator
+         * Complete vector-field engine, streamline RK4 tracer, iron filings simulator,
+         * and interactive plotting compass.
+         */
+
+        const canvas = document.getElementById('fieldCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Application State
+        const state = {
+            mode: 'single', // 'single', 'attraction', 'repulsion', 'uniform', 'wire', 'solenoid'
+            darkMode: true,
+            width: 800,
+            height: 600,
+
+            // Visualisation Toggles
+            showFieldLines: true,
+            showCompassGrid: false,
+            showIronFilings: false,
+            showLargeCompass: true,
+            showForces: true,
+
+            // Magnets array (x, y in canvas coordinates, angle in radians, strength 1..10)
+            magnets: [
+                { id: 1, x: 400, y: 300, width: 170, height: 54, angle: 0, strength: 5 }
+            ],
+
+            // Repulsion Sub-mode ('NN' or 'SS')
+            repulsionType: 'NN',
+
+            // Straight Wire Parameters
+            wire: {
+                x: 400,
+                y: 300,
+                current: 5,      // 1 to 10 Amps
+                direction: 1,    // +1 = Out of page (dot ⊙), -1 = Into page (cross ⊗)
+                tilt3D: false    // 3D perspective toggle
+            },
+
+            // Solenoid Parameters
+            solenoid: {
+                x: 400,
+                y: 300,
+                length: 280,
+                radius: 68,
+                current: 6,      // 1 to 10 Amps
+                turns: 8,        // 4 to 12 turns
+                direction: 1     // +1 or -1
+            },
+
+            // Earth's Magnetic Field Parameters
+            earth: {
+                x: 400,
+                y: 300,
+                radius: 104,
+                tilt: (11 * Math.PI) / 180, // ~11 degree tilt from vertical Geographic Axis
+                showInternalMagnet: false,
+                showAxes: true,
+                showCore: true
+            },
+
+            // Draggable GCSE Plotting Compass
+            plottingCompass: {
+                x: 540,
+                y: 190,
+                radius: 34,
+                angle: 0,
+                fluxB: 0
+            },
+
+            // Stamped Pencil Dots for GCSE Compass Practical
+            stampedDots: [],
+
+            // Iron Filings Particles
+            filings: [],
+
+            // Drag Interaction State
+            dragging: null, // { type: 'magnet'|'compass'|'wire', index: 0, offsetX: 0, offsetY: 0 }
+            hoverTarget: null
+        };
+
+        // GCSE Physics Educational Content per Mode (Strictly no em dashes)
+        const modeNotes = {
+            single: {
+                title: "GCSE Key Concept: Single Bar Magnet",
+                bullets: [
+                    "Magnetic field lines always point from <strong>North (red) to South (blue)</strong> outside the magnet.",
+                    "<strong>Closer field lines</strong> represent a <strong>stronger magnetic field</strong> (higher magnetic flux density, B).",
+                    "Move the <strong>Strength slider</strong> from 1 to 10 to observe the field lines pack closer together.",
+                    "The magnetic field is non-uniform: it is strongest at the poles and gets weaker further away."
+                ]
+            },
+            attraction: {
+                title: "GCSE Key Concept: Attraction (Opposite Poles)",
+                bullets: [
+                    "<strong>Unlike poles attract</strong> (North facing South).",
+                    "Field lines run directly from the North pole of one magnet into the South pole of the other magnet.",
+                    "Drag the magnets closer together to see the dense, strong field lines bridging the gap between them."
+                ]
+            },
+            repulsion: {
+                title: "GCSE Key Concept: Repulsion (Like Poles)",
+                bullets: [
+                    "<strong>Like poles repel</strong> (North facing North, or South facing South).",
+                    "The magnetic field lines bend sharply away from each other and never cross.",
+                    "Notice the <strong>Neutral Point (X)</strong> directly between the two poles where the opposing fields cancel out (B ≈ 0 mT)."
+                ]
+            },
+            uniform: {
+                title: "GCSE Key Concept: Uniform Magnetic Field",
+                bullets: [
+                    "Between two wide, parallel opposite poles, the magnetic field is <strong>uniform</strong>.",
+                    "In a uniform field, the field lines are <strong>parallel and equally spaced</strong>.",
+                    "Move the plotting compass anywhere inside the central gap to verify that the magnetic flux density (B) and direction remain constant."
+                ]
+            },
+            wire: {
+                title: "GCSE Key Concept: Straight Current-Carrying Wire",
+                bullets: [
+                    "An electric current in a wire produces a magnetic field of <strong>concentric circles</strong> perpendicular to the wire.",
+                    "<strong>Right-Hand Grip Rule:</strong> Point your right thumb in the direction of conventional current (+ to -); your fingers curl in the direction of the magnetic field.",
+                    "Increasing current (I) makes the field stronger, so circles are <strong>closer together</strong>.",
+                    "Circles are closer together near the wire and <strong>spaced further apart</strong> as distance from the wire increases."
+                ]
+            },
+            solenoid: {
+                title: "GCSE Key Concept: Solenoid (Electromagnet Coil)",
+                bullets: [
+                    "Coiling a current-carrying wire into a <strong>solenoid</strong> concentrates the magnetic field lines.",
+                    "<strong>Inside the solenoid:</strong> The field is strong and <strong>uniform</strong> (parallel, evenly spaced lines).",
+                    "<strong>Outside the solenoid:</strong> The field pattern looks just like a bar magnet, with a North and South pole.",
+                    "Increasing current (I) or number of turns (N) increases the field strength (lines get closer)."
+                ]
+            },
+            earth: {
+                title: "GCSE Key Concept: Earth's Magnetic Field",
+                bullets: [
+                    "A freely suspended compass needle's <strong>North pole</strong> is attracted to the Earth's <strong>Magnetic South pole</strong>, which is located near the Geographic North Pole.",
+                    "This magnetic field provides evidence that Earth has a <strong>magnetic core</strong> (convection in the molten iron outer core).",
+                    "Field lines emerge near Geographic South and enter near Geographic North, packing <strong>closest at the poles</strong> where the field is strongest (~60 μT vs ~25 μT at the equator)."
+                ]
+            }
+        };
+
+        /**
+         * Initialise Canvas Size and Mode Presets
+         */
+        function resizeCanvas() {
+            const container = document.getElementById('canvasContainer');
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+
+            const oldW = state.width;
+            const oldH = state.height;
+
+            state.width = rect.width;
+            state.height = rect.height;
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Keep elements proportionally centred on resize
+            if (oldW > 0 && oldH > 0) {
+                const scaleX = state.width / oldW;
+                const scaleY = state.height / oldH;
+                state.magnets.forEach(m => {
+                    m.x *= scaleX;
+                    m.y *= scaleY;
+                });
+                state.wire.x = state.width / 2;
+                state.wire.y = state.height / 2;
+                state.solenoid.x = state.width / 2;
+                state.solenoid.y = state.height / 2;
+                state.earth.x = state.width / 2;
+                state.earth.y = state.height / 2;
+                state.plottingCompass.x = Math.min(state.width - 50, Math.max(50, state.plottingCompass.x * scaleX));
+                state.plottingCompass.y = Math.min(state.height - 50, Math.max(50, state.plottingCompass.y * scaleY));
+            }
+
+            if (state.showIronFilings) {
+                generateIronFilings();
+            }
+            render();
+        }
+
+        /**
+         * Configure objects for the selected preset mode
+         */
+        function setMode(modeName) {
+            state.mode = modeName;
+            state.stampedDots = [];
+            updateDotCountUI();
+
+            const cx = state.width / 2;
+            const cy = state.height / 2;
+
+            const s1 = parseInt(document.getElementById('mag1StrengthSlider').value, 10) || 5;
+            const s2 = parseInt(document.getElementById('mag2StrengthSlider').value, 10) || 5;
+
+            if (modeName === 'single') {
+                state.magnets = [
+                    { id: 1, x: cx, y: cy, width: 180, height: 56, angle: 0, strength: s1 }
+                ];
+                state.plottingCompass.x = cx + 110;
+                state.plottingCompass.y = cy - 115;
+            } else if (modeName === 'attraction') {
+                const gap = Math.min(250, state.width * 0.30);
+                state.magnets = [
+                    // Left magnet: North on Right (angle = 0)
+                    { id: 1, x: cx - gap / 2 - 60, y: cy, width: 165, height: 52, angle: 0, strength: s1 },
+                    // Right magnet: South on Left, North on Right (angle = 0) -> so N faces S!
+                    { id: 2, x: cx + gap / 2 + 60, y: cy, width: 165, height: 52, angle: 0, strength: s2 }
+                ];
+                state.plottingCompass.x = cx;
+                state.plottingCompass.y = cy - 95;
+            } else if (modeName === 'repulsion') {
+                const gap = Math.min(250, state.width * 0.30);
+                const isNN = state.repulsionType === 'NN';
+                state.magnets = [
+                    // Left magnet: North on right if NN (angle = 0), South on right if SS (angle = PI)
+                    { id: 1, x: cx - gap / 2 - 60, y: cy, width: 165, height: 52, angle: isNN ? 0 : Math.PI, strength: s1 },
+                    // Right magnet: North on left if NN (angle = PI), South on left if SS (angle = 0)
+                    { id: 2, x: cx + gap / 2 + 60, y: cy, width: 165, height: 52, angle: isNN ? Math.PI : 0, strength: s2 }
+                ];
+                state.plottingCompass.x = cx;
+                state.plottingCompass.y = cy - 110;
+            } else if (modeName === 'uniform') {
+                // Two wide parallel slab poles facing vertically or horizontally
+                const vGap = 190;
+                state.magnets = [
+                    // Top wide magnet with North pole facing DOWN (angle = Math.PI / 2)
+                    { id: 1, x: cx - 145, y: cy, width: 140, height: 220, angle: 0, strength: s1, isSlab: true },
+                    { id: 2, x: cx + 145, y: cy, width: 140, height: 220, angle: 0, strength: s1, isSlab: true }
+                ];
+                state.plottingCompass.x = cx;
+                state.plottingCompass.y = cy;
+            } else if (modeName === 'wire') {
+                state.wire.x = cx;
+                state.wire.y = cy;
+                state.plottingCompass.x = cx + 125;
+                state.plottingCompass.y = cy;
+            } else if (modeName === 'solenoid') {
+                state.solenoid.x = cx;
+                state.solenoid.y = cy;
+                state.plottingCompass.x = cx;
+                state.plottingCompass.y = cy;
+            } else if (modeName === 'earth') {
+                state.earth.x = cx;
+                state.earth.y = cy;
+                state.plottingCompass.x = cx + 150;
+                state.plottingCompass.y = cy - 25;
+            }
+
+            updateSidebarUI();
+            if (state.showIronFilings) {
+                generateIronFilings();
+            }
+            render();
+        }
+
+        /**
+         * Synchronise Sidebar Controls & GCSE Notes with active mode
+         */
+        function updateSidebarUI() {
+            // Highlight active mode button
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                const isCurrent = btn.dataset.mode === state.mode;
+                if (isCurrent) {
+                    btn.className = 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm';
+                } else {
+                    btn.className = state.darkMode
+                        ? 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300'
+                        : 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-slate-200 hover:bg-slate-300 text-slate-700';
+                }
+            });
+
+            const magGroup = document.getElementById('magnetControlsGroup');
+            const wireGroup = document.getElementById('wireControlsGroup');
+            const solGroup = document.getElementById('solenoidControlsGroup');
+            const earthGroup = document.getElementById('earthControlsGroup');
+            const mag2Wrapper = document.getElementById('mag2ControlWrapper');
+            const flipMag2Btn = document.getElementById('flipMag2Btn');
+            const repulsionQuick = document.getElementById('repulsionQuickToggle');
+            const forceWrapper = document.getElementById('forceVectorsToggleWrapper');
+            const sourceTitle = document.getElementById('sourceControlsTitle');
+            const mag1Label = document.getElementById('mag1Label');
+
+            magGroup.classList.add('hidden');
+            wireGroup.classList.add('hidden');
+            solGroup.classList.add('hidden');
+            earthGroup.classList.add('hidden');
+
+            if (['single', 'attraction', 'repulsion', 'uniform'].includes(state.mode)) {
+                magGroup.classList.remove('hidden');
+                sourceTitle.textContent = state.mode === 'uniform' ? 'Parallel Slab Poles' : 'Magnet Parameters';
+                mag1Label.textContent = state.mode === 'single' ? 'Magnet Strength' : (state.mode === 'uniform' ? 'Field Strength' : 'Left Magnet Strength');
+
+                const hasTwo = state.mode === 'attraction' || state.mode === 'repulsion';
+                mag2Wrapper.classList.toggle('hidden', !hasTwo);
+                flipMag2Btn.classList.toggle('hidden', !hasTwo);
+                repulsionQuick.classList.toggle('hidden', state.mode !== 'repulsion');
+                forceWrapper.classList.toggle('hidden', !hasTwo);
+            } else if (state.mode === 'wire') {
+                wireGroup.classList.remove('hidden');
+                sourceTitle.textContent = 'Straight Wire Parameters';
+                updateWireRuleUI();
+            } else if (state.mode === 'solenoid') {
+                solGroup.classList.remove('hidden');
+                sourceTitle.textContent = 'Solenoid Parameters';
+            } else if (state.mode === 'earth') {
+                earthGroup.classList.remove('hidden');
+                sourceTitle.textContent = "Earth's Magnetic Field";
+            }
+
+            // Update GCSE Physics Key Notes
+            const note = modeNotes[state.mode];
+            document.getElementById('examNoteTitle').textContent = note.title;
+            const ul = document.getElementById('examNoteList');
+            ul.innerHTML = note.bullets.map(b => `<li>${b}</li>`).join('');
+        }
+
+        function updateWireRuleUI() {
+            const badge = document.getElementById('wireDirBadge');
+            const exp = document.getElementById('gripRuleExplanation');
+            if (state.wire.direction === 1) {
+                badge.textContent = '⊙ OUT OF PAGE';
+                badge.className = 'px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[11px]';
+                exp.innerHTML = 'Point your <strong>right thumb</strong> OUT OF the screen towards you (⊙). Your curled fingers show the magnetic field points <strong>anticlockwise</strong>.';
+            } else {
+                badge.textContent = '⊗ INTO PAGE';
+                badge.className = 'px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono text-[11px]';
+                exp.innerHTML = 'Point your <strong>right thumb</strong> INTO the screen away from you (⊗). Your curled fingers show the magnetic field points <strong>clockwise</strong>.';
+            }
+        }
+
+        /**
+         * PHYSICS ENGINE: Compute Magnetic Field Vector B = (Bx, By) at canvas point (px, py)
+         * Returns { bx, by, mag } where mag is scaled in milliTesla (mT) for realistic GCSE display.
+         */
+        function getMagneticFieldAt(px, py) {
+            let bx = 0;
+            let by = 0;
+
+            if (['single', 'attraction', 'repulsion', 'uniform'].includes(state.mode)) {
+                // Model each bar magnet as a distributed collection of magnetic pole charges
+                // at the North face (+q) and South face (-q) so near-field & uniform slab fields are realistic.
+                for (const m of state.magnets) {
+                    const cosA = Math.cos(m.angle);
+                    const sinA = Math.sin(m.angle);
+                    const halfL = m.width * 0.42;
+
+                    // Number of vertical sub-poles across the pole face
+                    const nSub = m.isSlab ? 11 : 5;
+                    const spreadH = m.height * 0.78;
+                    const kStrength = (m.strength * 42000) / nSub;
+                    const softening = m.isSlab ? 260 : 320;
+
+                    for (let i = 0; i < nSub; i++) {
+                        const frac = nSub === 1 ? 0 : (i / (nSub - 1)) - 0.5;
+                        const localY = frac * spreadH;
+
+                        // North pole (+ve source) at +halfL along local X
+                        const nx = m.x + halfL * cosA - localY * sinA;
+                        const ny = m.y + halfL * sinA + localY * cosA;
+
+                        // South pole (-ve sink) at -halfL along local X
+                        const sx = m.x - halfL * cosA - localY * sinA;
+                        const sy = m.y - halfL * sinA + localY * cosA;
+
+                        const dxN = px - nx;
+                        const dyN = py - ny;
+                        const r2N = dxN * dxN + dyN * dyN + softening;
+                        const r3N = Math.pow(r2N, 1.5);
+
+                        const dxS = px - sx;
+                        const dyS = py - sy;
+                        const r2S = dxS * dxS + dyS * dyS + softening;
+                        const r3S = Math.pow(r2S, 1.5);
+
+                        bx += kStrength * (dxN / r3N - dxS / r3S);
+                        by += kStrength * (dyN / r3N - dyS / r3S);
+                    }
+                }
+            } else if (state.mode === 'wire') {
+                // Biot-Savart law for straight wire: B proportional to I / r
+                // In canvas coords (y downwards):
+                // Current OUT OF PAGE (+1) -> Anticlockwise on screen: (dy, -dx)
+                // Current INTO PAGE (-1)   -> Clockwise on screen: (-dy, dx)
+                const dx = px - state.wire.x;
+                const dy = py - state.wire.y;
+                const r2 = dx * dx + dy * dy + 250;
+                const r = Math.sqrt(r2);
+                const kWire = state.wire.current * 420;
+
+                const dir = state.wire.direction; // +1 out, -1 in
+                bx = dir * (dy / r) * (kWire / r);
+                by = dir * (-dx / r) * (kWire / r);
+            } else if (state.mode === 'solenoid') {
+                // Superposition of N current loops (top row of wire cross-sections and bottom row)
+                const sol = state.solenoid;
+                const turns = sol.turns;
+                const kLoop = sol.current * 145 * (8 / turns);
+                const softening = 220;
+
+                for (let i = 0; i < turns; i++) {
+                    const frac = (i / (turns - 1)) - 0.5;
+                    const wx = sol.x + frac * sol.length;
+
+                    // Top wire at y = sol.y - sol.radius (Current OUT of page if direction == 1)
+                    const topY = sol.y - sol.radius;
+                    const dxT = px - wx;
+                    const dyT = py - topY;
+                    const r2T = dxT * dxT + dyT * dyT + softening;
+                    const dirTop = sol.direction;
+                    bx += dirTop * (dyT / r2T) * kLoop;
+                    by += dirTop * (-dxT / r2T) * kLoop;
+
+                    // Bottom wire at y = sol.y + sol.radius (Current INTO page if direction == 1)
+                    const botY = sol.y + sol.radius;
+                    const dxB = px - wx;
+                    const dyB = py - botY;
+                    const r2B = dxB * dxB + dyB * dyB + softening;
+                    const dirBot = -sol.direction;
+                    bx += dirBot * (dyB / r2B) * kLoop;
+                    by += dirBot * (-dxB / r2B) * kLoop;
+                }
+            } else if (state.mode === 'earth') {
+                // Tilted magnetic dipole inside Earth:
+                // Magnetic North (+q) is at the bottom (near Geographic South)
+                // Magnetic South (-q) is at the top (near Geographic North)
+                // Tilted by ~11 degrees from the vertical Geographic Axis
+                const e = state.earth;
+                const dipoleAngle = Math.PI / 2 + e.tilt; // Points down and slightly left (+y is down)
+                const halfL = e.radius * 0.42;
+                const cosA = Math.cos(dipoleAngle);
+                const sinA = Math.sin(dipoleAngle);
+
+                const nx = e.x + halfL * cosA;
+                const ny = e.y + halfL * sinA;
+                const sx = e.x - halfL * cosA;
+                const sy = e.y - halfL * sinA;
+
+                // Scaled so that surface B is ~25-30 uT at equator and ~60-65 uT at poles
+                const kEarth = 340000;
+                const softening = 260;
+
+                const dxN = px - nx;
+                const dyN = py - ny;
+                const r3N = Math.pow(dxN * dxN + dyN * dyN + softening, 1.5);
+
+                const dxS = px - sx;
+                const dyS = py - sy;
+                const r3S = Math.pow(dxS * dxS + dyS * dyS + softening, 1.5);
+
+                bx = kEarth * (dxN / r3N - dxS / r3S);
+                by = kEarth * (dyN / r3N - dyS / r3S);
+            }
+
+            const mag = Math.hypot(bx, by);
+            return { bx, by, mag };
+        }
+
+        /**
+         * Check if a point (px, py) lies inside any bar magnet body or Earth's interior
+         */
+        function isInsideMagnet(px, py, margin = 0) {
+            if (state.mode === 'earth') {
+                return Math.hypot(px - state.earth.x, py - state.earth.y) <= state.earth.radius - margin;
+            }
+            if (!['single', 'attraction', 'repulsion', 'uniform'].includes(state.mode)) return false;
+            for (const m of state.magnets) {
+                const dx = px - m.x;
+                const dy = py - m.y;
+                const cosA = Math.cos(-m.angle);
+                const sinA = Math.sin(-m.angle);
+                const localX = dx * cosA - dy * sinA;
+                const localY = dx * sinA + dy * cosA;
+                if (
+                    Math.abs(localX) <= m.width / 2 - margin &&
+                    Math.abs(localY) <= m.height / 2 - margin
+                ) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * Trace a single continuous streamline using 4th-order Runge-Kutta (RK4)
+         * dir = +1 traces forward along B (North to South), dir = -1 traces backward (to South poles)
+         */
+        function traceStreamline(startX, startY, dir = 1, maxSteps = 360, stepSize = 5) {
+            const points = [{ x: startX, y: startY }];
+            let x = startX;
+            let y = startY;
+
+            for (let step = 0; step < maxSteps; step++) {
+                const f1 = getMagneticFieldAt(x, y);
+                if (f1.mag < 0.015) break; // Neutral point or extremely weak field
+                const k1x = dir * (f1.bx / f1.mag);
+                const k1y = dir * (f1.by / f1.mag);
+
+                const f2 = getMagneticFieldAt(x + 0.5 * stepSize * k1x, y + 0.5 * stepSize * k1y);
+                if (f2.mag < 0.015) break;
+                const k2x = dir * (f2.bx / f2.mag);
+                const k2y = dir * (f2.by / f2.mag);
+
+                const f3 = getMagneticFieldAt(x + 0.5 * stepSize * k2x, y + 0.5 * stepSize * k2y);
+                if (f3.mag < 0.015) break;
+                const k3x = dir * (f3.bx / f3.mag);
+                const k3y = dir * (f3.by / f3.mag);
+
+                const f4 = getMagneticFieldAt(x + stepSize * k3x, y + stepSize * k3y);
+                if (f4.mag < 0.015) break;
+                const k4x = dir * (f4.bx / f4.mag);
+                const k4y = dir * (f4.by / f4.mag);
+
+                x += (stepSize / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+                y += (stepSize / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
+
+                points.push({ x, y });
+
+                // Stop if out of canvas bounds (with generous padding for dipole loops)
+                if (x < -300 || x > state.width + 300 || y < -300 || y > state.height + 300) {
+                    break;
+                }
+
+                // Stop if we entered a magnet interior (after leaving seed point)
+                if (step > 4 && isInsideMagnet(x, y, 4)) {
+                    break;
+                }
+
+                // Stop if we returned close to start (closed loop)
+                if (step > 35 && Math.hypot(x - startX, y - startY) < stepSize * 1.3) {
+                    points.push({ x: startX, y: startY });
+                    break;
+                }
+            }
+            return points;
+        }
+
+        /**
+         * Draw directional arrowhead at (x, y) pointing along angle
+         */
+        function drawArrowhead(x, y, angle, size = 7, color = '#38bdf8') {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(size, 0);
+            ctx.lineTo(-size * 0.85, size * 0.65);
+            ctx.lineTo(-size * 0.45, 0);
+            ctx.lineTo(-size * 0.85, -size * 0.65);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /**
+         * Render Continuous Field Lines for all modes
+         * Crucially scales number of field lines with magnet strength / current I
+         */
+        function drawFieldLines() {
+            const lineColor = state.darkMode ? '#38bdf8' : '#0284c7';
+            const arrowColor = state.darkMode ? '#7dd3fc' : '#0369a1';
+
+            ctx.save();
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = state.darkMode ? 2.1 : 2.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            if (state.mode === 'wire') {
+                drawStraightWireFieldLines(lineColor, arrowColor);
+                ctx.restore();
+                return;
+            }
+
+            if (state.mode === 'solenoid') {
+                drawSolenoidFieldLines(lineColor, arrowColor);
+                ctx.restore();
+                return;
+            }
+
+            if (state.mode === 'uniform') {
+                drawUniformSlabFieldLines(lineColor, arrowColor);
+                ctx.restore();
+                return;
+            }
+
+            if (state.mode === 'earth') {
+                drawEarthFieldLines(lineColor, arrowColor);
+                ctx.restore();
+                return;
+            }
+
+            // Modes: 'single', 'attraction', 'repulsion'
+            // For each magnet, number of seeded lines scales directly with m.strength (from 6 lines at strength=1 up to 28 lines at strength=10)
+            const allPolylines = [];
+
+            state.magnets.forEach((m) => {
+                // Number of lines per pole face scales linearly with strength so stronger magnet visibly has closer lines!
+                const numSeeds = 4 + m.strength * 2; // 6 to 24 lines per pole
+                const cosA = Math.cos(m.angle);
+                const sinA = Math.sin(m.angle);
+                const halfW = m.width / 2;
+                const halfH = m.height / 2;
+
+                // Seed points around the North pole perimeter (front edge + top/bottom near North end)
+                const seeds = [];
+                for (let i = 0; i < numSeeds; i++) {
+                    // Parameter u from -1 to +1 around the North pole cap
+                    const u = ((i + 0.5) / numSeeds) * 2 - 1;
+                    let localX, localY;
+
+                    if (Math.abs(u) <= 0.6) {
+                        // Front North face
+                        localX = halfW + 3;
+                        localY = (u / 0.6) * (halfH * 0.88);
+                    } else if (u > 0.6) {
+                        // Top edge near North corner
+                        const t = (u - 0.6) / 0.4; // 0 to 1
+                        localX = halfW - t * (halfW * 0.55);
+                        localY = halfH + 3;
+                    } else {
+                        // Bottom edge near North corner
+                        const t = (-u - 0.6) / 0.4; // 0 to 1
+                        localX = halfW - t * (halfW * 0.55);
+                        localY = -halfH - 3;
+                    }
+
+                    const sx = m.x + localX * cosA - localY * sinA;
+                    const sy = m.y + localX * sinA + localY * cosA;
+                    seeds.push({ x: sx, y: sy, dir: 1 });
+                }
+
+                // Also seed lines entering South pole for open outer field lines that go off-screen
+                for (let i = 0; i < numSeeds; i++) {
+                    const u = ((i + 0.5) / numSeeds) * 2 - 1;
+                    let localX, localY;
+
+                    if (Math.abs(u) <= 0.6) {
+                        localX = -halfW - 3;
+                        localY = (u / 0.6) * (halfH * 0.88);
+                    } else if (u > 0.6) {
+                        const t = (u - 0.6) / 0.4;
+                        localX = -halfW + t * (halfW * 0.55);
+                        localY = halfH + 3;
+                    } else {
+                        const t = (-u - 0.6) / 0.4;
+                        localX = -halfW + t * (halfW * 0.55);
+                        localY = -halfH - 3;
+                    }
+
+                    const sx = m.x + localX * cosA - localY * sinA;
+                    const sy = m.y + localX * sinA + localY * cosA;
+                    seeds.push({ x: sx, y: sy, dir: -1 });
+                }
+
+                seeds.forEach(seed => {
+                    const pts = traceStreamline(seed.x, seed.y, seed.dir, 380, 5);
+                    if (pts.length < 5) return;
+
+                    // If backward-traced line already connects to a North pole, skip duplicate
+                    if (seed.dir === -1) {
+                        const last = pts[pts.length - 1];
+                        let hitsNorth = false;
+                        for (const magCheck of state.magnets) {
+                            const dx = last.x - magCheck.x;
+                            const dy = last.y - magCheck.y;
+                            const lx = dx * Math.cos(-magCheck.angle) - dy * Math.sin(-magCheck.angle);
+                            const ly = dx * Math.sin(-magCheck.angle) + dy * Math.cos(-magCheck.angle);
+                            if (lx > 0 && Math.abs(lx) < magCheck.width * 0.6 && Math.abs(ly) < magCheck.height * 0.65) {
+                                hitsNorth = true;
+                                break;
+                            }
+                        }
+                        if (hitsNorth) return;
+                        pts.reverse(); // Ensure points always run North -> South
+                    }
+
+                    allPolylines.push(pts);
+                });
+            });
+
+            // Draw all traced field lines and place directional arrows
+            allPolylines.forEach(pts => {
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+                ctx.stroke();
+
+                // Draw arrowheads along visible portion of line
+                const midIdx = Math.floor(pts.length * 0.48);
+                if (midIdx > 2 && midIdx < pts.length - 2) {
+                    const p1 = pts[midIdx - 1];
+                    const p2 = pts[midIdx + 1];
+                    if (p1.x > 20 && p1.x < state.width - 20 && p1.y > 20 && p1.y < state.height - 20) {
+                        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                        drawArrowhead(pts[midIdx].x, pts[midIdx].y, ang, 6.5, arrowColor);
+                    }
+                }
+            });
+
+            // If in Repulsion mode, highlight the Neutral Point (Zero Field Region) in the middle
+            if (state.mode === 'repulsion' && state.magnets.length === 2) {
+                const m1 = state.magnets[0];
+                const m2 = state.magnets[1];
+                // Weighted neutral point based on relative strengths
+                const w1 = Math.sqrt(m1.strength);
+                const w2 = Math.sqrt(m2.strength);
+                const nx = (m1.x * w2 + m2.x * w1) / (w1 + w2);
+                const ny = (m1.y * w2 + m2.y * w1) / (w1 + w2);
+
+                ctx.save();
+                ctx.strokeStyle = state.darkMode ? '#f43f5e' : '#e11d48';
+                ctx.fillStyle = state.darkMode ? 'rgba(244, 63, 94, 0.16)' : 'rgba(225, 29, 72, 0.12)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.arc(nx, ny, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = state.darkMode ? '#fda4af' : '#be123c';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Neutral Point', nx, ny - 28);
+                ctx.font = '10px JetBrains Mono, monospace';
+                ctx.fillText('(B ≈ 0 mT)', nx, ny + 35);
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Uniform Field Mode (Parallel Slab Poles): Draw parallel evenly-spaced lines inside gap + curved fringe lines
+         */
+        function drawUniformSlabFieldLines(lineColor, arrowColor) {
+            const s = state.magnets[0].strength;
+            const numLines = 5 + s * 2; // Scales with strength slider!
+            const m1 = state.magnets[0];
+            const m2 = state.magnets[1];
+            const cy = (m1.y + m2.y) / 2;
+            const slabH = m1.height * 0.82;
+
+            for (let i = 0; i < numLines; i++) {
+                const frac = (i / (numLines - 1)) - 0.5;
+                const sy = cy + frac * slabH;
+                const sx = m1.x + m1.width / 2 + 2;
+
+                const pts = traceStreamline(sx, sy, 1, 280, 4);
+                if (pts.length > 3) {
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0].x, pts[0].y);
+                    for (let j = 1; j < pts.length; j++) {
+                        ctx.lineTo(pts[j].x, pts[j].y);
+                    }
+                    ctx.stroke();
+
+                    const mid = Math.floor(pts.length / 2);
+                    if (mid > 1 && mid < pts.length - 1) {
+                        const ang = Math.atan2(pts[mid + 1].y - pts[mid - 1].y, pts[mid + 1].x - pts[mid - 1].x);
+                        drawArrowhead(pts[mid].x, pts[mid].y, ang, 7, arrowColor);
+                    }
+                }
+            }
+        }
+
+        /**
+         * Straight Current-Carrying Wire Field Lines:
+         * Explicitly demonstrates both GCSE curriculum requirements:
+         * (a) Higher current I -> concentric circles are drawn closer together.
+         * (b) For any current, circles are closer near the wire and spaced further apart as distance r increases (r_n proportional to n^1.55).
+         */
+        function drawStraightWireFieldLines(lineColor, arrowColor) {
+            const wx = state.wire.x;
+            const wy = state.wire.y;
+            const I = state.wire.current; // 1 to 10 A
+            const dir = state.wire.direction; // +1 Out of page (Anticlockwise), -1 Into page (Clockwise)
+            const maxRadius = Math.hypot(state.width, state.height) * 0.65;
+
+            // Base spacing factor scales inversely with current I so increasing current brings all circles closer together
+            const spacingFactor = 36 / Math.pow(I, 0.58);
+            const wireRadius = 24;
+
+            ctx.save();
+            const tiltScaleY = state.wire.tilt3D ? 0.52 : 1.0;
+
+            let n = 1;
+            while (true) {
+                // Non-uniform spacing: r_n grows as n^1.55 so Δr clearly increases with distance from the wire!
+                const r = wireRadius + spacingFactor * Math.pow(n, 1.55);
+                if (r > maxRadius) break;
+
+                ctx.beginPath();
+                ctx.ellipse(wx, wy, r, r * tiltScaleY, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Draw 4 directional arrows around each concentric circle obeying Right-Hand Grip Rule
+                // On screen: top (3*PI/2), bottom (PI/2), left (PI), right (0)
+                const arrowAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+                arrowAngles.forEach(theta => {
+                    const ax = wx + r * Math.cos(theta);
+                    const ay = wy + r * tiltScaleY * Math.sin(theta);
+
+                    if (ax > 25 && ax < state.width - 25 && ay > 25 && ay < state.height - 25) {
+                        // Tangent vector on ellipse: (-r*sin(theta), r*tiltScaleY*cos(theta))
+                        // Note: in canvas coords (+y down), clockwise is +dTheta, anticlockwise is -dTheta
+                        // Current OUT (+1) -> Anticlockwise -> -dTheta
+                        // Current IN (-1)  -> Clockwise -> +dTheta
+                        const sgn = dir === 1 ? -1 : 1;
+                        const tx = sgn * (-Math.sin(theta));
+                        const ty = sgn * (tiltScaleY * Math.cos(theta));
+                        const tangentAngle = Math.atan2(ty, tx);
+                        drawArrowhead(ax, ay, tangentAngle, 6.5, arrowColor);
+                    }
+                });
+
+                n++;
+                if (n > 28) break;
+            }
+
+            // If 3D Tilt View is active, draw a 3D vertical cylinder wire passing through the plane
+            if (state.wire.tilt3D) {
+                // Draw upper half of vertical wire with conventional current arrow
+                const grad = ctx.createLinearGradient(wx - 12, wy - 180, wx + 12, wy - 180);
+                grad.addColorStop(0, '#b45309');
+                grad.addColorStop(0.5, '#fbbf24');
+                grad.addColorStop(1, '#78350f');
+
+                ctx.fillStyle = grad;
+                ctx.fillRect(wx - 10, wy - 190, 20, 190);
+
+                // Current I arrow on wire shaft
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`Current I = ${I} A`, wx + 18, wy - 135);
+                drawArrowhead(wx, wy - 110, dir === 1 ? -Math.PI / 2 : Math.PI / 2, 9, '#ffffff');
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Solenoid Field Lines:
+         * Shows parallel uniform lines inside the coil and bar-magnet dipole loops outside,
+         * scaling density with Current I and Number of Turns N.
+         */
+        function drawSolenoidFieldLines(lineColor, arrowColor) {
+            const sol = state.solenoid;
+            // Effective strength combines Current I and Turns N
+            const effStrength = Math.round((sol.current * (sol.turns / 8)));
+            const numInteriorLines = Math.max(3, Math.min(13, 3 + Math.floor(effStrength * 0.9)));
+
+            const innerHalfH = sol.radius - 16;
+
+            for (let i = 0; i < numInteriorLines; i++) {
+                const frac = numInteriorLines === 1 ? 0 : (i / (numInteriorLines - 1)) - 0.5;
+                const seedY = sol.y + frac * (innerHalfH * 1.75);
+                const seedX = sol.x;
+
+                // Trace forward and backward from center of solenoid
+                const fwd = traceStreamline(seedX, seedY, 1, 460, 5);
+                const bwd = traceStreamline(seedX, seedY, -1, 460, 5);
+                bwd.reverse();
+                const fullLine = bwd.concat(fwd.slice(1));
+
+                ctx.beginPath();
+                ctx.moveTo(fullLine[0].x, fullLine[0].y);
+                for (let j = 1; j < fullLine.length; j++) {
+                    ctx.lineTo(fullLine[j].x, fullLine[j].y);
+                }
+                ctx.stroke();
+
+                // Center arrow inside solenoid
+                const centerAngle = sol.direction === 1 ? 0 : Math.PI;
+                drawArrowhead(sol.x, seedY, centerAngle, 6.5, arrowColor);
+
+                // Outer return loop arrow
+                const outerIdx = Math.floor(fullLine.length * 0.82);
+                if (outerIdx > 2 && outerIdx < fullLine.length - 2) {
+                    const p1 = fullLine[outerIdx - 1];
+                    const p2 = fullLine[outerIdx + 1];
+                    if (Math.abs(p1.y - sol.y) > sol.radius + 15) {
+                        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                        drawArrowhead(fullLine[outerIdx].x, fullLine[outerIdx].y, ang, 6.5, arrowColor);
+                    }
+                }
+            }
+        }
+
+        /**
+         * Earth's Magnetic Field Lines:
+         * Emerge from Magnetic North (near Geographic South, bottom), loop through space,
+         * and enter Magnetic South (near Geographic North, top), with arrowheads pointing North.
+         */
+        function drawEarthFieldLines(lineColor, arrowColor) {
+            const e = state.earth;
+            const dipoleAngle = Math.PI / 2 + e.tilt; // Direction of Magnetic North (bottom)
+            const seedRadius = e.radius + 3;
+
+            // Seed angles relative to Magnetic North pole (bottom) for closed dipole loops + polar lines
+            const relativeAngles = [
+                -1.15, -0.82, -0.58, -0.40, -0.26, -0.14, -0.05,
+                0.05, 0.14, 0.26, 0.40, 0.58, 0.82, 1.15
+            ];
+
+            const allLines = [];
+
+            // Trace forward from Magnetic North (bottom) to Magnetic South (top)
+            relativeAngles.forEach(rel => {
+                const theta = dipoleAngle + rel;
+                const sx = e.x + seedRadius * Math.cos(theta);
+                const sy = e.y + seedRadius * Math.sin(theta);
+                const pts = traceStreamline(sx, sy, 1, 520, 5);
+                if (pts.length > 6) {
+                    allLines.push(pts);
+                }
+            });
+
+            // Trace open polar lines entering Magnetic South (top) from space
+            const polarInAngles = [-0.26, -0.14, -0.05, 0.05, 0.14, 0.26];
+            polarInAngles.forEach(rel => {
+                const theta = dipoleAngle + Math.PI + rel;
+                const sx = e.x + seedRadius * Math.cos(theta);
+                const sy = e.y + seedRadius * Math.sin(theta);
+                const pts = traceStreamline(sx, sy, -1, 240, 5);
+                if (pts.length > 6) {
+                    const last = pts[pts.length - 1];
+                    // Only keep if it didn't already loop back to Earth's surface (avoid duplicates)
+                    if (Math.hypot(last.x - e.x, last.y - e.y) > e.radius + 25) {
+                        pts.reverse(); // Ensure direction is towards Geographic North
+                        allLines.push(pts);
+                    }
+                }
+            });
+
+            allLines.forEach(pts => {
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    ctx.lineTo(pts[i].x, pts[i].y);
+                }
+                ctx.stroke();
+
+                // Place directional arrowheads along the loop pointing towards Geographic North
+                const arrowPositions = pts.length > 90 ? [0.22, 0.50, 0.78] : [0.50];
+                arrowPositions.forEach(frac => {
+                    const idx = Math.floor(pts.length * frac);
+                    if (idx > 2 && idx < pts.length - 2) {
+                        const p1 = pts[idx - 1];
+                        const p2 = pts[idx + 1];
+                        if (p1.x > 20 && p1.x < state.width - 20 && p1.y > 20 && p1.y < state.height - 20) {
+                            const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+                            drawArrowhead(pts[idx].x, pts[idx].y, ang, 6.5, arrowColor);
+                        }
+                    }
+                });
+            });
+        }
+
+        /**
+         * Generate Iron Filings across the canvas, clustering slightly more where B is stronger
+         */
+        function generateIronFilings() {
+            const count = 1650;
+            state.filings = [];
+            for (let i = 0; i < count; i++) {
+                let x = Math.random() * state.width;
+                let y = Math.random() * state.height;
+
+                // Nudge filings slightly toward stronger field gradient to mimic tapping paper
+                const f = getMagneticFieldAt(x, y);
+                const fRight = getMagneticFieldAt(x + 6, y);
+                const fDown = getMagneticFieldAt(x, y + 6);
+                const gradX = fRight.mag - f.mag;
+                const gradY = fDown.mag - f.mag;
+                const gradMag = Math.hypot(gradX, gradY) + 0.001;
+                if (f.mag > 0.5 && f.mag < 45) {
+                    x += (gradX / gradMag) * (Math.random() * 14);
+                    y += (gradY / gradMag) * (Math.random() * 14);
+                }
+
+                state.filings.push({
+                    x,
+                    y,
+                    len: 6 + Math.random() * 5,
+                    alpha: 0.45 + Math.random() * 0.45
+                });
+            }
+        }
+
+        /**
+         * Render Iron Filings Simulation
+         */
+        function drawIronFilings() {
+            ctx.save();
+            const baseColor = state.darkMode ? '203, 213, 225' : '30, 41, 59';
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+
+            for (const p of state.filings) {
+                if (isInsideMagnet(p.x, p.y, -4)) continue;
+                const f = getMagneticFieldAt(p.x, p.y);
+                if (f.mag < 0.02) continue;
+
+                const ux = f.bx / f.mag;
+                const uy = f.by / f.mag;
+                const half = p.len * 0.5;
+
+                // Filings align stronger and darker where B is stronger
+                const intensity = Math.min(1, 0.25 + Math.pow(f.mag / 18, 0.5) * 0.75);
+                ctx.strokeStyle = `rgba(${baseColor}, ${p.alpha * intensity})`;
+                ctx.beginPath();
+                ctx.moveTo(p.x - ux * half, p.y - uy * half);
+                ctx.lineTo(p.x + ux * half, p.y + uy * half);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Render Mini Plotting Compass Grid Overlay
+         */
+        function drawCompassGrid() {
+            const spacing = 58;
+            ctx.save();
+
+            for (let x = spacing / 2; x < state.width; x += spacing) {
+                for (let y = spacing / 2; y < state.height; y += spacing) {
+                    if (isInsideMagnet(x, y, -12)) continue;
+                    if (state.mode === 'wire' && Math.hypot(x - state.wire.x, y - state.wire.y) < 34) continue;
+
+                    const f = getMagneticFieldAt(x, y);
+                    if (f.mag < 0.01) continue;
+
+                    const angle = Math.atan2(f.by, f.bx);
+                    const r = 13;
+
+                    ctx.save();
+                    ctx.translate(x, y);
+
+                    // Subtle compass bezel
+                    ctx.fillStyle = state.darkMode ? 'rgba(15, 23, 42, 0.75)' : 'rgba(255, 255, 255, 0.85)';
+                    ctx.strokeStyle = state.darkMode ? 'rgba(148, 163, 184, 0.3)' : 'rgba(100, 116, 139, 0.35)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.rotate(angle);
+
+                    // North half of needle (Red)
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath();
+                    ctx.moveTo(r * 0.78, 0);
+                    ctx.lineTo(0, -3.2);
+                    ctx.lineTo(0, 3.2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // South half of needle (Blue/Slate)
+                    ctx.fillStyle = state.darkMode ? '#94a3b8' : '#3b82f6';
+                    ctx.beginPath();
+                    ctx.moveTo(-r * 0.78, 0);
+                    ctx.lineTo(0, -3.2);
+                    ctx.lineTo(0, 3.2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Draw Bar Magnets (Red North Pole, Blue South Pole) and Force Vectors
+         */
+        function drawMagnets() {
+            if (!['single', 'attraction', 'repulsion', 'uniform'].includes(state.mode)) return;
+
+            state.magnets.forEach((m, idx) => {
+                ctx.save();
+                ctx.translate(m.x, m.y);
+                ctx.rotate(m.angle);
+
+                const hw = m.width / 2;
+                const hh = m.height / 2;
+
+                // Drop Shadow
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+                ctx.shadowBlur = 16;
+                ctx.shadowOffsetY = 6;
+
+                // South Pole Half (Left side in local coords: -hw to 0)
+                const southGrad = ctx.createLinearGradient(-hw, -hh, 0, hh);
+                southGrad.addColorStop(0, '#1d4ed8');
+                southGrad.addColorStop(1, '#2563eb');
+                ctx.fillStyle = southGrad;
+                ctx.beginPath();
+                ctx.roundRect(-hw, -hh, hw, m.height, [10, 0, 0, 10]);
+                ctx.fill();
+
+                // North Pole Half (Right side in local coords: 0 to +hw)
+                const northGrad = ctx.createLinearGradient(0, -hh, hw, hh);
+                northGrad.addColorStop(0, '#dc2626');
+                northGrad.addColorStop(1, '#ef4444');
+                ctx.fillStyle = northGrad;
+                ctx.beginPath();
+                ctx.roundRect(0, -hh, hw, m.height, [0, 10, 10, 0]);
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+
+                // Center dividing line & metallic border
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(-hw, -hh, m.width, m.height);
+                ctx.beginPath();
+                ctx.moveTo(0, -hh);
+                ctx.lineTo(0, hh);
+                ctx.stroke();
+
+                // N and S Labels (kept upright or aligned cleanly)
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 20px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // North Label at +hw/2
+                ctx.save();
+                ctx.translate(hw * 0.52, 0);
+                ctx.rotate(-m.angle);
+                ctx.fillText('N', 0, 0);
+                ctx.restore();
+
+                // South Label at -hw/2
+                ctx.save();
+                ctx.translate(-hw * 0.52, 0);
+                ctx.rotate(-m.angle);
+                ctx.fillText('S', 0, 0);
+                ctx.restore();
+
+                ctx.restore();
+
+                // Strength badge beneath magnet
+                if (!m.isSlab) {
+                    ctx.save();
+                    ctx.fillStyle = state.darkMode ? '#94a3b8' : '#475569';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Strength: ${m.strength}/10`, m.x, m.y + hh + 18);
+                    ctx.restore();
+                }
+            });
+
+            // Draw Magnetic Force Vectors (Attraction / Repulsion arrows) when 2 magnets are active
+            if (state.showForces && (state.mode === 'attraction' || state.mode === 'repulsion') && state.magnets.length === 2) {
+                const m1 = state.magnets[0];
+                const m2 = state.magnets[1];
+                const dist = Math.max(120, Math.hypot(m2.x - m1.x, m2.y - m1.y));
+                const forceLen = Math.min(75, Math.max(28, (m1.strength * m2.strength * 420) / dist));
+                const isAttract = state.mode === 'attraction';
+
+                ctx.save();
+                ctx.strokeStyle = '#f59e0b';
+                ctx.fillStyle = '#f59e0b';
+                ctx.lineWidth = 4;
+
+                const yForce = m1.y - m1.height / 2 - 22;
+                const dir1 = isAttract ? 1 : -1; // Towards m2 if attract, away if repel
+                const dir2 = isAttract ? -1 : 1;
+
+                // Force arrow on Magnet 1
+                ctx.beginPath();
+                ctx.moveTo(m1.x, yForce);
+                ctx.lineTo(m1.x + dir1 * forceLen, yForce);
+                ctx.stroke();
+                drawArrowhead(m1.x + dir1 * forceLen, yForce, dir1 === 1 ? 0 : Math.PI, 8, '#f59e0b');
+
+                // Force arrow on Magnet 2
+                const yForce2 = m2.y - m2.height / 2 - 22;
+                ctx.beginPath();
+                ctx.moveTo(m2.x, yForce2);
+                ctx.lineTo(m2.x + dir2 * forceLen, yForce2);
+                ctx.stroke();
+                drawArrowhead(m2.x + dir2 * forceLen, yForce2, dir2 === 1 ? 0 : Math.PI, 8, '#f59e0b');
+
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(isAttract ? 'Attractive Force (F)' : 'Repulsive Force (F)', m1.x + (dir1 * forceLen) / 2, yForce - 10);
+                ctx.fillText(isAttract ? 'Attractive Force (F)' : 'Repulsive Force (F)', m2.x + (dir2 * forceLen) / 2, yForce2 - 10);
+                ctx.restore();
+            }
+        }
+
+        /**
+         * Draw Straight Current-Carrying Wire Cross-Section (Dot ⊙ or Cross ⊗)
+         */
+        function drawStraightWire() {
+            if (state.mode !== 'wire') return;
+            const wx = state.wire.x;
+            const wy = state.wire.y;
+            const r = 24;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 12;
+
+            // Copper outer ring
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(wx, wy, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Inner white/slate insulation core
+            ctx.fillStyle = state.darkMode ? '#0f172a' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(wx, wy, r - 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowColor = 'transparent';
+
+            // Draw standard GCSE physics symbol: ⊙ (dot = out of page) or ⊗ (cross = into page)
+            ctx.strokeStyle = '#f59e0b';
+            ctx.fillStyle = '#f59e0b';
+            ctx.lineWidth = 3.5;
+
+            if (state.wire.direction === 1) {
+                // Dot ⊙ (Current Out of Page)
+                ctx.beginPath();
+                ctx.arc(wx, wy, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Cross ⊗ (Current Into Page)
+                const cr = 10;
+                ctx.beginPath();
+                ctx.moveTo(wx - cr, wy - cr);
+                ctx.lineTo(wx + cr, wy + cr);
+                ctx.moveTo(wx + cr, wy - cr);
+                ctx.lineTo(wx - cr, wy + cr);
+                ctx.stroke();
+            }
+
+            // Label below wire
+            ctx.fillStyle = state.darkMode ? '#fde68a' : '#b45309';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            const dirText = state.wire.direction === 1 ? 'Current OUT (⊙)' : 'Current IN (⊗)';
+            ctx.fillText(`${dirText} • ${state.wire.current} A`, wx, wy + r + 18);
+
+            ctx.restore();
+        }
+
+        /**
+         * Draw Solenoid Cross-Section (Top row of turns and bottom row of turns + N/S pole indicators)
+         */
+        function drawSolenoid() {
+            if (state.mode !== 'solenoid') return;
+            const sol = state.solenoid;
+            const turns = sol.turns;
+            const wireR = 12;
+
+            ctx.save();
+
+            // Subtle coil body outline
+            ctx.strokeStyle = state.darkMode ? 'rgba(148, 163, 184, 0.25)' : 'rgba(71, 85, 105, 0.25)';
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(sol.x - sol.length / 2 - 18, sol.y - sol.radius, sol.length + 36, sol.radius * 2);
+            ctx.setLineDash([]);
+
+            // Equivalent North and South Pole labels outside solenoid ends
+            const isRightNorth = sol.direction === 1;
+            const rightLabel = isRightNorth ? 'N (North Pole)' : 'S (South Pole)';
+            const leftLabel = isRightNorth ? 'S (South Pole)' : 'N (North Pole)';
+
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+
+            ctx.fillStyle = isRightNorth ? '#ef4444' : '#3b82f6';
+            ctx.fillText(rightLabel, sol.x + sol.length / 2 + 65, sol.y - sol.radius - 16);
+
+            ctx.fillStyle = isRightNorth ? '#3b82f6' : '#ef4444';
+            ctx.fillText(leftLabel, sol.x - sol.length / 2 - 65, sol.y - sol.radius - 16);
+
+            for (let i = 0; i < turns; i++) {
+                const frac = (i / (turns - 1)) - 0.5;
+                const wx = sol.x + frac * sol.length;
+                const topY = sol.y - sol.radius;
+                const botY = sol.y + sol.radius;
+
+                // Draw Top Wire Cross-Section
+                drawMiniWireTurn(wx, topY, wireR, sol.direction);
+                // Draw Bottom Wire Cross-Section
+                drawMiniWireTurn(wx, botY, wireR, -sol.direction);
+            }
+
+            ctx.restore();
+        }
+
+        function drawMiniWireTurn(x, y, r, dir) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = state.darkMode ? '#0f172a' : '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, y, r - 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+
+            if (dir === 1) {
+                ctx.beginPath();
+                ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                const c = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(x - c, y - c);
+                ctx.lineTo(x + c, y + c);
+                ctx.moveTo(x + c, y - c);
+                ctx.lineTo(x - c, y + c);
+                ctx.stroke();
+            }
+        }
+
+        /**
+         * Draw Earth Cross-Section / Globe, Optional Core, Hidden Internal Bar Magnet, and Axes
+         */
+        function drawEarth() {
+            if (state.mode !== 'earth') return;
+            const e = state.earth;
+            const r = e.radius;
+
+            ctx.save();
+
+            // 1. Subtle Atmospheric Glow
+            const atmoGrad = ctx.createRadialGradient(e.x, e.y, r * 0.92, e.x, e.y, r * 1.24);
+            atmoGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+            atmoGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.12)');
+            atmoGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = atmoGrad;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, r * 1.24, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. Deep Blue Ocean Globe
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+            ctx.clip();
+
+            const oceanGrad = ctx.createRadialGradient(e.x - r * 0.3, e.y - r * 0.3, r * 0.1, e.x, e.y, r);
+            oceanGrad.addColorStop(0, '#1d4ed8');
+            oceanGrad.addColorStop(0.65, '#1e3a8a');
+            oceanGrad.addColorStop(1, '#0f172a');
+            ctx.fillStyle = oceanGrad;
+            ctx.fillRect(e.x - r, e.y - r, r * 2, r * 2);
+
+            // 3. Stylised Green/Teal Continents (UK/Europe, Africa, Americas silhouettes)
+            ctx.fillStyle = state.earth.showInternalMagnet ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.72)';
+
+            // Europe / Africa landmass (right-centre)
+            ctx.beginPath();
+            ctx.moveTo(e.x + 12, e.y - 68);
+            ctx.quadraticCurveTo(e.x + 56, e.y - 62, e.x + 68, e.y - 28);
+            ctx.quadraticCurveTo(e.x + 74, e.y + 8, e.x + 48, e.y + 52);
+            ctx.quadraticCurveTo(e.x + 28, e.y + 62, e.x + 22, e.y + 22);
+            ctx.quadraticCurveTo(e.x + 8, e.y - 10, e.x + 12, e.y - 68);
+            ctx.fill();
+
+            // Americas landmass (left)
+            ctx.beginPath();
+            ctx.moveTo(e.x - 66, e.y - 54);
+            ctx.quadraticCurveTo(e.x - 28, e.y - 50, e.x - 32, e.y - 12);
+            ctx.quadraticCurveTo(e.x - 18, e.y + 16, e.x - 36, e.y + 62);
+            ctx.quadraticCurveTo(e.x - 62, e.y + 54, e.x - 60, e.y + 10);
+            ctx.quadraticCurveTo(e.x - 82, e.y - 16, e.x - 66, e.y - 54);
+            ctx.fill();
+
+            // Polar Ice Caps
+            ctx.fillStyle = 'rgba(241, 245, 249, 0.65)';
+            ctx.beginPath();
+            ctx.ellipse(e.x, e.y - r + 5, 36, 12, 0, 0, Math.PI * 2);
+            ctx.ellipse(e.x, e.y + r - 5, 40, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 4. Optional Molten Iron Outer/Inner Core Silhouette
+            if (e.showCore) {
+                const coreGrad = ctx.createRadialGradient(e.x, e.y, r * 0.08, e.x, e.y, r * 0.48);
+                coreGrad.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+                coreGrad.addColorStop(0.45, 'rgba(249, 115, 22, 0.42)');
+                coreGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+                ctx.fillStyle = coreGrad;
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, r * 0.48, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 5. Optional Hidden Internal Bar Magnet (S in blue at top, N in red at bottom, tilted 11 deg)
+            if (e.showInternalMagnet) {
+                ctx.save();
+                ctx.translate(e.x, e.y);
+                ctx.rotate(e.tilt);
+
+                const mw = 30;
+                const mh = r * 1.15;
+                const hmw = mw / 2;
+                const hmh = mh / 2;
+
+                ctx.shadowColor = 'rgba(0,0,0,0.55)';
+                ctx.shadowBlur = 10;
+
+                // Top Half: Magnetic South Pole (Blue 'S')
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.roundRect(-hmw, -hmh, mw, hmh, [6, 6, 0, 0]);
+                ctx.fill();
+
+                // Bottom Half: Magnetic North Pole (Red 'N')
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.roundRect(-hmw, 0, mw, hmh, [0, 0, 6, 6]);
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(-hmw, -hmh, mw, mh);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 16px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('S', 0, -hmh * 0.5);
+                ctx.fillText('N', 0, hmh * 0.5);
+                ctx.restore();
+            }
+
+            ctx.restore(); // End globe clip
+
+            // Crisp Earth border rim
+            ctx.strokeStyle = 'rgba(147, 197, 253, 0.65)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(e.x, e.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 6. Optional Geographic & Magnetic Axes with Clear GCSE Labels
+            if (e.showAxes) {
+                const axisLen = r + 52;
+
+                // Vertical Geographic Axis (Dashed Slate/White)
+                ctx.save();
+                ctx.strokeStyle = state.darkMode ? 'rgba(226, 232, 240, 0.7)' : 'rgba(51, 65, 85, 0.75)';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([6, 5]);
+                ctx.beginPath();
+                ctx.moveTo(e.x, e.y - axisLen);
+                ctx.lineTo(e.x, e.y + axisLen);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Tilted Magnetic Axis (~11 deg, Amber/Gold)
+                const dxM = Math.sin(e.tilt) * (axisLen - 6);
+                const dyM = Math.cos(e.tilt) * (axisLen - 6);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(e.x + dxM, e.y - dyM);
+                ctx.lineTo(e.x - dxM, e.y + dyM);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Labels at Top and Bottom
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+
+                ctx.fillStyle = state.darkMode ? '#f8fafc' : '#0f172a';
+                ctx.fillText('Geographic North Pole', e.x, e.y - axisLen - 20);
+                ctx.fillStyle = '#60a5fa';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('(Magnetic South)', e.x, e.y - axisLen - 6);
+
+                ctx.fillStyle = state.darkMode ? '#f8fafc' : '#0f172a';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.fillText('Geographic South Pole', e.x, e.y + axisLen + 16);
+                ctx.fillStyle = '#f87171';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('(Magnetic North)', e.x, e.y + axisLen + 30);
+
+                // Tilt angle annotation
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.fillText('~11° tilt', e.x + 36, e.y - r - 26);
+
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * Draw Stamped Pencil Dots for GCSE Compass-Plotting Practical
+         */
+        function drawStampedDots() {
+            if (state.stampedDots.length === 0) return;
+            ctx.save();
+
+            // Connect consecutive close dots with a dashed pencil trace
+            ctx.strokeStyle = state.darkMode ? 'rgba(52, 211, 153, 0.65)' : 'rgba(5, 150, 105, 0.75)';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            for (let i = 0; i < state.stampedDots.length; i++) {
+                const d = state.stampedDots[i];
+                if (i === 0) {
+                    ctx.moveTo(d.x, d.y);
+                } else {
+                    const prev = state.stampedDots[i - 1];
+                    if (Math.hypot(d.x - prev.x, d.y - prev.y) < 130) {
+                        ctx.lineTo(d.x, d.y);
+                    } else {
+                        ctx.moveTo(d.x, d.y);
+                    }
+                }
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw numbered pencil dots
+            state.stampedDots.forEach((d, idx) => {
+                ctx.fillStyle = '#10b981';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = state.darkMode ? '#a7f3d0' : '#065f46';
+                ctx.font = 'bold 10px JetBrains Mono, monospace';
+                ctx.fillText(`${idx + 1}`, d.x + 7, d.y - 5);
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * Draw Large Draggable GCSE Plotting Compass & Update Flux Density Readout
+         */
+        function drawPlottingCompass() {
+            const comp = state.plottingCompass;
+            const f = getMagneticFieldAt(comp.x, comp.y);
+            comp.fluxB = f.mag;
+            comp.angle = Math.atan2(f.by, f.bx);
+
+            // Update Sidebar Digital Readout
+            let fluxText;
+            if (state.mode === 'earth') {
+                // Realistic Earth magnetic field in microtesla (uT): ~25-30 uT at equator, ~60-65 uT at poles
+                const uT = Math.min(85, f.mag * 1.45).toFixed(1);
+                fluxText = `${uT} μT`;
+            } else {
+                const mT = Math.min(250, f.mag * 3.8).toFixed(1);
+                fluxText = `${mT} mT`;
+            }
+            document.getElementById('fluxMeterValue').textContent = fluxText;
+            const deg = Math.round(((comp.angle * 180) / Math.PI + 360) % 360);
+            document.getElementById('compassAngleValue').textContent = `${deg}°`;
+
+            if (!state.showLargeCompass) return;
+
+            ctx.save();
+            ctx.translate(comp.x, comp.y);
+
+            // Outer Brass / Emerald Compass Casing
+            ctx.shadowColor = 'rgba(0,0,0,0.45)';
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 4;
+
+            ctx.fillStyle = state.darkMode ? '#0f172a' : '#f8fafc';
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, comp.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowColor = 'transparent';
+
+            // Cardinal tick marks
+            ctx.strokeStyle = state.darkMode ? 'rgba(148, 163, 184, 0.4)' : 'rgba(100, 116, 139, 0.4)';
+            ctx.lineWidth = 1.5;
+            for (let a = 0; a < 8; a++) {
+                const ang = (a * Math.PI) / 4;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(ang) * (comp.radius - 6), Math.sin(ang) * (comp.radius - 6));
+                ctx.lineTo(Math.cos(ang) * (comp.radius - 2), Math.sin(ang) * (comp.radius - 2));
+                ctx.stroke();
+            }
+
+            // Rotate needle to align with local magnetic field vector B
+            ctx.rotate(comp.angle);
+
+            const needleLen = comp.radius - 7;
+            // North tip of needle (Red) pointing along B
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(needleLen, 0);
+            ctx.lineTo(0, -6.5);
+            ctx.lineTo(0, 6.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // South tail of needle (Blue/Slate)
+            ctx.fillStyle = '#3b82f6';
+            ctx.beginPath();
+            ctx.moveTo(-needleLen, 0);
+            ctx.lineTo(0, -6.5);
+            ctx.lineTo(0, 6.5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Brass pivot pin
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle target dot at tip of red needle showing where "Stamp Dot" will mark
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(comp.radius + 6, 0, 3.5, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.restore();
+
+            // Floating label under Plotting Compass
+            ctx.save();
+            ctx.fillStyle = state.darkMode ? '#6ee7b7' : '#047857';
+            ctx.font = 'bold 11px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`B = ${fluxText}`, comp.x, comp.y + comp.radius + 16);
+            ctx.restore();
+        }
+
+        /**
+         * Main Render Pipeline
+         */
+        function render() {
+            // Clear background with subtle grid
+            ctx.fillStyle = state.darkMode ? '#020617' : '#f8fafc';
+            ctx.fillRect(0, 0, state.width, state.height);
+
+            // Lab graph paper grid lines
+            ctx.strokeStyle = state.darkMode ? 'rgba(30, 41, 59, 0.55)' : 'rgba(226, 232, 240, 0.9)';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            ctx.beginPath();
+            for (let x = 0; x < state.width; x += gridSize) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, state.height);
+            }
+            for (let y = 0; y < state.height; y += gridSize) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(state.width, y);
+            }
+            ctx.stroke();
+
+            // 1. Iron Filings Layer
+            if (state.showIronFilings) {
+                drawIronFilings();
+            }
+
+            // 2. Continuous Field Lines Layer
+            if (state.showFieldLines) {
+                drawFieldLines();
+            }
+
+            // 3. Compass Grid Overlay Layer
+            if (state.showCompassGrid) {
+                drawCompassGrid();
+            }
+
+            // 4. Stamped GCSE Practical Pencil Dots
+            drawStampedDots();
+            // 5. Physical Sources (Magnets, Wire, Solenoid, or Earth)
+            drawMagnets();
+            drawStraightWire();
+            drawSolenoid();
+            drawEarth();
+
+            // 6. Draggable Plotting Compass
+            drawPlottingCompass();
+        }
+
+        /**
+         * Stamp a pencil dot at the tip of the plotting compass North needle
+         */
+        function stampCompassDot() {
+            const comp = state.plottingCompass;
+            const dist = comp.radius + 6;
+            const dotX = comp.x + Math.cos(comp.angle) * dist;
+            const dotY = comp.y + Math.sin(comp.angle) * dist;
+            state.stampedDots.push({ x: dotX, y: dotY });
+            updateDotCountUI();
+            render();
+        }
+
+        function updateDotCountUI() {
+            document.getElementById('dotCountLabel').textContent = state.stampedDots.length;
+        }
+
+        /**
+         * Pointer / Touch Interaction Handlers for dragging magnets & compass
+         */
+        function getCanvasPointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function handlePointerDown(e) {
+            const pt = getCanvasPointer(e);
+
+            // 1. Check Draggable Plotting Compass first
+            if (state.showLargeCompass) {
+                const distComp = Math.hypot(pt.x - state.plottingCompass.x, pt.y - state.plottingCompass.y);
+                if (distComp <= state.plottingCompass.radius + 8) {
+                    state.dragging = {
+                        type: 'compass',
+                        offsetX: pt.x - state.plottingCompass.x,
+                        offsetY: pt.y - state.plottingCompass.y
+                    };
+                    canvas.style.cursor = 'grabbing';
+                    return;
+                }
+            }
+
+            // 2. Check Bar Magnets
+            if (['single', 'attraction', 'repulsion', 'uniform'].includes(state.mode)) {
+                for (let i = state.magnets.length - 1; i >= 0; i--) {
+                    const m = state.magnets[i];
+                    const dx = pt.x - m.x;
+                    const dy = pt.y - m.y;
+                    const lx = dx * Math.cos(-m.angle) - dy * Math.sin(-m.angle);
+                    const ly = dx * Math.sin(-m.angle) + dy * Math.cos(-m.angle);
+                    if (Math.abs(lx) <= m.width / 2 + 6 && Math.abs(ly) <= m.height / 2 + 6) {
+                        state.dragging = {
+                            type: 'magnet',
+                            index: i,
+                            offsetX: dx,
+                            offsetY: dy
+                        };
+                        canvas.style.cursor = 'grabbing';
+                        return;
+                    }
+                }
+            }
+
+            // 3. Check Straight Wire
+            if (state.mode === 'wire') {
+                if (Math.hypot(pt.x - state.wire.x, pt.y - state.wire.y) <= 32) {
+                    state.dragging = {
+                        type: 'wire',
+                        offsetX: pt.x - state.wire.x,
+                        offsetY: pt.y - state.wire.y
+                    };
+                    canvas.style.cursor = 'grabbing';
+                    return;
+                }
+            }
+        }
+
+        function handlePointerMove(e) {
+            const pt = getCanvasPointer(e);
+
+            if (!state.dragging) {
+                // Update hover cursor
+                let hovering = false;
+                if (state.showLargeCompass && Math.hypot(pt.x - state.plottingCompass.x, pt.y - state.plottingCompass.y) <= state.plottingCompass.radius + 6) {
+                    hovering = true;
+                } else if (isInsideMagnet(pt.x, pt.y, -6)) {
+                    hovering = true;
+                } else if (state.mode === 'wire' && Math.hypot(pt.x - state.wire.x, pt.y - state.wire.y) <= 32) {
+                    hovering = true;
+                }
+                canvas.style.cursor = hovering ? 'grab' : 'default';
+                return;
+            }
+
+            e.preventDefault();
+            if (state.dragging.type === 'compass') {
+                state.plottingCompass.x = Math.max(25, Math.min(state.width - 25, pt.x - state.dragging.offsetX));
+                state.plottingCompass.y = Math.max(25, Math.min(state.height - 25, pt.y - state.dragging.offsetY));
+            } else if (state.dragging.type === 'magnet') {
+                const m = state.magnets[state.dragging.index];
+                m.x = Math.max(50, Math.min(state.width - 50, pt.x - state.dragging.offsetX));
+                m.y = Math.max(50, Math.min(state.height - 50, pt.y - state.dragging.offsetY));
+            } else if (state.dragging.type === 'wire') {
+                state.wire.x = Math.max(60, Math.min(state.width - 60, pt.x - state.dragging.offsetX));
+                state.wire.y = Math.max(60, Math.min(state.height - 60, pt.y - state.dragging.offsetY));
+            }
+
+            render();
+        }
+
+        function handlePointerUp() {
+            state.dragging = null;
+            canvas.style.cursor = 'default';
+        }
+
+        /**
+         * Bind UI Controls and Event Listeners
+         */
+        function initEventListeners() {
+            window.addEventListener('resize', resizeCanvas);
+
+            // Canvas mouse & touch dragging
+            canvas.addEventListener('mousedown', handlePointerDown);
+            window.addEventListener('mousemove', handlePointerMove);
+            window.addEventListener('mouseup', handlePointerUp);
+
+            canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+            window.addEventListener('touchmove', handlePointerMove, { passive: false });
+            window.addEventListener('touchend', handlePointerUp);
+
+            // Spacebar shortcut to stamp a compass dot
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    stampCompassDot();
+                }
+            });
+
+            // Mode Preset Buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setMode(btn.dataset.mode);
+                });
+            });
+
+            // Magnet 1 Strength Slider
+            const mag1Slider = document.getElementById('mag1StrengthSlider');
+            mag1Slider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (state.magnets[0]) state.magnets[0].strength = val;
+                if (state.mode === 'uniform' && state.magnets[1]) state.magnets[1].strength = val;
+                const desc = val <= 3 ? 'Weak' : (val <= 7 ? 'Medium' : 'Strong');
+                document.getElementById('mag1ValueLabel').textContent = `${desc} (${val * 10}%)`;
+                render();
+            });
+
+            // Magnet 2 Strength Slider
+            const mag2Slider = document.getElementById('mag2StrengthSlider');
+            mag2Slider.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (state.magnets[1]) state.magnets[1].strength = val;
+                const desc = val <= 3 ? 'Weak' : (val <= 7 ? 'Medium' : 'Strong');
+                document.getElementById('mag2ValueLabel').textContent = `${desc} (${val * 10}%)`;
+                render();
+            });
+
+            // Flip Magnet Poles Buttons
+            document.getElementById('flipMag1Btn').addEventListener('click', () => {
+                if (state.magnets[0]) {
+                    state.magnets[0].angle = (state.magnets[0].angle + Math.PI) % (Math.PI * 2);
+                    if (state.mode === 'uniform' && state.magnets[1]) {
+                        state.magnets[1].angle = state.magnets[0].angle;
+                    }
+                    render();
+                }
+            });
+
+            document.getElementById('flipMag2Btn').addEventListener('click', () => {
+                if (state.magnets[1]) {
+                    state.magnets[1].angle = (state.magnets[1].angle + Math.PI) % (Math.PI * 2);
+                    render();
+                }
+            });
+
+            // Repulsion N-N vs S-S Toggle Buttons
+            const nnBtn = document.getElementById('repelNNBtn');
+            const ssBtn = document.getElementById('repelSSBtn');
+            nnBtn.addEventListener('click', () => {
+                state.repulsionType = 'NN';
+                nnBtn.className = 'py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold transition';
+                ssBtn.className = 'py-1.5 rounded-lg bg-slate-700 hover:bg-blue-600 text-slate-200 text-xs font-bold transition';
+                if (state.magnets.length === 2) {
+                    state.magnets[0].angle = 0;
+                    state.magnets[1].angle = Math.PI;
+                    render();
+                }
+            });
+            ssBtn.addEventListener('click', () => {
+                state.repulsionType = 'SS';
+                ssBtn.className = 'py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold transition';
+                nnBtn.className = 'py-1.5 rounded-lg bg-slate-700 hover:bg-red-600 text-slate-200 text-xs font-bold transition';
+                if (state.magnets.length === 2) {
+                    state.magnets[0].angle = Math.PI;
+                    state.magnets[1].angle = 0;
+                    render();
+                }
+            });
+
+            // Show Force Vectors Checkbox
+            document.getElementById('showForcesToggle').addEventListener('change', (e) => {
+                state.showForces = e.target.checked;
+                render();
+            });
+
+            // Straight Wire Current & Direction Controls
+            document.getElementById('wireCurrentSlider').addEventListener('input', (e) => {
+                state.wire.current = parseInt(e.target.value, 10);
+                document.getElementById('wireCurrentLabel').textContent = `${state.wire.current}.0 A`;
+                render();
+            });
+
+            document.getElementById('reverseWireCurrentBtn').addEventListener('click', () => {
+                state.wire.direction *= -1;
+                updateWireRuleUI();
+                render();
+            });
+
+            const tiltBtn = document.getElementById('toggleWire3DBtn');
+            tiltBtn.addEventListener('click', () => {
+                state.wire.tilt3D = !state.wire.tilt3D;
+                tiltBtn.textContent = `📐 3D Tilt View: ${state.wire.tilt3D ? 'ON' : 'OFF'}`;
+                tiltBtn.className = state.wire.tilt3D
+                    ? 'py-2 px-2.5 rounded-lg bg-blue-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1'
+                    : 'py-2 px-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition flex items-center justify-center gap-1';
+                render();
+            });
+
+            // Solenoid Controls
+            document.getElementById('solenoidCurrentSlider').addEventListener('input', (e) => {
+                state.solenoid.current = parseInt(e.target.value, 10);
+                document.getElementById('solenoidCurrentLabel').textContent = `${state.solenoid.current}.0 A`;
+                render();
+            });
+
+            document.getElementById('solenoidTurnsSlider').addEventListener('input', (e) => {
+                state.solenoid.turns = parseInt(e.target.value, 10);
+                document.getElementById('solenoidTurnsLabel').textContent = `${state.solenoid.turns} Turns`;
+                render();
+            });
+
+            document.getElementById('reverseSolenoidBtn').addEventListener('click', () => {
+                state.solenoid.direction *= -1;
+                render();
+            });
+
+            // Earth's Magnetic Field Controls
+            document.getElementById('toggleEarthMagnet').addEventListener('change', (e) => {
+                state.earth.showInternalMagnet = e.target.checked;
+                render();
+            });
+
+            document.getElementById('toggleEarthAxes').addEventListener('change', (e) => {
+                state.earth.showAxes = e.target.checked;
+                render();
+            });
+
+            document.getElementById('toggleEarthCore').addEventListener('change', (e) => {
+                state.earth.showCore = e.target.checked;
+                render();
+            });
+
+            // Visualisation Layer Checkboxes
+            document.getElementById('toggleFieldLines').addEventListener('change', (e) => {
+                state.showFieldLines = e.target.checked;
+                render();
+            });
+
+            document.getElementById('toggleCompassGrid').addEventListener('change', (e) => {
+                state.showCompassGrid = e.target.checked;
+                render();
+            });
+
+            const tapBtn = document.getElementById('tapPaperBtn');
+            document.getElementById('toggleIronFilings').addEventListener('change', (e) => {
+                state.showIronFilings = e.target.checked;
+                tapBtn.classList.toggle('hidden', !state.showIronFilings);
+                if (state.showIronFilings) {
+                    generateIronFilings();
+                }
+                render();
+            });
+
+            tapBtn.addEventListener('click', () => {
+                generateIronFilings();
+                render();
+            });
+
+            // Plotting Compass & Dots
+            document.getElementById('toggleLargeCompass').addEventListener('change', (e) => {
+                state.showLargeCompass = e.target.checked;
+                render();
+            });
+
+            document.getElementById('stampDotBtn').addEventListener('click', stampCompassDot);
+            document.getElementById('clearDotsBtn').addEventListener('click', () => {
+                state.stampedDots = [];
+                updateDotCountUI();
+                render();
+            });
+
+            // Reset Button
+            document.getElementById('resetPositionsBtn').addEventListener('click', () => {
+                setMode(state.mode);
+            });
+
+            // Theme Toggle (Dark Projector Mode vs Light Whiteboard Mode)
+            document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                state.darkMode = !state.darkMode;
+                const body = document.body;
+                const header = document.getElementById('topHeader');
+                const sidebar = document.getElementById('sidebarPanel');
+                const icon = document.getElementById('themeIcon');
+                const label = document.getElementById('themeLabel');
+
+                if (state.darkMode) {
+                    body.className = 'bg-slate-950 text-slate-100 h-screen w-screen flex flex-col transition-colors duration-200';
+                    header.className = 'h-auto min-h-[60px] px-4 py-2 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-md';
+                    sidebar.className = 'w-full lg:w-80 xl:w-88 bg-slate-900/95 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between overflow-y-auto custom-scroll z-10 shrink-0 max-h-[42vh] lg:max-h-full p-4 space-y-4';
+                    icon.textContent = '☀️';
+                    label.textContent = 'Whiteboard Mode';
+                } else {
+                    body.className = 'bg-slate-100 text-slate-900 h-screen w-screen flex flex-col transition-colors duration-200';
+                    header.className = 'h-auto min-h-[60px] px-4 py-2 bg-white border-b border-slate-300 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0 shadow-sm';
+                    sidebar.className = 'w-full lg:w-80 xl:w-88 bg-slate-900 text-slate-100 border-b lg:border-b-0 lg:border-r border-slate-300 flex flex-col justify-between overflow-y-auto custom-scroll z-10 shrink-0 max-h-[42vh] lg:max-h-full p-4 space-y-4';
+                    icon.textContent = '🌙';
+                    label.textContent = 'Projector Dark Mode';
+                }
+                updateSidebarUI();
+                render();
+            });
+        }
+
+        // Start application on window load
+        window.onload = function () {
+            initEventListeners();
+            resizeCanvas();
+            setMode('single');
+        };
+    </script>
+</body>
+</html>

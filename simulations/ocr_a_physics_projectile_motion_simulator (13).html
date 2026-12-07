@@ -1,0 +1,2337 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 3.1.3">
+<meta name="sim-topic" content="Forces & Motion">
+<meta name="description" content="Explore two-dimensional projectile motion by adjusting launch speed, angle, cliff height, gravity, and a vertical wall barrier. Students can test SUVAT predictions, inspect velocity component triangles, and view step-by-step mark scheme working.">
+<meta name="keywords" content="projectile motion, suvat, kinematics, velocity components, range, maximum height, ocr a physics">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="20" y1="98" x2="220" y2="98" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 38 74 Q 112 18 188 98" stroke="#38bdf8" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <circle cx="112" cy="46" r="5" fill="#f59e0b"/>
+    <line x1="112" y1="46" x2="148" y2="46" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+    <polygon points="154,46 146,42 146,50" fill="#38bdf8"/>
+    <line x1="112" y1="46" x2="112" y2="70" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+    <polygon points="112,76 108,68 116,68" fill="#f59e0b"/>
+    <circle cx="38" cy="74" r="5.5" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR A A-Level Physics (H556) | Projectile Motion Exam Diagram & Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        serif: ['"STIX Two Text"', 'Times New Roman', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            user-select: none;
+        }
+        .exam-serif {
+            font-family: 'STIX Two Text', 'Times New Roman', Georgia, serif;
+        }
+        /* Custom range slider styling for interactive whiteboard precision */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #334155;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            opacity: 1;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.5);
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Header & Preset Bar -->
+    <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-2.5 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-[1920px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Module Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white text-black border-2 border-slate-400 flex items-center justify-center shadow-md exam-serif italic font-bold text-lg">
+                    P
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">OCR A Physics H156 / H556</span>
+                        <span class="text-xs text-slate-400 hidden sm:inline">Module 3.1.3: Kinematics &amp; Projectile Motion</span>
+                    </div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Exam Diagram Simulator &amp; SUVAT Question Checker</h1>
+                </div>
+            </div>
+
+            <!-- Quick Exam Scenario Presets -->
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1 hidden xl:inline">Exam Presets:</span>
+                <button onclick="applyPreset('cliff_horiz')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    1. Horizontal Cliff (θ = 0°)
+                </button>
+                <button onclick="applyPreset('level')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    2. Level Ground (h = 0 m)
+                </button>
+                <button onclick="applyPreset('cliff_up')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    3. Angled Cliff (+θ)
+                </button>
+                <button onclick="applyPreset('cliff_down')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                    4. Downward Launch (-θ)
+                </button>
+                <button onclick="applyPreset('wall')" class="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition">
+                    5. Clearing a Wall Barrier
+                </button>
+                <button onclick="generateRandomQuestion()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-600 hover:bg-teal-500 text-white shadow-sm transition flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                    Random Exam Q
+                </button>
+            </div>
+
+            <!-- Action Buttons: Prediction Mode & SUVAT Mark Scheme -->
+            <div class="flex items-center gap-2">
+                <button id="predictionModeBtn" onclick="togglePredictionMode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-amber-500/20 border-amber-500/50 text-amber-300">
+                    <span id="predictionModeDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="predictionModeLabel">Prediction Mode: ON (Answers Hidden)</span>
+                </button>
+                <button onclick="openSuvatModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-md shadow-sky-600/20 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    OCR Mark Scheme (SUVAT)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 3-Column Classroom Dashboard -->
+    <main class="flex-1 max-w-[1920px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- LEFT COLUMN: Teacher / Question Setup Panel (3 cols on large screens) -->
+        <section class="lg:col-span-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                    <h2 class="font-bold text-sm uppercase tracking-wider text-slate-200">1. Teacher Parameter Setup</h2>
+                </div>
+                <span class="text-xs font-mono text-slate-400">Air Resistance = 0</span>
+            </div>
+
+            <!-- Parameter Sliders & Exact Number Inputs -->
+            <div class="space-y-3.5">
+                <!-- Initial Velocity (u) -->
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="uInput" class="text-xs font-semibold text-slate-300">Initial Speed (u)</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="uInput" min="1" max="100" step="0.5" value="20.0" 
+                                class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-mono text-sm font-bold text-sky-400 focus:outline-none focus:border-sky-500"
+                                oninput="syncParam('u', this.value)">
+                            <span class="text-xs font-mono text-slate-400">m s⁻¹</span>
+                        </div>
+                    </div>
+                    <input type="range" id="uSlider" min="1" max="100" step="0.5" value="20.0" class="w-full" oninput="syncParam('u', this.value)">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                        <span>1 m s⁻¹</span>
+                        <span>50 m s⁻¹</span>
+                        <span>100 m s⁻¹</span>
+                    </div>
+                </div>
+
+                <!-- Launch Angle (θ) -->
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="thetaInput" class="text-xs font-semibold text-slate-300">Launch Angle (θ)</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="thetaInput" min="-85" max="85" step="1" value="35" 
+                                class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-mono text-sm font-bold text-teal-400 focus:outline-none focus:border-teal-500"
+                                oninput="syncParam('theta', this.value)">
+                            <span class="text-xs font-mono text-slate-400">°</span>
+                        </div>
+                    </div>
+                    <input type="range" id="thetaSlider" min="-85" max="85" step="1" value="35" class="w-full" oninput="syncParam('theta', this.value)">
+                    <div class="flex justify-between items-center text-[10px] font-mono text-slate-500 mt-1">
+                        <button onclick="syncParam('theta', -30)" class="hover:text-slate-300">-30° (Down)</button>
+                        <button onclick="syncParam('theta', 0)" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700">0° (Horiz)</button>
+                        <button onclick="syncParam('theta', 45)" class="hover:text-slate-300">+45° (Max R)</button>
+                    </div>
+                </div>
+
+                <!-- Initial Launch Height (h) -->
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="hInput" class="text-xs font-semibold text-slate-300">Launch Height (h)</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="hInput" min="0" max="200" step="1" value="15" 
+                                class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-mono text-sm font-bold text-emerald-400 focus:outline-none focus:border-emerald-500"
+                                oninput="syncParam('h', this.value)">
+                            <span class="text-xs font-mono text-slate-400">m</span>
+                        </div>
+                    </div>
+                    <input type="range" id="hSlider" min="0" max="200" step="1" value="15" class="w-full" oninput="syncParam('h', this.value)">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                        <button onclick="syncParam('h', 0)" class="hover:text-slate-300">0 m (Level Ground)</button>
+                        <span>200 m Cliff</span>
+                    </div>
+                </div>
+
+                <!-- Gravitational Field Strength (g) -->
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label for="gSelect" class="text-xs font-semibold text-slate-300">Gravity (g)</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="gInput" min="0.5" max="30" step="0.01" value="9.81" 
+                                class="w-20 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right font-mono text-sm font-bold text-rose-400 focus:outline-none focus:border-rose-500"
+                                oninput="syncParam('g', this.value)">
+                            <span class="text-xs font-mono text-slate-400">m s⁻²</span>
+                        </div>
+                    </div>
+                    <select id="gSelect" onchange="syncParam('g', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+                        <option value="9.81" selected>Earth (OCR A Standard: g = 9.81 m s⁻²)</option>
+                        <option value="1.62">Moon (g = 1.62 m s⁻²)</option>
+                        <option value="3.72">Mars (g = 3.72 m s⁻²)</option>
+                        <option value="24.79">Jupiter (g = 24.79 m s⁻²)</option>
+                    </select>
+                </div>
+
+                <!-- Optional Barrier / Wall Challenge -->
+                <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-amber-300 flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="barrierToggle" onchange="toggleBarrier()" class="rounded bg-slate-900 border-slate-700 text-amber-500 focus:ring-0">
+                            <span>Include Vertical Wall Barrier</span>
+                        </label>
+                        <span id="barrierStatusBadge" class="hidden text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Pending</span>
+                    </div>
+                    <div id="barrierControls" class="hidden mt-3 grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Wall Distance d<sub>w</sub> (m)</label>
+                            <input type="number" id="barrierXInput" min="1" max="1000" step="1" value="30" oninput="updateBarrier()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs text-amber-300">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Wall Height h<sub>w</sub> (m)</label>
+                            <input type="number" id="barrierHInput" min="0.5" max="200" step="0.5" value="8" oninput="updateBarrier()"
+                                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 font-mono text-xs text-amber-300">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OCR A Core Principle Reminder Card -->
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2 text-xs">
+                <div class="font-bold text-slate-200 uppercase tracking-wider text-[11px]">OCR A Data Booklet Equations</div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <div class="font-semibold text-sky-400 mb-0.5">Horizontal Motion (a<sub>H</sub> = 0 m s⁻¹)</div>
+                    <div class="font-mono text-[11px] text-slate-300">
+                        u<sub>H</sub> = u cos θ &nbsp;|&nbsp; v<sub>H</sub> = u<sub>H</sub> &nbsp;|&nbsp; s<sub>H</sub> = u<sub>H</sub>t
+                    </div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+                    <div class="font-semibold text-amber-400 mb-0.5">Vertical Motion (a<sub>V</sub> = -g)</div>
+                    <div class="font-mono text-[11px] text-slate-300">
+                        u<sub>V</sub> = u sin θ &nbsp;|&nbsp; v = u + at<br>
+                        s = ut + ½at² &nbsp;|&nbsp; v² = u² + 2as
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CENTER COLUMN: Authentic OCR A Exam Paper Diagram & Simulation (5 cols on large screens) -->
+        <section class="lg:col-span-5 flex flex-col gap-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 shadow-xl flex flex-col gap-3">
+                
+                <!-- Top Control Bar: Diagram Aesthetic Mode & Technical Overlays -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <!-- Toggle between B&W Exam Paper and High-Contrast Whiteboard Colour -->
+                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+                        <button id="modeBWBtn" onclick="setDiagramStyle('bw')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-950 shadow transition">
+                            Exam Paper Diagram (B&amp;W)
+                        </button>
+                        <button id="modeColorBtn" onclick="setDiagramStyle('color')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">
+                            High-Contrast Colour (Whiteboard)
+                        </button>
+                    </div>
+
+                    <!-- Exam Question Visibility & Copy Controls -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleDiagramReveal()" id="topToggleDiagramBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition flex items-center gap-1.5">
+                            <span>Show Fig. 1.1 Diagram</span>
+                            <svg id="topDiagramChevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <button onclick="copyQuestionText()" id="copyQBtn" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+                            Copy Exam Q &amp; Diagram
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Diagram Feature Checkboxes -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="showVectorsToggle" checked onchange="drawScene()" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0">
+                            <span class="text-slate-300 font-medium">Velocity Triangle (v<sub>H</sub>, v<sub>V</sub>, v)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="showMarkersToggle" checked onchange="drawScene()" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0">
+                            <span class="text-slate-300 font-medium">Stroboscopic Dots (0.5 s)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="showDimensionsToggle" checked onchange="drawScene()" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0">
+                            <span class="text-slate-300 font-medium">Witness Dimension Lines (h, H, R)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="trueScaleToggle" onchange="drawScene()" class="rounded bg-slate-800 border-slate-600 text-sky-500 focus:ring-0">
+                            <span class="text-slate-300 font-medium">1:1 True Geometric Scale</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="previewPathToggle" onchange="drawScene()" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0">
+                            <span class="text-amber-300/90 font-medium">Preview dotted path before launch</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="previewTargetsToggle" onchange="drawScene()" class="rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0">
+                            <span class="text-amber-300/90 font-medium">Show target markers (R, H) before launch</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PRINTED OCR A EXAM PAPER CONTAINER (Stark White #FFFFFF with Crisp Black Ink #000000) -->
+                <div class="bg-white text-black rounded-xl border-2 border-slate-300 shadow-2xl overflow-hidden flex flex-col">
+                    
+                    <!-- Exam Paper Question Header Block with Teacher Diagram Reveal Dropdown -->
+                    <div id="examQuestionBlock" class="px-5 pt-4 pb-3 border-b border-slate-200 exam-serif text-sm sm:text-base leading-relaxed text-black">
+                        <div class="flex items-start justify-between gap-4">
+                            <p id="questionStemText" class="flex-1">
+                                <span class="font-bold mr-2">1 (a)</span>A projectile <span class="italic font-semibold">P</span> is launched from a point <span class="italic font-semibold">O</span> at a height <span class="italic">h</span> = 15.0 m above horizontal ground with an initial velocity <span class="italic">u</span> = 20.0 m s⁻¹ at an angle of 35.0° above the horizontal. Air resistance is negligible.
+                            </p>
+                            <span class="font-sans text-xs font-bold px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-slate-700 whitespace-nowrap">[OCR H556]</span>
+                        </div>
+
+                        <!-- Student Sketch Task Prompt & Teacher Reveal Dropdown Bar -->
+                        <div class="mt-3 pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 font-sans">
+                            <div id="studentDrawPrompt" class="flex items-center gap-2 text-xs text-slate-700 font-medium">
+                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px] border border-amber-300">✎</span>
+                                <span><strong>Student Task:</strong> Sketch and label the free-body / trajectory diagram for projectile <em class="exam-serif font-bold">P</em> before revealing <strong class="exam-serif">Fig. 1.1</strong>.</span>
+                            </div>
+                            <button onclick="toggleDiagramReveal()" id="questionDropdownBtn" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition flex items-center gap-2 cursor-pointer">
+                                <span id="questionDropdownLabel">Reveal Exam Diagram (Fig. 1.1)</span>
+                                <svg id="questionDropdownArrow" class="w-4 h-4 transition-transform duration-200 transform rotate-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Diagram Wrapper (Hidden by default so students draw first) -->
+                    <div id="diagramCollapsibleWrapper" class="hidden flex-col">
+                        <!-- Responsive HTML5 Canvas Container -->
+                        <div id="canvasContainer" class="relative w-full h-[420px] sm:h-[470px] bg-white overflow-hidden cursor-crosshair">
+                            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+                            <!-- Subtle Technical Telemetry Box in Top-Right Corner of Exam Sheet -->
+                            <div id="telemetryOverlay" class="absolute top-2.5 right-2.5 bg-white/95 border border-black px-3 py-1.5 text-[11px] font-mono text-black shadow-sm pointer-events-none">
+                                <div class="font-sans font-bold uppercase tracking-wider text-[10px] text-neutral-600 mb-0.5 flex items-center justify-between gap-3">
+                                    <span id="telemetryTitle">Instantaneous State</span>
+                                    <span id="simStatusPill" class="px-1.5 py-0.2 bg-black text-white font-mono text-[9px]">READY</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-x-3 gap-y-0.5">
+                                    <div>t = <span id="liveT" class="font-bold">0.00</span> s</div>
+                                    <div>s<sub>H</sub> = <span id="liveX" class="font-bold">0.00</span> m</div>
+                                    <div>s<sub>V</sub> = <span id="liveY" class="font-bold">15.00</span> m</div>
+                                    <div>v<sub>H</sub> = <span id="liveVx">?.??</span> m s⁻¹</div>
+                                    <div>v<sub>V</sub> = <span id="liveVy">?.??</span> m s⁻¹</div>
+                                    <div>v = <span id="liveV" class="font-bold">20.00</span> m s⁻¹</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Classic OCR Figure Caption -->
+                        <div id="figureCaptionText" class="py-2 px-4 bg-white text-center exam-serif text-sm font-bold text-black select-text">
+                            Fig. 1.1 <span class="font-normal">(not to scale)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Transport & Playback Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex items-center gap-2">
+                        <button id="fireBtn" onclick="startSimulation()" class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-sky-500/20 transition flex items-center gap-1.5">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                            <span id="fireBtnText">Launch Projectile P</span>
+                        </button>
+
+                        <button id="pauseBtn" onclick="togglePause()" disabled class="px-3 py-2 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 transition">
+                            Pause
+                        </button>
+
+                        <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl p-0.5">
+                            <button onclick="stepSimulation(-0.05)" title="Step Back 0.05 s" class="px-2.5 py-1.5 hover:bg-slate-800 rounded-lg text-xs font-mono text-slate-300 transition">
+                                -0.05 s
+                            </button>
+                            <span class="text-slate-700">|</span>
+                            <button onclick="stepSimulation(0.05)" title="Step Forward 0.05 s" class="px-2.5 py-1.5 hover:bg-slate-800 rounded-lg text-xs font-mono text-slate-300 transition">
+                                +0.05 s
+                            </button>
+                        </div>
+
+                        <button onclick="resetSimulation()" class="px-3 py-2 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                            Reset
+                        </button>
+                    </div>
+
+                    <!-- Speed Selector -->
+                    <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1">
+                        <span class="text-[11px] text-slate-400 font-medium">Speed:</span>
+                        <button onclick="setSimSpeed(0.25)" id="speed025" class="px-2 py-0.5 rounded text-xs font-mono text-slate-400 hover:text-white">0.25x</button>
+                        <button onclick="setSimSpeed(0.5)" id="speed05" class="px-2 py-0.5 rounded text-xs font-mono text-slate-400 hover:text-white">0.5x</button>
+                        <button onclick="setSimSpeed(1)" id="speed1" class="px-2 py-0.5 rounded text-xs font-mono bg-sky-500/20 text-sky-400 font-bold">1x</button>
+                    </div>
+                </div>
+
+                <!-- Time Scrubber Slider & Non-Intrusive Status Instruction -->
+                <div class="bg-slate-950/80 border border-slate-800/80 rounded-xl px-3 py-2 flex flex-col gap-1">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-mono text-slate-400 whitespace-nowrap">Timeline (t):</span>
+                        <input type="range" id="timeScrubber" min="0" max="100" step="0.1" value="0" class="w-full" oninput="scrubToFraction(this.value)">
+                        <span id="scrubberTimeLabel" class="text-xs font-mono text-sky-400 w-20 text-right">0.00 s</span>
+                    </div>
+                    <div id="scrubHint" class="hidden text-[11px] text-sky-300/90 font-sans flex items-center justify-between pt-0.5 border-t border-slate-800/80">
+                        <span>Tip: Hover over the diagram or drag the timeline slider above to inspect velocity vectors at any time t.</span>
+                        <span class="font-mono text-[10px] text-slate-400">Interactive Inspection Active</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Student Prediction & Calculation Check Panel (4 cols on large screens) -->
+        <section class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col gap-3.5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>
+                    <h2 class="font-bold text-sm uppercase tracking-wider text-slate-200">2. Student Calculation Check</h2>
+                </div>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">2 or 3 s.f. accepted</span>
+            </div>
+
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Calculate each quantity for <strong class="text-slate-200">Fig. 1.1</strong> using OCR A SUVAT equations and enter your values below. Launch the projectile or click <strong class="text-slate-200">Reveal &amp; Check Answers</strong> to mark your work.
+            </p>
+
+            <!-- Prediction Inputs Grid -->
+            <div class="space-y-2.5">
+                
+                <!-- 1. Initial Horizontal Velocity (u_H) -->
+                <div id="card_ux" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="pred_ux" class="text-xs font-bold text-slate-200 block">1. Initial Horizontal Velocity (u<sub>H</sub>)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_ux" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">m s⁻¹</span>
+                        </div>
+                    </div>
+                    <div id="feedback_ux" class="hidden mt-2 pt-1.5 flex items-center justify-between text-xs font-mono"></div>
+                </div>
+
+                <!-- 2. Initial Vertical Velocity (u_V) -->
+                <div id="card_uy" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="pred_uy" class="text-xs font-bold text-slate-200 block">2. Initial Vertical Velocity (u<sub>V</sub>)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_uy" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">m s⁻¹</span>
+                        </div>
+                    </div>
+                    <div id="feedback_uy" class="hidden mt-2 pt-1.5 flex items-center justify-between text-xs font-mono"></div>
+                </div>
+
+                <!-- 3. Maximum Height Above Ground (H) -->
+                <div id="card_H" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="pred_H" class="text-xs font-bold text-slate-200 block">3. Max Height Above Ground (H)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_H" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">m</span>
+                        </div>
+                    </div>
+                    <div id="feedback_H" class="hidden mt-2 pt-1.5 flex items-center justify-between text-xs font-mono"></div>
+                </div>
+
+                <!-- 4. Total Time of Flight (t) -->
+                <div id="card_t" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="pred_t" class="text-xs font-bold text-slate-200 block">4. Total Time of Flight (t)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_t" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">s</span>
+                        </div>
+                    </div>
+                    <div id="feedback_t" class="hidden mt-2 pt-1.5 flex items-center justify-between text-xs font-mono"></div>
+                </div>
+
+                <!-- 5. Horizontal Range (R) -->
+                <div id="card_R" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="pred_R" class="text-xs font-bold text-slate-200 block">5. Horizontal Range (R)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_R" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">m</span>
+                        </div>
+                    </div>
+                    <div id="feedback_R" class="hidden mt-2 pt-1.5 flex items-center justify-between text-xs font-mono"></div>
+                </div>
+
+                <!-- 6. Final Impact Velocity (Speed v & Angle α to horizontal) -->
+                <div id="card_v" class="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div>
+                            <label for="pred_v" class="text-xs font-bold text-slate-200 block">6. Final Impact Speed (v)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_v" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">m s⁻¹</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 pt-1.5">
+                        <div>
+                            <label for="pred_angle" class="text-xs font-bold text-slate-200 block">Impact Angle Below Horizontal (α)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_angle" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-sky-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">°</span>
+                        </div>
+                    </div>
+                    <div id="feedback_v" class="hidden mt-2 pt-1.5 flex flex-col gap-1 text-xs font-mono"></div>
+                </div>
+
+                <!-- 7. Height at Wall (y_w) - Shown when Vertical Wall Barrier is enabled -->
+                <div id="card_yw" class="hidden bg-slate-950/70 border border-amber-500/30 rounded-xl p-2.5 transition">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <label for="pred_yw" class="text-xs font-bold text-amber-300 block">7. Height at Wall (y<sub>w</sub>)</label>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" step="any" id="pred_yw" placeholder="Value" 
+                                class="w-24 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-right font-mono text-xs font-semibold text-white focus:outline-none focus:border-amber-500">
+                            <span class="text-xs font-mono text-slate-400 w-10">m</span>
+                        </div>
+                    </div>
+                    <div id="feedback_yw" class="hidden mt-2 pt-1.5 flex items-center justify-between text-xs font-mono"></div>
+                </div>
+            </div>
+
+            <!-- Action Buttons for Checking & Clearing Student Predictions -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button onclick="checkAndRevealAnswers()" class="col-span-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Reveal &amp; Check Answers on Diagram
+                </button>
+                <button onclick="openSuvatModal()" class="py-2 px-3 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">
+                    OCR Mark Scheme
+                </button>
+                <button onclick="clearPredictions()" class="py-2 px-3 rounded-xl font-semibold text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                    Clear Inputs
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Step-by-Step SUVAT Mark Scheme Modal -->
+    <div id="suvatModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 bg-slate-950/70 flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">OCR A Physics H556 Mark Scheme Method (C1 / M1 / A1)</span>
+                    <h3 class="text-lg font-bold text-white">Step-by-Step SUVAT Working &amp; Component Resolution</h3>
+                </div>
+                <button onclick="closeSuvatModal()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Dynamic Step-by-Step Content) -->
+            <div id="suvatModalBody" class="p-5 overflow-y-auto custom-scrollbar space-y-4 text-xs sm:text-sm">
+                <!-- Populated dynamically by updateSuvatWorking() -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3 bg-slate-950/70 flex justify-between items-center">
+                <span class="text-xs text-slate-400">Sign Convention: Upwards is positive (+), Downwards is negative (-).</span>
+                <button onclick="closeSuvatModal()" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs">
+                    Close Mark Scheme
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+         * APPLICATION STATE & PHYSICS ENGINE (OCR A A-LEVEL PHYSICS H556 CONVENTIONS)
+         * ============================================================================ */
+        const state = {
+            // Input Parameters
+            u: 20.0,          // Initial speed (m s⁻¹)
+            theta: 35.0,      // Launch angle in degrees (-85° to +85°)
+            h: 15.0,          // Initial height above ground (m)
+            g: 9.81,          // Gravitational field strength (m s⁻²)
+
+            // Diagram Aesthetic Mode: 'bw' (Exam Paper B&W) or 'color' (High-Contrast Whiteboard)
+            diagramStyle: 'bw',
+            diagramRevealed: false, // Collapsed by default so students sketch the diagram from the question stem first
+
+            // Optional Barrier / Wall
+            barrierEnabled: false,
+            barrierX: 30.0,
+            barrierH: 8.0,
+            hitsWall: false,
+            tWallCollision: 0,
+            yWallCollision: 0,
+            tAtWallX: 0,
+            yAtWallX: 0,
+
+            // Exact Calculated Physics Outputs
+            ux: 0,            // Initial horizontal velocity u_H (m s⁻¹)
+            uy: 0,            // Initial vertical velocity u_V (m s⁻¹)
+            tApex: 0,         // Time to reach maximum height (s)
+            xApex: 0,         // Horizontal distance to maximum height (m)
+            H: 0,             // Maximum height above ground (m)
+            tGround: 0,       // Unobstructed time of flight to ground y = 0 (s)
+            rGround: 0,       // Unobstructed horizontal range to ground (m)
+            tTotal: 0,        // Effective flight duration (stops at wall if hit) (s)
+            R: 0,             // Effective horizontal distance travelled (m)
+            vyFinal: 0,       // Final vertical velocity on impact (m s⁻¹)
+            vFinal: 0,        // Final impact speed (m s⁻¹)
+            angleFinal: 0,    // Impact angle to horizontal α (°)
+
+            // Simulation Animation State
+            predictionMode: true, // Hides final answers on diagram & table until landed or revealed
+            answersRevealed: false,
+            isRunning: false,
+            isPaused: false,
+            simTime: 0,       // Current elapsed time in simulation (s)
+            simSpeed: 1.0,    // Playback multiplier (0.25x, 0.5x, 1.0x)
+            lastFrameTime: 0,
+            animFrameId: null,
+
+            // Interactive Canvas Scrubbing
+            hoverTime: null,
+            canvasTransform: { padLeft: 105, padRight: 165, padTop: 58, padBottom: 125, scaleX: 1, scaleY: 1 }
+        };
+
+        /**
+         * Formats numbers cleanly to 3 significant figures for OCR A Physics display
+         */
+        function formatSigFigs(num, sigFigs = 3) {
+            if (Math.abs(num) < 1e-9) return "0.00";
+            return Number(num.toPrecision(sigFigs)).toString();
+        }
+
+        /**
+         * Formats numbers to fixed 2 decimal places
+         */
+        function fmt2(num) {
+            if (Math.abs(num) < 1e-9) return "0.00";
+            return num.toFixed(2);
+        }
+
+        /**
+         * Recalculates all exact projectile quantities using OCR A SUVAT laws
+         */
+        function calculatePhysics() {
+            const rad = (state.theta * Math.PI) / 180;
+            state.ux = state.u * Math.cos(rad);
+            state.uy = state.u * Math.sin(rad);
+
+            // 1. Unobstructed time of flight (tGround) when projectile reaches ground (s_V = -h)
+            if (state.h === 0 && state.uy <= 0) {
+                state.tGround = 0;
+            } else {
+                const discriminant = (state.uy * state.uy) + (2 * state.g * state.h);
+                state.tGround = (state.uy + Math.sqrt(Math.max(0, discriminant))) / state.g;
+            }
+            state.rGround = state.ux * state.tGround;
+
+            // 2. Check for collision with the vertical wall barrier
+            state.hitsWall = false;
+            state.tWallCollision = 0;
+            state.yWallCollision = 0;
+            state.tAtWallX = 0;
+            state.yAtWallX = 0;
+
+            if (state.barrierEnabled && state.ux > 0) {
+                const tWall = state.barrierX / state.ux;
+                const yAtWall = state.h + (state.uy * tWall) - (0.5 * state.g * tWall * tWall);
+                state.tAtWallX = tWall;
+                state.yAtWallX = Math.max(0, yAtWall);
+
+                if (tWall > 0 && tWall <= state.tGround) {
+                    if (yAtWall >= 0 && yAtWall <= state.barrierH) {
+                        state.hitsWall = true;
+                        state.tWallCollision = tWall;
+                        state.yWallCollision = Math.max(0, yAtWall);
+                    }
+                }
+            }
+
+            // 3. Effective flight time and horizontal distance (stops at wall if collision occurs)
+            state.tTotal = state.hitsWall ? state.tWallCollision : state.tGround;
+            state.R = state.hitsWall ? state.barrierX : state.rGround;
+
+            // 4. Maximum height above ground (H) reached during the actual flight
+            if (state.uy > 0) {
+                const tUnobstructedApex = state.uy / state.g;
+                if (state.hitsWall && state.tWallCollision < tUnobstructedApex) {
+                    state.tApex = state.tWallCollision;
+                    state.xApex = state.barrierX;
+                    state.H = state.yWallCollision;
+                } else {
+                    state.tApex = tUnobstructedApex;
+                    state.xApex = state.ux * state.tApex;
+                    state.H = state.h + (state.uy * state.uy) / (2 * state.g);
+                }
+            } else {
+                state.tApex = 0;
+                state.xApex = 0;
+                state.H = state.h;
+            }
+
+            // 5. Final Impact Velocity components (at wall impact or ground impact)
+            state.vyFinal = state.uy - (state.g * state.tTotal);
+            state.vFinal = Math.sqrt((state.ux * state.ux) + (state.vyFinal * state.vyFinal));
+            state.angleFinal = Math.atan2(Math.abs(state.vyFinal), Math.max(1e-9, state.ux)) * (180 / Math.PI);
+
+            updateQuestionStem();
+            updateBarrierStatus();
+            updateSuvatWorking();
+        }
+
+        /**
+         * Returns the instantaneous state (x, y, vx, vy, v) at any time t (0 <= t <= tTotal)
+         */
+        function getProjectileStateAtTime(t) {
+            const clampedT = Math.max(0, Math.min(t, state.tTotal));
+            const x = state.ux * clampedT;
+            const y = Math.max(0, state.h + (state.uy * clampedT) - (0.5 * state.g * clampedT * clampedT));
+            const vx = state.ux;
+            const vy = state.uy - (state.g * clampedT);
+            const v = Math.sqrt(vx * vx + vy * vy);
+            return { t: clampedT, x, y, vx, vy, v };
+        }
+
+        /**
+         * Updates the authentic OCR A exam question stem above the diagram
+         */
+        function updateQuestionStem() {
+            const stemEl = document.getElementById('questionStemText');
+            let anglePhrase = `at an angle of ${state.theta.toFixed(1)}° above the horizontal`;
+            if (state.theta === 0) {
+                anglePhrase = `horizontally (θ = 0.0°)`;
+            } else if (state.theta < 0) {
+                anglePhrase = `at an angle of ${Math.abs(state.theta).toFixed(1)}° below the horizontal`;
+            }
+
+            let heightPhrase = `from level horizontal ground (<span class="italic">h</span> = 0.0 m)`;
+            if (state.h > 0) {
+                heightPhrase = `at a height <span class="italic">h</span> = ${state.h.toFixed(1)} m above horizontal ground`;
+            }
+
+            let gravityPhrase = state.g === 9.81 ? `Air resistance is negligible.` : `The gravitational field strength is <span class="italic">g</span> = ${state.g} m s⁻² and air resistance is negligible.`;
+
+            let barrierPhrase = '';
+            if (state.barrierEnabled) {
+                barrierPhrase = ` A vertical wall of height <span class="italic">h</span><sub>w</sub> = ${state.barrierH.toFixed(1)} m is located at a horizontal distance <span class="italic">d</span><sub>w</sub> = ${state.barrierX.toFixed(1)} m from <span class="italic font-semibold">O</span>.`;
+            }
+
+            const figRef = state.diagramRevealed ? `, as shown in Fig. 1.1` : ``;
+            stemEl.innerHTML = `<span class="font-bold mr-2">1 (a)</span>A projectile <span class="italic font-semibold">P</span> is launched from a point <span class="italic font-semibold">O</span> ${heightPhrase} with an initial velocity <span class="italic">u</span> = ${state.u.toFixed(1)} m s⁻¹ ${anglePhrase}${figRef}. ${gravityPhrase}${barrierPhrase}`;
+        }
+
+        function toggleDiagramReveal(forceState) {
+            if (typeof forceState === 'boolean') {
+                state.diagramRevealed = forceState;
+            } else {
+                state.diagramRevealed = !state.diagramRevealed;
+            }
+
+            const wrapper = document.getElementById('diagramCollapsibleWrapper');
+            const dropdownLabel = document.getElementById('questionDropdownLabel');
+            const dropdownArrow = document.getElementById('questionDropdownArrow');
+            const topBtn = document.getElementById('topToggleDiagramBtn');
+
+            if (state.diagramRevealed) {
+                wrapper.classList.remove('hidden');
+                wrapper.classList.add('flex');
+                dropdownLabel.textContent = 'Hide Exam Diagram (Fig. 1.1)';
+                dropdownArrow.classList.add('rotate-180');
+                topBtn.innerHTML = `<span>Hide Fig. 1.1 Diagram</span><svg class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
+                updateQuestionStem();
+                // Ensure canvas sizes and renders cleanly as soon as it becomes visible
+                requestAnimationFrame(() => {
+                    resizeCanvas();
+                });
+            } else {
+                wrapper.classList.add('hidden');
+                wrapper.classList.remove('flex');
+                dropdownLabel.textContent = 'Reveal Exam Diagram (Fig. 1.1)';
+                dropdownArrow.classList.remove('rotate-180');
+                topBtn.innerHTML = `<span>Show Fig. 1.1 Diagram</span><svg class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>`;
+                updateQuestionStem();
+            }
+        }
+
+        function copyQuestionText() {
+            const wrapper = document.getElementById('diagramCollapsibleWrapper');
+            const wasHidden = wrapper.classList.contains('hidden');
+
+            // Temporarily unhide the canvas wrapper if collapsed so it measures and renders at full resolution
+            if (wasHidden) {
+                wrapper.classList.remove('hidden');
+                wrapper.classList.add('flex');
+                resizeCanvas();
+            } else {
+                drawScene();
+            }
+
+            const rawStem = document.getElementById('questionStemText').innerText;
+            const stemHTML = document.getElementById('questionStemText').innerHTML;
+            const captionText = document.getElementById('figureCaptionText').innerText;
+            const captionHTML = document.getElementById('figureCaptionText').innerHTML;
+
+            const wallPartText = state.barrierEnabled
+                ? "\n(vi) the height y\u2098 of the projectile when it reaches the vertical wall. [2]"
+                : "";
+            const plainText = rawStem +
+                `\n\n[${captionText}]\n\nCalculate:\n(i) the initial horizontal and vertical velocity components u\u2095 and u\u1D65 [2]\n(ii) the maximum height H reached above the ground [2]\n(iii) the total time of flight t [3]\n(iv) the horizontal range R [1]\n(v) the speed v and angle α to the horizontal of the projectile just before impact [3]` +
+                wallPartText;
+
+            // Compose a standalone Exam Figure image (Canvas + "Fig. 1.1 (not to scale)" caption bar)
+            const exportCanvas = document.createElement('canvas');
+            const dpr = window.devicePixelRatio || 1;
+            const captionBarHeight = Math.round(36 * dpr);
+            exportCanvas.width = canvas.width;
+            exportCanvas.height = canvas.height + captionBarHeight;
+            const exCtx = exportCanvas.getContext('2d');
+
+            exCtx.fillStyle = '#FFFFFF';
+            exCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            exCtx.drawImage(canvas, 0, 0);
+
+            exCtx.fillStyle = '#000000';
+            exCtx.font = `bold ${Math.round(14 * dpr)}px "STIX Two Text", "Times New Roman", serif`;
+            exCtx.textAlign = 'center';
+            exCtx.textBaseline = 'middle';
+            exCtx.fillText(captionText, exportCanvas.width / 2, canvas.height + captionBarHeight / 2);
+
+            const imgDataUrl = exportCanvas.toDataURL('image/png');
+
+            if (wasHidden) {
+                wrapper.classList.add('hidden');
+                wrapper.classList.remove('flex');
+            }
+
+            const wallPartHTML = state.barrierEnabled
+                ? `<p style="margin: 4px 0;"><strong>(vi)</strong> the height <em>y</em><sub>w</sub> of the projectile when it reaches the vertical wall. <strong>[2]</strong></p>`
+                : "";
+
+            const richHTML = `
+                <div style="font-family: 'Times New Roman', Georgia, serif; font-size: 12pt; color: #000000; background: #ffffff; padding: 12px; max-width: 720px; line-height: 1.45;">
+                    <p style="margin: 0 0 12px 0;">${stemHTML}</p>
+                    <div style="text-align: center; margin: 14px 0;">
+                        <img src="${imgDataUrl}" alt="Fig. 1.1" style="max-width: 100%; height: auto; border: 1px solid #d4d4d8;" />
+                        <p style="margin: 6px 0 0 0; font-weight: bold;">${captionHTML}</p>
+                    </div>
+                    <p style="margin: 12px 0 6px 0;">Calculate:</p>
+                    <p style="margin: 4px 0;"><strong>(i)</strong> the initial horizontal and vertical velocity components <em>u</em><sub>H</sub> and <em>u</em><sub>V</sub> <strong>[2]</strong></p>
+                    <p style="margin: 4px 0;"><strong>(ii)</strong> the maximum height <em>H</em> reached above the ground <strong>[2]</strong></p>
+                    <p style="margin: 4px 0;"><strong>(iii)</strong> the total time of flight <em>t</em> <strong>[3]</strong></p>
+                    <p style="margin: 4px 0;"><strong>(iv)</strong> the horizontal range <em>R</em> <strong>[1]</strong></p>
+                    <p style="margin: 4px 0;"><strong>(v)</strong> the speed <em>v</em> and angle <em>α</em> to the horizontal of the projectile just before impact <strong>[3]</strong></p>
+                    ${wallPartHTML}
+                </div>
+            `;
+
+            // Copy via rich contentEditable element using document.execCommand('copy') so Word, Docs, and PowerPoint receive both the formatted text and embedded diagram image
+            const copyContainer = document.createElement('div');
+            copyContainer.contentEditable = 'true';
+            copyContainer.style.position = 'fixed';
+            copyContainer.style.left = '-9999px';
+            copyContainer.style.top = '0';
+            copyContainer.style.opacity = '0';
+            copyContainer.innerHTML = richHTML;
+            document.body.appendChild(copyContainer);
+
+            const range = document.createRange();
+            range.selectNodeContents(copyContainer);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            let copiedSuccess = false;
+            try {
+                copiedSuccess = document.execCommand('copy');
+            } catch (err) {
+                copiedSuccess = false;
+            }
+
+            selection.removeAllRanges();
+            document.body.removeChild(copyContainer);
+
+            // Fallback to plain text if rich HTML copy was blocked
+            if (!copiedSuccess) {
+                const temp = document.createElement('textarea');
+                temp.value = plainText;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                document.body.removeChild(temp);
+            }
+
+            const btn = document.getElementById('copyQBtn');
+            btn.textContent = 'Copied Q & Diagram!';
+            setTimeout(() => { btn.textContent = 'Copy Exam Q & Diagram'; }, 1800);
+        }
+
+        function setDiagramStyle(styleMode) {
+            state.diagramStyle = styleMode;
+            const bwBtn = document.getElementById('modeBWBtn');
+            const colorBtn = document.getElementById('modeColorBtn');
+            if (styleMode === 'bw') {
+                bwBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-950 shadow transition";
+                colorBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+            } else {
+                colorBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500 text-slate-950 shadow transition";
+                bwBtn.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition";
+            }
+            drawScene();
+        }
+
+        /**
+         * Synchronizes slider and number inputs when teacher changes any parameter
+         */
+        function syncParam(param, rawValue) {
+            let val = parseFloat(rawValue);
+            if (isNaN(val)) return;
+
+            if (param === 'u') {
+                val = Math.max(0.5, Math.min(150, val));
+                state.u = val;
+                document.getElementById('uInput').value = val;
+                document.getElementById('uSlider').value = val;
+            } else if (param === 'theta') {
+                val = Math.max(-85, Math.min(85, val));
+                state.theta = val;
+                document.getElementById('thetaInput').value = val;
+                document.getElementById('thetaSlider').value = val;
+            } else if (param === 'h') {
+                val = Math.max(0, Math.min(500, val));
+                state.h = val;
+                document.getElementById('hInput').value = val;
+                document.getElementById('hSlider').value = val;
+            } else if (param === 'g') {
+                val = Math.max(0.5, Math.min(50, val));
+                state.g = val;
+                document.getElementById('gInput').value = val;
+            }
+
+            stopAnimationLoop();
+            state.simTime = 0;
+            state.hoverTime = null;
+            if (state.predictionMode) {
+                state.answersRevealed = false;
+                hideAllFeedbackBadges();
+            }
+            calculatePhysics();
+            if (!state.predictionMode && state.answersRevealed) {
+                checkAndRevealAnswers(false);
+            }
+            updateTelemetryUI(0);
+            drawScene();
+        }
+
+        function applyPreset(presetName) {
+            state.barrierEnabled = false;
+            document.getElementById('barrierToggle').checked = false;
+            document.getElementById('barrierControls').classList.add('hidden');
+            document.getElementById('barrierStatusBadge').classList.add('hidden');
+            document.getElementById('card_yw').classList.add('hidden');
+
+            if (presetName === 'level') {
+                syncParam('u', 28);
+                syncParam('theta', 35);
+                syncParam('h', 0);
+                syncParam('g', 9.81);
+            } else if (presetName === 'cliff_horiz') {
+                syncParam('u', 18);
+                syncParam('theta', 0);
+                syncParam('h', 45);
+                syncParam('g', 9.81);
+            } else if (presetName === 'cliff_up') {
+                syncParam('u', 20);
+                syncParam('theta', 35);
+                syncParam('h', 15);
+                syncParam('g', 9.81);
+            } else if (presetName === 'cliff_down') {
+                syncParam('u', 20);
+                syncParam('theta', -25);
+                syncParam('h', 55);
+                syncParam('g', 9.81);
+            } else if (presetName === 'wall') {
+                state.barrierEnabled = true;
+                state.barrierX = 30.0;
+                state.barrierH = 8.0;
+                document.getElementById('barrierToggle').checked = true;
+                document.getElementById('barrierControls').classList.remove('hidden');
+                document.getElementById('barrierStatusBadge').classList.remove('hidden');
+                document.getElementById('card_yw').classList.remove('hidden');
+                document.getElementById('barrierXInput').value = 30;
+                document.getElementById('barrierHInput').value = 8;
+                syncParam('u', 24);
+                syncParam('theta', 40);
+                syncParam('h', 0);
+                syncParam('g', 9.81);
+            }
+        }
+
+        function generateRandomQuestion() {
+            const angles = [0, 20, 25, 30, 35, 40, 45, 50, 60, -15, -25];
+            const heights = [0, 0, 12, 18, 25, 35, 45, 60];
+            const randAngle = angles[Math.floor(Math.random() * angles.length)];
+            let randHeight = heights[Math.floor(Math.random() * heights.length)];
+            if (randAngle <= 0 && randHeight === 0) randHeight = 35;
+
+            const randSpeed = Math.floor(Math.random() * 26) + 12; // 12 to 37 m s⁻¹
+            document.getElementById('gSelect').value = "9.81";
+
+            syncParam('g', 9.81);
+            syncParam('h', randHeight);
+            syncParam('theta', randAngle);
+            syncParam('u', randSpeed);
+            clearPredictions();
+        }
+
+        function toggleBarrier() {
+            state.barrierEnabled = document.getElementById('barrierToggle').checked;
+            document.getElementById('barrierControls').classList.toggle('hidden', !state.barrierEnabled);
+            document.getElementById('barrierStatusBadge').classList.toggle('hidden', !state.barrierEnabled);
+            document.getElementById('card_yw').classList.toggle('hidden', !state.barrierEnabled);
+            calculatePhysics();
+            drawScene();
+        }
+
+        function updateBarrier() {
+            const bx = parseFloat(document.getElementById('barrierXInput').value);
+            const bh = parseFloat(document.getElementById('barrierHInput').value);
+            if (!isNaN(bx) && bx > 0) state.barrierX = bx;
+            if (!isNaN(bh) && bh > 0) state.barrierH = bh;
+            calculatePhysics();
+            drawScene();
+        }
+
+        function updateBarrierStatus() {
+            const badge = document.getElementById('barrierStatusBadge');
+            if (!state.barrierEnabled) return;
+
+            const tWall = state.ux > 0 ? state.barrierX / state.ux : Infinity;
+            const yAtWall = state.h + (state.uy * tWall) - (0.5 * state.g * tWall * tWall);
+
+            if (state.predictionMode && !state.answersRevealed && state.simTime < state.tTotal - 1e-4) {
+                badge.innerHTML = `d<sub>w</sub> = ${state.barrierX} m, h<sub>w</sub> = ${state.barrierH} m`;
+                badge.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300";
+                return;
+            }
+
+            if (tWall > state.tGround || yAtWall < 0) {
+                badge.innerHTML = `Lands short of wall (R = ${fmt2(state.rGround)} m &lt; d<sub>w</sub>)`;
+                badge.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40";
+            } else if (yAtWall > state.barrierH) {
+                const clearance = (yAtWall - state.barrierH).toFixed(2);
+                badge.innerHTML = `Clears wall by +${clearance} m (y<sub>w</sub> = ${yAtWall.toFixed(2)} m)`;
+                badge.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            } else {
+                badge.innerHTML = `Collides with wall at y<sub>w</sub> = ${state.yWallCollision.toFixed(2)} m`;
+                badge.className = "text-[11px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold";
+            }
+        }
+
+        function togglePredictionMode() {
+            state.predictionMode = !state.predictionMode;
+            const btn = document.getElementById('predictionModeBtn');
+            const dot = document.getElementById('predictionModeDot');
+            const label = document.getElementById('predictionModeLabel');
+
+            if (state.predictionMode) {
+                state.answersRevealed = false;
+                btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-amber-500/20 border-amber-500/50 text-amber-300";
+                dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
+                label.textContent = "Prediction Mode: ON (Answers Hidden)";
+                hideAllFeedbackBadges();
+            } else {
+                state.answersRevealed = true;
+                btn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 bg-emerald-500/20 border-emerald-500/50 text-emerald-300";
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                label.textContent = "Prediction Mode: OFF (Answers Visible)";
+                checkAndRevealAnswers(false);
+            }
+            updateTelemetryUI(state.simTime);
+            updateBarrierStatus();
+            drawScene();
+        }
+
+        /* ============================================================================
+         * CANVAS RENDERING ENGINE: AUTHENTIC OCR A EXAM PAPER DIAGRAM (FIG. 1.1)
+         * ============================================================================ */
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvasContainer');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            drawScene();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        /**
+         * Draws classic 45-degree diagonal exam hatching inside a rectangular region (ground or cliff)
+         */
+        function drawExamHatching(x, y, width, height, spacing = 7, strokeColor = '#404040') {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, width, height);
+            ctx.clip();
+
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let offset = -height; offset < width + height; offset += spacing) {
+                ctx.moveTo(x + offset, y);
+                ctx.lineTo(x + offset - height, y + height);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /**
+         * Draws a crisp filled technical arrowhead at (x2, y2) pointing from (x1, y1)
+         */
+        function drawFilledArrowhead(x1, y1, x2, y2, headLen = 9, headWidth = 4, color = '#000000') {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle) + headWidth * Math.sin(angle),
+                y2 - headLen * Math.sin(angle) - headWidth * Math.cos(angle)
+            );
+            ctx.lineTo(
+                x2 - headLen * Math.cos(angle) - headWidth * Math.sin(angle),
+                y2 - headLen * Math.sin(angle) + headWidth * Math.cos(angle)
+            );
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /**
+         * Draws crisp OCR exam labels with an opaque background knockout ("halo" pill box)
+         * so hatching and witness lines never cut through text. Automatically renders
+         * underscore notation (e.g. "v_H", "v_V", "u_H", "u_V") with true lowered subscripts.
+         */
+        function drawExamLabel(text, x, y, options = {}) {
+            const {
+                color = '#000000',
+                bgColor = '#FFFFFF',
+                align = 'left',
+                baseline = 'middle',
+                italic = true,
+                bold = true,
+                fontSize = 13,
+                paddingX = 4,
+                paddingY = 2,
+                borderColor = null
+            } = options;
+
+            ctx.save();
+            const weight = bold ? '600' : '400';
+            const style = italic ? 'italic' : 'normal';
+            const mainFont = `${style} ${weight} ${fontSize}px "STIX Two Text", "Times New Roman", serif`;
+            const subFont = `normal ${weight} ${Math.round(fontSize * 0.76)}px "STIX Two Text", "Times New Roman", serif`;
+
+            // Parse segments for subscript tokens like v_H, v_V, u_H, u_V, s_H, s_V, d_w, h_w
+            const regex = /([a-zA-Z])_([a-zA-Z0-9]+)/g;
+            const segments = [];
+            let lastIdx = 0;
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                if (match.index > lastIdx) {
+                    segments.push({ text: text.slice(lastIdx, match.index), isSub: false });
+                }
+                segments.push({ text: match[1], isSub: false });
+                segments.push({ text: match[2], isSub: true });
+                lastIdx = regex.lastIndex;
+            }
+            if (lastIdx < text.length) {
+                segments.push({ text: text.slice(lastIdx), isSub: false });
+            }
+
+            // Measure total width of the compound typeset string
+            let totalWidth = 0;
+            for (const seg of segments) {
+                ctx.font = seg.isSub ? subFont : mainFont;
+                totalWidth += ctx.measureText(seg.text).width;
+            }
+
+            let startX = x;
+            if (align === 'center') startX = x - totalWidth / 2;
+            else if (align === 'right') startX = x - totalWidth;
+
+            let centerY = y;
+            if (baseline === 'bottom') centerY = y - fontSize * 0.45;
+            else if (baseline === 'top') centerY = y + fontSize * 0.45;
+
+            const boxX = startX - paddingX;
+            const boxY = centerY - fontSize * 0.56 - paddingY;
+            const boxW = totalWidth + paddingX * 2;
+            const boxH = fontSize * 1.12 + paddingY * 2;
+
+            // Opaque background knockout so hatching / lines never bleed through letters
+            if (bgColor) {
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(boxX, boxY, boxW, boxH);
+            }
+            if (borderColor) {
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(boxX, boxY, boxW, boxH);
+            }
+
+            // Render each segment with proper vertical offset for subscripts
+            ctx.fillStyle = color;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            let curX = startX;
+            for (const seg of segments) {
+                if (seg.isSub) {
+                    ctx.font = subFont;
+                    ctx.fillText(seg.text, curX, centerY + fontSize * 0.24);
+                    curX += ctx.measureText(seg.text).width;
+                } else {
+                    ctx.font = mainFont;
+                    ctx.fillText(seg.text, curX, centerY);
+                    curX += ctx.measureText(seg.text).width;
+                }
+            }
+            ctx.restore();
+        }
+
+        /**
+         * Draws a single-headed technical vector arrow with an opaque-knockout exam label
+         */
+        function drawExamVector(x1, y1, x2, y2, color, label, dashed = false, labelOpts = {}) {
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            if (len < 5) return;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.85;
+            if (dashed) ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+            ctx.restore();
+
+            drawFilledArrowhead(x1, y1, x2, y2, Math.min(9.5, len * 0.35), 4.2, color);
+
+            if (label) {
+                const dx = labelOpts.dx !== undefined ? labelOpts.dx : 8;
+                const dy = labelOpts.dy !== undefined ? labelOpts.dy : -6;
+                const align = labelOpts.align || 'left';
+                drawExamLabel(label, x2 + dx, y2 + dy, {
+                    color,
+                    bgColor: '#FFFFFF',
+                    align,
+                    baseline: 'middle',
+                    italic: true,
+                    bold: true,
+                    fontSize: 13
+                });
+            }
+        }
+
+        /**
+         * Draws an OCR exam double-headed dimension arrow with centered paper knockout label
+         */
+        function drawExamDimension(x1, y1, x2, y2, labelText, color = '#000000') {
+            const len = Math.hypot(x2 - x1, y2 - y1);
+            if (len < 18) return;
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            // Double arrowheads
+            drawFilledArrowhead(x2, y2, x1, y1, 7.5, 3.2, color);
+            drawFilledArrowhead(x1, y1, x2, y2, 7.5, 3.2, color);
+            ctx.restore();
+
+            // Centered label with opaque white paper knockout box
+            const midX = (x1 + x2) / 2;
+            const midY = (y1 + y2) / 2;
+            drawExamLabel(labelText, midX, midY, {
+                color,
+                bgColor: '#FFFFFF',
+                align: 'center',
+                baseline: 'middle',
+                italic: true,
+                bold: true,
+                fontSize: 13,
+                paddingX: 6,
+                paddingY: 2
+            });
+        }
+
+        /**
+         * Main Exam Paper Canvas Rendering Routine
+         */
+        function drawScene() {
+            const container = document.getElementById('canvasContainer');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // 1. Stark White Exam Paper Background (#FFFFFF)
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+
+            const isColor = state.diagramStyle === 'color';
+            const inkPrimary = '#000000';
+            const inkSubtle = '#404040';
+            const colResultant = isColor ? '#dc2626' : '#000000'; // Crimson in Whiteboard mode, Black in Exam B&W
+            const colHorizontal = isColor ? '#0284c7' : '#171717'; // Blue in Whiteboard mode
+            const colVertical = isColor ? '#d97706' : '#171717';   // Amber in Whiteboard mode
+            const colTrajectory = isColor ? '#0369a1' : '#000000';
+
+            // Generous right and bottom padding so the landing velocity triangle (v_H, v_V, v, α)
+            // and the horizontal range witness line (R) below ground never collide
+            const padLeft = state.h > 0 ? 108 : 74;
+            const padRight = 165;
+            const padTop = 56;
+            const padBottom = 124;
+            const plotW = Math.max(120, width - padLeft - padRight);
+            const plotH = Math.max(100, height - padTop - padBottom);
+
+            // World bounds scaling (not-to-scale exam feel that always frames the diagram cleanly)
+            const maxWorldX = Math.max(15, state.rGround * 1.06, state.barrierEnabled ? state.barrierX * 1.22 : 10);
+            const unobstructedH = state.uy > 0 ? state.h + (state.uy * state.uy) / (2 * state.g) : state.h;
+            const maxWorldY = Math.max(8, unobstructedH * 1.22, state.h * 1.25, state.barrierEnabled ? state.barrierH * 1.28 : 6);
+
+            const trueScaleEl = document.getElementById('trueScaleToggle');
+            const useTrueScale = trueScaleEl ? trueScaleEl.checked : false;
+
+            let scaleX = plotW / maxWorldX;
+            let scaleY = plotH / maxWorldY;
+
+            if (useTrueScale) {
+                const uniformScale = Math.min(scaleX, scaleY);
+                scaleX = uniformScale;
+                scaleY = uniformScale;
+            }
+
+            const captionEl = document.getElementById('figureCaptionText');
+            if (captionEl) {
+                captionEl.innerHTML = useTrueScale
+                    ? 'Fig. 1.1 <span class="font-normal">(1:1 geometric scale)</span>'
+                    : 'Fig. 1.1 <span class="font-normal">(not to scale)</span>';
+            }
+
+            state.canvasTransform = { padLeft, padRight, padTop, padBottom, scaleX, scaleY, plotW, plotH, width, height };
+
+            const toScreenX = (wx) => padLeft + wx * scaleX;
+            const toScreenY = (wy) => (height - padBottom) - wy * scaleY;
+
+            const groundY = toScreenY(0);
+            const launchX = toScreenX(0);
+            const launchY = toScreenY(state.h);
+            const landingX = toScreenX(state.R);
+
+            const showDimensions = document.getElementById('showDimensionsToggle').checked;
+            const previewPath = document.getElementById('previewPathToggle') ? document.getElementById('previewPathToggle').checked : false;
+            const previewTargets = document.getElementById('previewTargetsToggle') ? document.getElementById('previewTargetsToggle').checked : false;
+            const hasFinishedOrRevealed = state.answersRevealed || (state.tTotal > 0 && state.simTime >= state.tTotal - 1e-4);
+            const showFullRevealed = !state.predictionMode || hasFinishedOrRevealed;
+
+            // 2. Draw Ground Surface Line & Classic 45° Diagonal Exam Hatching Underneath
+            const groundStartX = state.h > 0 ? launchX : launchX - 25;
+            const groundEndX = width - 20;
+            drawExamHatching(groundStartX, groundY, groundEndX - groundStartX, 13, 7, '#404040');
+
+            ctx.save();
+            ctx.strokeStyle = inkPrimary;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(groundStartX, groundY);
+            ctx.lineTo(groundEndX, groundY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Place "horizontal ground" label safely away from the landing point & vectors
+            // Positioned on the left-central portion just below the ground hatching with a clean white knockout
+            const groundLabelX = Math.min(launchX + Math.max(55, (landingX - launchX) * 0.32), groundEndX - 140);
+            drawExamLabel('horizontal ground', groundLabelX, groundY + 23, {
+                color: inkSubtle,
+                bgColor: '#FFFFFF',
+                align: 'center',
+                baseline: 'middle',
+                italic: false,
+                bold: false,
+                fontSize: 12,
+                paddingX: 5,
+                paddingY: 1
+            });
+
+            // 3. Draw Cliff Platform (if h > 0) with 45° Exam Hatching & Witness Dimension Line
+            if (state.h > 0) {
+                const cliffWidth = 34;
+                const cliffLeft = launchX - cliffWidth;
+                const cliffHeightPx = groundY - launchY;
+
+                // Hatching inside the cliff wall
+                drawExamHatching(cliffLeft, launchY, cliffWidth, cliffHeightPx + 13, 7, '#404040');
+
+                // Crisp black top & vertical face of cliff
+                ctx.save();
+                ctx.strokeStyle = inkPrimary;
+                ctx.lineWidth = 2.0;
+                ctx.beginPath();
+                ctx.moveTo(cliffLeft, launchY);
+                ctx.lineTo(launchX, launchY);
+                ctx.lineTo(launchX, groundY);
+                ctx.stroke();
+                ctx.restore();
+
+                // Vertical Cliff Height Dimension (h) on the left of the cliff
+                if (showDimensions) {
+                    const dimX = cliffLeft - 24;
+                    ctx.save();
+                    ctx.strokeStyle = inkSubtle;
+                    ctx.lineWidth = 1.0;
+                    ctx.setLineDash([3, 3]);
+                    // Witness extension lines
+                    ctx.beginPath();
+                    ctx.moveTo(cliffLeft - 4, launchY);
+                    ctx.lineTo(dimX - 6, launchY);
+                    ctx.moveTo(launchX, groundY);
+                    ctx.lineTo(dimX - 6, groundY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawExamDimension(dimX, launchY, dimX, groundY, `h = ${state.h.toFixed(1)} m`, inkPrimary);
+                }
+            }
+
+            // 4. Draw Optional Vertical Wall Barrier (Hatched Pillar + Witness Dimensions)
+            if (state.barrierEnabled) {
+                const bx = toScreenX(state.barrierX);
+                const by = toScreenY(state.barrierH);
+                const wallW = 8;
+
+                drawExamHatching(bx - wallW / 2, by, wallW, groundY - by, 5, '#262626');
+                ctx.save();
+                ctx.strokeStyle = inkPrimary;
+                ctx.lineWidth = 1.8;
+                ctx.strokeRect(bx - wallW / 2, by, wallW, groundY - by);
+                ctx.restore();
+
+                // Shift the "wall (x m)" label higher if an upward velocity vector at wall impact reaches above the wall top
+                let wallLabelY = by - 14;
+                const activeTimeCheck = state.hoverTime !== null ? state.hoverTime : state.simTime;
+                const isImpactNow = state.hitsWall && (hasFinishedOrRevealed || Math.abs(activeTimeCheck - state.tTotal) < 1e-3);
+                if (isImpactNow && state.vyFinal > 0) {
+                    const hitY = toScreenY(state.yWallCollision);
+                    wallLabelY = Math.min(by - 14, hitY - 68);
+                }
+
+                drawExamLabel(`wall (${state.barrierH.toFixed(1)} m)`, bx, Math.max(16, wallLabelY), {
+                    color: inkPrimary,
+                    bgColor: '#FFFFFF',
+                    align: 'center',
+                    italic: true,
+                    bold: true,
+                    fontSize: 12
+                });
+
+                // Always draw the horizontal wall distance witness dimension line (d_w) when a wall is present
+                if (showDimensions) {
+                    const wallDistY = groundY + 48;
+                    ctx.save();
+                    ctx.strokeStyle = inkSubtle;
+                    ctx.lineWidth = 1.0;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(launchX, groundY + 2);
+                    ctx.lineTo(launchX, wallDistY + 6);
+                    ctx.moveTo(bx, groundY + 2);
+                    ctx.lineTo(bx, wallDistY + 6);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawExamDimension(launchX, wallDistY, bx, wallDistY, `d_w = ${state.barrierX.toFixed(1)} m`, inkPrimary);
+                }
+            }
+
+            // 5. Draw Initial Launch Reference Line, Angle Arc (θ), and Initial Velocity Vector (u)
+            const uVecLen = 58;
+            const visualLaunchRad = Math.atan2(state.uy * scaleY, state.ux * scaleX);
+            const uEndX = launchX + uVecLen * Math.cos(visualLaunchRad);
+            const uEndY = launchY - uVecLen * Math.sin(visualLaunchRad);
+
+            // Dashed horizontal reference line from O
+            ctx.save();
+            ctx.strokeStyle = inkSubtle;
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(launchX, launchY);
+            ctx.lineTo(launchX + 56, launchY);
+            ctx.stroke();
+            ctx.restore();
+
+            // Launch angle arc & label (if θ != 0) aligned with the visual launch vector
+            if (Math.abs(state.theta) >= 1) {
+                const arcRadius = 32;
+                ctx.save();
+                ctx.strokeStyle = inkPrimary;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                if (state.theta > 0) {
+                    ctx.arc(launchX, launchY, arcRadius, -visualLaunchRad, 0);
+                } else {
+                    ctx.arc(launchX, launchY, arcRadius, 0, -visualLaunchRad);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                const midAngle = -visualLaunchRad / 2;
+                const labelRadius = arcRadius + 16;
+                const ax = launchX + labelRadius * Math.cos(midAngle);
+                const ay = launchY + labelRadius * Math.sin(midAngle);
+                drawExamLabel(`${Math.abs(state.theta).toFixed(1)}°`, ax - 2, ay, {
+                    color: inkPrimary,
+                    bgColor: '#FFFFFF',
+                    align: 'left',
+                    italic: false,
+                    bold: false,
+                    fontSize: 12,
+                    paddingX: 2,
+                    paddingY: 1
+                });
+            }
+
+            // Draw initial velocity vector u at launch point O and place its label cleanly above the shaft near O
+            drawExamVector(launchX, launchY, uEndX, uEndY, colResultant, null, false);
+            const uLabelX = launchX + 12;
+            const uLabelY = state.theta >= 0 ? Math.min(launchY, uEndY) - 14 : Math.max(launchY, uEndY) + 16;
+            drawExamLabel(`u = ${state.u.toFixed(1)} m s⁻¹`, uLabelX, uLabelY, {
+                color: colResultant,
+                bgColor: '#FFFFFF',
+                align: 'left',
+                baseline: 'middle',
+                italic: true,
+                bold: true,
+                fontSize: 13,
+                paddingX: 4,
+                paddingY: 2
+            });
+
+            // 6. Draw Trajectory Path (Classic OCR Dashed Parabolic Curve)
+            const activeT = state.hoverTime !== null ? state.hoverTime : state.simTime;
+
+            if ((hasFinishedOrRevealed || previewPath) && state.tTotal > 0) {
+                ctx.save();
+                ctx.setLineDash([6, 4]);
+                ctx.strokeStyle = (state.simTime > 0 && !hasFinishedOrRevealed) ? 'rgba(0, 0, 0, 0.35)' : colTrajectory;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                const segments = 100;
+                for (let i = 0; i <= segments; i++) {
+                    const t = (i / segments) * state.tTotal;
+                    const pt = getProjectileStateAtTime(t);
+                    const sx = toScreenX(pt.x);
+                    const sy = toScreenY(pt.y);
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Draw Active Simulated Trajectory trailing behind projectile up to state.simTime
+            if (state.simTime > 0 && state.tTotal > 0) {
+                ctx.save();
+                ctx.setLineDash([6, 4]);
+                ctx.strokeStyle = colTrajectory;
+                ctx.lineWidth = 2.1;
+                ctx.beginPath();
+                const steps = 90;
+                for (let i = 0; i <= steps; i++) {
+                    const t = (i / steps) * state.simTime;
+                    const pt = getProjectileStateAtTime(t);
+                    const sx = toScreenX(pt.x);
+                    const sy = toScreenY(pt.y);
+                    if (i === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+                ctx.restore();
+
+                // Stroboscopic 0.5 s position dots along path
+                if (document.getElementById('showMarkersToggle').checked) {
+                    ctx.save();
+                    const dotInterval = state.tTotal > 8 ? 1.0 : 0.5;
+                    for (let tm = dotInterval; tm <= state.simTime + 1e-4; tm += dotInterval) {
+                        const pt = getProjectileStateAtTime(tm);
+                        const sx = toScreenX(pt.x);
+                        const sy = toScreenY(pt.y);
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.strokeStyle = inkPrimary;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+
+            // 7. Draw Dimension Witness Lines for Maximum Height (H) and Horizontal Range (R)
+            if (showDimensions && state.tTotal > 0) {
+                const isAtWallCollision = state.hitsWall && (hasFinishedOrRevealed || Math.abs(activeT - state.tTotal) < 1e-3);
+                const apexCoincidesWithWall = state.hitsWall && Math.abs(state.xApex - state.barrierX) < 1e-2;
+
+                // (a) Maximum Height H Witness Line at Apex (skip if the projectile hits the wall before reaching its natural apex, to avoid duplicate overlapping lines at the wall)
+                if (state.uy > 0 && !apexCoincidesWithWall && (state.simTime >= state.tApex || hasFinishedOrRevealed || previewTargets)) {
+                    const apexX = toScreenX(state.xApex);
+                    const apexY = toScreenY(state.H);
+                    const hLabel = showFullRevealed ? `H = ${fmt2(state.H)} m` : `H = ?`;
+
+                    drawExamDimension(apexX, apexY, apexX, groundY, hLabel, inkSubtle);
+
+                    ctx.save();
+                    ctx.fillStyle = inkPrimary;
+                    ctx.beginPath();
+                    ctx.arc(apexX, apexY, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // (b) Horizontal Range R Dimension Line positioned well below the landing velocity triangle (groundY + 88)
+                // so the R dimension arrow never cuts through v_V or v
+                if ((hasFinishedOrRevealed || previewTargets) && (!state.barrierEnabled || !state.hitsWall)) {
+                    const rangeDimY = groundY + 88;
+                    const rLabel = showFullRevealed
+                        ? `R = ${fmt2(state.R)} m`
+                        : `R = ?`;
+
+                    ctx.save();
+                    ctx.strokeStyle = inkSubtle;
+                    ctx.lineWidth = 1.0;
+                    ctx.setLineDash([3, 3]);
+                    // Left witness line from x = 0
+                    ctx.beginPath();
+                    ctx.moveTo(launchX, groundY + 2);
+                    ctx.lineTo(launchX, rangeDimY + 8);
+                    // Right witness line from landing/impact point
+                    const rightWitnessStartY = (!state.hitsWall && Math.abs(activeT - state.tTotal) < 1e-3) ? groundY + 68 : groundY + 2;
+                    ctx.moveTo(landingX, rightWitnessStartY);
+                    ctx.lineTo(landingX, rangeDimY + 8);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawExamDimension(launchX, rangeDimY, landingX, rangeDimY, rLabel, showFullRevealed ? inkPrimary : inkSubtle);
+                }
+
+                // (c) Wall Collision Height Dimension & Callout Badge when the projectile hits the wall
+                if (isAtWallCollision) {
+                    const wallScreenX = toScreenX(state.barrierX);
+                    const hitScreenY = toScreenY(state.yWallCollision);
+                    // Place the vertical collision height witness line well to the left of the wall so its label never touches the wall or u
+                    const wallDimX = Math.max(launchX + 36, wallScreenX - 64);
+
+                    // Witness lines from collision point to vertical dimension line on left of wall
+                    ctx.save();
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 1.1;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(wallScreenX - 5, hitScreenY);
+                    ctx.lineTo(wallDimX - 6, hitScreenY);
+                    ctx.moveTo(wallScreenX - 5, groundY);
+                    ctx.lineTo(wallDimX - 6, groundY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    if (groundY - hitScreenY >= 18) {
+                        drawExamDimension(wallDimX, hitScreenY, wallDimX, groundY, `h = ${fmt2(state.yWallCollision)} m`, '#dc2626');
+                    }
+
+                    // Position the red impact callout badge far to the upper-left of the wall so it is completely clear of v, v_H, v_V, and α on the right
+                    const badgeX = Math.max(launchX + 20, wallScreenX - 42);
+                    const badgeY = Math.max(22, Math.min(hitScreenY - 58, toScreenY(state.barrierH) - 34));
+
+                    // Draw a subtle dashed leader line from the badge to the impact point
+                    ctx.save();
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 1.0;
+                    ctx.setLineDash([2, 2]);
+                    ctx.beginPath();
+                    ctx.moveTo(badgeX, badgeY + 10);
+                    ctx.lineTo(wallScreenX - 4, hitScreenY - 4);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    drawExamLabel(`Wall Impact: h = ${fmt2(state.yWallCollision)} m`, badgeX, badgeY, {
+                        color: '#dc2626',
+                        bgColor: '#FFFFFF',
+                        borderColor: '#dc2626',
+                        align: 'right',
+                        baseline: 'middle',
+                        italic: false,
+                        bold: true,
+                        fontSize: 12,
+                        paddingX: 6,
+                        paddingY: 3
+                    });
+                }
+            }
+
+            // 8. Draw Launch Point O and Instantaneous Projectile P with Uncluttered Velocity Component Triangle
+            ctx.save();
+            ctx.fillStyle = inkPrimary;
+            ctx.beginPath();
+            ctx.arc(launchX, launchY, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            drawExamLabel('O', launchX - 18, launchY - 12, {
+                color: inkPrimary,
+                bgColor: '#FFFFFF',
+                align: 'center',
+                italic: true,
+                bold: true,
+                fontSize: 14,
+                paddingX: 2,
+                paddingY: 1
+            });
+
+            // Instantaneous Projectile P
+            const currentPt = getProjectileStateAtTime(activeT);
+            const px = toScreenX(currentPt.x);
+            const py = toScreenY(currentPt.y);
+            const isAtLanding = state.tTotal > 0 && Math.abs(activeT - state.tTotal) < 1e-3;
+            const isNearOrigin = Math.hypot(px - launchX, py - launchY) < 28;
+
+            // Velocity Vector Triangle on Projectile P
+            if (document.getElementById('showVectorsToggle').checked && (activeT > 0 || !state.predictionMode || state.answersRevealed)) {
+                const instAngleScreen = Math.atan2(currentPt.vy * scaleY, currentPt.vx * scaleX);
+
+                // Use a well-proportioned vector size at landing/impact so v_H, v_V, v, and α are crystal clear
+                const baseVecLen = isAtLanding
+                    ? 66
+                    : Math.min(2.2, 64 / Math.max(10, state.u)) * currentPt.v;
+
+                const vxEnd = px + Math.max(42, baseVecLen * Math.cos(instAngleScreen));
+                // Respect the true sign of vy at impact (upward if hitting wall while rising, downward if falling)
+                const vySign = currentPt.vy >= 0 ? 1 : -1;
+                const vyMagPx = isAtLanding
+                    ? Math.max(38, Math.min(58, Math.abs(baseVecLen * Math.sin(instAngleScreen))))
+                    : Math.abs(baseVecLen * Math.sin(instAngleScreen));
+                const vyEnd = py - (vySign * vyMagPx);
+
+                if (activeT > 0.01) {
+                    // 1. Horizontal component v_H: place label cleanly at the tip of the horizontal arrow so it never overlaps the Wall Impact badge above
+                    drawExamVector(px, py, vxEnd, py, colHorizontal, 'v_H', true, {
+                        dx: 8,
+                        dy: isAtLanding ? (vySign > 0 ? 10 : -10) : -8,
+                        align: 'left'
+                    });
+
+                    // 2. Vertical component v_V: offset shaft slightly or place label cleanly to the left of the wall/shaft
+                    drawExamVector(px, py, px, vyEnd, colVertical, 'v_V', true, {
+                        dx: -12,
+                        dy: vySign > 0 ? -6 : 6,
+                        align: 'right'
+                    });
+
+                    // 3. Resultant velocity v: place label cleanly off the tip of the resultant arrow
+                    const vLabelText = (isAtLanding && showFullRevealed)
+                        ? `v = ${formatSigFigs(state.vFinal, 3)} m s⁻¹`
+                        : 'v';
+                    drawExamVector(px, py, vxEnd, vyEnd, colResultant, vLabelText, false, {
+                        dx: 8,
+                        dy: vySign > 0 ? -8 : 10,
+                        align: 'left'
+                    });
+
+                    // 4. If at final impact (t = tTotal), draw impact angle arc α and white-knockout badge
+                    if (isAtLanding) {
+                        const impVisualRad = Math.atan2(vyEnd - py, vxEnd - px);
+                        const arcR = 26;
+                        ctx.save();
+                        ctx.strokeStyle = colResultant;
+                        ctx.lineWidth = 1.3;
+                        ctx.beginPath();
+                        if (impVisualRad >= 0) {
+                            ctx.arc(px, py, arcR, 0, impVisualRad);
+                        } else {
+                            ctx.arc(px, py, arcR, impVisualRad, 0);
+                        }
+                        ctx.stroke();
+                        ctx.restore();
+
+                        const alphaText = showFullRevealed
+                            ? `α = ${formatSigFigs(state.angleFinal, 3)}°`
+                            : 'α';
+                        const midArc = impVisualRad * 0.5;
+                        const labelX = px + (arcR + 12) * Math.cos(midArc);
+                        const labelY = py + (arcR + 12) * Math.sin(midArc);
+
+                        drawExamLabel(alphaText, labelX, labelY, {
+                            color: colResultant,
+                            bgColor: '#FFFFFF',
+                            align: 'left',
+                            baseline: 'middle',
+                            italic: true,
+                            bold: true,
+                            fontSize: 12,
+                            paddingX: 4,
+                            paddingY: 1
+                        });
+                    }
+                }
+            }
+
+            // Solid Black Sphere for Projectile P with high-visibility white-knockout label
+            ctx.save();
+            ctx.fillStyle = inkPrimary;
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            const pLabelX = isNearOrigin ? px + 2 : px - 12;
+            const pLabelY = isNearOrigin ? py - 18 : py - 15;
+            drawExamLabel('P', pLabelX, pLabelY, {
+                color: inkPrimary,
+                bgColor: '#FFFFFF',
+                align: 'center',
+                italic: true,
+                bold: true,
+                fontSize: 14,
+                paddingX: 3,
+                paddingY: 1
+            });
+        }
+
+        function updateTelemetryUI(t) {
+            const pt = getProjectileStateAtTime(t);
+            const hideSecrets = state.predictionMode && !state.answersRevealed && t === 0;
+
+            document.getElementById('liveT').textContent = fmt2(pt.t);
+            document.getElementById('liveX').textContent = fmt2(pt.x);
+            document.getElementById('liveY').textContent = fmt2(pt.y);
+
+            if (hideSecrets) {
+                document.getElementById('liveVx').textContent = "?.??";
+                document.getElementById('liveVy').textContent = "?.??";
+                document.getElementById('liveV').textContent = fmt2(state.u);
+            } else {
+                document.getElementById('liveVx').textContent = fmt2(pt.vx);
+                document.getElementById('liveVy').textContent = fmt2(pt.vy);
+                document.getElementById('liveV').textContent = fmt2(pt.v);
+            }
+
+            const frac = state.tTotal > 0 ? (pt.t / state.tTotal) * 100 : 0;
+            document.getElementById('timeScrubber').value = frac;
+            document.getElementById('scrubberTimeLabel').textContent = `${fmt2(pt.t)} s`;
+        }
+
+        function startSimulation() {
+            if (!state.diagramRevealed) {
+                toggleDiagramReveal(true);
+            }
+            stopAnimationLoop();
+            calculatePhysics();
+            if (state.simTime >= state.tTotal - 1e-4) {
+                state.simTime = 0;
+            }
+            state.isRunning = true;
+            state.isPaused = false;
+            state.hoverTime = null;
+            state.lastFrameTime = performance.now();
+
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('pauseBtn').textContent = 'Pause';
+            document.getElementById('simStatusPill').textContent = 'IN FLIGHT';
+
+            state.animFrameId = requestAnimationFrame(simulationStep);
+        }
+
+        function simulationStep(now) {
+            if (!state.isRunning || state.isPaused) return;
+            const dt = ((now - state.lastFrameTime) / 1000) * state.simSpeed;
+            state.lastFrameTime = now;
+
+            state.simTime += dt;
+            if (state.simTime >= state.tTotal) {
+                state.simTime = state.tTotal;
+                finishSimulation();
+                return;
+            }
+
+            updateTelemetryUI(state.simTime);
+            drawScene();
+            state.animFrameId = requestAnimationFrame(simulationStep);
+        }
+
+        function finishSimulation() {
+            stopAnimationLoop();
+            state.answersRevealed = true;
+            updateTelemetryUI(state.tTotal);
+            updateBarrierStatus();
+            drawScene();
+
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('simStatusPill').textContent = state.hitsWall ? 'HIT WALL' : 'LANDED';
+            document.getElementById('scrubHint').classList.remove('hidden');
+
+            checkAndRevealAnswers(false);
+        }
+
+        function stopAnimationLoop() {
+            state.isRunning = false;
+            if (state.animFrameId) {
+                cancelAnimationFrame(state.animFrameId);
+                state.animFrameId = null;
+            }
+        }
+
+        function togglePause() {
+            if (!state.isRunning) return;
+            state.isPaused = !state.isPaused;
+            const pauseBtn = document.getElementById('pauseBtn');
+            if (state.isPaused) {
+                pauseBtn.textContent = 'Resume';
+                document.getElementById('simStatusPill').textContent = 'PAUSED';
+            } else {
+                pauseBtn.textContent = 'Pause';
+                document.getElementById('simStatusPill').textContent = 'IN FLIGHT';
+                state.lastFrameTime = performance.now();
+                state.animFrameId = requestAnimationFrame(simulationStep);
+            }
+        }
+
+        function stepSimulation(deltaT) {
+            stopAnimationLoop();
+            document.getElementById('pauseBtn').disabled = true;
+            state.hoverTime = null;
+            state.simTime = Math.max(0, Math.min(state.tTotal, state.simTime + deltaT));
+            if (state.simTime >= state.tTotal) {
+                state.answersRevealed = true;
+                checkAndRevealAnswers(false);
+            }
+            document.getElementById('simStatusPill').textContent = 'STEPPING';
+            updateTelemetryUI(state.simTime);
+            drawScene();
+        }
+
+        function resetSimulation() {
+            stopAnimationLoop();
+            state.simTime = 0;
+            state.hoverTime = null;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('pauseBtn').textContent = 'Pause';
+            document.getElementById('simStatusPill').textContent = 'READY';
+            document.getElementById('scrubHint').classList.add('hidden');
+            if (state.predictionMode) {
+                state.answersRevealed = false;
+                hideAllFeedbackBadges();
+            }
+            updateTelemetryUI(0);
+            updateBarrierStatus();
+            drawScene();
+        }
+
+        function setSimSpeed(speed) {
+            state.simSpeed = speed;
+            ['025', '05', '1'].forEach(id => {
+                document.getElementById('speed' + id).className = 'px-2 py-0.5 rounded text-xs font-mono text-slate-400 hover:text-white';
+            });
+            const activeId = speed === 0.25 ? 'speed025' : (speed === 0.5 ? 'speed05' : 'speed1');
+            document.getElementById(activeId).className = 'px-2 py-0.5 rounded text-xs font-mono bg-sky-500/20 text-sky-400 font-bold';
+        }
+
+        function scrubToFraction(pct) {
+            stopAnimationLoop();
+            document.getElementById('pauseBtn').disabled = true;
+            const frac = parseFloat(pct) / 100;
+            state.simTime = frac * state.tTotal;
+            state.hoverTime = null;
+            updateTelemetryUI(state.simTime);
+            drawScene();
+        }
+
+        // Interactive Mouse / Touch Scrubbing along Canvas Trajectory
+        function handleCanvasPointer(clientX) {
+            if (state.simTime === 0 && state.predictionMode && !state.answersRevealed) return;
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = clientX - rect.left;
+            const { padLeft, scaleX } = state.canvasTransform;
+            if (!scaleX || state.ux <= 0) return;
+
+            const worldX = Math.max(0, (mouseX - padLeft) / scaleX);
+            const tAtX = Math.min(state.tTotal, Math.max(0, worldX / state.ux));
+            const maxAllowedT = (!state.predictionMode || state.answersRevealed) ? state.tTotal : state.simTime;
+            state.hoverTime = Math.min(tAtX, maxAllowedT);
+            document.getElementById('telemetryTitle').textContent = 'Inspecting Trajectory';
+            updateTelemetryUI(state.hoverTime);
+            drawScene();
+        }
+
+        canvas.addEventListener('mousemove', (e) => handleCanvasPointer(e.clientX));
+        canvas.addEventListener('mouseleave', () => {
+            state.hoverTime = null;
+            document.getElementById('telemetryTitle').textContent = 'Instantaneous State';
+            updateTelemetryUI(state.simTime);
+            drawScene();
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) handleCanvasPointer(e.touches[0].clientX);
+        }, { passive: true });
+
+        /**
+         * Evaluates a student's numerical input against the exact physics answer.
+         */
+        function evaluateStudentInput(userValStr, exactVal, absTol = 0.05) {
+            if (userValStr === '' || userValStr === null || isNaN(parseFloat(userValStr))) {
+                return { status: 'empty' };
+            }
+            const userVal = parseFloat(userValStr);
+            const diff = Math.abs(userVal - exactVal);
+            const relTolCorrect = Math.max(absTol, Math.abs(exactVal) * 0.015);
+            const relTolClose = Math.max(absTol * 2.5, Math.abs(exactVal) * 0.05);
+
+            const exact2sf = parseFloat(Number(exactVal).toPrecision(2));
+            const exact3sf = parseFloat(Number(exactVal).toPrecision(3));
+
+            if (diff <= relTolCorrect || userVal === exact2sf || userVal === exact3sf) {
+                return { status: 'correct', userVal };
+            } else if (diff <= relTolClose) {
+                return { status: 'close', userVal };
+            } else {
+                return { status: 'incorrect', userVal };
+            }
+        }
+
+        function stylePredictionCard(cardId, feedbackId, evalResult, exactFormatted, unit) {
+            const card = document.getElementById(cardId);
+            const fb = document.getElementById(feedbackId);
+            fb.classList.remove('hidden');
+
+            if (evalResult.status === 'correct') {
+                card.className = "bg-emerald-950/30 border border-emerald-500/60 rounded-xl p-2.5 transition";
+                fb.innerHTML = `<span class="text-emerald-400 font-bold">✓ Correct (2-3 s.f.)</span><span class="text-slate-300">Exact: <strong>${exactFormatted} ${unit}</strong></span>`;
+            } else if (evalResult.status === 'close') {
+                card.className = "bg-amber-950/30 border border-amber-500/60 rounded-xl p-2.5 transition";
+                fb.innerHTML = `<span class="text-amber-400 font-bold">~ Close (Check rounding)</span><span class="text-slate-300">Exact: <strong>${exactFormatted} ${unit}</strong></span>`;
+            } else if (evalResult.status === 'incorrect') {
+                card.className = "bg-rose-950/30 border border-rose-500/60 rounded-xl p-2.5 transition";
+                fb.innerHTML = `<span class="text-rose-400 font-bold">✗ Incorrect</span><span class="text-slate-300">Exact: <strong>${exactFormatted} ${unit}</strong></span>`;
+            } else {
+                card.className = "bg-slate-950/70 border border-sky-500/40 rounded-xl p-2.5 transition";
+                fb.innerHTML = `<span class="text-sky-400">Revealed Answer:</span><span class="text-white font-bold">${exactFormatted} ${unit}</span>`;
+            }
+        }
+
+        function checkAndRevealAnswers(advanceSimToEnd = true) {
+            if (advanceSimToEnd && !state.diagramRevealed) {
+                toggleDiagramReveal(true);
+            }
+            calculatePhysics();
+            state.answersRevealed = true;
+
+            if (advanceSimToEnd && state.simTime === 0) {
+                state.simTime = state.tTotal;
+                updateTelemetryUI(state.tTotal);
+                document.getElementById('scrubHint').classList.remove('hidden');
+            }
+
+            // 1. Check u_H
+            const resUx = evaluateStudentInput(document.getElementById('pred_ux').value, state.ux);
+            stylePredictionCard('card_ux', 'feedback_ux', resUx, `${formatSigFigs(state.ux, 3)} (${fmt2(state.ux)})`, 'm s⁻¹');
+
+            // 2. Check u_V
+            const resUy = evaluateStudentInput(document.getElementById('pred_uy').value, state.uy);
+            stylePredictionCard('card_uy', 'feedback_uy', resUy, `${formatSigFigs(state.uy, 3)} (${fmt2(state.uy)})`, 'm s⁻¹');
+
+            // 3. Check H
+            const resH = evaluateStudentInput(document.getElementById('pred_H').value, state.H);
+            stylePredictionCard('card_H', 'feedback_H', resH, `${formatSigFigs(state.H, 3)} (${fmt2(state.H)})`, 'm');
+
+            // 4. Check t
+            const resT = evaluateStudentInput(document.getElementById('pred_t').value, state.tTotal);
+            stylePredictionCard('card_t', 'feedback_t', resT, `${formatSigFigs(state.tTotal, 3)} (${fmt2(state.tTotal)})`, 's');
+
+            // 5. Check R
+            const resR = evaluateStudentInput(document.getElementById('pred_R').value, state.R);
+            stylePredictionCard('card_R', 'feedback_R', resR, `${formatSigFigs(state.R, 3)} (${fmt2(state.R)})`, 'm');
+
+            // 6. Check Final Speed v and Angle α
+            const resV = evaluateStudentInput(document.getElementById('pred_v').value, state.vFinal);
+            const resAngle = evaluateStudentInput(document.getElementById('pred_angle').value, state.angleFinal, 0.4);
+            const cardV = document.getElementById('card_v');
+            const fbV = document.getElementById('feedback_v');
+            fbV.classList.remove('hidden');
+
+            const vBadge = resV.status === 'correct' ? '<span class="text-emerald-400 font-bold">✓ Speed Correct</span>'
+                         : resV.status === 'close' ? '<span class="text-amber-400 font-bold">~ Speed Close</span>'
+                         : resV.status === 'incorrect' ? '<span class="text-rose-400 font-bold">✗ Speed Incorrect</span>'
+                         : '<span class="text-sky-400">Speed Answer:</span>';
+
+            const angBadge = resAngle.status === 'correct' ? '<span class="text-emerald-400 font-bold">✓ Angle Correct</span>'
+                           : resAngle.status === 'close' ? '<span class="text-amber-400 font-bold">~ Angle Close</span>'
+                           : resAngle.status === 'incorrect' ? '<span class="text-rose-400 font-bold">✗ Angle Incorrect</span>'
+                           : '<span class="text-sky-400">Angle Answer:</span>';
+
+            if (resV.status === 'correct' && resAngle.status === 'correct') {
+                cardV.className = "bg-emerald-950/30 border border-emerald-500/60 rounded-xl p-2.5 transition";
+            } else if (resV.status === 'incorrect' || resAngle.status === 'incorrect') {
+                cardV.className = "bg-rose-950/30 border border-rose-500/60 rounded-xl p-2.5 transition";
+            } else {
+                cardV.className = "bg-slate-950/70 border border-sky-500/40 rounded-xl p-2.5 transition";
+            }
+
+            fbV.innerHTML = `
+                <div class="flex justify-between">${vBadge}<span>v = <strong>${formatSigFigs(state.vFinal, 3)} m s⁻¹</strong></span></div>
+                <div class="flex justify-between">${angBadge}<span>α = <strong>${formatSigFigs(state.angleFinal, 3)}°</strong> below horizontal</span></div>
+            `;
+
+            // 7. Check Height at Wall (y_w) when vertical wall barrier is enabled
+            if (state.barrierEnabled) {
+                const resYw = evaluateStudentInput(document.getElementById('pred_yw').value, state.yAtWallX);
+                stylePredictionCard('card_yw', 'feedback_yw', resYw, `${formatSigFigs(state.yAtWallX, 3)} (${fmt2(state.yAtWallX)})`, 'm');
+            }
+
+            updateBarrierStatus();
+            drawScene();
+        }
+
+        function hideAllFeedbackBadges() {
+            ['ux', 'uy', 'H', 't', 'R', 'v', 'yw'].forEach(key => {
+                const card = document.getElementById('card_' + key);
+                const fb = document.getElementById('feedback_' + key);
+                if (!card || !fb) return;
+                const borderClass = key === 'yw' ? 'border-amber-500/30' : 'border-slate-800';
+                const hiddenClass = (key === 'yw' && !state.barrierEnabled) ? 'hidden ' : '';
+                card.className = `${hiddenClass}bg-slate-950/70 border ${borderClass} rounded-xl p-2.5 transition`;
+                fb.classList.add('hidden');
+            });
+        }
+
+        function clearPredictions() {
+            ['pred_ux', 'pred_uy', 'pred_H', 'pred_t', 'pred_R', 'pred_v', 'pred_angle', 'pred_yw'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            hideAllFeedbackBadges();
+        }
+
+        /**
+         * Generates OCR A Mark Scheme (C1/M1/A1) working adhering strictly to plain-text algebraic/numerical notation rules
+         */
+        function updateSuvatWorking() {
+            const modalBody = document.getElementById('suvatModalBody');
+            const disc = (state.uy * state.uy) + (2 * state.g * state.h);
+
+            let timeWorkingHTML = '';
+            if (state.h === 0 && state.uy > 0) {
+                timeWorkingHTML = `
+                    <p class="font-mono text-slate-300">[C1] Select equation s = ut + ½at² vertically where s<sub>V</sub> = 0 m on landing:</p>
+                    <p class="font-mono text-slate-300">[M1] 0 = (${fmt2(state.uy)} x t) - (0.5 x ${state.g} x t²)</p>
+                    <p class="font-mono text-sky-300 font-bold">[A1] t = (2 x ${fmt2(state.uy)}) / ${state.g} = ${fmt2(state.tTotal)} s (${formatSigFigs(state.tTotal, 3)} s)</p>
+                `;
+            } else if (state.theta === 0 && state.h > 0) {
+                timeWorkingHTML = `
+                    <p class="font-mono text-slate-300">[C1] Horizontal launch (u<sub>V</sub> = 0 m s⁻¹) from height h = ${fmt2(state.h)} m, so s<sub>V</sub> = -${fmt2(state.h)} m:</p>
+                    <p class="font-mono text-slate-300">[M1] Using s = ut + ½at²  =&gt;  -${fmt2(state.h)} = 0 - (0.5 x ${state.g} x t²)</p>
+                    <p class="font-mono text-sky-300 font-bold">[A1] t = √((2 x ${fmt2(state.h)}) / ${state.g}) = ${fmt2(state.tTotal)} s (${formatSigFigs(state.tTotal, 3)} s)</p>
+                `;
+            } else {
+                timeWorkingHTML = `
+                    <p class="font-mono text-slate-300">[C1] Vertical displacement at ground level is s<sub>V</sub> = -h = -${fmt2(state.h)} m. Use v² = u² + 2as vertically:</p>
+                    <p class="font-mono text-slate-300">[M1] v<sub>V</sub>² = (${fmt2(state.uy)})² + (2 x (-${state.g}) x (-${fmt2(state.h)})) = ${fmt2(disc)}  =&gt;  v<sub>V</sub> = -${fmt2(Math.sqrt(Math.max(0, disc)))} m s⁻¹</p>
+                    <p class="font-mono text-slate-300">[M1] Substitute into v = u + at vertically:</p>
+                    <p class="font-mono text-sky-300 font-bold">[A1] t = (${fmt2(state.vyFinal)} - ${fmt2(state.uy)}) / (-${state.g}) = ${fmt2(state.tTotal)} s (${formatSigFigs(state.tTotal, 3)} s)</p>
+                `;
+            }
+
+            modalBody.innerHTML = `
+                <!-- SUVAT Table Summary -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-slate-950 border border-sky-500/30 rounded-xl p-3.5">
+                        <h4 class="font-bold text-sky-400 mb-2">Horizontal Motion Component (a<sub>H</sub> = 0 m s⁻²)</h4>
+                        <div class="grid grid-cols-2 gap-1 font-mono text-xs text-slate-300">
+                            <div>s<sub>H</sub> = R = <strong>${fmt2(state.R)} m</strong></div>
+                            <div>u<sub>H</sub> = <strong>${fmt2(state.ux)} m s⁻¹</strong></div>
+                            <div>v<sub>H</sub> = <strong>${fmt2(state.ux)} m s⁻¹</strong></div>
+                            <div>a<sub>H</sub> = <strong>0 m s⁻²</strong></div>
+                            <div class="col-span-2">t = <strong>${fmt2(state.tTotal)} s</strong></div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 border border-amber-500/30 rounded-xl p-3.5">
+                        <h4 class="font-bold text-amber-400 mb-2">Vertical Motion Component (Upwards = +)</h4>
+                        <div class="grid grid-cols-2 gap-1 font-mono text-xs text-slate-300">
+                            <div>s<sub>V</sub> (landing) = <strong>-${fmt2(state.h)} m</strong></div>
+                            <div>u<sub>V</sub> = <strong>${fmt2(state.uy)} m s⁻¹</strong></div>
+                            <div>v<sub>V</sub> (impact) = <strong>${fmt2(state.vyFinal)} m s⁻¹</strong></div>
+                            <div>a<sub>V</sub> = <strong>-${state.g} m s⁻²</strong></div>
+                            <div class="col-span-2">t = <strong>${fmt2(state.tTotal)} s</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Part (i): Resolving Initial Velocity -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-bold text-white">(i) Resolve Initial Velocity Components [2 marks]</h4>
+                    <p class="font-mono text-sky-300">[A1] u<sub>H</sub> = u cos θ = ${state.u} x cos(${state.theta}°) = ${fmt2(state.ux)} m s⁻¹ (${formatSigFigs(state.ux, 3)} m s⁻¹)</p>
+                    <p class="font-mono text-amber-300">[A1] u<sub>V</sub> = u sin θ = ${state.u} x sin(${state.theta}°) = ${fmt2(state.uy)} m s⁻¹ (${formatSigFigs(state.uy, 3)} m s⁻¹)</p>
+                </div>
+
+                <!-- Part (ii): Maximum Height Above Ground (H) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-bold text-white">(ii) Maximum Height Above Ground (H) [2 marks]</h4>
+                    ${state.uy > 0 ? `
+                        <p class="font-mono text-slate-300">[C1] At maximum height, vertical velocity v<sub>V</sub> = 0 m s⁻¹. Using v² = u² + 2as vertically:</p>
+                        <p class="font-mono text-slate-300">[M1] 0 = (${fmt2(state.uy)})² + (2 x (-${state.g}) x s<sub>V</sub>)  =&gt;  s<sub>V</sub> = (${fmt2(state.uy)})² / (2 x ${state.g}) = ${fmt2(state.H - state.h)} m above O</p>
+                        <p class="font-mono text-sky-300 font-bold">[A1] H = h + s<sub>V</sub> = ${fmt2(state.h)} + ${fmt2(state.H - state.h)} = ${fmt2(state.H)} m (${formatSigFigs(state.H, 3)} m)</p>
+                    ` : `
+                        <p class="font-mono text-sky-300 font-bold">[A1] Since initial vertical velocity u<sub>V</sub> ≤ 0 m s⁻¹, the maximum height above ground is the launch height H = ${fmt2(state.h)} m.</p>
+                    `}
+                </div>
+
+                <!-- Part (iii): Total Time of Flight (t) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-bold text-white">(iii) Total Time of Flight (t) [3 marks]</h4>
+                    ${timeWorkingHTML}
+                </div>
+
+                <!-- Part (iv): Horizontal Range (R) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-bold text-white">(iv) Horizontal Range &amp; Barrier Clearance Check [2 marks]</h4>
+                    <p class="font-mono text-slate-300">Horizontal acceleration a<sub>H</sub> = 0 m s⁻², using s<sub>H</sub> = u<sub>H</sub>t:</p>
+                    ${state.hitsWall ? `
+                        <p class="font-mono text-rose-300 font-bold">[M1] Time to reach wall at d<sub>w</sub> = ${fmt2(state.barrierX)} m: t<sub>wall</sub> = ${fmt2(state.barrierX)} / ${fmt2(state.ux)} = ${fmt2(state.tWallCollision)} s</p>
+                        <p class="font-mono text-rose-300 font-bold">[A1] Height at wall: y<sub>w</sub> = ${fmt2(state.h)} + (${fmt2(state.uy)} x ${fmt2(state.tWallCollision)}) - (0.5 x ${state.g} x ${fmt2(state.tWallCollision)}²) = ${fmt2(state.yWallCollision)} m (≤ wall height ${fmt2(state.barrierH)} m, so stops at wall!)</p>
+                    ` : `
+                        <p class="font-mono text-emerald-300 font-bold">[A1] R = ${fmt2(state.ux)} x ${fmt2(state.tTotal)} = ${fmt2(state.R)} m (${formatSigFigs(state.R, 3)} m)</p>
+                    `}
+                </div>
+
+                <!-- Part (v): Final Impact Velocity (Magnitude & Direction) -->
+                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-1">
+                    <h4 class="font-bold text-white">(v) Final Impact Speed (v) and Angle to Horizontal (α) [3 marks]</h4>
+                    <p class="font-mono text-slate-300">[C1] Horizontal component v<sub>H</sub> = u<sub>H</sub> = ${fmt2(state.ux)} m s⁻¹; vertical component v<sub>V</sub> = u<sub>V</sub> + at = ${fmt2(state.uy)} - (${state.g} x ${fmt2(state.tTotal)}) = ${fmt2(state.vyFinal)} m s⁻¹</p>
+                    <p class="font-mono text-rose-300 font-bold">[A1] Speed v = √(v<sub>H</sub>² + v<sub>V</sub>²) = √((${fmt2(state.ux)})² + (${fmt2(state.vyFinal)})²) = ${fmt2(state.vFinal)} m s⁻¹ (${formatSigFigs(state.vFinal, 3)} m s⁻¹)</p>
+                    <p class="font-mono text-rose-300 font-bold">[A1] Angle below horizontal α: tan α = |v<sub>V</sub>| / v<sub>H</sub> = ${fmt2(Math.abs(state.vyFinal))} / ${fmt2(state.ux)}  =&gt;  α = ${fmt2(state.angleFinal)}° (${formatSigFigs(state.angleFinal, 3)}°)</p>
+                </div>
+            `;
+        }
+
+        function openSuvatModal() {
+            calculatePhysics();
+            document.getElementById('suvatModal').classList.remove('hidden');
+        }
+
+        function closeSuvatModal() {
+            document.getElementById('suvatModal').classList.add('hidden');
+        }
+
+        window.onload = function () {
+            calculatePhysics();
+            resizeCanvas();
+            updateTelemetryUI(0);
+        };
+    </script>
+</body>
+</html>
