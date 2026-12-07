@@ -1,0 +1,4642 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atomic Energy Levels &amp; Spectra Lab — OCR A Physics (H556)</title>
+  <meta name="sim-level" content="A-Level">
+  <meta name="sim-spec" content="H556 5.5.2">
+  <meta name="sim-topic" content="Quantum & Nuclear">
+  <meta name="description" content="Explore discrete atomic energy levels, photon absorption, de-excitation, and ionisation in hydrogen, mercury, and helium atoms. Compare continuous, emission, and absorption line spectra alongside an interactive investigation into phosphor fluorescence in LED streetlights.">
+  <meta name="keywords" content="atomic energy levels, emission spectrum, absorption spectrum, photon energy, ionisation, bohr model, fluorescence">
+  <style>
+    /* =========================================================================
+       OCR A A-LEVEL PHYSICS SIMULATION — DARK LABORATORY THEME
+       Zero external dependencies for reliable offline & classroom projection
+       ========================================================================= */
+    :root {
+      --bg-main: #090e1a;
+      --bg-panel: #111827;
+      --bg-card: #182235;
+      --bg-elevated: #1e293b;
+      --border: #2c3b55;
+      --border-bright: #475569;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-blue: #3b82f6;
+      --accent-purple: #a855f7;
+      --accent-green: #22c55e;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- HEADER ---------- */
+    .app-header {
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+    }
+
+    .control-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .pill-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Constants Bar */
+    .constants-bar {
+      background: #0d1424;
+      border-bottom: 1px solid var(--border);
+      padding: 7px 20px;
+    }
+
+    .constants-inner {
+      max-width: 1520px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .constants-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .const-chip {
+      font-family: var(--font-mono);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #e0f2fe;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .equation-chip {
+      font-family: var(--font-mono);
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #f3e8ff;
+      padding: 3px 11px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+
+    /* ---------- MAIN CONTAINER & TABS ---------- */
+    .main-container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 36px;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-bright);
+      color: var(--text-primary);
+      background: var(--bg-card);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(59, 130, 246, 0.16));
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
+    }
+
+    .tab-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--accent-cyan);
+      color: #090e1a;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- PANELS & CARDS ---------- */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* ---------- TAB 1 GRID ---------- */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.02fr 0.96fr 1.15fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: radial-gradient(circle at 50% 50%, #111c33 0%, #070b14 100%);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .bohr-canvas-wrap {
+      height: 440px;
+    }
+
+    .bench-canvas-wrap {
+      height: 250px;
+    }
+
+    .absorption-bench-wrap {
+      height: 280px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      padding: 7px 10px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    /* ---------- ENERGY LEVEL SVG ---------- */
+    .energy-svg-wrap {
+      width: 100%;
+      height: 470px;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .energy-svg-wrap.compact {
+      height: 360px;
+    }
+
+    .energy-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .level-hit {
+      cursor: pointer;
+    }
+
+    .level-hit:hover .level-line-vis {
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.8));
+    }
+
+    /* ---------- CONTROLS, SLIDER & TYPED NUMBER INPUT ---------- */
+    .small-toggle {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .small-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .small-toggle button.active {
+      background: var(--accent-cyan);
+      color: #090e1a;
+    }
+
+    .gun-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .energy-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .slider-col {
+      flex: 1;
+      min-width: 145px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .numeric-input-group {
+      display: flex;
+      align-items: center;
+      background: #0b1120;
+      border: 1.5px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 2px 8px 2px 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .numeric-input-group:focus-within {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .numeric-input-group input[type="number"] {
+      width: 82px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 700;
+      padding: 6px 6px;
+      outline: none;
+      text-align: right;
+    }
+
+    .numeric-unit-label {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+      padding-left: 4px;
+      border-left: 1px solid var(--border);
+    }
+
+    .photon-preview-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: #0b1120;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+    }
+
+    .photon-swatch-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+    }
+
+    .snap-section-label {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .snap-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .snap-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .snap-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .snap-btn.ionise-snap {
+      border-color: rgba(168, 85, 247, 0.5);
+      color: #e9d5ff;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-width: 130px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #273549;
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .status-badge.absorbed {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #bbf7d0;
+    }
+
+    .status-badge.transmitted {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+    }
+
+    .status-badge.ionised {
+      background: rgba(168, 85, 247, 0.16);
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #f3e8ff;
+    }
+
+    .status-badge.emitted {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    /* De-excitation Controls */
+    .deexcite-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .deexcite-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .switch-label input {
+      accent-color: var(--accent-cyan);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Worked Calculation Card */
+    .calc-card {
+      background: #0c1322;
+      border: 1px solid #2b3d59;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .calc-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+
+    .calc-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .region-pill {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .calc-step {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 0.81rem;
+    }
+
+    .calc-step-label {
+      color: var(--text-secondary);
+    }
+
+    .calc-step-val {
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* ---------- SPECTRUM BARS (TAB 2 & TAB 3) ---------- */
+    .spectrum-bar-container {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 10px;
+      position: relative;
+    }
+
+    .spectrum-canvas-holder {
+      position: relative;
+      width: 100%;
+      height: 82px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      cursor: crosshair;
+    }
+
+    .spectrum-canvas-holder canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ruler-row {
+      position: relative;
+      height: 24px;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .ruler-tick {
+      position: absolute;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ruler-tick::before {
+      content: "";
+      width: 1px;
+      height: 5px;
+      background: var(--border-bright);
+      margin-bottom: 2px;
+    }
+
+    .split-2col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    /* Transition Table */
+    .lines-table-wrap {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .lines-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .lines-table th {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 7px 10px;
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+    }
+
+    .lines-table td {
+      padding: 7px 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .lines-table tr {
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .lines-table tbody tr:hover {
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .lines-table tbody tr.selected-row {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    /* Stacked Comparison Spectra (Tab 3) */
+    .stacked-spectra-wrap {
+      position: relative;
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .spectrum-track {
+      margin-bottom: 12px;
+    }
+
+    .spectrum-track-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .spectrum-strip-box {
+      position: relative;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      cursor: ew-resize;
+    }
+
+    .spectrum-strip-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .crosshair-overlay {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: #ffffff;
+      box-shadow: 0 0 10px #ffffff, 0 0 4px var(--accent-cyan);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .crosshair-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+    }
+
+    .crosshair-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--font-mono);
+    }
+
+    /* OCR A Callout Box */
+    .ocr-callout {
+      margin-top: 16px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(168, 85, 247, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 4px solid var(--accent-cyan);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      font-size: 0.85rem;
+      color: #dbeafe;
+    }
+
+    .ocr-callout strong {
+      color: #ffffff;
+    }
+
+    .ocr-callout ul {
+      margin-top: 6px;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ---------- TAB 4: LED STREETLIGHTS LAB ---------- */
+    .led-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+    }
+
+    .led-wear-group {
+      flex: 1.3;
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .led-wear-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .led-preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .preset-btn {
+      background: #0f172a;
+      border: 1px solid var(--border-bright);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .preset-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-cyan);
+      color: #ffffff;
+    }
+
+    .led-sim-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .led-main-grid {
+      display: grid;
+      grid-template-columns: 1.24fr 0.94fr;
+      gap: 16px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+
+    .led-cutaway-wrap {
+      height: 410px;
+    }
+
+    .phosphor-diagram-wrap {
+      height: 335px;
+    }
+
+    .step-indicator-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .step-pill {
+      background: #0c1322;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .step-pill.active-blue {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: #60a5fa;
+      color: #dbeafe;
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    }
+
+    .step-pill.active-heat {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #f87171;
+      color: #fecaca;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
+    }
+
+    .step-pill.active-orange {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+      color: #fef3c7;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .stokes-badge {
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.78rem;
+      color: #fde68a;
+      line-height: 1.4;
+    }
+
+    .led-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      gap: 16px;
+      margin-top: 16px;
+      align-items: stretch;
+    }
+
+    .spd-canvas-wrap {
+      height: 265px;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 1180px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .lab-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .lab-grid > .panel:nth-child(3) {
+        grid-column: span 2;
+      }
+      .led-main-grid, .led-bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .nav-tabs {
+        grid-template-columns: 1fr;
+      }
+      .lab-grid, .split-2col {
+        grid-template-columns: 1fr;
+      }
+      .lab-grid > .panel:nth-child(3) {
+        grid-column: span 1;
+      }
+      .bohr-canvas-wrap {
+        height: 350px;
+      }
+      .energy-svg-wrap {
+        height: 410px;
+      }
+      .led-cutaway-wrap {
+        height: 340px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
+            <circle cx="12" cy="12" r="2.2" fill="#ffffff"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"/>
+            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Atomic Energy Levels &amp; Spectra Lab</div>
+          <div class="brand-sub">OCR A A-Level Physics (H556) — Quantum Physics</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Element Selector -->
+        <div class="control-group" role="group" aria-label="Element selector">
+          <span class="control-label">Element</span>
+          <button class="pill-btn active" data-element="H">Hydrogen (H)</button>
+          <button class="pill-btn" data-element="Hg">Mercury (Hg)</button>
+          <button class="pill-btn" data-element="He">Helium (He)</button>
+        </div>
+
+        <!-- Unit Toggle -->
+        <div class="control-group" role="group" aria-label="Energy unit toggle">
+          <span class="control-label">Units</span>
+          <button class="pill-btn active" data-unit="eV">eV</button>
+          <button class="pill-btn" data-unit="J">× 10⁻¹⁹ J</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== OCR A CONSTANTS BAR ==================== -->
+  <div class="constants-bar">
+    <div class="constants-inner">
+      <div class="constants-list">
+        <span style="font-weight:700; color:#cbd5e1;">OCR A Data Sheet Constants:</span>
+        <span class="const-chip">h = 6.63 × 10⁻³⁴ J s</span>
+        <span class="const-chip">c = 3.00 × 10⁸ m s⁻¹</span>
+        <span class="const-chip">1 eV = 1.60 × 10⁻¹⁹ J</span>
+      </div>
+      <div class="equation-chip">ΔE = E₂ − E₁ = hf = hc / λ</div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="main-container">
+    <!-- Mode Tabs -->
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab1" role="tab" aria-selected="true">
+        <span class="tab-num">1</span>
+        <span>Energy Levels &amp; Photon Lab</span>
+      </button>
+      <button class="tab-btn" data-tab="tab2" role="tab" aria-selected="false">
+        <span class="tab-num">2</span>
+        <span>Emission Spectrum</span>
+      </button>
+      <button class="tab-btn" data-tab="tab3" role="tab" aria-selected="false">
+        <span class="tab-num">3</span>
+        <span>Absorption Spectrum &amp; Comparison</span>
+      </button>
+      <button class="tab-btn" data-tab="tab4" role="tab" aria-selected="false">
+        <span class="tab-num">4</span>
+        <span>LED Streetlights (Why Some Turn Blue)</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================
+         TAB 1: ENERGY LEVELS & PHOTON LAB (SINGLE ATOM)
+         =================================================================== -->
+    <section id="tab1" class="tab-panel active">
+      <div class="lab-grid">
+
+        <!-- LEFT PANEL: BOHR ATOM ANIMATION -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Bohr Atom Model</div>
+            <span id="bohr-state-pill" class="const-chip">State: n = 1 (Ground)</span>
+          </div>
+          <div class="panel-body">
+            <div class="canvas-wrap bohr-canvas-wrap">
+              <canvas id="bohrCanvas"></canvas>
+            </div>
+            <div class="legend-row">
+              <div class="legend-item">
+                <span class="legend-swatch" style="background:linear-gradient(90deg,#ef4444,#22c55e,#3b82f6);"></span>
+                <span>Visible (380–750 nm)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch" style="border-top:3px dashed #e9d5ff;"></span>
+                <span>UV (&lt; 380 nm)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch" style="border-top:3px dashed #dc2626;"></span>
+                <span>IR (&gt; 750 nm)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTRE PANEL: INTERACTIVE ENERGY LEVEL DIAGRAM -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Energy Level Diagram</div>
+            <div class="small-toggle" id="tab1-scale-toggle">
+              <button class="active" data-scale="spaced">Spaced View</button>
+              <button data-scale="true">True Energy Scale</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="energy-svg-wrap" id="tab1-energy-svg-wrap">
+              <!-- SVG injected dynamically -->
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-secondary); text-align:center;">
+              Click any energy level directly to trigger a transition from the electron’s current state.
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: PHOTON GUN, DE-EXCITATION & OCR A CALCULATION -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Photon Gun &amp; OCR A Calculation</div>
+            <button id="btn-reset-ground" class="btn-secondary" style="padding:4px 10px; font-size:0.75rem;">Reset to Ground State (n = 1)</button>
+          </div>
+          <div class="panel-body">
+            <!-- Photon Gun -->
+            <div class="gun-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label for="photon-energy-input" style="font-size:0.84rem; font-weight:700;">Incident Photon Energy (hf)</label>
+                <span style="font-size:0.72rem; color:var(--text-muted);">Type value or drag slider · Press Enter to fire</span>
+              </div>
+
+              <!-- Side-by-side Slider + Numeric Input -->
+              <div class="energy-input-row">
+                <div class="slider-col">
+                  <input type="range" id="photon-energy-slider" min="0.10" max="15.00" step="0.01" value="10.20" aria-label="Photon energy slider" />
+                </div>
+                <div class="numeric-input-group">
+                  <input type="number" id="photon-energy-input" min="0.10" max="15.00" step="0.01" value="10.20" aria-label="Type exact photon energy" />
+                  <span id="input-unit-label" class="numeric-unit-label">eV</span>
+                </div>
+              </div>
+
+              <!-- Live Wavelength, Frequency & EM Region Readout -->
+              <div class="photon-preview-strip">
+                <div style="display:flex; align-items:center; gap:7px;">
+                  <span id="gun-colour-dot" class="photon-swatch-dot" style="background:#c084fc; color:#c084fc;"></span>
+                  <span id="gun-wavelength-readout">λ = 122 nm</span>
+                </div>
+                <span id="gun-freq-readout" style="color:#cbd5e1;">f = 2.46 × 10¹⁵ Hz</span>
+                <span id="gun-region-readout" class="region-pill" style="background:rgba(168,85,247,0.22); color:#e9d5ff;">UV</span>
+              </div>
+
+              <div class="snap-section-label">Snap to Allowed Transitions (from current level):</div>
+              <div id="snap-buttons-container" class="snap-grid"></div>
+
+              <div class="action-row">
+                <button id="btn-fire-photon" class="btn-primary">Fire Photon</button>
+                <button id="btn-recombine" class="btn-purple" style="display:none;">Reset Electron</button>
+              </div>
+            </div>
+
+            <!-- Status Feedback Banner -->
+            <div id="photon-status-badge" class="status-badge">
+              Type an exact photon energy (e.g. <strong>10.20 eV</strong> or <strong>10.50 eV</strong>) and press <strong>Enter</strong> or click <strong>Fire Photon</strong>.
+            </div>
+
+            <!-- De-excitation Controls -->
+            <div class="deexcite-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="snap-section-label">De-excitation Controls</span>
+                <label class="switch-label">
+                  <input type="checkbox" id="chk-auto-deexcite" />
+                  Auto De-excite
+                </label>
+              </div>
+              <div class="deexcite-btns">
+                <button id="btn-direct-deexcite" class="btn-secondary">Direct De-excitation</button>
+                <button id="btn-cascade-deexcite" class="btn-secondary">Cascade De-excitation</button>
+              </div>
+            </div>
+
+            <!-- Worked Calculation Card -->
+            <div class="calc-card" id="tab1-calc-card">
+              <div class="calc-card-header">
+                <span class="calc-title" id="calc1-transition">Latest Transition: Ready</span>
+                <span class="region-pill" id="calc1-region" style="background:#1e293b; color:#94a3b8;">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Energy change (ΔE = E₂ − E₁):</span>
+                <span class="calc-step-val" id="calc1-de-ev">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">In Joules (ΔE × 1.60 × 10⁻¹⁹):</span>
+                <span class="calc-step-val" id="calc1-de-j">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Frequency (f = ΔE / h):</span>
+                <span class="calc-step-val" id="calc1-freq">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Wavelength (λ = hc / ΔE):</span>
+                <span class="calc-step-val" id="calc1-lambda">—</span>
+              </div>
+              <div class="calc-step" id="calc1-ek-row" style="display:none; border-top:1px dashed var(--border); padding-top:6px;">
+                <span class="calc-step-label" style="color:#d8b4fe;">Residual Kinetic Energy (Eₖ = hf − |Eₙ|):</span>
+                <span class="calc-step-val" id="calc1-ek" style="color:#e9d5ff;">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OCR A Key Concept Note -->
+      <div class="ocr-callout">
+        <strong>OCR A Key Concept — Discrete Energy Levels, Strict Quantisation &amp; Ionisation:</strong>
+        <ul>
+          <li>Electrons in an atom can only occupy <strong>discrete (quantised) energy levels</strong>. Energy values are negative because a free electron at n = ∞ has <strong>0 eV</strong>; work must be done to remove a bound electron.</li>
+          <li><strong>Photon absorption is strictly quantised:</strong> a photon is absorbed <em>only</em> if its energy hf equals the exact difference ΔE between the current level and a higher level. If hf does not match any allowed ΔE (and is below the ionisation energy |Eₙ|), the photon passes straight through the atom without exciting the electron.</li>
+          <li><strong>Ionisation:</strong> if hf ≥ |Eₙ|, the electron is ejected from the atom with kinetic energy <strong>Eₖ = hf − |Eₙ|</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: EMISSION SPECTRUM (HOT GAS / DISCHARGE TUBE)
+         =================================================================== -->
+    <section id="tab2" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Optical Bench — Line Emission Spectrum Apparatus</div>
+          <span class="const-chip" id="tab2-gas-label">Low-Pressure Hydrogen Discharge Tube</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-wrap bench-canvas-wrap">
+            <canvas id="emissionBenchCanvas"></canvas>
+          </div>
+
+          <!-- Interactive Emission Spectrum Bar -->
+          <div class="spectrum-bar-container">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <div style="font-size:0.86rem; font-weight:700;">
+                Interactive Line Emission Spectrum
+                <span style="font-weight:400; color:var(--text-secondary); font-size:0.78rem;">(hover or click any bright line to inspect its transition)</span>
+              </div>
+              <div class="small-toggle" id="tab2-range-toggle">
+                <button class="active" data-range="visible">Visible (380–750 nm)</button>
+                <button data-range="full">Full EM (UV / Visible / IR)</button>
+              </div>
+            </div>
+            <div class="spectrum-canvas-holder" id="emission-spec-holder">
+              <canvas id="emissionSpectrumCanvas"></canvas>
+            </div>
+            <div class="ruler-row" id="emission-ruler"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Split: Energy Level Diagram + Details -->
+      <div class="split-2col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Atomic Transitions (Downward = Emission)</div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label class="switch-label" style="font-size:0.76rem;">
+                <input type="checkbox" id="chk-show-all-arrows" checked />
+                All Transitions
+              </label>
+              <div class="small-toggle" id="tab2-scale-toggle">
+                <button class="active" data-scale="spaced">Spaced</button>
+                <button data-scale="true">True Scale</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="energy-svg-wrap compact" id="tab2-energy-svg-wrap"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Selected Spectral Line &amp; Element Fingerprint</div>
+          </div>
+          <div class="panel-body">
+            <div class="calc-card" id="tab2-calc-card">
+              <div class="calc-card-header">
+                <span class="calc-title" id="calc2-transition">Select a line on the spectrum</span>
+                <span class="region-pill" id="calc2-region" style="background:#1e293b; color:#94a3b8;">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Transition energy (ΔE = E₂ − E₁):</span>
+                <span class="calc-step-val" id="calc2-de-ev">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Energy in Joules:</span>
+                <span class="calc-step-val" id="calc2-de-j">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Frequency (f = ΔE / h):</span>
+                <span class="calc-step-val" id="calc2-freq">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Wavelength (λ = hc / ΔE):</span>
+                <span class="calc-step-val" id="calc2-lambda">—</span>
+              </div>
+            </div>
+
+            <div class="lines-table-wrap">
+              <table class="lines-table">
+                <thead>
+                  <tr>
+                    <th>Colour</th>
+                    <th>Transition</th>
+                    <th id="tab2-table-e-head">ΔE (eV)</th>
+                    <th>λ (nm)</th>
+                    <th>Region</th>
+                  </tr>
+                </thead>
+                <tbody id="tab2-lines-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ocr-callout">
+        <strong>OCR A Key Concept — Line Emission Spectra:</strong>
+        <ul>
+          <li>In a hot low-pressure gas discharge tube, electrons are excited to higher energy levels and spontaneously <strong>de-excite</strong>, emitting photons of discrete wavelengths (λ = hc / ΔE).</li>
+          <li>When passed through a <strong>collimator slit and diffraction grating</strong>, these wavelengths appear as bright lines on a dark background. Because every element has unique energy levels, its line spectrum identifies the element.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: ABSORPTION SPECTRUM & SIDE-BY-SIDE COMPARISON
+         =================================================================== -->
+    <section id="tab3" class="tab-panel">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Optical Bench — Formation of a Line Absorption Spectrum</div>
+          <span class="const-chip">White Light → Cool Gas Cloud (360° Re-emission) → Grating</span>
+        </div>
+        <div class="panel-body">
+          <div class="canvas-wrap absorption-bench-wrap">
+            <canvas id="absorptionBenchCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stacked Aligned Spectra Comparison -->
+      <div class="panel" style="margin-top:16px;">
+        <div class="panel-header">
+          <div class="panel-title">Aligned Spectrum Comparison (380 nm – 750 nm)</div>
+          <span style="font-size:0.78rem; color:var(--text-secondary);">Drag or hover across the spectra to compare exact wavelengths</span>
+        </div>
+        <div class="panel-body">
+          <div class="crosshair-readout">
+            <div class="crosshair-metrics">
+              <span>Cursor λ: <strong id="ch-lambda" style="color:var(--accent-cyan);">486 nm</strong></span>
+              <span>Energy: <strong id="ch-energy-ev">2.55 eV</strong> <span style="color:var(--text-secondary);">(<span id="ch-energy-j">4.08 × 10⁻¹⁹ J</span>)</span></span>
+              <span>Frequency: <strong id="ch-freq">6.17 × 10¹⁴ Hz</strong></span>
+            </div>
+            <div id="ch-match-badge" class="const-chip" style="background:rgba(148,163,184,0.12); border-color:#475569; color:#cbd5e1;">
+              Move cursor over a spectral line to identify transition
+            </div>
+          </div>
+
+          <div class="stacked-spectra-wrap" id="stacked-spectra-box">
+            <!-- Continuous -->
+            <div class="spectrum-track">
+              <div class="spectrum-track-label">
+                <span>1. Continuous Spectrum (White Light Source / Star Photosphere)</span>
+                <span style="font-weight:400; color:var(--text-muted);">All visible wavelengths present</span>
+              </div>
+              <div class="spectrum-strip-box">
+                <canvas id="compContinuousCanvas"></canvas>
+                <div class="crosshair-overlay" id="ch-line-1" style="left:46%;"></div>
+              </div>
+            </div>
+
+            <!-- Absorption -->
+            <div class="spectrum-track">
+              <div class="spectrum-track-label">
+                <span>2. Line Absorption Spectrum (White Light through Cool <span class="el-name-inline">Hydrogen</span> Gas)</span>
+                <span style="font-weight:400; color:var(--text-muted);">Dark lines at absorbed wavelengths</span>
+              </div>
+              <div class="spectrum-strip-box">
+                <canvas id="compAbsorptionCanvas"></canvas>
+                <div class="crosshair-overlay" id="ch-line-2" style="left:46%;"></div>
+              </div>
+            </div>
+
+            <!-- Emission -->
+            <div class="spectrum-track" style="margin-bottom:4px;">
+              <div class="spectrum-track-label">
+                <span>3. Line Emission Spectrum (Excited Hot <span class="el-name-inline">Hydrogen</span> Gas)</span>
+                <span style="font-weight:400; color:var(--text-muted);">Bright lines at identical wavelengths</span>
+              </div>
+              <div class="spectrum-strip-box">
+                <canvas id="compEmissionCanvas"></canvas>
+                <div class="crosshair-overlay" id="ch-line-3" style="left:46%;"></div>
+              </div>
+            </div>
+
+            <div class="ruler-row" id="comp-ruler"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linked Energy Level Diagram -->
+      <div class="split-2col">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Matching Atomic Transition</div>
+            <div class="small-toggle" id="tab3-scale-toggle">
+              <button class="active" data-scale="spaced">Spaced</button>
+              <button data-scale="true">True Scale</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="energy-svg-wrap compact" id="tab3-energy-svg-wrap"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Matched Line Calculation (Absorption ↔ Emission)</div>
+          </div>
+          <div class="panel-body">
+            <div class="calc-card">
+              <div class="calc-card-header">
+                <span class="calc-title" id="calc3-transition">Hover over a dark/bright line above</span>
+                <span class="region-pill" id="calc3-region" style="background:#1e293b; color:#94a3b8;">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Energy Gap (ΔE = E₂ − E₁):</span>
+                <span class="calc-step-val" id="calc3-de-ev">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Energy in Joules:</span>
+                <span class="calc-step-val" id="calc3-de-j">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Frequency (f = ΔE / h):</span>
+                <span class="calc-step-val" id="calc3-freq">—</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">Wavelength (λ = hc / ΔE):</span>
+                <span class="calc-step-val" id="calc3-lambda">—</span>
+              </div>
+            </div>
+
+            <div class="ocr-callout" style="margin-top:4px;">
+              <strong>Why are absorption lines dark?</strong>
+              <p style="margin-top:4px;">
+                Cool gas atoms absorb photons whose energy matches ΔE, then rapidly de-excite and <strong>re-emit photons in random 360° directions</strong>. Only a tiny fraction continues along the original direction to the spectrometer, leaving dark lines against the continuous background.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ocr-callout">
+        <strong>OCR A Key Concept — Comparing Absorption &amp; Emission Spectra:</strong>
+        <ul>
+          <li>The dark lines in an element’s <strong>absorption spectrum</strong> occur at the <strong>exact same wavelengths</strong> as the bright lines in its <strong>emission spectrum</strong>, because both correspond to identical discrete energy level transitions (ΔE = hc / λ).</li>
+          <li>Stellar absorption spectra allow astronomers to identify elements present in the cooler outer atmosphere of stars.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: LED STREETLIGHTS (WHY SOME TURN BLUE)
+         =================================================================== -->
+    <section id="tab4" class="tab-panel">
+      <!-- Top Controls Bar -->
+      <div class="led-controls-bar">
+        <div class="led-wear-group">
+          <div class="led-wear-header">
+            <label for="led-wear-slider">Phosphor Layer Wear / Degradation</label>
+            <span id="led-wear-badge" class="const-chip" style="border-color:rgba(245,158,11,0.5); color:#fde68a;">0% Worn — Warm Amber-White</span>
+          </div>
+          <input type="range" id="led-wear-slider" min="0" max="100" step="1" value="0" aria-label="Phosphor layer wear percentage" />
+          <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--text-muted);">
+            <span>0% (New / Intact Ce³⁺:YAG Phosphor)</span>
+            <span>50% (Thinning / Cracked)</span>
+            <span>100% (Delaminated / Gone)</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; flex:1.1; min-width:260px;">
+          <div class="led-preset-group" role="group" aria-label="Streetlight wear presets">
+            <button class="preset-btn active" data-led-preset="0">New Streetlight (Warm Amber-White)</button>
+            <button class="preset-btn" data-led-preset="52">Ageing / Thinning (Cool Blue-White)</button>
+            <button class="preset-btn" data-led-preset="98">Failed Phosphor (Purple-Blue)</button>
+          </div>
+          <div class="led-sim-actions">
+            <div class="small-toggle" id="led-speed-toggle">
+              <button class="active" data-speed="normal">Normal</button>
+              <button data-speed="slow">Slow-Mo</button>
+            </div>
+            <button id="btn-led-pause" class="btn-secondary">Pause</button>
+            <button id="btn-led-single" class="btn-primary" style="flex:0 1 auto; padding:7px 14px; font-size:0.82rem;">Fire Single Blue Photon</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Visuals Row: LED Cutaway + Streetlight Preview (Left) & Phosphor Energy Diagram (Right) -->
+      <div class="led-main-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Microscopic LED Cutaway &amp; Live Streetlight Preview</div>
+            <span class="const-chip">Blue LED (450 nm) + Ce³⁺:YAG Phosphor</span>
+          </div>
+          <div class="panel-body">
+            <div class="canvas-wrap led-cutaway-wrap">
+              <canvas id="ledCutawayCanvas"></canvas>
+            </div>
+            <div class="legend-row">
+              <div class="legend-item">
+                <span class="legend-swatch" style="background:#3b82f6;"></span>
+                <span>Blue LED Photon (~450 nm)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch" style="background:linear-gradient(90deg,#facc15,#f97316,#ef4444);"></span>
+                <span>Phosphor Re-emitted Photons (560–630 nm)</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch" style="background:#eab308; height:8px; border-radius:3px;"></span>
+                <span>Ce³⁺-doped YAG Phosphor Coating</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Phosphor Energy Levels (Fluorescence / Stokes Shift)</div>
+            <span class="const-chip">E = hc / λ</span>
+          </div>
+          <div class="panel-body">
+            <div class="step-indicator-row">
+              <div id="led-step-1" class="step-pill">1. Blue Absorption<br>(E₁ → E₄)</div>
+              <div id="led-step-2" class="step-pill">2. Heat Loss<br>(E₄ → E₃ / E₂)</div>
+              <div id="led-step-3" class="step-pill">3. Orange Emission<br>(E₃ / E₂ → E₁)</div>
+            </div>
+            <div class="canvas-wrap phosphor-diagram-wrap">
+              <canvas id="phosphorDiagramCanvas"></canvas>
+            </div>
+            <div class="stokes-badge">
+              <strong>Why is the emitted light orange/yellow instead of blue?</strong>
+              Some absorbed energy is lost as <strong>heat (lattice vibrations)</strong> before the electron de-excites. Because ΔE<sub>emitted</sub> &lt; ΔE<sub>absorbed</sub> and <strong>E = hc / λ</strong>, the emitted photons always have a <strong>lower frequency and longer wavelength</strong> (Stokes shift).
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Live SPD Graph (Left) & OCR A Calculations (Right) -->
+      <div class="led-bottom-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Live Output Emission Spectrum (Spectral Power Distribution)</div>
+            <span id="spd-output-label" class="const-chip">Balanced Warm Light Output</span>
+          </div>
+          <div class="panel-body">
+            <div class="canvas-wrap spd-canvas-wrap">
+              <canvas id="ledSpdCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">OCR A Worked Calculations — Streetlight Phosphor</div>
+            <span class="const-chip">h = 6.63 × 10⁻³⁴ J s</span>
+          </div>
+          <div class="panel-body">
+            <div class="calc-card">
+              <div class="calc-card-header">
+                <span class="calc-title">1. Blue LED Photon (λ = 450 nm)</span>
+                <span class="region-pill" style="background:rgba(59,130,246,0.22); color:#bfdbfe;">Absorbed</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">E = hc / λ = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) / (450 × 10⁻⁹)</span>
+                <span class="calc-step-val">4.42 × 10⁻¹⁹ J</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">In electronvolts (÷ 1.60 × 10⁻¹⁹):</span>
+                <span class="calc-step-val" style="color:#93c5fd;">2.76 eV</span>
+              </div>
+            </div>
+
+            <div class="calc-card">
+              <div class="calc-card-header">
+                <span class="calc-title">2. Emitted Orange Phosphor Photon (λ = 600 nm)</span>
+                <span class="region-pill" style="background:rgba(245,158,11,0.22); color:#fde68a;">Emitted</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">E = hc / λ = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) / (600 × 10⁻⁹)</span>
+                <span class="calc-step-val">3.32 × 10⁻¹⁹ J</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">In electronvolts (÷ 1.60 × 10⁻¹⁹):</span>
+                <span class="calc-step-val" style="color:#fcd34d;">2.07 eV</span>
+              </div>
+            </div>
+
+            <div class="calc-card">
+              <div class="calc-card-header">
+                <span class="calc-title">3. Energy Transferred to Thermal Vibrations (Heat)</span>
+                <span class="region-pill" style="background:rgba(239,68,68,0.2); color:#fecaca;">Lattice Heat</span>
+              </div>
+              <div class="calc-step">
+                <span class="calc-step-label">ΔE<sub>heat</sub> = E<sub>blue</sub> − E<sub>orange</sub> = 2.76 − 2.07 eV</span>
+                <span class="calc-step-val" style="color:#fca5a5;">0.69 eV (1.10 × 10⁻¹⁹ J)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OCR A Key Concept Callout -->
+      <div class="ocr-callout">
+        <strong>OCR A Key Concept — How White/Amber LED Streetlights Work &amp; Why Failing Lamps Turn Blue:</strong>
+        <ul>
+          <li><strong>Why blue LEDs are used:</strong> A blue LED emits high-energy photons (~450 nm, 2.76 eV) with enough energy to excite electrons in the phosphor coating up to higher energy levels. Lower-energy red or green LEDs could not excite these transitions.</li>
+          <li><strong>How the phosphor creates warm light:</strong> Excited electrons in the Ce³⁺-doped YAG phosphor lose a small amount of energy as thermal vibrations and then de-excite across a band of lower energy gaps, emitting a broad range of <strong>yellow, orange, and red-orange photons (~520–660 nm)</strong>. Mixed with a small fraction of transmitted blue light, this appears warm amber-white.</li>
+          <li><strong>Why some streetlights turn vivid blue/purple:</strong> Over years of thermal cycling and UV/blue exposure, the phosphor coating degrades, cracks, or delaminates from the LED chip. Without phosphor atoms to absorb and convert the blue photons, the raw <strong>450 nm blue LED light shines straight through</strong>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       OCR A PHYSICS CONSTANTS & ELEMENT DATA MODELS
+       ========================================================================= */
+    const H_PLANCK = 6.63e-34;       // J s
+    const C_LIGHT = 3.00e8;          // m s^-1
+    const EV_TO_J = 1.60e-19;        // J per eV
+    const EV_TO_J19 = 1.60;          // factor for (x 10^-19 J)
+    const HC_OVER_E_NM = (H_PLANCK * C_LIGHT / EV_TO_J) * 1e9; // 1243.125 nm·eV
+    const STRICT_TOLERANCE_EV = 0.015; // Strict ±0.015 eV quantisation match
+
+    const ELEMENTS = {
+      H: {
+        symbol: "H",
+        name: "Hydrogen",
+        dischargeColour: "rgba(236, 72, 153, 0.72)",
+        dischargeCore: "#f9a8d4",
+        sliderMaxEv: 15.0,
+        levels: [
+          { n: 1, label: "n = 1", energy: -13.60, note: "Ground state" },
+          { n: 2, label: "n = 2", energy: -3.40 },
+          { n: 3, label: "n = 3", energy: -1.51 },
+          { n: 4, label: "n = 4", energy: -0.85 },
+          { n: 5, label: "n = 5", energy: -0.54 },
+          { n: 6, label: "n = 6", energy: -0.38 }
+        ]
+      },
+      Hg: {
+        symbol: "Hg",
+        name: "Mercury",
+        dischargeColour: "rgba(96, 165, 250, 0.70)",
+        dischargeCore: "#bfdbfe",
+        sliderMaxEv: 15.0,
+        levels: [
+          { n: 1, label: "n = 1", energy: -10.40, note: "Ground state" },
+          { n: 2, label: "n = 2", energy: -5.50 },
+          { n: 3, label: "n = 3", energy: -4.93 },
+          { n: 4, label: "n = 4", energy: -3.70 },
+          { n: 5, label: "n = 5", energy: -2.65 },
+          { n: 6, label: "n = 6", energy: -2.43 },
+          { n: 7, label: "n = 7", energy: -1.60 }
+        ]
+      },
+      He: {
+        symbol: "He",
+        name: "Helium",
+        dischargeColour: "rgba(251, 191, 36, 0.72)",
+        dischargeCore: "#fde68a",
+        sliderMaxEv: 26.0,
+        levels: [
+          { n: 1, label: "n = 1", energy: -24.59, note: "Ground state" },
+          { n: 2, label: "n = 2", energy: -4.77 },
+          { n: 3, label: "n = 3", energy: -3.62 },
+          { n: 4, label: "n = 4", energy: -1.76 },
+          { n: 5, label: "n = 5", energy: -1.51 },
+          { n: 6, label: "n = 6", energy: -1.14 },
+          { n: 7, label: "n = 7", energy: -0.84 }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       PHYSICS HELPER FUNCTIONS
+       ========================================================================= */
+    function energyEvToJoules(ev) {
+      return ev * EV_TO_J;
+    }
+
+    function energyEvToFreq(ev) {
+      return energyEvToJoules(ev) / H_PLANCK;
+    }
+
+    function energyEvToLambdaNm(ev) {
+      if (ev <= 0) return Infinity;
+      return HC_OVER_E_NM / ev;
+    }
+
+    function lambdaNmToEnergyEv(nm) {
+      return HC_OVER_E_NM / nm;
+    }
+
+    function evToDisplayNum(ev, unit) {
+      return unit === "J" ? ev * EV_TO_J19 : ev;
+    }
+
+    function displayNumToEv(val, unit) {
+      return unit === "J" ? val / EV_TO_J19 : val;
+    }
+
+    function formatEnergy(ev, unit) {
+      if (unit === "J") {
+        return `${(ev * EV_TO_J19).toFixed(2)} × 10⁻¹⁹ J`;
+      }
+      return `${ev.toFixed(2)} eV`;
+    }
+
+    function getEMRegion(nm) {
+      if (nm < 380) return { name: "Ultraviolet (UV)", short: "UV", badgeBg: "rgba(168,85,247,0.22)", badgeColor: "#e9d5ff" };
+      if (nm <= 750) return { name: "Visible Light", short: "Visible", badgeBg: "rgba(34,197,94,0.2)", badgeColor: "#bbf7d0" };
+      return { name: "Infrared (IR)", short: "IR", badgeBg: "rgba(239,68,68,0.22)", badgeColor: "#fecaca" };
+    }
+
+    /**
+     * Converts wavelength in nm (380 - 750 nm) into perceived spectral RGB.
+     * UV (< 380) returns violet-white; IR (> 750) returns deep red.
+     */
+    function wavelengthToRGB(nm) {
+      if (nm < 380) return { r: 216, g: 180, b: 254, css: "#d8b4fe", isUV: true, isIR: false };
+      if (nm > 750) return { r: 185, g: 28, b: 28, css: "#dc2626", isUV: false, isIR: true };
+
+      let r = 0, g = 0, b = 0;
+      if (nm >= 380 && nm < 440) {
+        r = -(nm - 440) / (440 - 380); g = 0; b = 1;
+      } else if (nm >= 440 && nm < 490) {
+        r = 0; g = (nm - 440) / (490 - 440); b = 1;
+      } else if (nm >= 490 && nm < 510) {
+        r = 0; g = 1; b = -(nm - 510) / (510 - 490);
+      } else if (nm >= 510 && nm < 580) {
+        r = (nm - 510) / (580 - 510); g = 1; b = 0;
+      } else if (nm >= 580 && nm < 645) {
+        r = 1; g = -(nm - 645) / (645 - 580); b = 0;
+      } else if (nm >= 645 && nm <= 750) {
+        r = 1; g = 0; b = 0;
+      }
+
+      let factor = 1.0;
+      if (nm >= 380 && nm < 420) {
+        factor = 0.35 + 0.65 * (nm - 380) / (420 - 380);
+      } else if (nm > 700 && nm <= 750) {
+        factor = 0.35 + 0.65 * (750 - nm) / (750 - 700);
+      }
+
+      const gamma = 0.8;
+      const R = Math.round(255 * Math.pow(r * factor, gamma));
+      const G = Math.round(255 * Math.pow(g * factor, gamma));
+      const B = Math.round(255 * Math.pow(b * factor, gamma));
+      return { r: R, g: G, b: B, css: `rgb(${R}, ${G}, ${B})`, isUV: false, isIR: false };
+    }
+
+    function toSuperscript(numStr) {
+      const map = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+      return String(numStr).split("").map(ch => map[ch] || ch).join("");
+    }
+
+    function formatSci(val, dp = 2) {
+      if (!isFinite(val) || val === 0) return "0";
+      const exp = Math.floor(Math.log10(Math.abs(val)));
+      const mant = val / Math.pow(10, exp);
+      return `${mant.toFixed(dp)} × 10${toSuperscript(exp)}`;
+    }
+
+    function getAllTransitions(elementKey) {
+      const el = ELEMENTS[elementKey];
+      const list = [];
+      for (let i = 0; i < el.levels.length; i++) {
+        for (let j = i + 1; j < el.levels.length; j++) {
+          const lower = el.levels[i];
+          const upper = el.levels[j];
+          const dE = +(upper.energy - lower.energy).toFixed(4);
+          const lambda = energyEvToLambdaNm(dE);
+          const freq = energyEvToFreq(dE);
+          const region = getEMRegion(lambda);
+          const rgb = wavelengthToRGB(lambda);
+          let series = "";
+          if (elementKey === "H") {
+            if (lower.n === 1) series = "Lyman";
+            else if (lower.n === 2) series = "Balmer";
+            else if (lower.n === 3) series = "Paschen";
+            else series = "Brackett+";
+          }
+          list.push({
+            id: `${upper.n}-${lower.n}`,
+            upperIdx: j,
+            lowerIdx: i,
+            upperN: upper.n,
+            lowerN: lower.n,
+            dE,
+            dEJ: energyEvToJoules(dE),
+            lambda,
+            freq,
+            region,
+            rgb,
+            series
+          });
+        }
+      }
+      return list.sort((a, b) => a.lambda - b.lambda);
+    }
+
+    /* =========================================================================
+       GLOBAL APPLICATION STATE
+       ========================================================================= */
+    const state = {
+      element: "H",
+      unit: "eV",
+      activeTab: "tab1",
+
+      // Tab 1 canonical state
+      gunEnergyEv: 10.20,
+      currentLevelIdx: 0,
+      isIonised: false,
+      ionisedEkEv: 0,
+      scaleTab1: "spaced",
+      autoDeexcite: false,
+      lastArrowTab1: null,
+      deexciteTimer: null,
+      cascadeTimer: null,
+
+      // Bohr animations
+      electronAngle: 0,
+      electronVisualR: 0,
+      freeElectron: null,
+      photons: [],
+
+      // Tab 2 state
+      scaleTab2: "spaced",
+      rangeTab2: "visible",
+      showAllArrowsTab2: true,
+      selectedLineTab2: null,
+      hoveredLineTab2: null,
+
+      // Tab 3 state
+      scaleTab3: "spaced",
+      crosshairLambda: 486,
+      matchedLineTab3: null,
+      isDraggingCrosshair: false,
+
+      // Tab 4: LED Streetlights state
+      ledWear: 0,
+      ledSlowMo: false,
+      ledPaused: false,
+      ledPhotons: [],
+      ledSpawnAccum: 0,
+      ledLastTs: 0,
+      phosphorCycle: {
+        active: false,
+        phase: 0, // 0=idle, 1=absorbing blue, 2=heat loss, 3=emitting orange
+        t: 0,
+        emitLambda: 600,
+        emitEv: 2.07,
+        targetLevel: 2 // 2 -> E2 (600nm orange), 3 -> E3 (570nm yellow)
+      }
+    };
+
+    /* =========================================================================
+       TAB 1: BOHR ATOM CANVAS RENDERER & ANIMATION
+       ========================================================================= */
+    const bohrCanvas = document.getElementById("bohrCanvas");
+    const bohrCtx = bohrCanvas.getContext("2d");
+
+    function resizeCanvasToParent(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function getShellRadius(idx, totalLevels, maxR) {
+      const minR = maxR * 0.22;
+      if (totalLevels <= 1) return minR;
+      return minR + (idx / (totalLevels - 1)) * (maxR * 0.72);
+    }
+
+    function drawWavePacket(ctx, x, y, angle, colour, isDashed, label, time) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const len = 54;
+      const amp = 7;
+      const freq = 0.28;
+
+      ctx.beginPath();
+      for (let dx = -len / 2; dx <= len / 2; dx += 2) {
+        const env = Math.cos((dx / (len / 2)) * (Math.PI / 2));
+        const dy = Math.sin(dx * freq - time * 14) * amp * env;
+        if (dx === -len / 2) ctx.moveTo(dx, dy);
+        else ctx.lineTo(dx, dy);
+      }
+
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 2.6;
+      if (isDashed) ctx.setLineDash([5, 4]);
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+
+      // Arrowhead
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(len / 2 + 5, 0);
+      ctx.lineTo(len / 2 - 3, -4.5);
+      ctx.lineTo(len / 2 - 3, 4.5);
+      ctx.closePath();
+      ctx.fillStyle = colour;
+      ctx.fill();
+
+      if (label) {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(label, 0, -12);
+      }
+      ctx.restore();
+    }
+
+    function renderBohr(timeSec) {
+      const rect = bohrCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+
+      const ctx = bohrCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const cx = W / 2;
+      const cy = H / 2;
+      const maxR = Math.min(W, H) * 0.44;
+      const el = ELEMENTS[state.element];
+      const nLevels = el.levels.length;
+
+      // Energy shells
+      for (let i = 0; i < nLevels; i++) {
+        const r = getShellRadius(i, nLevels, maxR);
+        const isCurrent = !state.isIonised && i === state.currentLevelIdx;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = isCurrent ? "rgba(56, 189, 248, 0.85)" : "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = isCurrent ? 2.2 : 1.1;
+        ctx.setLineDash(isCurrent ? [] : [4, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = isCurrent ? "#38bdf8" : "rgba(148, 163, 184, 0.55)";
+        ctx.font = isCurrent ? "700 11px JetBrains Mono, monospace" : "500 10px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`n=${el.levels[i].n}`, cx, cy - r - 4);
+      }
+
+      // Nucleus
+      const nucGrad = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 16);
+      nucGrad.addColorStop(0, "#fb7185");
+      nucGrad.addColorStop(0.6, "#e11d48");
+      nucGrad.addColorStop(1, "#881337");
+      ctx.beginPath();
+      ctx.arc(cx, cy, 15, 0, Math.PI * 2);
+      ctx.fillStyle = nucGrad;
+      ctx.shadowColor = "rgba(244, 63, 94, 0.65)";
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 12px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(el.symbol, cx, cy);
+
+      // Orbiting or ejected electron
+      if (!state.isIonised) {
+        const targetR = getShellRadius(state.currentLevelIdx, nLevels, maxR);
+        if (state.electronVisualR === 0) state.electronVisualR = targetR;
+        state.electronVisualR += (targetR - state.electronVisualR) * 0.14;
+
+        const speed = 1.9 / (1 + state.currentLevelIdx * 0.45);
+        state.electronAngle += speed * 0.016;
+
+        const ex = cx + Math.cos(state.electronAngle) * state.electronVisualR;
+        const ey = cy + Math.sin(state.electronAngle) * state.electronVisualR;
+
+        ctx.beginPath();
+        ctx.arc(ex, ey, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#38bdf8";
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#082f49";
+        ctx.font = "800 9px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("e⁻", ex, ey + 0.5);
+      } else if (state.freeElectron) {
+        const fe = state.freeElectron;
+        fe.x += fe.vx;
+        fe.y += fe.vy;
+        ctx.beginPath();
+        ctx.arc(fe.x, fe.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 16;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 11px JetBrains Mono, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(`e⁻ (Eₖ = ${formatEnergy(state.ionisedEkEv, state.unit)})`, fe.x + 12, fe.y - 4);
+      }
+
+      // Photons
+      for (let i = state.photons.length - 1; i >= 0; i--) {
+        const p = state.photons[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.age += 0.016;
+
+        if (p.type === "incoming" && !p.triggered && p.x >= cx - 10) {
+          p.triggered = true;
+          if (p.onHit) p.onHit();
+          if (p.willAbsorb) {
+            state.photons.splice(i, 1);
+            continue;
+          }
+        }
+
+        const isDashed = p.rgb.isUV || p.rgb.isIR;
+        const tag = p.rgb.isUV ? "UV" : (p.rgb.isIR ? "IR" : "");
+        const pulseColour = p.rgb.isUV
+          ? (Math.sin(timeSec * 16) > 0 ? "#f5f3ff" : "#c084fc")
+          : p.rgb.css;
+
+        drawWavePacket(ctx, p.x, p.y, Math.atan2(p.vy, p.vx), pulseColour, isDashed, tag, timeSec);
+
+        if (p.x < -90 || p.x > W + 90 || p.y < -90 || p.y > H + 90 || p.age > 4.5) {
+          state.photons.splice(i, 1);
+        }
+      }
+    }
+
+    function spawnIncomingPhoton(energyEv, willAbsorb, onHit) {
+      const rect = bohrCanvas.parentElement.getBoundingClientRect();
+      const H = rect.height || 400;
+      const lambda = energyEvToLambdaNm(energyEv);
+      const rgb = wavelengthToRGB(lambda);
+      state.photons.push({
+        type: "incoming",
+        x: -30,
+        y: H / 2,
+        vx: 5.6,
+        vy: 0,
+        rgb,
+        willAbsorb,
+        triggered: false,
+        onHit,
+        age: 0
+      });
+    }
+
+    function spawnEmittedPhoton(energyEv) {
+      const rect = bohrCanvas.parentElement.getBoundingClientRect();
+      const cx = (rect.width || 400) / 2;
+      const cy = (rect.height || 400) / 2;
+      const lambda = energyEvToLambdaNm(energyEv);
+      const rgb = wavelengthToRGB(lambda);
+      const ang = (Math.random() * 0.9 - 0.45);
+      state.photons.push({
+        type: "emitted",
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * 5.2,
+        vy: Math.sin(ang) * 5.2,
+        rgb,
+        willAbsorb: false,
+        triggered: true,
+        age: 0
+      });
+    }
+
+    /* =========================================================================
+       ENERGY LEVEL DIAGRAM SVG RENDERER (REUSED ACROSS ALL 3 TABS)
+       ========================================================================= */
+    function renderEnergyDiagramSVG(containerId, options) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const el = ELEMENTS[state.element];
+      const levels = el.levels;
+      const W = 400;
+      const H = options.compact ? 340 : 440;
+      const padTop = 44;
+      const padBottom = 34;
+      const usableH = H - padTop - padBottom;
+      const xLeft = 66;
+      const xRight = 272;
+      const minE = levels[0].energy;
+
+      function yForEnergy(e, idx) {
+        if (options.scaleMode === "true") {
+          return padTop + (e / minE) * usableH;
+        } else {
+          const totalSlots = levels.length;
+          const fracFromTop = (totalSlots - idx) / totalSlots;
+          return padTop + fracFromTop * usableH;
+        }
+      }
+
+      const yInf = yForEnergy(0, levels.length);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+
+      svg += `
+        <defs>
+          <linearGradient id="contGrad-${containerId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#a855f7" stop-opacity="0.03"/>
+          </linearGradient>
+        </defs>
+        <rect x="${xLeft}" y="8" width="${xRight - xLeft}" height="${yInf - 8}" fill="url(#contGrad-${containerId})" rx="4"/>
+        <text x="${(xLeft + xRight) / 2}" y="24" fill="#d8b4fe" font-size="10.2" font-weight="700" text-anchor="middle" font-family="Inter, sans-serif">IONISATION CONTINUUM (Free Electron)</text>
+      `;
+
+      const zeroLabel = state.unit === "J" ? "0.00 × 10⁻¹⁹ J" : "0.00 eV";
+      svg += `
+        <line x1="${xLeft}" y1="${yInf}" x2="${xRight}" y2="${yInf}" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="6,4"/>
+        <text x="${xLeft - 10}" y="${yInf + 4}" fill="#d8b4fe" font-size="11.5" font-weight="700" text-anchor="end" font-family="JetBrains Mono, monospace">n = ∞</text>
+        <text x="${xRight + 10}" y="${yInf + 4}" fill="#d8b4fe" font-size="10.8" font-weight="600" text-anchor="start" font-family="JetBrains Mono, monospace">${zeroLabel}</text>
+      `;
+
+      if (options.showAllTransitions) {
+        const allT = getAllTransitions(state.element);
+        const visibleOnly = options.filterRange === "visible";
+        const filtered = visibleOnly ? allT.filter(t => t.lambda >= 380 && t.lambda <= 750) : allT;
+        const count = filtered.length;
+        filtered.forEach((t, k) => {
+          const y1 = yForEnergy(levels[t.upperIdx].energy, t.upperIdx);
+          const y2 = yForEnergy(levels[t.lowerIdx].energy, t.lowerIdx);
+          const xPos = xLeft + 18 + ((k + 0.5) / Math.max(count, 1)) * (xRight - xLeft - 36);
+          const isSelected = options.highlightTransition && options.highlightTransition.id === t.id;
+          const opacity = isSelected ? 1.0 : 0.34;
+          const strokeW = isSelected ? 3.2 : 1.4;
+          const dash = (t.rgb.isUV || t.rgb.isIR) ? 'stroke-dasharray="4,3"' : "";
+          svg += `
+            <g class="trans-arrow-hit" data-tid="${t.id}" style="cursor:pointer;" opacity="${opacity}">
+              <line x1="${xPos}" y1="${y1}" x2="${xPos}" y2="${y2 - 5}" stroke="${t.rgb.css}" stroke-width="${strokeW}" ${dash}/>
+              <polygon points="${xPos},${y2} ${xPos - 4.5},${y2 - 8} ${xPos + 4.5},${y2 - 8}" fill="${t.rgb.css}"/>
+            </g>
+          `;
+        });
+      }
+
+      levels.forEach((lvl, idx) => {
+        const y = yForEnergy(lvl.energy, idx);
+        const isCurrent = options.interactive && !state.isIonised && idx === state.currentLevelIdx;
+        const eText = formatEnergy(lvl.energy, state.unit);
+        const strokeCol = isCurrent ? "#38bdf8" : "#64748b";
+        const strokeW = isCurrent ? 3 : 1.8;
+
+        svg += `<g class="${options.interactive ? 'level-hit' : ''}" data-level-idx="${idx}">`;
+        if (options.interactive) {
+          svg += `<rect x="${xLeft - 50}" y="${y - 11}" width="${xRight - xLeft + 160}" height="22" fill="transparent"/>`;
+        }
+        svg += `
+          <line class="level-line-vis" x1="${xLeft}" y1="${y}" x2="${xRight}" y2="${y}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+          <text x="${xLeft - 10}" y="${y + 4}" fill="${isCurrent ? '#38bdf8' : '#cbd5e1'}" font-size="11.5" font-weight="${isCurrent ? '700' : '600'}" text-anchor="end" font-family="JetBrains Mono, monospace">${lvl.label}</text>
+          <text x="${xRight + 10}" y="${y + 4}" fill="${isCurrent ? '#38bdf8' : '#94a3b8'}" font-size="10.5" font-weight="${isCurrent ? '700' : '500'}" text-anchor="start" font-family="JetBrains Mono, monospace">${eText}</text>
+        `;
+        if (idx === 0) {
+          svg += `<text x="${xLeft + 6}" y="${y + 15}" fill="#64748b" font-size="9.5" font-weight="600" font-family="Inter, sans-serif">Ground State</text>`;
+        }
+        svg += `</g>`;
+      });
+
+      if (options.interactive && !state.isIonised) {
+        const ey = yForEnergy(levels[state.currentLevelIdx].energy, state.currentLevelIdx);
+        svg += `
+          <circle cx="${xLeft + 24}" cy="${ey}" r="7.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>
+          <text x="${xLeft + 24}" y="${ey + 3}" fill="#082f49" font-size="8.5" font-weight="800" text-anchor="middle" font-family="Inter, sans-serif">e⁻</text>
+        `;
+      }
+
+      if (options.singleArrow) {
+        const a = options.singleArrow;
+        const yFrom = a.fromIdx === "inf" ? yInf - 16 : yForEnergy(levels[a.fromIdx].energy, a.fromIdx);
+        const yTo = a.toIdx === "inf" ? yInf - 16 : yForEnergy(levels[a.toIdx].energy, a.toIdx);
+        const ax = (xLeft + xRight) / 2 + 4;
+        const goingUp = yTo < yFrom;
+        const tipOffset = goingUp ? 8 : -8;
+        const midY = (yFrom + yTo) / 2;
+        const lam = energyEvToLambdaNm(a.dE);
+        const lamStr = lam > 9999 ? `${(lam / 1000).toFixed(1)}µm` : `${Math.round(lam)}nm`;
+        const eStr = state.unit === "J" ? `${(a.dE * EV_TO_J19).toFixed(2)}×10⁻¹⁹J` : `${a.dE.toFixed(2)}eV`;
+
+        svg += `
+          <line x1="${ax}" y1="${yFrom}" x2="${ax}" y2="${yTo + tipOffset}" stroke="${a.colour}" stroke-width="3.2" stroke-linecap="round"/>
+          <polygon points="${ax},${yTo} ${ax - 6},${yTo + tipOffset * 1.15} ${ax + 6},${yTo + tipOffset * 1.15}" fill="${a.colour}"/>
+          <rect x="${ax + 8}" y="${midY - 17}" width="92" height="32" rx="5" fill="#0f172a" stroke="${a.colour}" stroke-width="1.2"/>
+          <text x="${ax + 54}" y="${midY - 3}" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">${eStr}</text>
+          <text x="${ax + 54}" y="${midY + 10}" fill="${a.colour}" font-size="9.5" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">λ = ${lamStr}</text>
+        `;
+      }
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+
+      if (options.interactive) {
+        container.querySelectorAll(".level-hit").forEach(g => {
+          g.addEventListener("click", () => {
+            const targetIdx = parseInt(g.getAttribute("data-level-idx"), 10);
+            handleLevelClickTab1(targetIdx);
+          });
+        });
+      }
+
+      if (options.onArrowClick) {
+        container.querySelectorAll(".trans-arrow-hit").forEach(g => {
+          g.addEventListener("click", () => {
+            const tid = g.getAttribute("data-tid");
+            const found = getAllTransitions(state.element).find(t => t.id === tid);
+            if (found) options.onArrowClick(found);
+          });
+        });
+      }
+    }
+
+    /* =========================================================================
+       TAB 1: SYNCED SLIDER + TYPED NUMERIC INPUT, STRICT QUANTISATION & DE-EXCITATION
+       ========================================================================= */
+    function syncGunControls(skipNumericInput = false) {
+      const el = ELEMENTS[state.element];
+      const slider = document.getElementById("photon-energy-slider");
+      const numInput = document.getElementById("photon-energy-input");
+      const unitLabel = document.getElementById("input-unit-label");
+
+      const minDisplay = evToDisplayNum(0.10, state.unit);
+      const maxDisplay = evToDisplayNum(el.sliderMaxEv, state.unit);
+      const valDisplay = evToDisplayNum(state.gunEnergyEv, state.unit);
+
+      slider.min = minDisplay.toFixed(2);
+      slider.max = maxDisplay.toFixed(2);
+      slider.value = Math.max(minDisplay, Math.min(maxDisplay, valDisplay)).toFixed(2);
+
+      numInput.min = minDisplay.toFixed(2);
+      numInput.max = maxDisplay.toFixed(2);
+      if (!skipNumericInput) {
+        numInput.value = valDisplay.toFixed(2);
+      }
+      unitLabel.textContent = state.unit === "J" ? "× 10⁻¹⁹ J" : "eV";
+
+      // Update live wavelength, frequency & EM region preview
+      const ev = Math.max(0.01, state.gunEnergyEv);
+      const lambda = energyEvToLambdaNm(ev);
+      const freq = energyEvToFreq(ev);
+      const region = getEMRegion(lambda);
+      const rgb = wavelengthToRGB(lambda);
+
+      document.getElementById("gun-wavelength-readout").textContent =
+        lambda > 9999 ? `λ = ${(lambda / 1000).toFixed(1)} µm` : `λ = ${Math.round(lambda)} nm`;
+      document.getElementById("gun-freq-readout").textContent = `f = ${formatSci(freq, 2)} Hz`;
+
+      const regEl = document.getElementById("gun-region-readout");
+      regEl.textContent = region.short;
+      regEl.style.background = region.badgeBg;
+      regEl.style.color = region.badgeColor;
+
+      const dot = document.getElementById("gun-colour-dot");
+      dot.style.background = rgb.css;
+      dot.style.color = rgb.css;
+    }
+
+    function updateSnapButtons() {
+      const container = document.getElementById("snap-buttons-container");
+      container.innerHTML = "";
+      const el = ELEMENTS[state.element];
+
+      if (state.isIonised) {
+        container.innerHTML = `<span style="font-size:0.78rem; color:#d8b4fe;">Atom is ionised. Click Reset Electron to fire again.</span>`;
+        return;
+      }
+
+      const curLevel = el.levels[state.currentLevelIdx];
+      const curE = curLevel.energy;
+
+      for (let i = state.currentLevelIdx + 1; i < el.levels.length; i++) {
+        const target = el.levels[i];
+        const dE = +(target.energy - curE).toFixed(2);
+        const btn = document.createElement("button");
+        btn.className = "snap-btn";
+        btn.textContent = `n=${curLevel.n}→${target.n} (${formatEnergy(dE, state.unit)})`;
+        btn.addEventListener("click", () => {
+          state.gunEnergyEv = dE;
+          syncGunControls(false);
+        });
+        container.appendChild(btn);
+      }
+
+      const ionThresh = Math.abs(curE);
+      const ionBtn = document.createElement("button");
+      ionBtn.className = "snap-btn ionise-snap";
+      ionBtn.textContent = `Ionise (≥ ${formatEnergy(ionThresh, state.unit)})`;
+      ionBtn.addEventListener("click", () => {
+        state.gunEnergyEv = Math.min(+(ionThresh + 0.80).toFixed(2), el.sliderMaxEv);
+        syncGunControls(false);
+      });
+      container.appendChild(ionBtn);
+    }
+
+    function setTab1Status(cls, html) {
+      const badge = document.getElementById("photon-status-badge");
+      badge.className = `status-badge ${cls}`;
+      badge.innerHTML = html;
+    }
+
+    function updateCalcCard(prefix, info) {
+      const regEl = document.getElementById(`${prefix}-region`);
+      document.getElementById(`${prefix}-transition`).textContent = info.title;
+      regEl.textContent = info.region.short;
+      regEl.style.background = info.region.badgeBg;
+      regEl.style.color = info.region.badgeColor;
+
+      document.getElementById(`${prefix}-de-ev`).textContent = `${info.dE.toFixed(2)} eV`;
+      document.getElementById(`${prefix}-de-j`).textContent = `${formatSci(info.dEJ, 2)} J`;
+      document.getElementById(`${prefix}-freq`).textContent = `${formatSci(info.freq, 2)} Hz`;
+      document.getElementById(`${prefix}-lambda`).textContent =
+        info.lambda > 9999 ? `${(info.lambda / 1000).toFixed(2)} µm` : `${Math.round(info.lambda)} nm`;
+
+      const ekRow = document.getElementById(`${prefix}-ek-row`);
+      if (ekRow) {
+        if (info.ekEv !== undefined) {
+          ekRow.style.display = "flex";
+          document.getElementById(`${prefix}-ek`).textContent =
+            `${info.ekEv.toFixed(2)} eV (${formatSci(energyEvToJoules(info.ekEv), 2)} J)`;
+        } else {
+          ekRow.style.display = "none";
+        }
+      }
+    }
+
+    function scheduleAutoDeexcite() {
+      clearTimeout(state.deexciteTimer);
+      if (!state.autoDeexcite || state.isIonised || state.currentLevelIdx === 0) return;
+      state.deexciteTimer = setTimeout(() => {
+        triggerDirectDeexcitation();
+      }, 1700);
+    }
+
+    function triggerDirectDeexcitation() {
+      clearTimeout(state.deexciteTimer);
+      clearTimeout(state.cascadeTimer);
+      if (state.isIonised || state.currentLevelIdx === 0) return;
+
+      const el = ELEMENTS[state.element];
+      const fromIdx = state.currentLevelIdx;
+      const toIdx = 0;
+      const dE = +(el.levels[fromIdx].energy - el.levels[toIdx].energy).toFixed(4);
+      const lambda = energyEvToLambdaNm(dE);
+      const rgb = wavelengthToRGB(lambda);
+
+      state.currentLevelIdx = toIdx;
+      state.lastArrowTab1 = { fromIdx, toIdx, dE, type: "emission", colour: rgb.css };
+      spawnEmittedPhoton(dE);
+
+      setTab1Status("emitted", `<strong>Direct De-excitation:</strong> Electron dropped n = ${el.levels[fromIdx].n} → n = 1, emitting a ${formatEnergy(dE, state.unit)} photon (${Math.round(lambda)} nm).`);
+      updateCalcCard("calc1", {
+        title: `Emission: n = ${el.levels[fromIdx].n} → n = 1`,
+        dE,
+        dEJ: energyEvToJoules(dE),
+        freq: energyEvToFreq(dE),
+        lambda,
+        region: getEMRegion(lambda)
+      });
+      refreshTab1UI();
+    }
+
+    function triggerCascadeDeexcitation() {
+      clearTimeout(state.deexciteTimer);
+      clearTimeout(state.cascadeTimer);
+      if (state.isIonised || state.currentLevelIdx === 0) return;
+
+      function stepDown() {
+        if (state.isIonised || state.currentLevelIdx === 0) return;
+        const el = ELEMENTS[state.element];
+        const fromIdx = state.currentLevelIdx;
+        const toIdx = fromIdx - 1;
+        const dE = +(el.levels[fromIdx].energy - el.levels[toIdx].energy).toFixed(4);
+        const lambda = energyEvToLambdaNm(dE);
+        const rgb = wavelengthToRGB(lambda);
+
+        state.currentLevelIdx = toIdx;
+        state.lastArrowTab1 = { fromIdx, toIdx, dE, type: "emission", colour: rgb.css };
+        spawnEmittedPhoton(dE);
+
+        setTab1Status("emitted", `<strong>Cascade De-excitation:</strong> Step n = ${el.levels[fromIdx].n} → n = ${el.levels[toIdx].n}, emitting ${formatEnergy(dE, state.unit)} (${Math.round(lambda)} nm).`);
+        updateCalcCard("calc1", {
+          title: `Cascade Emission: n = ${el.levels[fromIdx].n} → n = ${el.levels[toIdx].n}`,
+          dE,
+          dEJ: energyEvToJoules(dE),
+          freq: energyEvToFreq(dE),
+          lambda,
+          region: getEMRegion(lambda)
+        });
+        refreshTab1UI();
+
+        if (state.currentLevelIdx > 0) {
+          state.cascadeTimer = setTimeout(stepDown, 850);
+        }
+      }
+
+      stepDown();
+    }
+
+    /**
+     * STRICT QUANTISATION PHOTON FIRING LOGIC
+     */
+    function firePhotonFromGun() {
+      if (state.isIonised) {
+        setTab1Status("ionised", "Atom is already ionised. Click <strong>Reset Electron</strong> to recombine to n = 1.");
+        return;
+      }
+
+      clearTimeout(state.deexciteTimer);
+      clearTimeout(state.cascadeTimer);
+
+      const el = ELEMENTS[state.element];
+      const curLvl = el.levels[state.currentLevelIdx];
+      const curE = curLvl.energy;
+      const hfEv = state.gunEnergyEv;
+
+      if (!isFinite(hfEv) || hfEv <= 0) {
+        setTab1Status("transmitted", "<strong>Invalid Energy:</strong> Please enter a positive photon energy.");
+        return;
+      }
+
+      const ionisationThreshold = Math.abs(curE);
+
+      // 1. Check exact upward transition match within strict tolerance (±0.015 eV)
+      let matchedIdx = -1;
+      let bestMatchDiff = STRICT_TOLERANCE_EV + 1e-6;
+      let nearestGapEv = null;
+      let nearestTargetN = null;
+      let smallestAbsDiff = Infinity;
+
+      for (let i = state.currentLevelIdx + 1; i < el.levels.length; i++) {
+        const gap = +(el.levels[i].energy - curE).toFixed(4);
+        const diff = Math.abs(hfEv - gap);
+        if (diff < smallestAbsDiff) {
+          smallestAbsDiff = diff;
+          nearestGapEv = gap;
+          nearestTargetN = el.levels[i].n;
+        }
+        if (diff <= bestMatchDiff) {
+          bestMatchDiff = diff;
+          matchedIdx = i;
+        }
+      }
+
+      if (matchedIdx !== -1) {
+        const targetLvl = el.levels[matchedIdx];
+        const exactDE = +(targetLvl.energy - curE).toFixed(4);
+        const lambda = energyEvToLambdaNm(exactDE);
+        const rgb = wavelengthToRGB(lambda);
+
+        spawnIncomingPhoton(exactDE, true, () => {
+          const fromIdx = state.currentLevelIdx;
+          state.currentLevelIdx = matchedIdx;
+          state.lastArrowTab1 = { fromIdx, toIdx: matchedIdx, dE: exactDE, type: "absorption", colour: rgb.css };
+          setTab1Status(
+            "absorbed",
+            `<strong>Absorbed!</strong> Photon energy (${formatEnergy(hfEv, state.unit)}) matches ΔE = ${formatEnergy(exactDE, state.unit)}. Electron excited from n = ${curLvl.n} → n = ${targetLvl.n}.`
+          );
+          updateCalcCard("calc1", {
+            title: `Absorption: n = ${curLvl.n} → n = ${targetLvl.n}`,
+            dE: exactDE,
+            dEJ: energyEvToJoules(exactDE),
+            freq: energyEvToFreq(exactDE),
+            lambda,
+            region: getEMRegion(lambda)
+          });
+          refreshTab1UI();
+          scheduleAutoDeexcite();
+        });
+        return;
+      }
+
+      // 2. Check Ionisation Threshold (hf >= |E_n|)
+      if (hfEv >= ionisationThreshold - 0.005) {
+        const ekEv = Math.max(0, hfEv - ionisationThreshold);
+        const lambda = energyEvToLambdaNm(hfEv);
+
+        spawnIncomingPhoton(hfEv, true, () => {
+          state.isIonised = true;
+          state.ionisedEkEv = ekEv;
+          const rect = bohrCanvas.parentElement.getBoundingClientRect();
+          const cx = rect.width / 2;
+          const cy = rect.height / 2;
+          // Velocity proportional to sqrt(E_k)
+          const speed = 1.6 + Math.min(Math.sqrt(ekEv) * 1.9, 5.5);
+          state.freeElectron = { x: cx + 24, y: cy - 8, vx: speed, vy: -speed * 0.42 };
+          state.lastArrowTab1 = { fromIdx: state.currentLevelIdx, toIdx: "inf", dE: hfEv, type: "ionisation", colour: "#c084fc" };
+
+          setTab1Status(
+            "ionised",
+            `<strong>Ionised!</strong> Photon energy (${formatEnergy(hfEv, state.unit)}) ≥ |Eₙ| (${formatEnergy(ionisationThreshold, state.unit)}). Electron ejected with Eₖ = ${formatEnergy(ekEv, state.unit)}.`
+          );
+          updateCalcCard("calc1", {
+            title: `Ionisation from n = ${curLvl.n}`,
+            dE: hfEv,
+            dEJ: energyEvToJoules(hfEv),
+            freq: energyEvToFreq(hfEv),
+            lambda,
+            region: getEMRegion(lambda),
+            ekEv
+          });
+          refreshTab1UI();
+        });
+        return;
+      }
+
+      // 3. STRICT NON-EXCITATION: Photon passes straight through uninterrupted
+      spawnIncomingPhoton(hfEv, false, () => {
+        const nearestHint = nearestGapEv !== null
+          ? ` Nearest allowed transition from n = ${curLvl.n} is n = ${curLvl.n} → ${nearestTargetN} (<strong>ΔE = ${formatEnergy(nearestGapEv, state.unit)}</strong>), or ionisation at <strong>${formatEnergy(ionisationThreshold, state.unit)}</strong>.`
+          : ` Ionisation from n = ${curLvl.n} requires at least <strong>${formatEnergy(ionisationThreshold, state.unit)}</strong>.`;
+
+        setTab1Status(
+          "transmitted",
+          `<strong>No Excitation: Photon passed through.</strong> ${formatEnergy(hfEv, state.unit)} does not match any discrete energy level difference ΔE from n = ${curLvl.n}.${nearestHint}`
+        );
+      });
+    }
+
+    function handleLevelClickTab1(targetIdx) {
+      if (state.isIonised) recombineElectron();
+      if (targetIdx === state.currentLevelIdx) return;
+
+      clearTimeout(state.deexciteTimer);
+      clearTimeout(state.cascadeTimer);
+
+      const el = ELEMENTS[state.element];
+      const fromIdx = state.currentLevelIdx;
+      const dE = +Math.abs(el.levels[targetIdx].energy - el.levels[fromIdx].energy).toFixed(4);
+      const lambda = energyEvToLambdaNm(dE);
+      const rgb = wavelengthToRGB(lambda);
+
+      if (targetIdx > fromIdx) {
+        state.gunEnergyEv = +dE.toFixed(2);
+        syncGunControls(false);
+        spawnIncomingPhoton(dE, true, () => {
+          state.currentLevelIdx = targetIdx;
+          state.lastArrowTab1 = { fromIdx, toIdx: targetIdx, dE, type: "absorption", colour: rgb.css };
+          setTab1Status("absorbed", `<strong>Absorbed!</strong> Exact energy match (ΔE = hf = ${formatEnergy(dE, state.unit)}). Electron excited to n = ${el.levels[targetIdx].n}.`);
+          updateCalcCard("calc1", {
+            title: `Absorption: n = ${el.levels[fromIdx].n} → n = ${el.levels[targetIdx].n}`,
+            dE,
+            dEJ: energyEvToJoules(dE),
+            freq: energyEvToFreq(dE),
+            lambda,
+            region: getEMRegion(lambda)
+          });
+          refreshTab1UI();
+          scheduleAutoDeexcite();
+        });
+      } else {
+        state.currentLevelIdx = targetIdx;
+        state.lastArrowTab1 = { fromIdx, toIdx: targetIdx, dE, type: "emission", colour: rgb.css };
+        spawnEmittedPhoton(dE);
+        setTab1Status("emitted", `<strong>Emitted!</strong> Electron dropped n = ${el.levels[fromIdx].n} → n = ${el.levels[targetIdx].n}, releasing a ${Math.round(lambda)} nm photon.`);
+        updateCalcCard("calc1", {
+          title: `Emission: n = ${el.levels[fromIdx].n} → n = ${el.levels[targetIdx].n}`,
+          dE,
+          dEJ: energyEvToJoules(dE),
+          freq: energyEvToFreq(dE),
+          lambda,
+          region: getEMRegion(lambda)
+        });
+        refreshTab1UI();
+      }
+    }
+
+    function recombineElectron() {
+      clearTimeout(state.deexciteTimer);
+      clearTimeout(state.cascadeTimer);
+      state.isIonised = false;
+      state.freeElectron = null;
+      state.currentLevelIdx = 0;
+      state.lastArrowTab1 = null;
+      setTab1Status("", "Electron reset to ground state (n = 1). Ready to fire photons.");
+      refreshTab1UI();
+    }
+
+    function refreshTab1UI() {
+      const el = ELEMENTS[state.element];
+      const statePill = document.getElementById("bohr-state-pill");
+      const canDeexcite = !state.isIonised && state.currentLevelIdx > 0;
+
+      document.getElementById("btn-direct-deexcite").disabled = !canDeexcite;
+      document.getElementById("btn-cascade-deexcite").disabled = !canDeexcite;
+
+      if (state.isIonised) {
+        statePill.textContent = "State: Ionised (Free e⁻)";
+        document.getElementById("btn-recombine").style.display = "inline-block";
+      } else {
+        const cur = el.levels[state.currentLevelIdx];
+        statePill.textContent = `State: ${cur.label}${state.currentLevelIdx === 0 ? " (Ground)" : " (Excited)"}`;
+        document.getElementById("btn-recombine").style.display = "none";
+      }
+
+      renderEnergyDiagramSVG("tab1-energy-svg-wrap", {
+        interactive: true,
+        scaleMode: state.scaleTab1,
+        singleArrow: state.lastArrowTab1
+      });
+      updateSnapButtons();
+      syncGunControls(false);
+    }
+
+    /* =========================================================================
+       TAB 2: EMISSION OPTICAL BENCH & INTERACTIVE EMISSION SPECTRUM
+       ========================================================================= */
+    const emBenchCanvas = document.getElementById("emissionBenchCanvas");
+    const emBenchCtx = emBenchCanvas.getContext("2d");
+    const emSpecCanvas = document.getElementById("emissionSpectrumCanvas");
+    const emSpecCtx = emSpecCanvas.getContext("2d");
+
+    const hotGasAtoms = Array.from({ length: 14 }, (_, i) => ({
+      rx: 0.15 + (i % 5) * 0.17 + Math.random() * 0.08,
+      ry: 0.25 + Math.floor(i / 5) * 0.24 + Math.random() * 0.08,
+      phase: Math.random() * Math.PI * 2
+    }));
+    const benchPhotons = [];
+
+    function renderEmissionBench(timeSec) {
+      const rect = emBenchCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+      const ctx = emBenchCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const el = ELEMENTS[state.element];
+      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+
+      const tubeX = W * 0.05, tubeW = W * 0.24, tubeY = H * 0.24, tubeH = H * 0.52;
+      const slitX = W * 0.39;
+      const gratingX = W * 0.56;
+      const screenX = W * 0.87;
+      const midY = H * 0.50;
+
+      // Discharge Tube
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(tubeX, tubeY, tubeW, tubeH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      const glow = ctx.createRadialGradient(tubeX + tubeW / 2, midY, 8, tubeX + tubeW / 2, midY, tubeW * 0.65);
+      glow.addColorStop(0, el.dischargeColour);
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(tubeX + 2, tubeY + 2, tubeW - 4, tubeH - 4);
+
+      hotGasAtoms.forEach((a, idx) => {
+        const ax = tubeX + a.rx * tubeW;
+        const ay = tubeY + a.ry * tubeH + Math.sin(timeSec * 2 + a.phase) * 3;
+        const flash = Math.sin(timeSec * 3.5 + idx * 1.7) > 0.82;
+        ctx.beginPath();
+        ctx.arc(ax, ay, flash ? 4.8 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = flash ? "#ffffff" : el.dischargeCore;
+        ctx.fill();
+
+        if (flash && Math.random() < 0.08 && visLines.length > 0 && benchPhotons.length < 24) {
+          const line = visLines[Math.floor(Math.random() * visLines.length)];
+          const ang = Math.random() * Math.PI * 2;
+          benchPhotons.push({ x: ax, y: ay, vx: Math.cos(ang) * 1.7, vy: Math.sin(ang) * 1.7, colour: line.rgb.css, life: 1 });
+        }
+      });
+
+      for (let i = benchPhotons.length - 1; i >= 0; i--) {
+        const p = benchPhotons[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.025;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+        ctx.fillStyle = p.colour;
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (p.life <= 0 || p.x > slitX) benchPhotons.splice(i, 1);
+      }
+      ctx.restore();
+
+      // Beam to slit & grating
+      const beamGrad = ctx.createLinearGradient(tubeX + tubeW, midY, gratingX, midY);
+      beamGrad.addColorStop(0, el.dischargeColour);
+      beamGrad.addColorStop(1, el.dischargeCore);
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(tubeX + tubeW, midY);
+      ctx.lineTo(gratingX, midY);
+      ctx.stroke();
+
+      // Collimator Slit
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(slitX - 4, H * 0.16, 8, H * 0.30);
+      ctx.fillRect(slitX - 4, H * 0.54, 8, H * 0.30);
+
+      // Dispersed Rays
+      const screenTop = H * 0.14;
+      const screenH = H * 0.72;
+      visLines.forEach(line => {
+        const frac = (line.lambda - 380) / (750 - 380);
+        const targetY = screenTop + 10 + frac * (screenH - 20);
+        const isSel = state.selectedLineTab2 && state.selectedLineTab2.id === line.id;
+
+        ctx.beginPath();
+        ctx.moveTo(gratingX, midY);
+        ctx.lineTo(screenX, targetY);
+        ctx.strokeStyle = line.rgb.css;
+        ctx.lineWidth = isSel ? 3.5 : 1.9;
+        ctx.globalAlpha = isSel ? 1.0 : 0.78;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      });
+
+      // Diffraction Grating
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(gratingX - 5, H * 0.26, 10, H * 0.48);
+      ctx.strokeRect(gratingX - 5, H * 0.26, 10, H * 0.48);
+      for (let gy = H * 0.29; gy < H * 0.72; gy += 6) {
+        ctx.beginPath();
+        ctx.moveTo(gratingX - 4, gy);
+        ctx.lineTo(gratingX + 4, gy);
+        ctx.strokeStyle = "rgba(255,255,255,0.45)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Viewing Screen
+      ctx.fillStyle = "#050811";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.fillRect(screenX, screenTop, 16, screenH);
+      ctx.strokeRect(screenX, screenTop, 16, screenH);
+
+      visLines.forEach(line => {
+        const frac = (line.lambda - 380) / (750 - 380);
+        const ty = screenTop + 10 + frac * (screenH - 20);
+        ctx.fillStyle = line.rgb.css;
+        ctx.shadowColor = line.rgb.css;
+        ctx.shadowBlur = 8;
+        ctx.fillRect(screenX + 2, ty - 2, 12, 4);
+        ctx.shadowBlur = 0;
+      });
+
+      // Labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Excited ${el.name} Gas`, tubeX + tubeW / 2, H - 14);
+      ctx.fillText("Collimator Slit", slitX, H - 14);
+      ctx.fillText("Diffraction Grating", gratingX, H - 14);
+      ctx.fillText("Viewing Screen", screenX + 8, H - 14);
+    }
+
+    function getTab2XForLambda(nm, W) {
+      if (state.rangeTab2 === "visible") {
+        return ((nm - 380) / (750 - 380)) * W;
+      } else {
+        if (nm <= 380) {
+          const clamped = Math.max(80, nm);
+          return ((clamped - 80) / (380 - 80)) * (W * 0.30);
+        } else if (nm <= 750) {
+          return W * 0.30 + ((nm - 380) / (750 - 380)) * (W * 0.44);
+        } else {
+          const clamped = Math.min(2200, nm);
+          return W * 0.74 + ((clamped - 750) / (2200 - 750)) * (W * 0.26);
+        }
+      }
+    }
+
+    function renderEmissionSpectrumBar() {
+      resizeCanvasToParent(emSpecCanvas);
+      const rect = emSpecCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+      const ctx = emSpecCtx;
+
+      ctx.fillStyle = "#03050a";
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.rangeTab2 === "full") {
+        ctx.fillStyle = "rgba(168, 85, 247, 0.08)";
+        ctx.fillRect(0, 0, W * 0.30, H);
+        ctx.fillStyle = "rgba(239, 68, 68, 0.07)";
+        ctx.fillRect(W * 0.74, 0, W * 0.26, H);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.35)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(W * 0.30, 0); ctx.lineTo(W * 0.30, H);
+        ctx.moveTo(W * 0.74, 0); ctx.lineTo(W * 0.74, H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "rgba(216,180,254,0.78)";
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.fillText(state.element === "H" ? "UV (Lyman Series)" : "Ultraviolet (UV)", 10, 14);
+        ctx.fillStyle = "rgba(148,163,184,0.88)";
+        ctx.fillText(state.element === "H" ? "Visible (Balmer Series)" : "Visible Spectrum", W * 0.30 + 10, 14);
+        ctx.fillStyle = "rgba(252,165,165,0.78)";
+        ctx.fillText(state.element === "H" ? "IR (Paschen+)" : "Infrared (IR)", W * 0.74 + 10, 14);
+      }
+
+      const allT = getAllTransitions(state.element);
+      const lines = state.rangeTab2 === "visible"
+        ? allT.filter(t => t.lambda >= 380 && t.lambda <= 750)
+        : allT.filter(t => t.lambda >= 80 && t.lambda <= 2200);
+
+      lines.forEach(line => {
+        const x = getTab2XForLambda(line.lambda, W);
+        const isSel = (state.selectedLineTab2 && state.selectedLineTab2.id === line.id) ||
+                      (state.hoveredLineTab2 && state.hoveredLineTab2.id === line.id);
+
+        ctx.save();
+        ctx.strokeStyle = line.rgb.css;
+        ctx.lineWidth = isSel ? 4.5 : 2.6;
+        ctx.shadowColor = line.rgb.css;
+        ctx.shadowBlur = isSel ? 16 : 8;
+        if (line.rgb.isUV || line.rgb.isIR) ctx.setLineDash([6, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+        ctx.restore();
+
+        if (isSel) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 11px JetBrains Mono, monospace";
+          ctx.textAlign = x > W - 65 ? "right" : (x < 65 ? "left" : "center");
+          ctx.fillText(`${Math.round(line.lambda)} nm`, x, H - 8);
+        }
+      });
+
+      const ruler = document.getElementById("emission-ruler");
+      ruler.innerHTML = "";
+      const ticks = state.rangeTab2 === "visible"
+        ? [380, 400, 450, 500, 550, 600, 650, 700, 750]
+        : [100, 200, 380, 500, 650, 750, 1200, 1800, 2200];
+
+      ticks.forEach(nm => {
+        const pct = (getTab2XForLambda(nm, W) / W) * 100;
+        const div = document.createElement("div");
+        div.className = "ruler-tick";
+        div.style.left = `${pct}%`;
+        div.textContent = `${nm} nm`;
+        ruler.appendChild(div);
+      });
+    }
+
+    function selectLineTab2(line) {
+      state.selectedLineTab2 = line;
+      if (line) {
+        updateCalcCard("calc2", {
+          title: `Emission: n = ${line.upperN} → n = ${line.lowerN}${line.series ? ` (${line.series})` : ""}`,
+          dE: line.dE,
+          dEJ: line.dEJ,
+          freq: line.freq,
+          lambda: line.lambda,
+          region: line.region
+        });
+      }
+      refreshTab2UI();
+    }
+
+    function refreshTab2UI() {
+      const el = ELEMENTS[state.element];
+      document.getElementById("tab2-gas-label").textContent = `Low-Pressure ${el.name} Discharge Tube`;
+      document.getElementById("tab2-table-e-head").textContent = state.unit === "J" ? "ΔE (×10⁻¹⁹ J)" : "ΔE (eV)";
+
+      const allT = getAllTransitions(state.element);
+      const displayed = state.rangeTab2 === "visible"
+        ? allT.filter(t => t.lambda >= 380 && t.lambda <= 750)
+        : allT.filter(t => t.lambda >= 80 && t.lambda <= 2200);
+
+      if (!state.selectedLineTab2 || !displayed.some(t => t.id === state.selectedLineTab2.id)) {
+        state.selectedLineTab2 = displayed[0] || allT[0];
+        if (state.selectedLineTab2) {
+          const line = state.selectedLineTab2;
+          updateCalcCard("calc2", {
+            title: `Emission: n = ${line.upperN} → n = ${line.lowerN}${line.series ? ` (${line.series})` : ""}`,
+            dE: line.dE,
+            dEJ: line.dEJ,
+            freq: line.freq,
+            lambda: line.lambda,
+            region: line.region
+          });
+        }
+      }
+
+      renderEmissionSpectrumBar();
+
+      const activeLine = state.hoveredLineTab2 || state.selectedLineTab2;
+      renderEnergyDiagramSVG("tab2-energy-svg-wrap", {
+        interactive: false,
+        compact: true,
+        scaleMode: state.scaleTab2,
+        showAllTransitions: state.showAllArrowsTab2,
+        filterRange: state.rangeTab2,
+        highlightTransition: activeLine,
+        singleArrow: activeLine ? {
+          fromIdx: activeLine.upperIdx,
+          toIdx: activeLine.lowerIdx,
+          dE: activeLine.dE,
+          colour: activeLine.rgb.css
+        } : null,
+        onArrowClick: (line) => selectLineTab2(line)
+      });
+
+      const tbody = document.getElementById("tab2-lines-tbody");
+      tbody.innerHTML = "";
+      displayed.forEach(line => {
+        const tr = document.createElement("tr");
+        if (state.selectedLineTab2 && state.selectedLineTab2.id === line.id) {
+          tr.className = "selected-row";
+        }
+        const eVal = state.unit === "J" ? (line.dE * EV_TO_J19).toFixed(2) : line.dE.toFixed(2);
+        tr.innerHTML = `
+          <td><span style="display:inline-block;width:16px;height:10px;border-radius:3px;background:${line.rgb.css};box-shadow:0 0 6px ${line.rgb.css};"></span></td>
+          <td>n=${line.upperN} → n=${line.lowerN}</td>
+          <td>${eVal}</td>
+          <td>${Math.round(line.lambda)}</td>
+          <td>${line.region.short}</td>
+        `;
+        tr.addEventListener("click", () => selectLineTab2(line));
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* =========================================================================
+       TAB 3: ABSORPTION BENCH (360° RE-EMISSION) & STACKED SPECTRA COMPARISON
+       ========================================================================= */
+    const absBenchCanvas = document.getElementById("absorptionBenchCanvas");
+    const absBenchCtx = absBenchCanvas.getContext("2d");
+
+    const whiteStream = Array.from({ length: 34 }, (_, i) => ({
+      xFrac: i / 34,
+      yOff: (Math.random() - 0.5) * 44,
+      lambda: 390 + Math.random() * 340,
+      isResonant: false
+    }));
+    const scatteredPhotons = [];
+    const coolAtoms = [
+      { rx: 0.25, ry: 0.34, glow: 0, col: "#fff" },
+      { rx: 0.48, ry: 0.62, glow: 0, col: "#fff" },
+      { rx: 0.68, ry: 0.38, glow: 0, col: "#fff" },
+      { rx: 0.36, ry: 0.50, glow: 0, col: "#fff" },
+      { rx: 0.78, ry: 0.58, glow: 0, col: "#fff" }
+    ];
+
+    function renderAbsorptionBench() {
+      const rect = absBenchCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+      const ctx = absBenchCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const el = ELEMENTS[state.element];
+      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+
+      const srcX = W * 0.08;
+      const cloudX = W * 0.22, cloudW = W * 0.31, cloudY = H * 0.16, cloudH = H * 0.66;
+      const slitX = W * 0.62;
+      const gratingX = W * 0.73;
+      const screenX = W * 0.90;
+      const midY = H * 0.49;
+
+      // White Light Source
+      const sunGrad = ctx.createRadialGradient(srcX, midY, 4, srcX, midY, 34);
+      sunGrad.addColorStop(0, "#ffffff");
+      sunGrad.addColorStop(0.55, "#fef08a");
+      sunGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.beginPath();
+      ctx.arc(srcX, midY, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.lineWidth = 24;
+      ctx.beginPath();
+      ctx.moveTo(srcX + 16, midY);
+      ctx.lineTo(slitX, midY);
+      ctx.stroke();
+
+      // Cool Gas Cloud
+      ctx.save();
+      ctx.fillStyle = "rgba(30, 41, 59, 0.55)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.roundRect(cloudX, cloudY, cloudW, cloudH, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      coolAtoms.forEach(a => {
+        const ax = cloudX + a.rx * cloudW;
+        const ay = cloudY + a.ry * cloudH;
+        if (a.glow > 0) a.glow -= 0.04;
+        ctx.beginPath();
+        ctx.arc(ax, ay, a.glow > 0 ? 7.5 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = a.glow > 0 ? a.col : "#64748b";
+        ctx.shadowColor = a.col;
+        ctx.shadowBlur = a.glow > 0 ? 14 : 0;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      });
+
+      whiteStream.forEach((p, idx) => {
+        p.xFrac += 0.0065;
+        if (p.xFrac > 1) {
+          p.xFrac = 0;
+          p.yOff = (Math.random() - 0.5) * 44;
+          if (visLines.length > 0 && idx % 3 === 0) {
+            const match = visLines[idx % visLines.length];
+            p.lambda = match.lambda;
+            p.isResonant = true;
+          } else {
+            p.lambda = 390 + Math.random() * 350;
+            p.isResonant = false;
+          }
+        }
+
+        const px = srcX + 18 + p.xFrac * (gratingX - srcX - 18);
+        const py = midY + (px > slitX ? p.yOff * 0.25 : p.yOff);
+        const rgb = wavelengthToRGB(p.lambda);
+
+        if (p.isResonant && px > cloudX + cloudW * 0.22 && px < cloudX + cloudW * 0.78) {
+          const atom = coolAtoms[idx % coolAtoms.length];
+          atom.glow = 1.0;
+          atom.col = rgb.css;
+
+          const randAng = Math.random() * Math.PI * 2;
+          scatteredPhotons.push({
+            x: cloudX + atom.rx * cloudW,
+            y: cloudY + atom.ry * cloudH,
+            vx: Math.cos(randAng) * 2.3,
+            vy: Math.sin(randAng) * 2.3,
+            colour: rgb.css,
+            life: 1.0
+          });
+
+          p.xFrac = 0;
+          return;
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = rgb.css;
+        ctx.fill();
+      });
+
+      for (let i = scatteredPhotons.length - 1; i >= 0; i--) {
+        const sp = scatteredPhotons[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.02;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3.3, 0, Math.PI * 2);
+        ctx.fillStyle = sp.colour;
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.shadowColor = sp.colour;
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 1;
+        if (sp.life <= 0) scatteredPhotons.splice(i, 1);
+      }
+
+      ctx.fillStyle = "#bae6fd";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Resonant photons absorbed &", cloudX + cloudW / 2, cloudY + 16);
+      ctx.fillText("re-emitted in random 360° directions", cloudX + cloudW / 2, cloudY + 30);
+      ctx.restore();
+
+      // Slit
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(slitX - 4, H * 0.14, 8, H * 0.30);
+      ctx.fillRect(slitX - 4, H * 0.54, 8, H * 0.30);
+
+      // Dispersed Fan with Dark Gaps
+      const screenTop = H * 0.14;
+      const screenH = H * 0.72;
+      const steps = 60;
+      for (let s = 0; s < steps; s++) {
+        const frac = s / steps;
+        const nm = 380 + frac * (750 - 380);
+        const isAbsorbed = visLines.some(l => Math.abs(l.lambda - nm) < 4.5);
+        if (isAbsorbed) continue;
+        const ty = screenTop + frac * screenH;
+        const rgb = wavelengthToRGB(nm);
+        ctx.strokeStyle = rgb.css;
+        ctx.globalAlpha = 0.5;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(gratingX, midY);
+        ctx.lineTo(screenX, ty);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Grating
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(gratingX - 5, H * 0.28, 10, H * 0.42);
+      ctx.strokeRect(gratingX - 5, H * 0.28, 10, H * 0.42);
+
+      // Viewing Screen
+      const grad = ctx.createLinearGradient(0, screenTop, 0, screenTop + screenH);
+      for (let k = 0; k <= 10; k++) {
+        const nm = 380 + (k / 10) * (750 - 380);
+        grad.addColorStop(k / 10, wavelengthToRGB(nm).css);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(screenX, screenTop, 16, screenH);
+
+      visLines.forEach(line => {
+        const frac = (line.lambda - 380) / (750 - 380);
+        const ty = screenTop + frac * screenH;
+        ctx.fillStyle = "#03050a";
+        ctx.fillRect(screenX, ty - 2, 16, 4);
+      });
+      ctx.strokeStyle = "#64748b";
+      ctx.strokeRect(screenX, screenTop, 16, screenH);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("White Light", srcX, H - 12);
+      ctx.fillText(`Cool ${el.name} Gas Cloud`, cloudX + cloudW / 2, H - 12);
+      ctx.fillText("Slit", slitX, H - 12);
+      ctx.fillText("Grating", gratingX, H - 12);
+      ctx.fillText("Screen", screenX + 8, H - 12);
+    }
+
+    function drawContinuousGradient(ctx, W, H) {
+      const grad = ctx.createLinearGradient(0, 0, W, 0);
+      const stops = 36;
+      for (let i = 0; i <= stops; i++) {
+        const frac = i / stops;
+        const nm = 380 + frac * (750 - 380);
+        grad.addColorStop(frac, wavelengthToRGB(nm).css);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function renderComparisonSpectra() {
+      const c1 = document.getElementById("compContinuousCanvas");
+      const c2 = document.getElementById("compAbsorptionCanvas");
+      const c3 = document.getElementById("compEmissionCanvas");
+      [c1, c2, c3].forEach(resizeCanvasToParent);
+
+      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+
+      const r1 = c1.parentElement.getBoundingClientRect();
+      if (r1.width && r1.height) {
+        drawContinuousGradient(c1.getContext("2d"), r1.width, r1.height);
+      }
+
+      const r2 = c2.parentElement.getBoundingClientRect();
+      if (r2.width && r2.height) {
+        const ctx2 = c2.getContext("2d");
+        drawContinuousGradient(ctx2, r2.width, r2.height);
+        visLines.forEach(line => {
+          const x = ((line.lambda - 380) / (750 - 380)) * r2.width;
+          ctx2.fillStyle = "rgba(4, 6, 12, 0.94)";
+          ctx2.fillRect(x - 2, 0, 4, r2.height);
+        });
+      }
+
+      const r3 = c3.parentElement.getBoundingClientRect();
+      if (r3.width && r3.height) {
+        const ctx3 = c3.getContext("2d");
+        ctx3.fillStyle = "#04060c";
+        ctx3.fillRect(0, 0, r3.width, r3.height);
+        visLines.forEach(line => {
+          const x = ((line.lambda - 380) / (750 - 380)) * r3.width;
+          ctx3.save();
+          ctx3.strokeStyle = line.rgb.css;
+          ctx3.lineWidth = 3.5;
+          ctx3.shadowColor = line.rgb.css;
+          ctx3.shadowBlur = 10;
+          ctx3.beginPath();
+          ctx3.moveTo(x, 0);
+          ctx3.lineTo(x, r3.height);
+          ctx3.stroke();
+          ctx3.restore();
+        });
+      }
+
+      const ruler = document.getElementById("comp-ruler");
+      ruler.innerHTML = "";
+      [380, 400, 450, 500, 550, 600, 650, 700, 750].forEach(nm => {
+        const pct = ((nm - 380) / (750 - 380)) * 100;
+        const div = document.createElement("div");
+        div.className = "ruler-tick";
+        div.style.left = `${pct}%`;
+        div.textContent = `${nm} nm`;
+        ruler.appendChild(div);
+      });
+
+      document.querySelectorAll(".el-name-inline").forEach(span => {
+        span.textContent = ELEMENTS[state.element].name;
+      });
+
+      updateCrosshairReadout();
+    }
+
+    function updateCrosshairReadout() {
+      const nm = Math.max(380, Math.min(750, state.crosshairLambda));
+      const pct = ((nm - 380) / (750 - 380)) * 100;
+
+      ["ch-line-1", "ch-line-2", "ch-line-3"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.left = `${pct}%`;
+      });
+
+      const ev = lambdaNmToEnergyEv(nm);
+      const freq = energyEvToFreq(ev);
+      document.getElementById("ch-lambda").textContent = `${Math.round(nm)} nm`;
+      document.getElementById("ch-energy-ev").textContent = `${ev.toFixed(2)} eV`;
+      document.getElementById("ch-energy-j").textContent = `${(ev * EV_TO_J19).toFixed(2)} × 10⁻¹⁹ J`;
+      document.getElementById("ch-freq").textContent = `${formatSci(freq, 2)} Hz`;
+
+      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+      let closest = null;
+      let bestDist = 7.5;
+      visLines.forEach(line => {
+        const d = Math.abs(line.lambda - nm);
+        if (d < bestDist) {
+          bestDist = d;
+          closest = line;
+        }
+      });
+
+      state.matchedLineTab3 = closest;
+      const badge = document.getElementById("ch-match-badge");
+
+      if (closest) {
+        badge.textContent = `Matched Line: n = ${closest.lowerN} ↔ n = ${closest.upperN} (${Math.round(closest.lambda)} nm)`;
+        badge.style.background = "rgba(34, 197, 94, 0.18)";
+        badge.style.borderColor = "#22c55e";
+        badge.style.color = "#bbf7d0";
+
+        updateCalcCard("calc3", {
+          title: `Transition: n = ${closest.lowerN} ↔ n = ${closest.upperN}`,
+          dE: closest.dE,
+          dEJ: closest.dEJ,
+          freq: closest.freq,
+          lambda: closest.lambda,
+          region: closest.region
+        });
+      } else {
+        badge.textContent = "No atomic transition at this wavelength";
+        badge.style.background = "rgba(148,163,184,0.12)";
+        badge.style.borderColor = "#475569";
+        badge.style.color = "#cbd5e1";
+      }
+
+      renderEnergyDiagramSVG("tab3-energy-svg-wrap", {
+        interactive: false,
+        compact: true,
+        scaleMode: state.scaleTab3,
+        singleArrow: closest ? {
+          fromIdx: closest.lowerIdx,
+          toIdx: closest.upperIdx,
+          dE: closest.dE,
+          colour: closest.rgb.css
+        } : null
+      });
+    }
+
+    /* =========================================================================
+       TAB 4: LED STREETLIGHTS (PHOSPHOR CUTAWAY, ENERGY DIAGRAM & SPD GRAPH)
+       ========================================================================= */
+    const ledCutawayCanvas = document.getElementById("ledCutawayCanvas");
+    const ledCutawayCtx = ledCutawayCanvas.getContext("2d");
+    const phosphorDiagramCanvas = document.getElementById("phosphorDiagramCanvas");
+    const phosphorDiagramCtx = phosphorDiagramCanvas.getContext("2d");
+    const ledSpdCanvas = document.getElementById("ledSpdCanvas");
+    const ledSpdCtx = ledSpdCanvas.getContext("2d");
+
+    // Deterministic phosphor segments & atoms so wear progressively cracks and delaminates the layer
+    const PHOSPHOR_COLS = 18;
+    const phosphorSegments = Array.from({ length: PHOSPHOR_COLS }, (_, i) => {
+      // Pseudo-random wear threshold (12% to 97%) so cracks open organically from centre/edges
+      const hash = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+      const frac = hash - Math.floor(hash);
+      return {
+        idx: i,
+        failThreshold: 10 + frac * 87,
+        crackOffset: (frac - 0.5) * 6,
+        flash: 0,
+        flashColour: "#f59e0b"
+      };
+    });
+
+    const nightStars = Array.from({ length: 24 }, (_, i) => {
+      const h1 = Math.sin(i * 45.164) * 43758.5453;
+      const h2 = Math.cos(i * 91.732) * 43758.5453;
+      return {
+        rx: h1 - Math.floor(h1),
+        ry: (h2 - Math.floor(h2)) * 0.45,
+        r: 0.7 + ((i % 3) * 0.45)
+      };
+    });
+
+    /**
+     * Computes blended streetlight output RGB colour based on wear percentage (0-100).
+     * 0%: Warm Amber-White / Orange-Gold, 50%: Cool Blue-White, 100%: Vivid Royal Blue/Violet.
+     */
+    function getStreetlightBlendedRGB(wearPct) {
+      const w = Math.max(0, Math.min(1, wearPct / 100));
+      // Phosphor contribution decreases as wear increases; unabsorbed blue increases
+      const phosphorFrac = Math.pow(1 - w, 1.15);
+      const blueFrac = 0.16 + 0.84 * Math.pow(w, 0.85);
+
+      // Warm amber-orange phosphor RGB (~255, 178, 52) + Blue 450 nm LED RGB (~52, 92, 255)
+      const rawR = phosphorFrac * 255 + blueFrac * 58;
+      const rawG = phosphorFrac * 182 + blueFrac * 86;
+      const rawB = phosphorFrac * 42 + blueFrac * 255;
+
+      const maxC = Math.max(rawR, rawG, rawB, 1);
+      const scale = 255 / maxC;
+      const r = Math.round(Math.min(255, rawR * scale));
+      const g = Math.round(Math.min(255, rawG * scale));
+      const b = Math.round(Math.min(255, rawB * scale));
+      return { r, g, b, css: `rgb(${r}, ${g}, ${b})` };
+    }
+
+    function triggerPhosphorDiagramCycle(emitLambda) {
+      const pc = state.phosphorCycle;
+      pc.active = true;
+      pc.phase = 1;
+      pc.t = 0;
+      pc.emitLambda = emitLambda || 600;
+      pc.emitEv = lambdaNmToEnergyEv(pc.emitLambda);
+      pc.targetLevel = pc.emitLambda < 585 ? 3 : 2;
+    }
+
+    function spawnBlueLedPhoton(isSingleDemo = false) {
+      const rect = ledCutawayCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width || 600;
+      const H = rect.height || 400;
+      const leftW = W * 0.61;
+      const chipLeft = leftW * 0.10;
+      const chipW = leftW * 0.80;
+      const chipBottom = H * 0.275;
+
+      let rx = 0.08 + Math.random() * 0.84;
+      if (isSingleDemo && state.ledWear < 96) {
+        // Aim at an intact phosphor segment when doing single-photon classroom demo
+        const intact = phosphorSegments.filter(s => state.ledWear < s.failThreshold);
+        if (intact.length > 0) {
+          const chosen = intact[Math.floor(Math.random() * intact.length)];
+          rx = (chosen.idx + 0.5) / PHOSPHOR_COLS;
+        }
+      }
+
+      state.ledPhotons.push({
+        kind: "blue",
+        x: chipLeft + rx * chipW,
+        y: chipBottom + 5,
+        vx: (Math.random() - 0.5) * 14,
+        vy: 135,
+        lambda: 450,
+        rgb: wavelengthToRGB(450),
+        checkedPhosphor: false,
+        isSingleDemo
+      });
+    }
+
+    function drawMiniWavePacket(ctx, x, y, angle, colour, wavelengthPx, timeSec, highlight) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      const len = highlight ? 42 : 32;
+      const amp = highlight ? 6.2 : 4.8;
+      const k = (Math.PI * 2) / wavelengthPx;
+
+      ctx.beginPath();
+      for (let dx = -len / 2; dx <= len / 2; dx += 2) {
+        const env = Math.cos((dx / (len / 2)) * (Math.PI / 2));
+        const dy = Math.sin(dx * k - timeSec * 15) * amp * env;
+        if (dx === -len / 2) ctx.moveTo(dx, dy);
+        else ctx.lineTo(dx, dy);
+      }
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = highlight ? 2.8 : 2.1;
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = highlight ? 12 : 7;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(len / 2 + 4, 0);
+      ctx.lineTo(len / 2 - 2.5, -3.5);
+      ctx.lineTo(len / 2 - 2.5, 3.5);
+      ctx.closePath();
+      ctx.fillStyle = colour;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderLedCutaway(dt, timeSec) {
+      const rect = ledCutawayCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+      const ctx = ledCutawayCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const leftW = W * 0.61;
+      const rightX = leftW + 10;
+      const rightW = W - rightX - 10;
+
+      // ---------- LEFT SIDE: FLIPPED MICROSCOPIC LED + PHOSPHOR CUTAWAY (DOWNWARD BEAM) ----------
+      const chipLeft = leftW * 0.10;
+      const chipW = leftW * 0.80;
+      const heatsinkTop = H * 0.075;
+      const heatsinkH = H * 0.08;
+      const chipTop = heatsinkTop + heatsinkH;
+      const chipH = H * 0.12;
+      const chipBottom = chipTop + chipH;
+      const phosTop = H * 0.37;
+      const phosMaxH = H * 0.145;
+
+      // Panel header label
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("MICROSCOPIC LED CUTAWAY (DOWNWARD OUTPUT)", 14, 19);
+
+      // Downward blended output light cone below phosphor layer
+      const blended = getStreetlightBlendedRGB(state.ledWear);
+      const bottomGlow = ctx.createLinearGradient(0, phosTop + phosMaxH * 0.5, 0, H - 16);
+      bottomGlow.addColorStop(0, `rgba(${blended.r}, ${blended.g}, ${blended.b}, 0.28)`);
+      bottomGlow.addColorStop(1, `rgba(${blended.r}, ${blended.g}, ${blended.b}, 0.04)`);
+      ctx.fillStyle = bottomGlow;
+      ctx.beginPath();
+      ctx.moveTo(chipLeft - 6, phosTop + phosMaxH * 0.5);
+      ctx.lineTo(chipLeft + chipW + 6, phosTop + phosMaxH * 0.5);
+      ctx.lineTo(leftW - 10, H - 22);
+      ctx.lineTo(10, H - 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // Downward-opening reflector cup walls
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(chipLeft - 18, phosTop + phosMaxH + 22);
+      ctx.lineTo(chipLeft - 4, chipTop);
+      ctx.lineTo(chipLeft + chipW + 4, chipTop);
+      ctx.lineTo(chipLeft + chipW + 18, phosTop + phosMaxH + 22);
+      ctx.stroke();
+
+      // Heatsink & LED mounting housing at the top
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(chipLeft - 8, heatsinkTop + heatsinkH * 0.42, chipW + 16, heatsinkH * 0.58, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Metallic heatsink cooling fins
+      const finCount = 13;
+      const finSpacing = (chipW + 8) / (finCount - 1);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2.2;
+      for (let f = 0; f < finCount; f++) {
+        const fx = chipLeft - 4 + f * finSpacing;
+        ctx.beginPath();
+        ctx.moveTo(fx, heatsinkTop);
+        ctx.lineTo(fx, heatsinkTop + heatsinkH * 0.44);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 9.5px Inter, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("Heatsink / Housing", chipLeft + chipW + 8, heatsinkTop - 2);
+
+      // Downward blue glow from underside of LED chip
+      const ledGlow = ctx.createRadialGradient(
+        chipLeft + chipW / 2, chipBottom, 8,
+        chipLeft + chipW / 2, chipBottom, chipW * 0.55
+      );
+      ledGlow.addColorStop(0, "rgba(59, 130, 246, 0.52)");
+      ledGlow.addColorStop(1, "rgba(59, 130, 246, 0)");
+      ctx.fillStyle = ledGlow;
+      ctx.fillRect(chipLeft - 10, chipBottom - 4, chipW + 20, 42);
+
+      // Blue LED Semiconductor Chip facing downward
+      const chipGrad = ctx.createLinearGradient(chipLeft, chipTop, chipLeft, chipBottom);
+      chipGrad.addColorStop(0, "#1e293b");
+      chipGrad.addColorStop(0.62, "#1d4ed8");
+      chipGrad.addColorStop(1, "#3b82f6");
+      ctx.fillStyle = chipGrad;
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(chipLeft, chipTop, chipW, chipH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 11.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Blue LED Chip (InGaN · λ = 450 nm)", chipLeft + chipW / 2, chipTop + chipH * 0.58);
+
+      // Phosphor Coating Layer below the chip (thins, cracks & delaminates downward with wear)
+      const segW = chipW / PHOSPHOR_COLS;
+      const intactRatio = Math.max(0, 1 - state.ledWear / 100);
+      const currentPhosH = Math.max(6, phosMaxH * (0.35 + 0.65 * intactRatio));
+      const phosY = phosTop;
+
+      phosphorSegments.forEach((seg, i) => {
+        const sx = chipLeft + i * segW;
+        if (seg.flash > 0 && !state.ledPaused) {
+          seg.flash = Math.max(0, seg.flash - dt * 2.6);
+        }
+        const isIntact = state.ledWear < seg.failThreshold;
+
+        if (isIntact) {
+          // Slight downward peel/sag as segment approaches delamination threshold
+          const margin = seg.failThreshold - state.ledWear;
+          const peelDrop = margin < 22 ? ((22 - margin) / 22) * 5.5 : 0;
+          const segY = phosY + peelDrop;
+
+          const pGrad = ctx.createLinearGradient(sx, segY, sx, segY + currentPhosH);
+          pGrad.addColorStop(0, "rgba(234, 88, 12, 0.80)");
+          pGrad.addColorStop(1, "rgba(250, 204, 21, 0.84)");
+          ctx.fillStyle = pGrad;
+          ctx.fillRect(sx + 0.5, segY, segW - 1, currentPhosH);
+
+          // Crack line if nearing failure threshold
+          if (margin < 22) {
+            ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(sx + segW * 0.3, segY);
+            ctx.lineTo(sx + segW * 0.65, segY + currentPhosH * 0.5);
+            ctx.lineTo(sx + segW * 0.4, segY + currentPhosH);
+            ctx.stroke();
+          }
+
+          // Phosphor ion dot (Ce3+)
+          const ax = sx + segW / 2;
+          const ay = segY + currentPhosH / 2 + seg.crackOffset * 0.35;
+          ctx.beginPath();
+          ctx.arc(ax, ay, seg.flash > 0 ? 5.2 : 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = seg.flash > 0 ? "#ffffff" : "#fef08a";
+          if (seg.flash > 0) {
+            ctx.shadowColor = seg.flashColour;
+            ctx.shadowBlur = 14;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          // Delaminated / worn gap with small peeled amber flake underneath
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+          ctx.setLineDash([3, 3]);
+          ctx.strokeRect(sx + 1, phosY + 2, segW - 2, currentPhosH - 4);
+          ctx.setLineDash([]);
+
+          if (state.ledWear < 95) {
+            ctx.fillStyle = "rgba(234, 179, 8, 0.32)";
+            ctx.fillRect(sx + 3, phosY + currentPhosH + 7 + Math.abs(seg.crackOffset), segW - 6, 3);
+          }
+        }
+      });
+
+      // Phosphor layer label positioned cleanly above the coating
+      ctx.fillStyle = state.ledWear > 85 ? "#fca5a5" : "#fde68a";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(
+        state.ledWear > 85 ? "Phosphor Layer (Delaminated / Missing)" : "Phosphor Coating (Ce³⁺:YAG)",
+        chipLeft,
+        phosY - 7
+      );
+
+      // Spawn & update downward-travelling photons
+      const speedMul = state.ledSlowMo ? 0.34 : 1.0;
+      const effDt = state.ledPaused ? 0 : dt * speedMul;
+
+      if (!state.ledPaused) {
+        state.ledSpawnAccum += effDt;
+        if (state.ledSpawnAccum >= 0.24) {
+          state.ledSpawnAccum = 0;
+          if (state.ledPhotons.length < 30) {
+            spawnBlueLedPhoton(false);
+          }
+        }
+      }
+
+      for (let i = state.ledPhotons.length - 1; i >= 0; i--) {
+        const p = state.ledPhotons[i];
+        p.x += p.vx * effDt;
+        p.y += p.vy * effDt;
+
+        // Check interaction with phosphor layer as blue photon travels downward
+        if (p.kind === "blue" && !p.checkedPhosphor && p.y >= phosY + currentPhosH * 0.45) {
+          p.checkedPhosphor = true;
+          const colIdx = Math.floor(((p.x - chipLeft) / chipW) * PHOSPHOR_COLS);
+          const seg = phosphorSegments[Math.max(0, Math.min(PHOSPHOR_COLS - 1, colIdx))];
+          const isIntact = seg && state.ledWear < seg.failThreshold;
+
+          // Even when brand new, ~16% of blue photons pass through so light mixes to warm amber-white
+          const passThroughProb = p.isSingleDemo ? 0 : 0.16;
+          if (isIntact && Math.random() > passThroughProb) {
+            const emitLambda = 565 + Math.random() * 62; // 565 - 627 nm (yellow -> orange -> red-orange)
+            const emitRgb = wavelengthToRGB(emitLambda);
+            seg.flash = 1.0;
+            seg.flashColour = emitRgb.css;
+
+            // Synchronise the Phosphor Energy Level Diagram
+            if (!state.phosphorCycle.active || p.isSingleDemo) {
+              triggerPhosphorDiagramCycle(emitLambda);
+            }
+
+            // Re-emit lower-energy longer-wavelength photon downward in a cone
+            const outAng = Math.PI / 2 + (Math.random() - 0.5) * 0.92;
+            p.kind = "phosphor";
+            p.lambda = emitLambda;
+            p.rgb = emitRgb;
+            p.vx = Math.cos(outAng) * 128;
+            p.vy = Math.sin(outAng) * 128;
+          }
+        }
+
+        const wavePx = p.kind === "blue" ? 9.5 : 15.5; // Blue = shorter wavelength, Orange = longer wavelength
+        drawMiniWavePacket(
+          ctx,
+          p.x,
+          p.y,
+          Math.atan2(p.vy, p.vx),
+          p.rgb.css,
+          wavePx,
+          timeSec,
+          p.isSingleDemo
+        );
+
+        if (p.y > H - 28 || p.x < 6 || p.x > leftW - 6) {
+          state.ledPhotons.splice(i, 1);
+        }
+      }
+
+      // Subtle curved diffuser lens & downward street output indicator at the bottom
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.32)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(chipLeft - 14, H - 34);
+      ctx.quadraticCurveTo(leftW / 2, H - 24, chipLeft + chipW + 14, H - 34);
+      ctx.stroke();
+
+      ctx.fillStyle = blended.css;
+      ctx.font = "700 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("↓  Light emitted downward to street  ↓", leftW / 2, H - 10);
+
+      // Vertical divider
+      ctx.strokeStyle = "#2c3b55";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(leftW + 2, 12);
+      ctx.lineTo(leftW + 2, H - 12);
+      ctx.stroke();
+
+      // ---------- RIGHT SIDE: NIGHT STREETLIGHT PREVIEW ----------
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(rightX, 10, rightW, H - 20, 10);
+      ctx.clip();
+
+      // Night sky gradient
+      const skyGrad = ctx.createLinearGradient(rightX, 10, rightX, H - 10);
+      skyGrad.addColorStop(0, "#030712");
+      skyGrad.addColorStop(0.76, "#0f172a");
+      skyGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(rightX, 10, rightW, H - 20);
+
+      // Stars
+      ctx.fillStyle = "rgba(226, 232, 240, 0.7)";
+      nightStars.forEach(st => {
+        ctx.beginPath();
+        ctx.arc(rightX + st.rx * rightW, 18 + st.ry * (H - 40), st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      const roadY = H * 0.78;
+      // Road surface
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(rightX, roadY, rightW, H - roadY - 10);
+
+      // Lamppost geometry
+      const poleX = rightX + rightW * 0.22;
+      const poleTopY = H * 0.23;
+      const lampHeadX = rightX + rightW * 0.54;
+      const lampHeadY = poleTopY + 4;
+
+      // Dynamic Streetlight Cone
+      const coneGrad = ctx.createLinearGradient(lampHeadX, lampHeadY, lampHeadX, roadY + 28);
+      coneGrad.addColorStop(0, `rgba(${blended.r}, ${blended.g}, ${blended.b}, 0.85)`);
+      coneGrad.addColorStop(0.5, `rgba(${blended.r}, ${blended.g}, ${blended.b}, 0.34)`);
+      coneGrad.addColorStop(1, `rgba(${blended.r}, ${blended.g}, ${blended.b}, 0.05)`);
+
+      ctx.beginPath();
+      ctx.moveTo(lampHeadX - 10, lampHeadY + 4);
+      ctx.lineTo(lampHeadX + 10, lampHeadY + 4);
+      ctx.lineTo(rightX + rightW * 0.96, roadY + 26);
+      ctx.lineTo(rightX + rightW * 0.14, roadY + 26);
+      ctx.closePath();
+      ctx.fillStyle = coneGrad;
+      ctx.fill();
+
+      // Road pool of light
+      const poolGrad = ctx.createRadialGradient(
+        lampHeadX, roadY + 18, 6,
+        lampHeadX, roadY + 18, rightW * 0.44
+      );
+      poolGrad.addColorStop(0, `rgba(${blended.r}, ${blended.g}, ${blended.b}, 0.58)`);
+      poolGrad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = poolGrad;
+      ctx.fillRect(rightX, roadY, rightW, H - roadY - 10);
+
+      // Dashed road markings
+      ctx.strokeStyle = "rgba(226, 232, 240, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 10]);
+      ctx.beginPath();
+      ctx.moveTo(rightX + 8, roadY + 22);
+      ctx.lineTo(rightX + rightW - 8, roadY + 22);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Lamppost pole & arm
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(poleX, roadY + 8);
+      ctx.lineTo(poleX, poleTopY + 14);
+      ctx.quadraticCurveTo(poleX, poleTopY, poleX + 18, poleTopY);
+      ctx.lineTo(lampHeadX, poleTopY);
+      ctx.stroke();
+
+      // Lamp housing & glowing lens
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.roundRect(lampHeadX - 14, lampHeadY - 7, 28, 9, 4);
+      ctx.fill();
+
+      ctx.fillStyle = blended.css;
+      ctx.shadowColor = blended.css;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.ellipse(lampHeadX, lampHeadY + 3, 12, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Preview title & apparent colour tag
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "700 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("LIVE STREETLIGHT OUTPUT", rightX + rightW / 2, 26);
+
+      const statusText = state.ledWear < 28
+        ? "Warm Amber-White"
+        : (state.ledWear < 72 ? "Cool Blue-White" : "Vivid Purple-Blue");
+
+      ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+      ctx.strokeStyle = blended.css;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(rightX + 12, H - 46, rightW - 24, 26, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText(statusText, rightX + rightW / 2, H - 29);
+
+      ctx.restore();
+    }
+
+    function updateLedStepPills(phase) {
+      const s1 = document.getElementById("led-step-1");
+      const s2 = document.getElementById("led-step-2");
+      const s3 = document.getElementById("led-step-3");
+      if (!s1 || !s2 || !s3) return;
+      s1.className = `step-pill${phase === 1 ? " active-blue" : ""}`;
+      s2.className = `step-pill${phase === 2 ? " active-heat" : ""}`;
+      s3.className = `step-pill${phase === 3 ? " active-orange" : ""}`;
+    }
+
+    function renderPhosphorDiagram(dt, timeSec) {
+      const rect = phosphorDiagramCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+      const ctx = phosphorDiagramCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const xLeft = 64;
+      const xRight = W - 98;
+      const yE4 = H * 0.16; // 2.76 eV
+      const yE3 = H * 0.37; // 2.18 eV (570 nm yellow)
+      const yE2 = H * 0.45; // 2.07 eV (600 nm orange)
+      const yE1 = H * 0.86; // 0.00 eV (Ground state)
+
+      const levels = [
+        { label: "E₄", ev: 2.76, y: yE4, colour: "#60a5fa", sub: "Upper excited" },
+        { label: "E₃", ev: 2.18, y: yE3, colour: "#facc15", sub: "570 nm yellow" },
+        { label: "E₂", ev: 2.07, y: yE2, colour: "#fb923c", sub: "600 nm orange" },
+        { label: "E₁", ev: 0.00, y: yE1, colour: "#94a3b8", sub: "Ground state" }
+      ];
+
+      // Draw levels
+      levels.forEach(lvl => {
+        ctx.strokeStyle = lvl.colour;
+        ctx.lineWidth = lvl.label === "E₁" ? 2.4 : 2.0;
+        ctx.beginPath();
+        ctx.moveTo(xLeft, lvl.y);
+        ctx.lineTo(xRight, lvl.y);
+        ctx.stroke();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "700 12px JetBrains Mono, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(lvl.label, xLeft - 10, lvl.y + 4);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 10.5px JetBrains Mono, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(formatEnergy(lvl.ev, state.unit), xRight + 8, lvl.y + 4);
+      });
+
+      // Static reference arrows (dimmed when not active)
+      const xAbs = xLeft + (xRight - xLeft) * 0.24;
+      const xHeat = xLeft + (xRight - xLeft) * 0.52;
+      const xEmit = xLeft + (xRight - xLeft) * 0.78;
+
+      const pc = state.phosphorCycle;
+      const speedMul = state.ledSlowMo ? 0.45 : 1.0;
+      if (pc.active && !state.ledPaused) {
+        pc.t += dt * speedMul;
+        if (pc.phase === 1 && pc.t >= 0.75) { pc.phase = 2; pc.t = 0; }
+        else if (pc.phase === 2 && pc.t >= 0.65) { pc.phase = 3; pc.t = 0; }
+        else if (pc.phase === 3 && pc.t >= 0.85) { pc.active = false; pc.phase = 0; pc.t = 0; }
+      }
+      updateLedStepPills(pc.phase);
+
+      const targetY = pc.targetLevel === 3 ? yE3 : yE2;
+      const emitCol = pc.targetLevel === 3 ? "#facc15" : "#fb923c";
+
+      // 1. Blue Absorption Arrow (E1 -> E4)
+      ctx.save();
+      ctx.globalAlpha = pc.phase === 1 ? 1.0 : 0.42;
+      ctx.strokeStyle = "#3b82f6";
+      ctx.fillStyle = "#3b82f6";
+      ctx.lineWidth = pc.phase === 1 ? 3.2 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(xAbs, yE1 - 3);
+      ctx.lineTo(xAbs, yE4 + 8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xAbs, yE4 + 1);
+      ctx.lineTo(xAbs - 5.5, yE4 + 11);
+      ctx.lineTo(xAbs + 5.5, yE4 + 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = "700 10px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("450 nm", xAbs, (yE1 + yE4) / 2 - 4);
+      ctx.fillText("2.76 eV", xAbs, (yE1 + yE4) / 2 + 10);
+      ctx.restore();
+
+      // 2. Wavy Heat Loss Arrow (E4 -> E2/E3)
+      ctx.save();
+      ctx.globalAlpha = pc.phase === 2 ? 1.0 : 0.45;
+      ctx.strokeStyle = "#f87171";
+      ctx.fillStyle = "#f87171";
+      ctx.lineWidth = pc.phase === 2 ? 2.6 : 1.6;
+      ctx.beginPath();
+      const heatEnd = targetY - 6;
+      for (let yy = yE4 + 3; yy <= heatEnd; yy += 2) {
+        const waveX = xHeat + Math.sin((yy - yE4) * 0.42 - timeSec * 8) * 5;
+        if (yy === yE4 + 3) ctx.moveTo(waveX, yy);
+        else ctx.lineTo(waveX, yy);
+      }
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xHeat, targetY - 1);
+      ctx.lineTo(xHeat - 4.5, targetY - 9);
+      ctx.lineTo(xHeat + 4.5, targetY - 9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = "700 9.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Heat (0.69 eV)", xHeat, yE4 - 8);
+      ctx.restore();
+
+      // 3. Orange/Yellow Emission Arrow (E2/E3 -> E1)
+      ctx.save();
+      ctx.globalAlpha = pc.phase === 3 ? 1.0 : 0.45;
+      ctx.strokeStyle = emitCol;
+      ctx.fillStyle = emitCol;
+      ctx.lineWidth = pc.phase === 3 ? 3.2 : 1.8;
+      ctx.beginPath();
+      ctx.moveTo(xEmit, targetY + 3);
+      ctx.lineTo(xEmit, yE1 - 8);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xEmit, yE1 - 1);
+      ctx.lineTo(xEmit - 5.5, yE1 - 11);
+      ctx.lineTo(xEmit + 5.5, yE1 - 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.font = "700 10px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${Math.round(pc.emitLambda)} nm`, xEmit, (targetY + yE1) / 2 - 4);
+      ctx.fillText(`${pc.emitEv.toFixed(2)} eV`, xEmit, (targetY + yE1) / 2 + 10);
+      ctx.restore();
+
+      // Animated Electron Position
+      let ex = xAbs;
+      let ey = yE1;
+      if (pc.phase === 1) {
+        const p = Math.min(1, pc.t / 0.75);
+        ex = xAbs;
+        ey = yE1 + (yE4 - yE1) * p;
+        // Incoming blue photon wave
+        drawMiniWavePacket(ctx, xAbs - 44 + p * 36, yE1 - 16, 0, "#3b82f6", 9, timeSec, true);
+      } else if (pc.phase === 2) {
+        const p = Math.min(1, pc.t / 0.65);
+        ex = xAbs + (xHeat - xAbs) * Math.min(1, p * 2);
+        ey = yE4 + (targetY - yE4) * p;
+      } else if (pc.phase === 3) {
+        const p = Math.min(1, pc.t / 0.85);
+        ex = xEmit;
+        ey = targetY + (yE1 - targetY) * p;
+        // Outgoing orange/yellow photon wave
+        drawMiniWavePacket(ctx, xEmit + 10 + p * 45, (targetY + yE1) / 2, 0, emitCol, 15, timeSec, true);
+      }
+
+      // Draw Electron Dot
+      ctx.beginPath();
+      ctx.arc(ex, ey, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#38bdf8";
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#082f49";
+      ctx.font = "800 9px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("e⁻", ex, ey + 0.5);
+      ctx.textBaseline = "alphabetic";
+    }
+
+    function renderLedSpdGraph() {
+      resizeCanvasToParent(ledSpdCanvas);
+      const rect = ledSpdCanvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (!W || !H) return;
+      const ctx = ledSpdCtx;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 48, padR = 18, padT = 22, padB = 46;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minLam = 380, maxLam = 700;
+
+      const xForLam = (nm) => padL + ((nm - minLam) / (maxLam - minLam)) * plotW;
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const gy = padT + (g / 4) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(padL + plotW, gy);
+        ctx.stroke();
+      }
+
+      // Compute SPD intensity curve
+      const w = state.ledWear / 100;
+      const bluePeakH = 0.28 + 0.72 * Math.pow(w, 0.85);   // Rises as less blue is absorbed
+      const phosPeakH = 0.92 * Math.pow(1 - w, 1.15);      // Drops to 0 as phosphor wears away
+
+      function spdValue(nm) {
+        const blueGauss = bluePeakH * Math.exp(-Math.pow((nm - 450) / 11, 2));
+        const phosSigma = nm < 595 ? 42 : 34;
+        const phosGauss = phosPeakH * Math.exp(-Math.pow((nm - 595) / phosSigma, 2));
+        return Math.min(1.0, blueGauss + phosGauss);
+      }
+
+      // Fill spectral area under curve
+      const specGrad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+      for (let k = 0; k <= 16; k++) {
+        const frac = k / 16;
+        const nm = minLam + frac * (maxLam - minLam);
+        const rgb = wavelengthToRGB(nm);
+        specGrad.addColorStop(frac, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.58)`);
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      for (let nm = minLam; nm <= maxLam; nm += 2) {
+        const x = xForLam(nm);
+        const y = padT + plotH - spdValue(nm) * plotH;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = specGrad;
+      ctx.fill();
+
+      // Crisp curve outline
+      ctx.beginPath();
+      for (let nm = minLam; nm <= maxLam; nm += 2) {
+        const x = xForLam(nm);
+        const y = padT + plotH - spdValue(nm) * plotH;
+        if (nm === minLam) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      // Rainbow bar along x-axis
+      const barY = padT + plotH + 4;
+      const barH = 12;
+      const barGrad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+      for (let k = 0; k <= 16; k++) {
+        const frac = k / 16;
+        barGrad.addColorStop(frac, wavelengthToRGB(minLam + frac * (maxLam - minLam)).css);
+      }
+      ctx.fillStyle = barGrad;
+      ctx.fillRect(padL, barY, plotW, barH);
+      ctx.strokeStyle = "#475569";
+      ctx.strokeRect(padL, barY, plotW, barH);
+
+      // Axes & Ticks
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 10.5px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      [400, 450, 500, 550, 600, 650, 700].forEach(nm => {
+        const tx = xForLam(nm);
+        ctx.fillText(`${nm}`, tx, barY + barH + 14);
+      });
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.fillText("Wavelength (nm)", padL + plotW / 2, H - 4);
+
+      // Y-axis label
+      ctx.save();
+      ctx.translate(14, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Relative Intensity", 0, 0);
+      ctx.restore();
+
+      // Peak Annotations
+      const blueY = padT + plotH - bluePeakH * plotH;
+      ctx.fillStyle = "#93c5fd";
+      ctx.font = "700 10.5px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Blue LED (450 nm)", xForLam(450) + 8, Math.max(padT + 10, blueY + 4));
+
+      if (phosPeakH > 0.08) {
+        const phosY = padT + plotH - phosPeakH * plotH;
+        ctx.fillStyle = "#fde68a";
+        ctx.textAlign = "center";
+        ctx.fillText("Phosphor Emission (~595 nm)", xForLam(595), Math.max(padT + 10, phosY - 8));
+      } else {
+        ctx.fillStyle = "#fca5a5";
+        ctx.textAlign = "center";
+        ctx.fillText("No Phosphor Emission (Worn Out)", xForLam(595), padT + plotH - 14);
+      }
+    }
+
+    function updateLedWearUI(wearVal) {
+      state.ledWear = Math.max(0, Math.min(100, Math.round(wearVal)));
+      document.getElementById("led-wear-slider").value = state.ledWear;
+
+      const badge = document.getElementById("led-wear-badge");
+      const spdLabel = document.getElementById("spd-output-label");
+      if (state.ledWear < 28) {
+        badge.textContent = `${state.ledWear}% Worn — Warm Amber-White`;
+        badge.style.borderColor = "rgba(245,158,11,0.55)";
+        badge.style.color = "#fde68a";
+        spdLabel.textContent = "Strong Phosphor Output → Warm Amber-White";
+      } else if (state.ledWear < 72) {
+        badge.textContent = `${state.ledWear}% Worn — Cool Blue-White`;
+        badge.style.borderColor = "rgba(56,189,248,0.55)";
+        badge.style.color = "#bae6fd";
+        spdLabel.textContent = "Thinning Phosphor → Cool Blue-White";
+      } else {
+        badge.textContent = `${state.ledWear}% Worn — Vivid Purple-Blue`;
+        badge.style.borderColor = "rgba(129,140,248,0.65)";
+        badge.style.color = "#c7d2fe";
+        spdLabel.textContent = "Only 450 nm Blue LED Peak Remains";
+      }
+
+      document.querySelectorAll("[data-led-preset]").forEach(btn => {
+        const p = parseInt(btn.getAttribute("data-led-preset"), 10);
+        btn.classList.toggle("active", Math.abs(p - state.ledWear) <= 2);
+      });
+
+      renderLedSpdGraph();
+    }
+
+    /* =========================================================================
+       ELEMENT & UNIT SWITCHING + EVENT LISTENERS
+       ========================================================================= */
+    function switchElement(elKey) {
+      clearTimeout(state.deexciteTimer);
+      clearTimeout(state.cascadeTimer);
+      state.element = elKey;
+      state.currentLevelIdx = 0;
+      state.isIonised = false;
+      state.freeElectron = null;
+      state.lastArrowTab1 = null;
+      state.photons = [];
+      state.selectedLineTab2 = null;
+      state.hoveredLineTab2 = null;
+
+      document.querySelectorAll("[data-element]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-element") === elKey);
+      });
+
+      const el = ELEMENTS[elKey];
+      state.gunEnergyEv = +(el.levels[1].energy - el.levels[0].energy).toFixed(2);
+
+      const vis = getAllTransitions(elKey).filter(t => t.lambda >= 380 && t.lambda <= 750);
+      if (vis.length > 0) state.crosshairLambda = vis[0].lambda;
+
+      setTab1Status("", `Switched to <strong>${el.name} (${el.symbol})</strong>. Ground state is ${formatEnergy(el.levels[0].energy, state.unit)}.`);
+      refreshAllTabs();
+    }
+
+    function refreshAllTabs() {
+      refreshTab1UI();
+      refreshTab2UI();
+      renderComparisonSpectra();
+      renderLedSpdGraph();
+    }
+
+    function bindEvents() {
+      // Element selector
+      document.querySelectorAll("[data-element]").forEach(btn => {
+        btn.addEventListener("click", () => switchElement(btn.getAttribute("data-element")));
+      });
+
+      // Unit toggle
+      document.querySelectorAll("[data-unit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.unit = btn.getAttribute("data-unit");
+          document.querySelectorAll("[data-unit]").forEach(b => b.classList.toggle("active", b === btn));
+          refreshAllTabs();
+        });
+      });
+
+      // Navigation tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          state.activeTab = target;
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-selected", b === btn ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => {
+            p.classList.toggle("active", p.id === target);
+          });
+          setTimeout(() => {
+            handleResize();
+            refreshAllTabs();
+          }, 20);
+        });
+      });
+
+      // Tab 1: Slider -> state & numeric input
+      const slider = document.getElementById("photon-energy-slider");
+      const numInput = document.getElementById("photon-energy-input");
+
+      slider.addEventListener("input", () => {
+        const displayVal = parseFloat(slider.value);
+        if (!isNaN(displayVal)) {
+          state.gunEnergyEv = displayNumToEv(displayVal, state.unit);
+          syncGunControls(false);
+        }
+      });
+
+      // Tab 1: Numeric input -> state & slider
+      numInput.addEventListener("input", () => {
+        const raw = parseFloat(numInput.value);
+        if (!isNaN(raw) && raw > 0) {
+          const maxEv = ELEMENTS[state.element].sliderMaxEv;
+          const clampedEv = Math.max(0.05, Math.min(maxEv * 1.5, displayNumToEv(raw, state.unit)));
+          state.gunEnergyEv = clampedEv;
+          syncGunControls(true);
+        }
+      });
+
+      numInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const raw = parseFloat(numInput.value);
+          if (!isNaN(raw) && raw > 0) {
+            state.gunEnergyEv = displayNumToEv(raw, state.unit);
+            syncGunControls(false);
+          }
+          firePhotonFromGun();
+        }
+      });
+
+      document.getElementById("btn-fire-photon").addEventListener("click", firePhotonFromGun);
+      document.getElementById("btn-recombine").addEventListener("click", recombineElectron);
+      document.getElementById("btn-reset-ground").addEventListener("click", recombineElectron);
+      document.getElementById("btn-direct-deexcite").addEventListener("click", triggerDirectDeexcitation);
+      document.getElementById("btn-cascade-deexcite").addEventListener("click", triggerCascadeDeexcitation);
+
+      document.getElementById("chk-auto-deexcite").addEventListener("change", (e) => {
+        state.autoDeexcite = e.target.checked;
+        if (state.autoDeexcite && !state.isIonised && state.currentLevelIdx > 0) {
+          scheduleAutoDeexcite();
+        }
+      });
+
+      // Scale toggles (Tab 1, 2, 3)
+      document.querySelectorAll("#tab1-scale-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scaleTab1 = btn.getAttribute("data-scale");
+          document.querySelectorAll("#tab1-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+          refreshTab1UI();
+        });
+      });
+
+      document.querySelectorAll("#tab2-scale-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scaleTab2 = btn.getAttribute("data-scale");
+          document.querySelectorAll("#tab2-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+          refreshTab2UI();
+        });
+      });
+
+      document.querySelectorAll("#tab3-scale-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scaleTab3 = btn.getAttribute("data-scale");
+          document.querySelectorAll("#tab3-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+          updateCrosshairReadout();
+        });
+      });
+
+      // Tab 2 range & arrows toggle
+      document.querySelectorAll("#tab2-range-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.rangeTab2 = btn.getAttribute("data-range");
+          document.querySelectorAll("#tab2-range-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+          refreshTab2UI();
+        });
+      });
+
+      document.getElementById("chk-show-all-arrows").addEventListener("change", (e) => {
+        state.showAllArrowsTab2 = e.target.checked;
+        refreshTab2UI();
+      });
+
+      // Tab 2 interactive spectrum hover & click
+      const emHolder = document.getElementById("emission-spec-holder");
+      function findLineAtMouseTab2(clientX) {
+        const rect = emHolder.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const allT = getAllTransitions(state.element);
+        const lines = state.rangeTab2 === "visible"
+          ? allT.filter(t => t.lambda >= 380 && t.lambda <= 750)
+          : allT.filter(t => t.lambda >= 80 && t.lambda <= 2200);
+
+        let best = null, minD = 18;
+        lines.forEach(l => {
+          const lx = getTab2XForLambda(l.lambda, rect.width);
+          const d = Math.abs(lx - mx);
+          if (d < minD) { minD = d; best = l; }
+        });
+        return best;
+      }
+
+      emHolder.addEventListener("mousemove", (e) => {
+        const found = findLineAtMouseTab2(e.clientX);
+        if (found !== state.hoveredLineTab2) {
+          state.hoveredLineTab2 = found;
+          renderEmissionSpectrumBar();
+          if (found) {
+            renderEnergyDiagramSVG("tab2-energy-svg-wrap", {
+              interactive: false,
+              compact: true,
+              scaleMode: state.scaleTab2,
+              showAllTransitions: state.showAllArrowsTab2,
+              filterRange: state.rangeTab2,
+              highlightTransition: found,
+              singleArrow: { fromIdx: found.upperIdx, toIdx: found.lowerIdx, dE: found.dE, colour: found.rgb.css },
+              onArrowClick: (line) => selectLineTab2(line)
+            });
+          }
+        }
+      });
+
+      emHolder.addEventListener("mouseleave", () => {
+        state.hoveredLineTab2 = null;
+        refreshTab2UI();
+      });
+
+      emHolder.addEventListener("click", (e) => {
+        const found = findLineAtMouseTab2(e.clientX);
+        if (found) selectLineTab2(found);
+      });
+
+      // Tab 3 crosshair drag & hover (mouse + touch)
+      const stackedBox = document.getElementById("stacked-spectra-box");
+      function updateCrosshairFromClientX(clientX) {
+        const strip = document.getElementById("compContinuousCanvas").parentElement;
+        const rect = strip.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        state.crosshairLambda = 380 + frac * (750 - 380);
+        updateCrosshairReadout();
+      }
+
+      stackedBox.addEventListener("pointerdown", (e) => {
+        state.isDraggingCrosshair = true;
+        updateCrosshairFromClientX(e.clientX);
+      });
+      window.addEventListener("pointerup", () => { state.isDraggingCrosshair = false; });
+      stackedBox.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "mouse" || state.isDraggingCrosshair) {
+          updateCrosshairFromClientX(e.clientX);
+        }
+      });
+
+      // Tab 4: LED Streetlights controls
+      document.getElementById("led-wear-slider").addEventListener("input", (e) => {
+        updateLedWearUI(parseInt(e.target.value, 10));
+      });
+
+      document.querySelectorAll("[data-led-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          updateLedWearUI(parseInt(btn.getAttribute("data-led-preset"), 10));
+        });
+      });
+
+      document.querySelectorAll("#led-speed-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.ledSlowMo = btn.getAttribute("data-speed") === "slow";
+          document.querySelectorAll("#led-speed-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      const pauseBtn = document.getElementById("btn-led-pause");
+      pauseBtn.addEventListener("click", () => {
+        state.ledPaused = !state.ledPaused;
+        pauseBtn.textContent = state.ledPaused ? "Play" : "Pause";
+      });
+
+      document.getElementById("btn-led-single").addEventListener("click", () => {
+        state.ledPaused = false;
+        pauseBtn.textContent = "Pause";
+        spawnBlueLedPhoton(true);
+      });
+
+      window.addEventListener("resize", handleResize);
+    }
+
+    function handleResize() {
+      resizeCanvasToParent(bohrCanvas);
+      resizeCanvasToParent(emBenchCanvas);
+      resizeCanvasToParent(absBenchCanvas);
+      resizeCanvasToParent(ledCutawayCanvas);
+      resizeCanvasToParent(phosphorDiagramCanvas);
+      renderEmissionSpectrumBar();
+      renderComparisonSpectra();
+      renderLedSpdGraph();
+    }
+
+    /* =========================================================================
+       MAIN 60FPS ANIMATION LOOP
+       ========================================================================= */
+    function animate(ts) {
+      const timeSec = ts * 0.001;
+      const dt = state.ledLastTs ? Math.min(0.05, (ts - state.ledLastTs) * 0.001) : 0.016;
+      state.ledLastTs = ts;
+
+      if (state.activeTab === "tab1") {
+        renderBohr(timeSec);
+      } else if (state.activeTab === "tab2") {
+        renderEmissionBench(timeSec);
+      } else if (state.activeTab === "tab3") {
+        renderAbsorptionBench();
+      } else if (state.activeTab === "tab4") {
+        renderLedCutaway(dt, timeSec);
+        renderPhosphorDiagram(dt, timeSec);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      bindEvents();
+      handleResize();
+      switchElement("H");
+      updateLedWearUI(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
