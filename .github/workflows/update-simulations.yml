@@ -42,6 +42,7 @@ jobs:
               const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
               const fallbackTitle = file.replace(/\.html$/i, "").replace(/[-_]/g, " ");
               const keywordsRaw = getMeta(html, "keywords");
+              const iconSvgMatch = html.match(/<template\s+id=["'\'']sim-icon["'\''][^>]*>([\s\S]*?)<\/template>/i);
 
               return {
                 id: file.replace(/\.html$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
@@ -51,7 +52,9 @@ jobs:
                 topic: getMeta(html, "sim-topic") || "General",
                 description: getMeta(html, "description") || "Interactive OCR Physics simulation.",
                 file: `./simulations/${file}`,
-                keywords: keywordsRaw ? keywordsRaw.split(",").map(k => k.trim()) : []
+                keywords: keywordsRaw ? keywordsRaw.split(",").map(k => k.trim()) : [],
+                icon: getMeta(html, "sim-icon") || null,
+                iconSvg: iconSvgMatch ? iconSvgMatch[1].trim() : null
               };
             });
 
