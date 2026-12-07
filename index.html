@@ -408,7 +408,7 @@
      * Set PREVIEW_MODAL_MODE to `false` once your simulation HTML files are
      * uploaded so clicking "Launch Simulation" opens the file directly.
      */
-    const PREVIEW_MODAL_MODE = true;
+    const PREVIEW_MODAL_MODE = false;
 
     /**
      * Edit this single array to add, remove, or update your physics simulations.
@@ -423,7 +423,24 @@
      *
      * Supported levels: ["GCSE"], ["A-Level"], or ["GCSE", "A-Level"]
      */
-    const SIMULATIONS = [
+    let SIMULATIONS = [];
+
+async function loadSimulations() {
+  try {
+    const response = await fetch('./simulations.json?v=' + Date.now());
+    if (!response.ok) throw new Error('Could not load simulations.json');
+    SIMULATIONS = await response.json();
+    
+    // Re-run your page's filter and render functions once data arrives
+    if (typeof renderTopicPills === 'function') renderTopicPills();
+    if (typeof renderGrid === 'function') renderGrid();
+    else if (typeof renderSimulations === 'function') renderSimulations();
+  } catch (error) {
+    console.error('Error loading simulations:', error);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', loadSimulations);
       {
         id: 'ripple-tank',
         title: 'Ripple Tank & Wave Behaviour',
