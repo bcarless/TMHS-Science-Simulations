@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P5.2">
+<meta name="sim-topic" content="Waves &amp; Optics">
+<meta name="description" content="Investigate the law of reflection, refraction through a rectangular block, and total internal reflection in a semi-circular block using an interactive ray box. Practise measuring angles with a movable 360° protractor, mark rays with pencil crosses, and record readings in a practical results table.">
+<meta name="keywords" content="reflection, refraction, total internal reflection, critical angle, plane mirror, glass block, ray box, protractor">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Glass block -->
+    <rect x="52" y="38" width="136" height="44" rx="4" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2.2"/>
+    <!-- Entry and exit normal lines -->
+    <line x1="98" y1="10" x2="98" y2="72" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <line x1="122" y1="48" x2="122" y2="110" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="4 4"/>
+    <!-- Angle arcs -->
+    <path d="M 85 26 A 18 18 0 0 1 98 20" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M 98 56 A 18 18 0 0 0 107 54" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Faint partial reflection -->
+    <line x1="98" y1="38" x2="132" y2="10" stroke="#ef4444" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
+    <!-- Incident ray -->
+    <line x1="64" y1="10" x2="98" y2="38" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+    <polyline points="75,24 83,26 81,18" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Refracted ray inside block -->
+    <line x1="98" y1="38" x2="122" y2="82" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+    <polyline points="105,60 112,64 113,56" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Emergent ray -->
+    <line x1="122" y1="82" x2="156" y2="110" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+    <polyline points="133,96 141,98 139,90" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Boundary intersection dots -->
+    <circle cx="98" cy="38" r="2.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="122" cy="82" r="2.5" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Physics: Reflection &amp; Refraction Practical</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* =========================================================================
+       HEADER & NAVIGATION
+       ========================================================================= */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+    }
+
+    /* =========================================================================
+       MAIN LAYOUT
+       ========================================================================= */
+    .main-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-light);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =========================================================================
+       CANVAS STAGE
+       ========================================================================= */
+    .canvas-card {
+      padding: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-wrapper {
+      width: 100%;
+      height: 500px;
+      position: relative;
+      background: #0b1120;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrapper {
+        height: 400px;
+      }
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #e2e8f0;
+      backdrop-filter: blur(4px);
+    }
+
+    .canvas-hint.light-mode {
+      background: rgba(255, 255, 255, 0.88);
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    /* =========================================================================
+       OVERLAYS & PROTRACTOR HELPER BAR
+       ========================================================================= */
+    .overlay-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 16px;
+    }
+
+    .overlay-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .overlay-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+    }
+
+    .toggle-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toggle-chip:hover {
+      background: #f1f5f9;
+      border-color: var(--border-strong);
+    }
+
+    .toggle-chip input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .protractor-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .protractor-bar.hidden {
+      display: none;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .btn-sm:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-sm.blue {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .btn-sm.blue:hover {
+      background: #dbeafe;
+    }
+
+    .btn-sm.emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald-border);
+    }
+
+    .btn-sm.emerald:hover {
+      background: #d1fae5;
+    }
+
+    .btn-sm.hidden {
+      display: none;
+    }
+
+    .rot-badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--text-light);
+    }
+
+    /* =========================================================================
+       CONTROLS & READOUTS (RIGHT COLUMN)
+       ========================================================================= */
+    .control-block {
+      margin-bottom: 14px;
+    }
+
+    .control-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .value-pill {
+      font-variant-numeric: tabular-nums;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .fine-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-fine {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-fine:hover {
+      background: #e2e8f0;
+    }
+
+    .material-select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .custom-n-wrap {
+      margin-top: 10px;
+      padding: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .custom-n-wrap.hidden, .material-section.hidden {
+      display: none;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .readout-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .readout-box.span-2 {
+      grid-column: span 2;
+    }
+
+    .readout-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .readout-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-val.highlight {
+      color: var(--primary);
+    }
+
+    .readout-val.tir {
+      color: var(--danger);
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .status-banner.tir {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .status-banner.grazing {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    /* =========================================================================
+       RESULTS TABLE & TIPS
+       ========================================================================= */
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .notice-msg {
+      font-size: 0.76rem;
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .notice-msg.show {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-row {
+      color: var(--text-light);
+      font-style: italic;
+      padding: 14px 8px;
+    }
+
+    /* Collapsible Tips */
+    .tips-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      padding: 0;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .tips-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .tips-body.hidden {
+      display: none;
+    }
+
+    .tips-body ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tips-body strong {
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       HEADER
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">∠</div>
+        <div>
+          <h1>GCSE Physics: Reflection &amp; Refraction Practical</h1>
+          <p>Interactive Ray Box, Optical Blocks &amp; Movable 360° Protractor</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-tabs" role="tablist" aria-label="Practical Mode">
+          <button class="tab-btn active" data-mode="reflection" role="tab" aria-selected="true">Plane Mirror</button>
+          <button class="tab-btn" data-mode="refraction" role="tab" aria-selected="false">Rectangular Block</button>
+          <button class="tab-btn" data-mode="semicircle" role="tab" aria-selected="false">Semi-Circular Block</button>
+        </div>
+
+        <button id="themeToggle" class="theme-btn" type="button">
+          <span id="themeIcon">☀️</span>
+          <span id="themeText">Whiteboard Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN WORKSPACE
+       ========================================================================= -->
+  <main class="main-container">
+    <!-- Left Column: Canvas + Overlays + Results Table -->
+    <div class="left-col">
+      <!-- Interactive Optical Bench Canvas -->
+      <section class="card canvas-card">
+        <div class="canvas-wrapper" id="canvasWrapper">
+          <canvas id="simCanvas"></canvas>
+          <div class="canvas-hint" id="canvasHint">Drag the ray box to change the angle of incidence</div>
+        </div>
+      </section>
+
+      <!-- Classroom Overlays & Protractor Controls -->
+      <section class="card overlay-bar">
+        <div class="overlay-row">
+          <span class="overlay-label">Overlays &amp; Tools</span>
+          <div class="toggle-group">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleNormal" checked />
+              <span>Normal Line(s)</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleAngles" checked />
+              <span>Angle Values</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleCrosses" />
+              <span>Pencil Crosses (&times;)</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleProtractor" />
+              <span>Movable Protractor</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Protractor Helper Bar -->
+        <div class="protractor-bar hidden" id="protractorBar">
+          <div class="btn-group">
+            <button type="button" class="btn-sm blue" id="btnProtCentre">Centre on Normal</button>
+            <button type="button" class="btn-sm emerald hidden" id="btnProtExit">Snap to Exit</button>
+            <button type="button" class="btn-sm" id="btnProtReset">Reset 0°</button>
+            <span class="rot-badge" id="protRotReadout">Rot: 0.0°</span>
+          </div>
+          <span class="helper-text">Drag protractor to position crosshair; drag top ↻ handle to rotate.</span>
+        </div>
+      </section>
+
+      <!-- GCSE Results Table -->
+      <section class="card">
+        <div class="card-title">
+          <span>GCSE Practical Results Table</span>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn-primary" id="btnRecord">Record Reading</button>
+          <button type="button" class="btn-secondary" id="btnClear">Clear Table</button>
+        </div>
+        <div class="notice-msg" id="tableNotice">
+          Angle values are currently hidden for practise. Reading logged—re-enable "Angle Values" to check your measurements!
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="resultsHead"></thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Controls, Live Readouts & Physics Tips -->
+    <div class="right-col">
+      <!-- Ray Box & Material Controls -->
+      <section class="card">
+        <div class="card-title">
+          <span>Ray Box Controls</span>
+        </div>
+
+        <div class="control-block">
+          <div class="control-header">
+            <label for="angleSlider">Angle of Incidence (<em>i</em>)</label>
+            <span class="value-pill" id="sliderReadout">35.0°</span>
+          </div>
+          <input type="range" id="angleSlider" min="0" max="85" step="0.5" value="35" />
+          <div class="fine-controls">
+            <button type="button" class="btn-fine" id="btnDec">− 0.5°</button>
+            <button type="button" class="btn-fine" id="btnInc">+ 0.5°</button>
+          </div>
+        </div>
+
+        <div class="control-block material-section hidden" id="materialSection">
+          <div class="control-header">
+            <label for="materialSelect">Block Material (Refractive Index <em>n</em>)</label>
+          </div>
+          <select id="materialSelect" class="material-select">
+            <option value="1.50" selected>Glass (n = 1.50)</option>
+            <option value="1.49">Perspex (n = 1.49)</option>
+            <option value="1.33">Water (n = 1.33)</option>
+            <option value="2.42">Diamond (n = 2.42)</option>
+            <option value="custom">Custom Material…</option>
+          </select>
+
+          <div class="custom-n-wrap hidden" id="customNWrap">
+            <div class="control-header">
+              <label for="customNSlider">Custom <em>n</em></label>
+              <span class="value-pill" id="customNVal">1.50</span>
+            </div>
+            <input type="range" id="customNSlider" min="1.00" max="2.50" step="0.01" value="1.50" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Angle Readouts -->
+      <section class="card">
+        <div class="card-title">
+          <span>Live Measurements</span>
+        </div>
+        <div class="readout-grid" id="readoutGrid"></div>
+        <div class="status-banner" id="statusBanner"></div>
+      </section>
+
+      <!-- Collapsible Key Physics & Practical Tips -->
+      <section class="card">
+        <button type="button" class="tips-toggle" id="tipsToggle" aria-expanded="true">
+          <span>Key Physics &amp; Practical Tips</span>
+          <span id="tipsChevron">▾</span>
+        </button>
+        <div class="tips-body" id="tipsBody"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         STATE & CONSTANTS
+         ======================================================================= */
+      const state = {
+        mode: 'reflection',        // 'reflection' | 'refraction' | 'semicircle'
+        theme: 'dark',             // 'dark' (Dimmed Lab) | 'light' (Whiteboard Mode)
+        angleDeg: 35.0,
+        n: 1.50,
+        materialKey: '1.50',
+        showNormal: true,
+        showAngles: true,
+        showCrosses: false,
+        showProtractor: false,
+        isDragging: false,
+        dragMode: null,            // null | 'raybox' | 'protractor-move' | 'protractor-rotate'
+        dragOffset: { x: 0, y: 0 },
+        hover: {
+          rayBox: false,
+          protBody: false,
+          protHandle: false
+        },
+        protractor: {
+          x: 0,
+          y: 0,
+          radius: 135,
+          rotRad: 0,
+          initialised: false
+        },
+        pivot: { x: 0, y: 0 },
+        exitPivot: { x: 0, y: 0 },
+        rayBoxPos: { x: 0, y: 0 },
+        lastMetrics: {},
+        results: {
+          reflection: [],
+          refraction: [],
+          semicircle: []
+        }
+      };
+
+      const TIPS = {
+        reflection: `
+          <ul>
+            <li><strong>Law of Reflection:</strong> The angle of incidence (<em>i</em>) always equals the angle of reflection (<em>r</em>).</li>
+            <li><strong>Measuring Angles:</strong> Always measure angles between the light ray and the <strong>normal</strong> (the dashed 90° line), never from the mirror surface.</li>
+            <li><strong>Practical Method:</strong> Draw around the mirror, mark the incident and reflected rays with two sharp pencil crosses (&times;) each, then join them with a ruler.</li>
+            <li><strong>Self-Test:</strong> Untick <em>Angle Values</em> and use the <em>Movable Protractor</em> to practise measuring <em>i</em> and <em>r</em> yourself.</li>
+          </ul>
+        `,
+        refraction: `
+          <ul>
+            <li><strong>Entering the Block:</strong> Light slows down in a more optically dense medium (air &rarr; glass) and bends <strong>towards the normal</strong> (<em>r</em> &lt; <em>i</em>).</li>
+            <li><strong>Leaving the Block:</strong> Light speeds up (glass &rarr; air) and bends <strong>away from the normal</strong>. The emergent ray is parallel to the incident ray (<em>e</em> = <em>i</em>).</li>
+            <li><strong>Snell's Law:</strong> <em>n</em> = sin(<em>i</em>) / sin(<em>r</em>). A higher refractive index <em>n</em> causes greater bending.</li>
+            <li><strong>Protractor Tip:</strong> Use <em>Snap to Exit</em> in the protractor bar to jump straight to the emergent boundary normal.</li>
+          </ul>
+        `,
+        semicircle: `
+          <ul>
+            <li><strong>Curved Face:</strong> The ray enters along a radius at 90° to the curved surface, so it passes straight through without refracting and strikes the exact <strong>centre</strong> of the flat face.</li>
+            <li><strong>Critical Angle (<em>c</em>):</strong> sin(<em>c</em>) = 1 / <em>n</em>. When <em>i</em> = <em>c</em>, the refracted ray travels along the flat boundary (<em>r</em> = 90°).</li>
+            <li><strong>Total Internal Reflection (TIR):</strong> When <em>i</em> &gt; <em>c</em> inside a denser medium, all light reflects internally (<em>i</em> = <em>r</em>) with no refracted ray.</li>
+            <li><strong>Partial Reflection:</strong> Notice how the faint internal reflection grows brighter as <em>i</em> approaches <em>c</em>.</li>
+          </ul>
+        `
+      };
+
+      /* =======================================================================
+         DOM ELEMENTS
+         ======================================================================= */
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const canvasHint = document.getElementById('canvasHint');
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      const angleSlider = document.getElementById('angleSlider');
+      const sliderReadout = document.getElementById('sliderReadout');
+      const btnDec = document.getElementById('btnDec');
+      const btnInc = document.getElementById('btnInc');
+
+      const materialSection = document.getElementById('materialSection');
+      const materialSelect = document.getElementById('materialSelect');
+      const customNWrap = document.getElementById('customNWrap');
+      const customNSlider = document.getElementById('customNSlider');
+      const customNVal = document.getElementById('customNVal');
+
+      const toggleNormal = document.getElementById('toggleNormal');
+      const toggleAngles = document.getElementById('toggleAngles');
+      const toggleCrosses = document.getElementById('toggleCrosses');
+      const toggleProtractor = document.getElementById('toggleProtractor');
+
+      const protractorBar = document.getElementById('protractorBar');
+      const btnProtCentre = document.getElementById('btnProtCentre');
+      const btnProtExit = document.getElementById('btnProtExit');
+      const btnProtReset = document.getElementById('btnProtReset');
+      const protRotReadout = document.getElementById('protRotReadout');
+
+      const readoutGrid = document.getElementById('readoutGrid');
+      const statusBanner = document.getElementById('statusBanner');
+
+      const btnRecord = document.getElementById('btnRecord');
+      const btnClear = document.getElementById('btnClear');
+      const tableNotice = document.getElementById('tableNotice');
+      const resultsHead = document.getElementById('resultsHead');
+      const resultsBody = document.getElementById('resultsBody');
+
+      const tipsToggle = document.getElementById('tipsToggle');
+      const tipsChevron = document.getElementById('tipsChevron');
+      const tipsBody = document.getElementById('tipsBody');
+
+      let cw = 800;
+      let ch = 500;
+
+      /* =======================================================================
+         MATH & PHYSICS HELPERS
+         ======================================================================= */
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const toDeg = (rad) => (rad * 180) / Math.PI;
+      const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
+
+      /**
+       * Unpolarised Fresnel reflectance R for light travelling from n1 to n2
+       * at angle of incidence theta1Rad.
+       */
+      function fresnelReflectance(n1, n2, theta1Rad) {
+        const sinT1 = Math.sin(theta1Rad);
+        const sinT2 = (n1 / n2) * sinT1;
+        if (sinT2 >= 1) return 1.0;
+        const cosT1 = Math.cos(theta1Rad);
+        const cosT2 = Math.sqrt(Math.max(0, 1 - sinT2 * sinT2));
+        const rs = (n1 * cosT1 - n2 * cosT2) / (n1 * cosT1 + n2 * cosT2);
+        const rp = (n1 * cosT2 - n2 * cosT1) / (n1 * cosT2 + n2 * cosT1);
+        return clamp(0.5 * (rs * rs + rp * rp), 0.02, 1.0);
+      }
+
+      /* =======================================================================
+         CANVAS SIZING
+         ======================================================================= */
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = Math.max(300, rect.width);
+        ch = Math.max(280, rect.height);
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (state.protractor.initialised) {
+          state.protractor.x = clamp(state.protractor.x, 30, cw - 30);
+          state.protractor.y = clamp(state.protractor.y, 30, ch - 30);
+        }
+        render();
+      }
+
+      /* =======================================================================
+         DRAWING PRIMITIVES
+         ======================================================================= */
+      function getPalette() {
+        const dark = state.theme === 'dark';
+        return {
+          bg: dark ? '#0b1120' : '#ffffff',
+          grid: dark ? 'rgba(148, 163, 184, 0.08)' : 'rgba(15, 23, 42, 0.06)',
+          normal: dark ? 'rgba(148, 163, 184, 0.72)' : 'rgba(71, 85, 105, 0.72)',
+          rayMain: dark ? '#ef4444' : '#dc2626',
+          rayGlow: dark ? 'rgba(239, 68, 68, 0.55)' : 'rgba(220, 38, 38, 0.15)',
+          rayRefract: dark ? '#f97316' : '#c2410c',
+          rayTIR: dark ? '#facc15' : '#b45309',
+          blockFill: dark ? 'rgba(56, 189, 248, 0.15)' : 'rgba(14, 165, 233, 0.14)',
+          blockStroke: dark ? 'rgba(125, 211, 252, 0.85)' : 'rgba(2, 132, 199, 0.85)',
+          mirrorFace: dark ? '#e2e8f0' : '#0f172a',
+          mirrorHatch: dark ? '#94a3b8' : '#475569',
+          text: dark ? '#f8fafc' : '#0f172a',
+          textMuted: dark ? '#cbd5e1' : '#334155',
+          arcFill: dark ? 'rgba(59, 130, 246, 0.18)' : 'rgba(37, 99, 235, 0.12)',
+          arcStroke: dark ? '#60a5fa' : '#2563eb',
+          cross: dark ? '#38bdf8' : '#0f172a'
+        };
+      }
+
+      function drawBackground(pal) {
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Subtle bench grid
+        const step = 28;
+        ctx.beginPath();
+        for (let x = step; x < cw; x += step) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, ch);
+        }
+        for (let y = step; y < ch; y += step) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(cw, y);
+        }
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function drawNormalLine(x, yTop, yBottom, pal) {
+        if (!state.showNormal) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([7, 6]);
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(x, yBottom);
+        ctx.strokeStyle = pal.normal;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'left';
+        ctx.fillText('Normal', x + 6, yTop + 14);
+        ctx.restore();
+      }
+
+      function drawRay(x1, y1, x2, y2, color, alpha, width, showArrow) {
+        if (alpha <= 0.01) return;
+        const dark = state.theme === 'dark';
+        ctx.save();
+        ctx.globalAlpha = clamp(alpha, 0, 1);
+
+        // Outer glow in dimmed lab mode
+        if (dark && alpha > 0.2) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width + 5;
+          ctx.globalAlpha = clamp(alpha * 0.28, 0, 0.4);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.globalAlpha = clamp(alpha, 0, 1);
+        }
+
+        // Core beam
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Midpoint direction arrowhead
+        if (showArrow) {
+          const mx = (x1 + x2) * 0.5;
+          const my = (y1 + y2) * 0.5;
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const head = 9;
+          ctx.beginPath();
+          ctx.moveTo(mx + Math.cos(ang) * 4, my + Math.sin(ang) * 4);
+          ctx.lineTo(mx - Math.cos(ang - 0.5) * head, my - Math.sin(ang - 0.5) * head);
+          ctx.moveTo(mx + Math.cos(ang) * 4, my + Math.sin(ang) * 4);
+          ctx.lineTo(mx - Math.cos(ang + 0.5) * head, my - Math.sin(ang + 0.5) * head);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = Math.max(2, width - 0.4);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawCrossesAlongRay(x1, y1, x2, y2, pal) {
+        if (!state.showCrosses) return;
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        if (len < 40) return;
+        const fracs = [0.33, 0.72];
+        ctx.save();
+        ctx.strokeStyle = pal.cross;
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = 'round';
+        fracs.forEach((f) => {
+          const cx = x1 + (x2 - x1) * f;
+          const cy = y1 + (y2 - y1) * f;
+          const s = 5.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - s, cy - s);
+          ctx.lineTo(cx + s, cy + s);
+          ctx.moveTo(cx + s, cy - s);
+          ctx.lineTo(cx - s, cy + s);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function drawAngleArc(cx, cy, radius, startAng, endAng, label, pal) {
+        if (!state.showAngles) return;
+        let diff = endAng - startAng;
+        while (diff <= -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        if (Math.abs(diff) < 0.015) return;
+
+        const anticlockwise = diff < 0;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAng, endAng, anticlockwise);
+        ctx.closePath();
+        ctx.fillStyle = pal.arcFill;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAng, endAng, anticlockwise);
+        ctx.strokeStyle = pal.arcStroke;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Label at midpoint angle
+        const midAng = startAng + diff * 0.5;
+        const lr = radius + 18;
+        const lx = cx + Math.cos(midAng) * lr;
+        const ly = cy + Math.sin(midAng) * lr;
+
+        ctx.font = '700 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const padX = 5;
+        const tw = ctx.measureText(label).width;
+        ctx.fillStyle = state.theme === 'dark' ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.9)';
+        ctx.beginPath();
+        ctx.roundRect(lx - tw / 2 - padX, ly - 10, tw + padX * 2, 20, 6);
+        ctx.fill();
+
+        ctx.fillStyle = pal.text;
+        ctx.fillText(label, lx, ly);
+        ctx.restore();
+      }
+
+      function drawRayBox(bx, by, aimAngleRad) {
+        const active = state.dragMode === 'raybox' || state.hover.rayBox;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(aimAngleRad);
+
+        // Housing shadow
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = active ? 14 : 8;
+        ctx.shadowOffsetY = 3;
+
+        // Body
+        ctx.beginPath();
+        ctx.roundRect(-34, -18, 56, 36, 7);
+        ctx.fillStyle = active ? '#334155' : '#1e293b';
+        ctx.fill();
+        ctx.lineWidth = active ? 2.5 : 1.6;
+        ctx.strokeStyle = active ? '#60a5fa' : '#64748b';
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+
+        // Cooling fins on top
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        for (let x = -24; x <= -4; x += 6) {
+          ctx.beginPath();
+          ctx.moveTo(x, -12);
+          ctx.lineTo(x, 12);
+          ctx.stroke();
+        }
+
+        // Front aperture slit
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(18, -11, 7, 22);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(22, -3, 4, 6);
+
+        // Grip indicator dot
+        ctx.beginPath();
+        ctx.arc(8, 0, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = active ? '#93c5fd' : '#94a3b8';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         MOVABLE & ROTATABLE 360° PROTRACTOR
+         ======================================================================= */
+      function getProtractorHandlePos() {
+        const p = state.protractor;
+        const dist = p.radius + 24;
+        return {
+          x: p.x + Math.sin(p.rotRad) * dist,
+          y: p.y - Math.cos(p.rotRad) * dist
+        };
+      }
+
+      function updateProtractorReadout() {
+        const deg = toDeg(state.protractor.rotRad);
+        const clean = Math.abs(deg) < 0.05 ? 0 : deg;
+        const sign = clean > 0 ? '+' : '';
+        protRotReadout.textContent = `Rot: ${sign}${clean.toFixed(1)}°`;
+      }
+
+      function drawProtractor() {
+        if (!state.showProtractor) return;
+
+        const p = state.protractor;
+        const r = clamp(Math.min(cw, ch) * 0.28, 98, 160);
+        p.radius = r;
+
+        if (!p.initialised) {
+          p.x = state.pivot.x;
+          p.y = state.pivot.y;
+          p.rotRad = 0;
+          p.initialised = true;
+          updateProtractorReadout();
+        }
+
+        const dark = state.theme === 'dark';
+        const active =
+          state.dragMode === 'protractor-move' ||
+          state.dragMode === 'protractor-rotate' ||
+          state.hover.protBody ||
+          state.hover.protHandle;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotRad);
+
+        // Translucent disc
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? 'rgba(241, 245, 249, 0.12)' : 'rgba(241, 245, 249, 0.65)';
+        ctx.fill();
+        ctx.lineWidth = active ? 2.2 : 1.6;
+        ctx.strokeStyle = active
+          ? (dark ? 'rgba(96, 165, 250, 0.95)' : 'rgba(37, 99, 235, 0.9)')
+          : (dark ? 'rgba(226, 232, 240, 0.55)' : 'rgba(51, 65, 85, 0.55)');
+        ctx.stroke();
+
+        // Inner reference ring
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = dark ? 'rgba(226, 232, 240, 0.22)' : 'rgba(51, 65, 85, 0.22)';
+        ctx.stroke();
+
+        // 0°-0° normal axis & 90°-90° surface axis
+        ctx.beginPath();
+        ctx.moveTo(0, -r + 28);
+        ctx.lineTo(0, -14);
+        ctx.moveTo(0, 14);
+        ctx.lineTo(0, r - 28);
+        ctx.moveTo(-r + 28, 0);
+        ctx.lineTo(-14, 0);
+        ctx.moveTo(14, 0);
+        ctx.lineTo(r - 28, 0);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = dark ? 'rgba(203, 213, 225, 0.3)' : 'rgba(71, 85, 105, 0.3)';
+        ctx.stroke();
+
+        // Bullseye & crosshair (+)
+        ctx.beginPath();
+        ctx.arc(0, 0, 10, 0, Math.PI * 2);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = dark ? '#38bdf8' : '#2563eb';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-14, 0);
+        ctx.lineTo(14, 0);
+        ctx.moveTo(0, -14);
+        ctx.lineTo(0, 14);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = dark ? '#f8fafc' : '#0f172a';
+        ctx.stroke();
+
+        // 1°, 5°, 10° tick marks & degree labels (0° at top/bottom, 90° at left/right)
+        for (let deg = 0; deg < 360; deg += 1) {
+          const rad = toRad(deg - 90);
+          const isMajor = deg % 10 === 0;
+          const isMid = deg % 5 === 0 && !isMajor;
+          const tickLen = isMajor ? 12 : isMid ? 7.5 : 4;
+
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(rad) * r, Math.sin(rad) * r);
+          ctx.lineTo(Math.cos(rad) * (r - tickLen), Math.sin(rad) * (r - tickLen));
+          ctx.lineWidth = isMajor ? 1.5 : isMid ? 1.1 : 0.75;
+          ctx.strokeStyle = dark
+            ? (isMajor ? 'rgba(248, 250, 252, 0.92)' : isMid ? 'rgba(226, 232, 240, 0.65)' : 'rgba(203, 213, 225, 0.4)')
+            : (isMajor ? 'rgba(15, 23, 42, 0.92)' : isMid ? 'rgba(51, 65, 85, 0.65)' : 'rgba(71, 85, 105, 0.4)');
+          ctx.stroke();
+
+          if (isMajor) {
+            let disp = deg;
+            if (deg > 90 && deg <= 180) disp = 180 - deg;
+            else if (deg > 180 && deg <= 270) disp = deg - 180;
+            else if (deg > 270) disp = 360 - deg;
+
+            const lr = r - 22;
+            const lx = Math.cos(rad) * lr;
+            const ly = Math.sin(rad) * lr;
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.font = (disp === 0 || disp === 90)
+              ? '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+              : '600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillStyle = dark ? 'rgba(248, 250, 252, 0.95)' : 'rgba(15, 23, 42, 0.95)';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`${disp}°`, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        // Top Rotation Handle (↻)
+        const handleY = -r - 24;
+        const hActive = state.dragMode === 'protractor-rotate' || state.hover.protHandle;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -r);
+        ctx.lineTo(0, handleY + 13);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = hActive ? '#3b82f6' : (dark ? 'rgba(148, 163, 184, 0.85)' : 'rgba(71, 85, 105, 0.85)');
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, handleY, 13, 0, Math.PI * 2);
+        ctx.fillStyle = hActive ? '#2563eb' : (dark ? '#1e293b' : '#ffffff');
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = hActive ? '#93c5fd' : (dark ? '#60a5fa' : '#2563eb');
+        ctx.stroke();
+
+        ctx.fillStyle = hActive ? '#ffffff' : (dark ? '#93c5fd' : '#2563eb');
+        ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↻', 0, handleY + 0.5);
+
+        ctx.restore();
+      }
+
+      /* =======================================================================
+         MODE 1: PLANE MIRROR REFLECTION
+         ======================================================================= */
+      function renderReflection(pal) {
+        const px = cw * 0.5;
+        const py = ch * 0.68;
+        state.pivot = { x: px, y: py };
+
+        const mirrorW = Math.min(cw * 0.68, 460);
+        const mx1 = px - mirrorW / 2;
+        const mx2 = px + mirrorW / 2;
+
+        // Hatched silvered backing
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(mx1, py);
+        ctx.lineTo(mx2, py);
+        ctx.strokeStyle = pal.mirrorFace;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        for (let x = mx1 + 6; x <= mx2; x += 12) {
+          ctx.moveTo(x, py + 2);
+          ctx.lineTo(x - 10, py + 15);
+        }
+        ctx.strokeStyle = pal.mirrorHatch;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Normal line
+        drawNormalLine(px, py - Math.min(ch * 0.56, 260), py + 28, pal);
+
+        // Incident & Reflected rays
+        const iRad = toRad(state.angleDeg);
+        const rayDist = Math.min(cw * 0.36, ch * 0.5, 220);
+        const bx = px - Math.sin(iRad) * rayDist;
+        const by = py - Math.cos(iRad) * rayDist;
+        state.rayBoxPos = { x: bx, y: by };
+
+        const rx = px + Math.sin(iRad) * (rayDist + 30);
+        const ry = py - Math.cos(iRad) * (rayDist + 30);
+
+        drawRay(bx, by, px, py, pal.rayMain, 1.0, 3.2, true);
+        drawRay(px, py, rx, ry, pal.rayMain, 0.95, 3.2, true);
+
+        drawCrossesAlongRay(bx, by, px, py, pal);
+        drawCrossesAlongRay(px, py, rx, ry, pal);
+
+        // Angle arcs
+        drawAngleArc(px, py, 56, -Math.PI / 2 - iRad, -Math.PI / 2, `i = ${state.angleDeg.toFixed(1)}°`, pal);
+        drawAngleArc(px, py, 68, -Math.PI / 2, -Math.PI / 2 + iRad, `r = ${state.angleDeg.toFixed(1)}°`, pal);
+
+        drawProtractor();
+        drawRayBox(bx, by, Math.atan2(py - by, px - bx));
+
+        state.lastMetrics = {
+          i: state.angleDeg,
+          r: state.angleDeg
+        };
+      }
+
+      /* =======================================================================
+         MODE 2: RECTANGULAR BLOCK REFRACTION
+         ======================================================================= */
+      function renderRefraction(pal) {
+        const blockW = Math.min(cw * 0.54, 380);
+        const blockH = Math.min(ch * 0.34, 165);
+        const blockX = (cw - blockW) / 2;
+        const blockY = (ch - blockH) / 2;
+
+        // Entry point slightly left of centre so emergent ray stays comfortably inside
+        const p1x = cw * 0.42;
+        const p1y = blockY;
+        state.pivot = { x: p1x, y: p1y };
+
+        // Draw rectangular block
+        ctx.save();
+        ctx.fillStyle = pal.blockFill;
+        ctx.strokeStyle = pal.blockStroke;
+        ctx.lineWidth = 2.2;
+        ctx.fillRect(blockX, blockY, blockW, blockH);
+        ctx.strokeRect(blockX, blockY, blockW, blockH);
+
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'right';
+        ctx.fillText(`n = ${state.n.toFixed(2)}`, blockX + blockW - 10, blockY + 20);
+        ctx.restore();
+
+        // Angles
+        const iRad = toRad(state.angleDeg);
+        const sinR = Math.sin(iRad) / state.n;
+        const rRad = Math.asin(clamp(sinR, -1, 1));
+        const rDeg = toDeg(rRad);
+
+        // Ray box position
+        const rayDist = Math.min(cw * 0.3, ch * 0.32, 165);
+        const bx = p1x - Math.sin(iRad) * rayDist;
+        const by = p1y - Math.cos(iRad) * rayDist;
+        state.rayBoxPos = { x: bx, y: by };
+
+        // Exit point on bottom face
+        const p2x = p1x + Math.tan(rRad) * blockH;
+        const p2y = blockY + blockH;
+        state.exitPivot = { x: p2x, y: p2y };
+
+        // Normals at entry and exit
+        drawNormalLine(p1x, blockY - 85, blockY + 75, pal);
+        drawNormalLine(p2x, blockY + blockH - 75, blockY + blockH + 85, pal);
+
+        // Partial external reflection at entry
+        const refl1 = fresnelReflectance(1.0, state.n, iRad);
+        const r1x = p1x + Math.sin(iRad) * 120;
+        const r1y = p1y - Math.cos(iRad) * 120;
+        drawRay(p1x, p1y, r1x, r1y, pal.rayMain, clamp(refl1 * 0.9, 0.12, 0.5), 2.0, false);
+
+        // Partial internal reflection at exit
+        const refl2 = fresnelReflectance(state.n, 1.0, rRad);
+        const p3x = p2x + Math.tan(rRad) * blockH;
+        const p3y = blockY;
+        if (p3x <= blockX + blockW) {
+          drawRay(p2x, p2y, p3x, p3y, pal.rayRefract, clamp(refl2 * 0.7, 0.08, 0.35), 1.8, false);
+        }
+
+        // Emergent ray (parallel to incident ray)
+        const emergeLen = Math.min(cw * 0.32, ch * 0.34, 175);
+        const ex = p2x + Math.sin(iRad) * emergeLen;
+        const ey = p2y + Math.cos(iRad) * emergeLen;
+
+        // Main rays
+        drawRay(bx, by, p1x, p1y, pal.rayMain, 1.0, 3.2, true);
+        drawRay(p1x, p1y, p2x, p2y, pal.rayRefract, 0.95, 3.0, true);
+        drawRay(p2x, p2y, ex, ey, pal.rayMain, 0.92, 3.2, true);
+
+        // Pencil crosses
+        drawCrossesAlongRay(bx, by, p1x, p1y, pal);
+        drawCrossesAlongRay(p2x, p2y, ex, ey, pal);
+
+        // Angle arcs
+        drawAngleArc(p1x, p1y, 46, -Math.PI / 2 - iRad, -Math.PI / 2, `i = ${state.angleDeg.toFixed(1)}°`, pal);
+        drawAngleArc(p1x, p1y, 50, Math.PI / 2 - rRad, Math.PI / 2, `r = ${rDeg.toFixed(1)}°`, pal);
+        drawAngleArc(p2x, p2y, 46, Math.PI / 2 - iRad, Math.PI / 2, `e = ${state.angleDeg.toFixed(1)}°`, pal);
+
+        drawProtractor();
+        drawRayBox(bx, by, Math.atan2(p1y - by, p1x - bx));
+
+        state.lastMetrics = {
+          i: state.angleDeg,
+          r: rDeg,
+          e: state.angleDeg
+        };
+      }
+
+      /* =======================================================================
+         MODE 3: SEMI-CIRCULAR BLOCK (CRITICAL ANGLE & TIR)
+         ======================================================================= */
+      function renderSemicircle(pal) {
+        const px = cw * 0.5;
+        const py = ch * 0.54;
+        state.pivot = { x: px, y: py };
+
+        const radius = Math.min(cw * 0.25, ch * 0.35, 145);
+
+        // Draw semi-circular block (curved face on top, flat face along horizontal y = py)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, radius, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fillStyle = pal.blockFill;
+        ctx.fill();
+        ctx.strokeStyle = pal.blockStroke;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Centre dot on flat face
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = pal.blockStroke;
+        ctx.fill();
+
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.fillStyle = pal.textMuted;
+        ctx.textAlign = 'center';
+        ctx.fillText(`n = ${state.n.toFixed(2)}`, px, py - radius * 0.58);
+        ctx.restore();
+
+        // Normal line through exact centre of flat face
+        drawNormalLine(px, py - radius - 55, py + Math.min(ch * 0.4, 175), pal);
+
+        // Incident ray enters along a radius through the curved side (no refraction at curved face)
+        const iRad = toRad(state.angleDeg);
+        const rayDist = radius + 52;
+        const bx = px - Math.sin(iRad) * rayDist;
+        const by = py - Math.cos(iRad) * rayDist;
+        state.rayBoxPos = { x: bx, y: by };
+
+        // Critical angle c = asin(1 / n)
+        const hasCritical = state.n > 1.0001;
+        const critDeg = hasCritical ? toDeg(Math.asin(1 / state.n)) : null;
+        const sinOut = state.n * Math.sin(iRad);
+
+        const isGrazing = hasCritical && Math.abs(state.angleDeg - critDeg) <= 0.35;
+        const isTIR = hasCritical && state.angleDeg > critDeg + 0.35;
+
+        // Incident ray
+        drawRay(bx, by, px, py, pal.rayMain, 1.0, 3.2, true);
+        drawCrossesAlongRay(bx, by, px, py, pal);
+
+        let rDeg = null;
+        const outLen = radius + 65;
+
+        if (isTIR) {
+          // Total Internal Reflection (100% reflected back through curved face along radius)
+          const rx = px + Math.sin(iRad) * outLen;
+          const ry = py - Math.cos(iRad) * outLen;
+          drawRay(px, py, rx, ry, pal.rayTIR, 1.0, 3.4, true);
+          drawCrossesAlongRay(px, py, rx, ry, pal);
+          drawAngleArc(px, py, 64, -Math.PI / 2, -Math.PI / 2 + iRad, `r = ${state.angleDeg.toFixed(1)}° (TIR)`, pal);
+        } else if (isGrazing) {
+          // Grazing ray along flat boundary (90°)
+          rDeg = 90.0;
+          drawRay(px, py, px + outLen, py, pal.rayRefract, 0.9, 3.0, true);
+          const rx = px + Math.sin(iRad) * outLen;
+          const ry = py - Math.cos(iRad) * outLen;
+          drawRay(px, py, rx, ry, pal.rayTIR, 0.65, 2.6, true);
+          drawAngleArc(px, py, 54, 0, Math.PI / 2, `r = 90.0°`, pal);
+        } else {
+          // Refracted ray exits into air + Fresnel partial internal reflection
+          const rRad = Math.asin(clamp(sinOut, -1, 1));
+          rDeg = toDeg(rRad);
+          const ex = px + Math.sin(rRad) * outLen;
+          const ey = py + Math.cos(rRad) * outLen;
+
+          const reflIntensity = fresnelReflectance(state.n, 1.0, iRad);
+          const transIntensity = clamp(1 - reflIntensity * 0.7, 0.35, 1.0);
+
+          drawRay(px, py, ex, ey, pal.rayRefract, transIntensity, 3.2, true);
+          drawCrossesAlongRay(px, py, ex, ey, pal);
+
+          // Partial reflected ray
+          const rx = px + Math.sin(iRad) * outLen;
+          const ry = py - Math.cos(iRad) * outLen;
+          drawRay(px, py, rx, ry, pal.rayMain, clamp(reflIntensity, 0.12, 0.85), 2.2, false);
+
+          drawAngleArc(px, py, 56, Math.PI / 2 - rRad, Math.PI / 2, `r = ${rDeg.toFixed(1)}°`, pal);
+        }
+
+        // Incident angle arc
+        drawAngleArc(px, py, 52, -Math.PI / 2 - iRad, -Math.PI / 2, `i = ${state.angleDeg.toFixed(1)}°`, pal);
+
+        drawProtractor();
+        drawRayBox(bx, by, Math.atan2(py - by, px - bx));
+
+        state.lastMetrics = {
+          i: state.angleDeg,
+          r: rDeg,
+          crit: critDeg,
+          isTIR,
+          isGrazing
+        };
+      }
+
+      /* =======================================================================
+         MAIN RENDER & UI SYNC
+         ======================================================================= */
+      function render() {
+        const pal = getPalette();
+        drawBackground(pal);
+
+        if (state.mode === 'reflection') {
+          renderReflection(pal);
+        } else if (state.mode === 'refraction') {
+          renderRefraction(pal);
+        } else {
+          renderSemicircle(pal);
+        }
+
+        updateReadouts();
+      }
+
+      function updateReadouts() {
+        const hidden = !state.showAngles;
+        const m = state.lastMetrics;
+        const fmt = (val) => (hidden ? 'Hidden' : `${val.toFixed(1)}°`);
+
+        sliderReadout.textContent = hidden ? 'Hidden' : `${state.angleDeg.toFixed(1)}°`;
+
+        let html = '';
+        let bannerText = '';
+        let bannerClass = 'status-banner';
+
+        if (state.mode === 'reflection') {
+          html = `
+            <div class="readout-box">
+              <span class="readout-label">Angle of Incidence (i)</span>
+              <span class="readout-val highlight">${fmt(m.i)}</span>
+            </div>
+            <div class="readout-box">
+              <span class="readout-label">Angle of Reflection (r)</span>
+              <span class="readout-val">${fmt(m.r)}</span>
+            </div>
+          `;
+          bannerText = 'Law of Reflection: angle of incidence = angle of reflection.';
+        } else if (state.mode === 'refraction') {
+          html = `
+            <div class="readout-box">
+              <span class="readout-label">Angle of Incidence (i)</span>
+              <span class="readout-val highlight">${fmt(m.i)}</span>
+            </div>
+            <div class="readout-box">
+              <span class="readout-label">Angle of Refraction (r)</span>
+              <span class="readout-val">${fmt(m.r)}</span>
+            </div>
+            <div class="readout-box span-2">
+              <span class="readout-label">Emergent Angle (e)</span>
+              <span class="readout-val">${fmt(m.e)}</span>
+            </div>
+          `;
+          bannerText = 'Ray bends towards the normal entering the block and emerges parallel (e = i).';
+        } else {
+          const critStr = m.crit === null ? 'None (n = 1.00)' : fmt(m.crit);
+          const outLabel = m.isTIR ? 'Reflected Angle (TIR)' : 'Angle of Refraction (r)';
+          const outVal = m.isTIR ? fmt(m.i) : fmt(m.r);
+          const outClass = m.isTIR ? 'readout-val tir' : 'readout-val';
+
+          html = `
+            <div class="readout-box">
+              <span class="readout-label">Angle of Incidence (i)</span>
+              <span class="readout-val highlight">${fmt(m.i)}</span>
+            </div>
+            <div class="readout-box">
+              <span class="readout-label">${outLabel}</span>
+              <span class="${outClass}">${outVal}</span>
+            </div>
+            <div class="readout-box span-2">
+              <span class="readout-label">Critical Angle (c)</span>
+              <span class="readout-val">${critStr}</span>
+            </div>
+          `;
+
+          if (m.isTIR) {
+            bannerText = 'Total Internal Reflection (TIR): i > c, so all light reflects internally.';
+            bannerClass = 'status-banner tir';
+          } else if (m.isGrazing) {
+            bannerText = 'Critical Angle Reached: refracted ray travels along the flat boundary (90°).';
+            bannerClass = 'status-banner grazing';
+          } else {
+            bannerText = 'Refraction + Partial Internal Reflection (i < c).';
+          }
+        }
+
+        readoutGrid.innerHTML = html;
+        statusBanner.textContent = bannerText;
+        statusBanner.className = bannerClass;
+      }
+
+      /* =======================================================================
+         RESULTS TABLE
+         ======================================================================= */
+      function renderResultsTable() {
+        const rows = state.results[state.mode];
+
+        if (state.mode === 'reflection') {
+          resultsHead.innerHTML = `
+            <tr>
+              <th>#</th>
+              <th>Incidence i (°)</th>
+              <th>Reflection r (°)</th>
+            </tr>`;
+        } else if (state.mode === 'refraction') {
+          resultsHead.innerHTML = `
+            <tr>
+              <th>#</th>
+              <th>n</th>
+              <th>Incidence i (°)</th>
+              <th>Refraction r (°)</th>
+              <th>Emergent e (°)</th>
+            </tr>`;
+        } else {
+          resultsHead.innerHTML = `
+            <tr>
+              <th>#</th>
+              <th>n</th>
+              <th>Incidence i (°)</th>
+              <th>Output (°)</th>
+              <th>Observation</th>
+            </tr>`;
+        }
+
+        if (rows.length === 0) {
+          const cols = state.mode === 'reflection' ? 3 : 5;
+          resultsBody.innerHTML = `<tr><td colspan="${cols}" class="empty-row">No readings recorded yet. Adjust the ray box and click "Record Reading".</td></tr>`;
+          return;
+        }
+
+        resultsBody.innerHTML = rows.map((row, idx) => {
+          if (state.mode === 'reflection') {
+            return `<tr><td>${idx + 1}</td><td>${row.i.toFixed(1)}</td><td>${row.r.toFixed(1)}</td></tr>`;
+          } else if (state.mode === 'refraction') {
+            return `<tr><td>${idx + 1}</td><td>${row.n.toFixed(2)}</td><td>${row.i.toFixed(1)}</td><td>${row.r.toFixed(1)}</td><td>${row.e.toFixed(1)}</td></tr>`;
+          } else {
+            return `<tr><td>${idx + 1}</td><td>${row.n.toFixed(2)}</td><td>${row.i.toFixed(1)}</td><td>${row.out}</td><td>${row.obs}</td></tr>`;
+          }
+        }).join('');
+      }
+
+      /* =======================================================================
+         POINTER INTERACTION (MOUSE & TOUCH)
+         Priority: 1) Protractor handle, 2) Ray box, 3) Protractor body
+         ======================================================================= */
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function updateAngleFromPointer(pos) {
+        const dx = state.pivot.x - pos.x;
+        const dy = state.pivot.y - pos.y;
+        let deg = toDeg(Math.atan2(dx, Math.max(dy, 6)));
+        deg = clamp(Math.round(deg * 2) / 2, 0, 85);
+        state.angleDeg = deg;
+        angleSlider.value = deg;
+        render();
+      }
+
+      function onPointerDown(evt) {
+        const pos = getPointerPos(evt);
+
+        // Priority 1: Protractor rotation handle
+        if (state.showProtractor) {
+          const hp = getProtractorHandlePos();
+          if (Math.hypot(pos.x - hp.x, pos.y - hp.y) <= 22) {
+            state.isDragging = true;
+            state.dragMode = 'protractor-rotate';
+            canvas.style.cursor = 'grabbing';
+            if (evt.cancelable) evt.preventDefault();
+            return;
+          }
+        }
+
+        // Priority 2: Ray box
+        if (Math.hypot(pos.x - state.rayBoxPos.x, pos.y - state.rayBoxPos.y) <= 44) {
+          state.isDragging = true;
+          state.dragMode = 'raybox';
+          canvas.style.cursor = 'grabbing';
+          updateAngleFromPointer(pos);
+          if (evt.cancelable) evt.preventDefault();
+          return;
+        }
+
+        // Priority 3: Protractor body
+        if (state.showProtractor) {
+          if (Math.hypot(pos.x - state.protractor.x, pos.y - state.protractor.y) <= state.protractor.radius) {
+            state.isDragging = true;
+            state.dragMode = 'protractor-move';
+            state.dragOffset = {
+              x: pos.x - state.protractor.x,
+              y: pos.y - state.protractor.y
+            };
+            canvas.style.cursor = 'grabbing';
+            if (evt.cancelable) evt.preventDefault();
+            return;
+          }
+        }
+
+        // Fallback: click in upper incident region aims ray box
+        if (pos.y < state.pivot.y - 10) {
+          state.isDragging = true;
+          state.dragMode = 'raybox';
+          canvas.style.cursor = 'grabbing';
+          updateAngleFromPointer(pos);
+          if (evt.cancelable) evt.preventDefault();
+        }
+      }
+
+      function onPointerMove(evt) {
+        const pos = getPointerPos(evt);
+
+        if (state.isDragging) {
+          if (state.dragMode === 'raybox') {
+            updateAngleFromPointer(pos);
+          } else if (state.dragMode === 'protractor-move') {
+            state.protractor.x = clamp(pos.x - state.dragOffset.x, 30, cw - 30);
+            state.protractor.y = clamp(pos.y - state.dragOffset.y, 30, ch - 30);
+            render();
+          } else if (state.dragMode === 'protractor-rotate') {
+            const dx = pos.x - state.protractor.x;
+            const dy = pos.y - state.protractor.y;
+            let deg = toDeg(Math.atan2(dx, -dy));
+            deg = Math.round(deg * 2) / 2;
+            // Gentle magnetic snap within 2° of 0°
+            if (Math.abs(deg) <= 2.0) deg = 0;
+            state.protractor.rotRad = toRad(deg);
+            updateProtractorReadout();
+            render();
+          }
+          if (evt.cancelable) evt.preventDefault();
+          return;
+        }
+
+        // Hover states
+        let hHandle = false;
+        let hBox = false;
+        let hBody = false;
+
+        if (state.showProtractor) {
+          const hp = getProtractorHandlePos();
+          hHandle = Math.hypot(pos.x - hp.x, pos.y - hp.y) <= 20;
+        }
+        if (!hHandle) {
+          hBox = Math.hypot(pos.x - state.rayBoxPos.x, pos.y - state.rayBoxPos.y) <= 44;
+        }
+        if (!hHandle && !hBox && state.showProtractor) {
+          hBody = Math.hypot(pos.x - state.protractor.x, pos.y - state.protractor.y) <= state.protractor.radius;
+        }
+
+        if (hHandle !== state.hover.protHandle || hBox !== state.hover.rayBox || hBody !== state.hover.protBody) {
+          state.hover.protHandle = hHandle;
+          state.hover.rayBox = hBox;
+          state.hover.protBody = hBody;
+          canvas.style.cursor = hHandle ? 'pointer' : (hBox || hBody) ? 'grab' : 'default';
+          render();
+        }
+      }
+
+      function onPointerUp() {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        state.dragMode = null;
+        canvas.style.cursor = state.hover.protHandle
+          ? 'pointer'
+          : (state.hover.rayBox || state.hover.protBody) ? 'grab' : 'default';
+        render();
+      }
+
+      /* =======================================================================
+         EVENT LISTENERS
+         ======================================================================= */
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      window.addEventListener('touchmove', onPointerMove, { passive: false });
+      window.addEventListener('touchend', onPointerUp);
+
+      // Mode switching
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const newMode = btn.dataset.mode;
+          if (newMode === state.mode) return;
+          state.mode = newMode;
+
+          tabBtns.forEach((b) => {
+            const active = b.dataset.mode === newMode;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+
+          materialSection.classList.toggle('hidden', newMode === 'reflection');
+          btnProtExit.classList.toggle('hidden', newMode !== 'refraction');
+          tipsBody.innerHTML = TIPS[newMode];
+          tableNotice.classList.remove('show');
+          renderResultsTable();
+          render();
+        });
+      });
+
+      // Theme toggle (Dimmed Lab vs Whiteboard Mode)
+      themeToggle.addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        const isLight = state.theme === 'light';
+        themeIcon.textContent = isLight ? '🌙' : '☀️';
+        themeText.textContent = isLight ? 'Dimmed Lab' : 'Whiteboard Mode';
+        canvasHint.classList.toggle('light-mode', isLight);
+        render();
+      });
+
+      // Angle controls
+      angleSlider.addEventListener('input', (e) => {
+        state.angleDeg = parseFloat(e.target.value);
+        render();
+      });
+
+      btnDec.addEventListener('click', () => {
+        state.angleDeg = clamp(Math.round((state.angleDeg - 0.5) * 2) / 2, 0, 85);
+        angleSlider.value = state.angleDeg;
+        render();
+      });
+
+      btnInc.addEventListener('click', () => {
+        state.angleDeg = clamp(Math.round((state.angleDeg + 0.5) * 2) / 2, 0, 85);
+        angleSlider.value = state.angleDeg;
+        render();
+      });
+
+      // Material controls
+      materialSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        state.materialKey = val;
+        if (val === 'custom') {
+          customNWrap.classList.remove('hidden');
+          state.n = parseFloat(customNSlider.value);
+        } else {
+          customNWrap.classList.add('hidden');
+          state.n = parseFloat(val);
+        }
+        render();
+      });
+
+      customNSlider.addEventListener('input', (e) => {
+        state.n = parseFloat(e.target.value);
+        customNVal.textContent = state.n.toFixed(2);
+        render();
+      });
+
+      // Overlay toggles
+      toggleNormal.addEventListener('change', (e) => {
+        state.showNormal = e.target.checked;
+        render();
+      });
+
+      toggleAngles.addEventListener('change', (e) => {
+        state.showAngles = e.target.checked;
+        if (state.showAngles) tableNotice.classList.remove('show');
+        render();
+      });
+
+      toggleCrosses.addEventListener('change', (e) => {
+        state.showCrosses = e.target.checked;
+        render();
+      });
+
+      toggleProtractor.addEventListener('change', (e) => {
+        state.showProtractor = e.target.checked;
+        protractorBar.classList.toggle('hidden', !state.showProtractor);
+        if (state.showProtractor && !state.protractor.initialised) {
+          state.protractor.x = state.pivot.x;
+          state.protractor.y = state.pivot.y;
+          state.protractor.rotRad = 0;
+          state.protractor.initialised = true;
+          updateProtractorReadout();
+        }
+        render();
+      });
+
+      // Protractor helper buttons
+      btnProtCentre.addEventListener('click', () => {
+        state.protractor.x = state.pivot.x;
+        state.protractor.y = state.pivot.y;
+        state.protractor.rotRad = 0;
+        state.protractor.initialised = true;
+        updateProtractorReadout();
+        render();
+      });
+
+      btnProtExit.addEventListener('click', () => {
+        state.protractor.x = state.exitPivot.x;
+        state.protractor.y = state.exitPivot.y;
+        state.protractor.rotRad = 0;
+        state.protractor.initialised = true;
+        updateProtractorReadout();
+        render();
+      });
+
+      btnProtReset.addEventListener('click', () => {
+        state.protractor.rotRad = 0;
+        updateProtractorReadout();
+        render();
+      });
+
+      // Results Table buttons
+      btnRecord.addEventListener('click', () => {
+        const m = state.lastMetrics;
+        if (state.mode === 'reflection') {
+          state.results.reflection.push({ i: m.i, r: m.r });
+        } else if (state.mode === 'refraction') {
+          state.results.refraction.push({ n: state.n, i: m.i, r: m.r, e: m.e });
+        } else {
+          const obs = m.isTIR ? 'TIR' : m.isGrazing ? 'Critical (90°)' : 'Refraction';
+          const out = m.isTIR ? `${m.i.toFixed(1)} (refl)` : `${m.r.toFixed(1)}`;
+          state.results.semicircle.push({ n: state.n, i: m.i, out, obs });
+        }
+
+        if (!state.showAngles) {
+          tableNotice.classList.add('show');
+        }
+        renderResultsTable();
+      });
+
+      btnClear.addEventListener('click', () => {
+        state.results[state.mode] = [];
+        tableNotice.classList.remove('show');
+        renderResultsTable();
+      });
+
+      // Collapsible Tips
+      tipsToggle.addEventListener('click', () => {
+        const isHidden = tipsBody.classList.toggle('hidden');
+        tipsToggle.setAttribute('aria-expanded', String(!isHidden));
+        tipsChevron.textContent = isHidden ? '▸' : '▾';
+      });
+
+      /* =======================================================================
+         INITIALISATION
+         ======================================================================= */
+      window.addEventListener('resize', resizeCanvas);
+      tipsBody.innerHTML = TIPS[state.mode];
+      renderResultsTable();
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
