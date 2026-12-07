@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P5.1">
+<meta name="sim-topic" content="Waves & Optics">
+<meta name="description" content="Explore a side-on ripple tank cross-section linking transverse water waves, overhead lamp shadow bands, and wave speed calculations. Adjust motor frequency and water depth, then use the draggable ruler, counting line, and stopwatch to determine wave speed using v = fλ and v = s / t.">
+<meta name="keywords" content="ripple tank, wave speed, transverse waves, wavelength, frequency, pag p4, shadow bands">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Overhead Lamp -->
+    <rect x="86" y="6" width="68" height="10" rx="3" fill="#475569" stroke="#94A3B8" stroke-width="1.5"/>
+    <rect x="96" y="15" width="48" height="3.5" rx="1.5" fill="#FDE047"/>
+    <!-- Subtle Light Rays -->
+    <line x1="98" y1="19" x2="72" y2="96" stroke="#FDE047" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <line x1="120" y1="19" x2="120" y2="96" stroke="#FDE047" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <line x1="142" y1="19" x2="168" y2="96" stroke="#FDE047" stroke-opacity="0.25" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+    <!-- Water Body Fill -->
+    <path d="M 36 58 Q 52 38, 68 58 T 100 58 T 132 58 T 164 58 T 196 58 L 204 58 L 204 82 L 36 82 Z" fill="#38BDF8" fill-opacity="0.28"/>
+
+    <!-- Equilibrium Dashed Line -->
+    <line x1="36" y1="58" x2="204" y2="58" stroke="#94A3B8" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+    <!-- Transverse Wave Surface -->
+    <path d="M 36 58 Q 52 38, 68 58 T 100 58 T 132 58 T 164 58 T 196 58" stroke="#0EA5E9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Glass Ripple Tank Walls -->
+    <path d="M 36 32 L 36 82 L 204 82 L 204 32" stroke="#64748B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Oscillating Dipper -->
+    <rect x="20" y="34" width="12" height="16" rx="2.5" fill="#334155" stroke="#94A3B8" stroke-width="1.2"/>
+    <path d="M 32 42 L 38 42 L 38 56" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="35" y="54" width="6" height="8" rx="1.5" fill="#38BDF8"/>
+
+    <!-- Wavelength Bracket (Crest to Crest) -->
+    <line x1="52" y1="30" x2="116" y2="30" stroke="#38BDF8" stroke-width="1.8"/>
+    <line x1="52" y1="26" x2="52" y2="34" stroke="#38BDF8" stroke-width="1.8"/>
+    <line x1="116" y1="26" x2="116" y2="34" stroke="#38BDF8" stroke-width="1.8"/>
+
+    <!-- Red Dashed Counting Line -->
+    <line x1="148" y1="26" x2="148" y2="88" stroke="#F43F5E" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="148" cy="26" r="3" fill="#F43F5E"/>
+
+    <!-- Bottom Shadow Projection Screen -->
+    <rect x="32" y="96" width="176" height="14" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+    <!-- Bright Bands (Under Crests) -->
+    <rect x="46" y="97.5" width="12" height="11" rx="1.5" fill="#FEF08A"/>
+    <rect x="110" y="97.5" width="12" height="11" rx="1.5" fill="#FEF08A"/>
+    <rect x="174" y="97.5" width="12" height="11" rx="1.5" fill="#FEF08A"/>
+    <!-- Dark Bands (Under Troughs) -->
+    <rect x="78" y="97.5" width="12" height="11" rx="1.5" fill="#334155" fill-opacity="0.7"/>
+    <rect x="142" y="97.5" width="12" height="11" rx="1.5" fill="#334155" fill-opacity="0.7"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Physics: Ripple Tank Cross-Section &amp; Wave Speed</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      user-select: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom range slider styling for clear classroom visibility */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: #0369a1;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0284c7;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Classroom Header Bar -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 px-4 py-3 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-lg">
+          v=fλ
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">Ripple Tank Cross-Section: Speed of a Wave</h1>
+            <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              OCR Gateway A • PAG P4
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300">Side-on view linking transverse water waves, shadow projection bands, and wave speed calculations</p>
+        </div>
+      </div>
+
+      <!-- Quick Simulation Playback Controls in Header -->
+      <div class="flex items-center gap-2">
+        <button id="btn-play-pause" class="px-4 py-2 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow transition flex items-center gap-2 cursor-pointer">
+          <span id="icon-play-pause">⏸</span>
+          <span id="label-play-pause">Pause</span>
+        </button>
+        <button id="btn-step" class="px-3.5 py-2 rounded-xl font-semibold text-sm bg-slate-700 hover:bg-slate-600 active:scale-95 text-slate-100 border border-slate-600 shadow transition cursor-pointer" title="Advance one frame (0.05 s) while paused">
+          Step (+0.05 s)
+        </button>
+        <button id="btn-reset-wave" class="px-3.5 py-2 rounded-xl font-semibold text-sm bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition cursor-pointer" title="Reset wave phase and timer">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+
+    <!-- Interactive Canvas Container -->
+    <section class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+      <!-- Top Overlays & Annotation Toggles Bar -->
+      <div class="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-slate-700 mr-1">Classroom Overlays:</span>
+
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-sky-400 cursor-pointer shadow-2xs transition">
+            <input type="checkbox" id="toggle-ruler" checked class="accent-sky-600 w-4 h-4 rounded cursor-pointer" />
+            <span class="font-medium text-slate-800">50 cm Ruler (Drag)</span>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-sky-400 cursor-pointer shadow-2xs transition">
+            <input type="checkbox" id="toggle-rays" checked class="accent-sky-600 w-4 h-4 rounded cursor-pointer" />
+            <span class="font-medium text-slate-800">Lamp &amp; Shadow Screen</span>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-sky-400 cursor-pointer shadow-2xs transition">
+            <input type="checkbox" id="toggle-equilibrium" checked class="accent-sky-600 w-4 h-4 rounded cursor-pointer" />
+            <span class="font-medium text-slate-800">Equilibrium &amp; Labels (λ, A)</span>
+          </label>
+
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:border-rose-400 cursor-pointer shadow-2xs transition">
+            <input type="checkbox" id="toggle-marker" checked class="accent-rose-600 w-4 h-4 rounded cursor-pointer" />
+            <span class="font-medium text-slate-800">Counting Line (Drag)</span>
+          </label>
+        </div>
+
+        <!-- Highlight Single Crest Button -->
+        <button id="btn-highlight-crest" class="px-3 py-1.5 rounded-lg font-semibold text-xs sm:text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2.5 h-2.5 rounded-full bg-orange-500 inline-block"></span>
+          <span id="label-highlight-crest">Track Single Crest: OFF</span>
+        </button>
+      </div>
+
+      <!-- Simulation Canvas Wrapper -->
+      <div id="canvas-container" class="relative w-full h-[360px] sm:h-[430px] md:h-[470px] bg-slate-950">
+        <canvas id="rippleCanvas"></canvas>
+        <!-- Subtle Helper Pill -->
+        <div class="absolute bottom-2.5 right-3 bg-slate-900/80 backdrop-blur-xs text-slate-200 text-[11px] sm:text-xs px-3 py-1 rounded-full border border-slate-700 pointer-events-none">
+          Tip: Drag the <span class="text-amber-300 font-semibold">yellow ruler</span> or <span class="text-rose-400 font-semibold">red dashed line</span> horizontally to measure
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Controls & GCSE Teacher Scaffolding Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Column 1: Wave Generator Controls & Stopwatch (5 cols on lg) -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Signal Generator & Tank Depth Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col gap-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+              Wave Generator &amp; Tank Controls
+            </h2>
+            <span class="text-xs font-medium text-slate-500">Transverse Water Waves</span>
+          </div>
+
+          <!-- Frequency Slider -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label for="slider-frequency" class="text-sm font-semibold text-slate-700">
+                Motor Frequency (<span class="italic">f</span>)
+              </label>
+              <span id="val-frequency" class="font-mono-num text-sm font-bold px-2.5 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200">
+                2.0 Hz
+              </span>
+            </div>
+            <input id="slider-frequency" type="range" min="1.0" max="5.0" step="0.5" value="2.0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono-num">
+              <span>1.0 Hz</span>
+              <span>3.0 Hz</span>
+              <span>5.0 Hz</span>
+            </div>
+          </div>
+
+          <!-- Wave Speed Slider -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex justify-between items-center">
+              <label for="slider-speed" class="text-sm font-semibold text-slate-700">
+                Wave Speed (<span class="italic">v</span>) <span class="text-xs font-normal text-slate-500">(set by water depth)</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <span id="val-speed-badge" class="font-mono-num text-sm font-bold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  16.0 cm/s
+                </span>
+              </div>
+            </div>
+            <input id="slider-speed" type="range" min="8.0" max="24.0" step="1.0" value="16.0" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono-num">
+              <span>8.0 cm/s (Shallow)</span>
+              <span>16.0 cm/s</span>
+              <span>24.0 cm/s (Deep)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classroom Stopwatch & Wave Counter Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h2 class="font-bold text-slate-800 text-base flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+              Stopwatch &amp; Wave Counter
+            </h2>
+            <span class="text-xs text-slate-500">Syncs with Play/Pause</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Timer Readout -->
+            <div class="bg-slate-900 text-white rounded-xl p-3 flex flex-col justify-between">
+              <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Elapsed Time (t)</span>
+              <div id="stopwatch-display" class="font-mono-num text-2xl sm:text-3xl font-bold text-emerald-400 my-1">
+                0.00 s
+              </div>
+              <div class="flex gap-1.5 mt-1">
+                <button id="btn-timer-toggle" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                  Start
+                </button>
+                <button id="btn-timer-reset" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer">
+                  Zero
+                </button>
+              </div>
+            </div>
+
+            <!-- Waves Passing Red Line Counter -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Crests Past Line</span>
+                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              </div>
+              <div class="flex items-baseline justify-between my-1">
+                <span id="crest-counter-display" class="font-mono-num text-2xl sm:text-3xl font-bold text-slate-800">
+                  0
+                </span>
+                <span class="text-xs text-slate-500">waves</span>
+              </div>
+              <button id="btn-count-crest" class="w-full py-1.5 px-2 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 active:scale-95 text-white shadow-2xs transition cursor-pointer">
+                +1 Wave Crest (Space)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 2: GCSE Method Scaffolding Panel (7 cols on lg) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h2 class="font-bold text-slate-800 text-base sm:text-lg">GCSE Required Practical (PAG P4): Calculating Wave Speed</h2>
+            <p class="text-xs text-slate-500">Hide values while pupils calculate on mini-whiteboards, then reveal to check working.</p>
+          </div>
+          <button id="btn-toggle-all-answers" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-2xs transition cursor-pointer">
+            Reveal All Values
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1">
+
+          <!-- Method 1: Wave Equation v = fλ -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800">Method 1: Wave Equation</span>
+                <button data-target="method1" class="btn-reveal-section text-xs font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer">
+                  Reveal
+                </button>
+              </div>
+              <div class="text-center py-2 px-3 bg-white rounded-lg border border-slate-200 font-bold text-slate-800 text-base sm:text-lg mb-2.5">
+                v = f × λ
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <li class="flex justify-between items-center border-b border-slate-200/70 pb-1">
+                  <span>1. Distance across <strong>4 waves</strong>:</span>
+                  <span class="method1-val font-mono-num font-bold text-slate-900 bg-slate-200/80 px-2 py-0.5 rounded" data-hidden="true">••• cm</span>
+                </li>
+                <li class="flex justify-between items-center border-b border-slate-200/70 pb-1">
+                  <span>2. Wavelength (λ = dist ÷ 4):</span>
+                  <span class="method1-val font-mono-num font-bold text-sky-700 bg-slate-200/80 px-2 py-0.5 rounded" data-hidden="true">••• cm</span>
+                </li>
+                <li class="flex justify-between items-center border-b border-slate-200/70 pb-1">
+                  <span>3. Frequency (f = waves ÷ time):</span>
+                  <span class="method1-val font-mono-num font-bold text-sky-700 bg-slate-200/80 px-2 py-0.5 rounded" data-hidden="true">••• Hz</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-sky-900 text-white rounded-lg p-2.5 flex items-center justify-between">
+              <span class="text-xs font-semibold text-sky-200">Wave Speed (v = fλ):</span>
+              <span class="method1-val font-mono-num text-sm sm:text-base font-bold text-amber-300" data-hidden="true">Hidden</span>
+            </div>
+          </div>
+
+          <!-- Method 2: Direct Timing v = s / t -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-900">Method 2: Direct Timing</span>
+                <button data-target="method2" class="btn-reveal-section text-xs font-semibold text-amber-800 hover:text-amber-950 underline cursor-pointer">
+                  Reveal
+                </button>
+              </div>
+              <div class="text-center py-2 px-3 bg-white rounded-lg border border-slate-200 font-bold text-slate-800 text-base sm:text-lg mb-2.5">
+                v = distance ÷ time (s / t)
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <li class="flex justify-between items-center border-b border-slate-200/70 pb-1">
+                  <span>1. Tracked crest distance (s):</span>
+                  <span class="method2-val font-mono-num font-bold text-slate-900 bg-slate-200/80 px-2 py-0.5 rounded" data-hidden="true">••• cm</span>
+                </li>
+                <li class="flex justify-between items-center border-b border-slate-200/70 pb-1">
+                  <span>2. Expected time for 40 cm:</span>
+                  <span class="method2-val font-mono-num font-bold text-amber-800 bg-slate-200/80 px-2 py-0.5 rounded" data-hidden="true">••• s</span>
+                </li>
+                <li class="flex justify-between items-center border-b border-slate-200/70 pb-1">
+                  <span>3. Speed in metres/sec (m/s):</span>
+                  <span class="method2-val font-mono-num font-bold text-amber-800 bg-slate-200/80 px-2 py-0.5 rounded" data-hidden="true">••• m/s</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="bg-slate-800 text-white rounded-lg p-2.5 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-300">True Wave Speed (v):</span>
+              <span class="method2-val font-mono-num text-sm sm:text-base font-bold text-emerald-400" data-hidden="true">Hidden</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. SIMULATION STATE & PHYSICS CONSTANTS
+      // =========================================================================
+      const state = {
+        frequency: 2.0,          // Hz (1.0 to 5.0)
+        waveSpeed: 16.0,         // cm/s (8.0 to 24.0)
+        amplitudeCm: 1.6,        // Visual wave amplitude in cm
+        tankLengthCm: 50.0,      // Physical tank width represented in cm (0 to 50 cm)
+        time: 0,                 // Simulation elapsed time (s)
+        isPlaying: true,
+        lastTimestamp: null,
+
+        // Overlays & Interactive Tools
+        showRuler: true,
+        showRays: true,
+        showEquilibrium: true,
+        showMarker: true,
+        highlightCrest: false,
+        trackedCrestBirthTime: 0,
+
+        // Draggable Positions (in cm along tank or screen offset)
+        rulerStartCm: 2.0,       // Left edge (0 cm mark) of the 50 cm ruler
+        rulerYOffset: 0,         // Vertical offset in px
+        markerCm: 25.0,          // Red dashed counting line position (cm)
+
+        // Stopwatch & Manual Crest Counter
+        timerRunning: false,
+        timerSeconds: 0,
+        manualCrestCount: 0,
+
+        // Teacher Reveal States
+        revealMethod1: false,
+        revealMethod2: false
+      };
+
+      // Dragging interaction state
+      const drag = {
+        active: null,            // 'ruler' | 'marker' | null
+        startX: 0,
+        startY: 0,
+        initialValCm: 0,
+        initialYOffset: 0
+      };
+
+      // =========================================================================
+      // 2. DOM ELEMENT REFERENCES
+      // =========================================================================
+      const canvas = document.getElementById('rippleCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvas-container');
+
+      // Playback buttons
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const iconPlayPause = document.getElementById('icon-play-pause');
+      const labelPlayPause = document.getElementById('label-play-pause');
+      const btnStep = document.getElementById('btn-step');
+      const btnResetWave = document.getElementById('btn-reset-wave');
+
+      // Overlays & Highlight
+      const toggleRuler = document.getElementById('toggle-ruler');
+      const toggleRays = document.getElementById('toggle-rays');
+      const toggleEquilibrium = document.getElementById('toggle-equilibrium');
+      const toggleMarker = document.getElementById('toggle-marker');
+      const btnHighlightCrest = document.getElementById('btn-highlight-crest');
+      const labelHighlightCrest = document.getElementById('label-highlight-crest');
+
+      // Sliders
+      const sliderFrequency = document.getElementById('slider-frequency');
+      const valFrequency = document.getElementById('val-frequency');
+      const sliderSpeed = document.getElementById('slider-speed');
+      const valSpeedBadge = document.getElementById('val-speed-badge');
+
+      // Stopwatch & Counter
+      const stopwatchDisplay = document.getElementById('stopwatch-display');
+      const btnTimerToggle = document.getElementById('btn-timer-toggle');
+      const btnTimerReset = document.getElementById('btn-timer-reset');
+      const crestCounterDisplay = document.getElementById('crest-counter-display');
+      const btnCountCrest = document.getElementById('btn-count-crest');
+
+      // Scaffolding Panel
+      const btnToggleAllAnswers = document.getElementById('btn-toggle-all-answers');
+      const revealSectionBtns = document.querySelectorAll('.btn-reveal-section');
+
+      // =========================================================================
+      // 3. CANVAS GEOMETRY & SCALING HELPERS
+      // =========================================================================
+      let layout = {
+        width: 0,
+        height: 0,
+        tankLeft: 0,
+        tankRight: 0,
+        tankWidth: 0,
+        tankTop: 0,
+        tankBottom: 0,
+        waterEquilibriumY: 0,
+        screenY: 0,
+        pxPerCm: 10
+      };
+
+      function updateCanvasSize() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        layout.width = rect.width;
+        layout.height = rect.height;
+
+        // Margins for motor/dipper on left and tank wall on right
+        const leftMargin = Math.max(76, rect.width * 0.10);
+        const rightMargin = Math.max(32, rect.width * 0.04);
+
+        layout.tankLeft = leftMargin;
+        layout.tankRight = rect.width - rightMargin;
+        layout.tankWidth = layout.tankRight - layout.tankLeft;
+        layout.pxPerCm = layout.tankWidth / state.tankLengthCm;
+
+        // Vertical layout proportions
+        layout.tankTop = state.showRays ? rect.height * 0.25 : rect.height * 0.16;
+        layout.tankBottom = state.showRays ? rect.height * 0.68 : rect.height * 0.78;
+        layout.waterEquilibriumY = layout.tankTop + (layout.tankBottom - layout.tankTop) * 0.44;
+        layout.screenY = rect.height * 0.86;
+      }
+
+      function cmToPxX(cm) {
+        return layout.tankLeft + cm * layout.pxPerCm;
+      }
+
+      function pxXToCm(pxX) {
+        return (pxX - layout.tankLeft) / layout.pxPerCm;
+      }
+
+      // =========================================================================
+      // 4. PHYSICS WAVE MODEL
+      // =========================================================================
+      // Returns vertical displacement y (in cm, positive = upwards crest) at xCm and time t
+      function getWaveDisplacementCm(xCm, t) {
+        const f = state.frequency;
+        const v = state.waveSpeed;
+        const lambda = v / f;
+        // Wavefront travels at speed v from dipper at x = 0
+        const maxTravelCm = v * t;
+        if (xCm < 0 || xCm > maxTravelCm) {
+          return 0;
+        }
+        // Phase: dipper moves sin(2*pi*f*t), propagating rightwards
+        const phase = 2 * Math.PI * (f * t - xCm / lambda);
+        // Gentle envelope near the leading wavefront so it starts smoothly
+        const distFromFront = maxTravelCm - xCm;
+        const envelope = Math.min(1, distFromFront / (lambda * 0.35));
+        return state.amplitudeCm * Math.sin(phase) * envelope;
+      }
+
+      // =========================================================================
+      // 5. RENDERING PIPELINE
+      // =========================================================================
+      function drawScene() {
+        const w = layout.width;
+        const h = layout.height;
+
+        // 1. Background (Classroom dark slate backdrop for high contrast)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle engineering grid in background
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+        ctx.lineWidth = 1;
+        const gridStep = 28;
+        for (let gx = 0; gx < w; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, h);
+          ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(0, gy);
+          ctx.lineTo(w, gy);
+          ctx.stroke();
+        }
+
+        // 2. Overhead Lamp & Light Rays + Bottom White Projection Screen
+        if (state.showRays) {
+          drawLampAndShadowProjection();
+        }
+
+        // 3. Water Body & Transverse Wave Surface
+        drawWaterAndWave();
+
+        // 4. Glass Ripple Tank Walls & Bench Support
+        drawGlassTank();
+
+        // 5. Left-Side Signal Generator, Motor & Oscillating Dipper
+        drawDipperAssembly();
+
+        // 6. Equilibrium Water Line & Wavelength/Amplitude Annotations
+        if (state.showEquilibrium) {
+          drawAnnotations();
+        }
+
+        // 7. Highlighted Single Crest Marker (for v = s / t tracking)
+        if (state.highlightCrest) {
+          drawTrackedCrest();
+        }
+
+        // 8. Red Dashed Counting Line (Reference Marker)
+        if (state.showMarker) {
+          drawCountingLine();
+        }
+
+        // 9. Draggable 50 cm Classroom Ruler
+        if (state.showRuler) {
+          drawRuler();
+        }
+      }
+
+      function drawLampAndShadowProjection() {
+        const centerX = (layout.tankLeft + layout.tankRight) / 2;
+        const lampY = 22;
+
+        // Lamp housing
+        ctx.save();
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(centerX - 65, 6, 130, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing bulb bar
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(centerX - 50, 24, 100, 5);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('OVERHEAD LAMP', centerX, 20);
+
+        // White Projection Card below the tank
+        const screenTop = layout.screenY;
+        const screenHeight = 26;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(layout.tankLeft - 10, screenTop, layout.tankWidth + 20, screenHeight);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(layout.tankLeft - 10, screenTop, layout.tankWidth + 20, screenHeight);
+
+        // Compute light refraction through water crests (converging lens -> bright band)
+        // and troughs (diverging lens -> dark band)
+        const numRays = 68;
+        const dxCm = state.tankLengthCm / numRays;
+
+        for (let i = 0; i <= numRays; i++) {
+          const xCm = i * dxCm;
+          const xPx = cmToPxX(xCm);
+          const yDisp = getWaveDisplacementCm(xCm, state.time);
+
+          // Local slope dy/dx determines refraction angle
+          const eps = 0.08;
+          const yLeft = getWaveDisplacementCm(Math.max(0, xCm - eps), state.time);
+          const yRight = getWaveDisplacementCm(Math.min(state.tankLengthCm, xCm + eps), state.time);
+          const slope = (yRight - yLeft) / (2 * eps);
+
+          // Ray from lamp to water surface
+          const surfY = layout.waterEquilibriumY - yDisp * layout.pxPerCm * 1.35;
+
+          // Refracted ray bends towards normal on entry: positive slope bends ray leftwards
+          const refractionShiftPx = -slope * 34;
+          const hitScreenX = Math.max(
+            layout.tankLeft - 6,
+            Math.min(layout.tankRight + 6, xPx + refractionShiftPx)
+          );
+
+          // Draw subtle vertical/angled light ray
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(xPx, lampY + 8);
+          ctx.lineTo(xPx, surfY);
+          ctx.lineTo(hitScreenX, screenTop);
+          ctx.stroke();
+
+          // Draw bright or dark shadow spot on white card based on curvature (crest = bright, trough = dark)
+          const normalizedDisp = yDisp / state.amplitudeCm; // +1 at crest, -1 at trough
+          if (normalizedDisp > 0.15) {
+            // Crest acts like converging lens -> Bright band
+            const alpha = Math.min(0.95, normalizedDisp * 0.9);
+            ctx.fillStyle = `rgba(254, 249, 195, ${alpha})`;
+            ctx.fillRect(hitScreenX - 5, screenTop + 1, 10, screenHeight - 2);
+          } else if (normalizedDisp < -0.15) {
+            // Trough acts like diverging lens -> Dark shadow band
+            const alpha = Math.min(0.72, Math.abs(normalizedDisp) * 0.7);
+            ctx.fillStyle = `rgba(15, 23, 42, ${alpha})`;
+            ctx.fillRect(hitScreenX - 6, screenTop + 1, 12, screenHeight - 2);
+          }
+        }
+
+        // Label on projection screen
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '700 11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('WHITE PROJECTION SCREEN (Bright bands = Crests, Dark bands = Troughs)', layout.tankLeft, screenTop + screenHeight + 14);
+        ctx.restore();
+      }
+
+      function drawWaterAndWave() {
+        const steps = Math.max(240, Math.round(layout.tankWidth / 2));
+        const dxCm = state.tankLengthCm / steps;
+
+        // Fill water body gradient
+        const waterGrad = ctx.createLinearGradient(0, layout.waterEquilibriumY - 25, 0, layout.tankBottom);
+        waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+        waterGrad.addColorStop(1, 'rgba(2, 132, 199, 0.78)');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(layout.tankLeft, layout.tankBottom);
+
+        for (let i = 0; i <= steps; i++) {
+          const xCm = i * dxCm;
+          const xPx = cmToPxX(xCm);
+          const yDisp = getWaveDisplacementCm(xCm, state.time);
+          const yPx = layout.waterEquilibriumY - yDisp * layout.pxPerCm * 1.35;
+          ctx.lineTo(xPx, yPx);
+        }
+
+        ctx.lineTo(layout.tankRight, layout.tankBottom);
+        ctx.closePath();
+        ctx.fillStyle = waterGrad;
+        ctx.fill();
+
+        // Crisp bright wave surface line
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const xCm = i * dxCm;
+          const xPx = cmToPxX(xCm);
+          const yDisp = getWaveDisplacementCm(xCm, state.time);
+          const yPx = layout.waterEquilibriumY - yDisp * layout.pxPerCm * 1.35;
+          if (i === 0) ctx.moveTo(xPx, yPx);
+          else ctx.lineTo(xPx, yPx);
+        }
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Wave direction arrow inside water
+        const arrowX = layout.tankRight - 135;
+        const arrowY = layout.tankBottom - 16;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Wave energy direction', arrowX - 8, arrowY + 4);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(arrowX, arrowY);
+        ctx.lineTo(arrowX + 36, arrowY);
+        ctx.lineTo(arrowX + 30, arrowY - 4);
+        ctx.moveTo(arrowX + 36, arrowY);
+        ctx.lineTo(arrowX + 30, arrowY + 4);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawGlassTank() {
+        ctx.save();
+        // Clear Perspex/Glass walls (Left, Bottom, Right)
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(layout.tankLeft, layout.tankTop);
+        ctx.lineTo(layout.tankLeft, layout.tankBottom);
+        ctx.lineTo(layout.tankRight, layout.tankBottom);
+        ctx.lineTo(layout.tankRight, layout.tankTop);
+        ctx.stroke();
+
+        // Inner glass highlight
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(layout.tankLeft + 3, layout.tankTop);
+        ctx.lineTo(layout.tankLeft + 3, layout.tankBottom - 3);
+        ctx.lineTo(layout.tankRight - 3, layout.tankBottom - 3);
+        ctx.lineTo(layout.tankRight - 3, layout.tankTop);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDipperAssembly() {
+        const dipperX = layout.tankLeft + 4;
+        const dipperDispCm = getWaveDisplacementCm(0, state.time);
+        const dipperY = layout.waterEquilibriumY - dipperDispCm * layout.pxPerCm * 1.35;
+
+        const motorBoxX = Math.max(10, layout.tankLeft - 68);
+        const motorBoxY = layout.tankTop - 8;
+
+        ctx.save();
+        // Support stand & eccentric motor housing
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(motorBoxX, motorBoxY, 52, 46, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Rotating eccentric wheel inside motor
+        const wheelCenterX = motorBoxX + 26;
+        const wheelCenterY = motorBoxY + 23;
+        const angle = 2 * Math.PI * state.frequency * state.time;
+
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(wheelCenterX, wheelCenterY, 13, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const pinX = wheelCenterX + Math.cos(angle) * 8;
+        const pinY = wheelCenterY - Math.sin(angle) * 8;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(pinX, pinY, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Connecting arm to vertical dipper rod
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(pinX, pinY);
+        ctx.lineTo(dipperX, dipperY - 26);
+        ctx.lineTo(dipperX, dipperY);
+        ctx.stroke();
+
+        // Dipper paddle tip in water
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(dipperX - 5, dipperY - 6, 10, 12, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Label
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('MOTOR', wheelCenterX, motorBoxY - 5);
+        ctx.fillText('DIPPER', wheelCenterX, motorBoxY + 58);
+        ctx.restore();
+      }
+
+      function drawAnnotations() {
+        const lambda = state.waveSpeed / state.frequency;
+        const maxTravelCm = state.waveSpeed * state.time;
+
+        ctx.save();
+        // 1. Equilibrium Water Level dashed line
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(layout.tankLeft, layout.waterEquilibriumY);
+        ctx.lineTo(layout.tankRight, layout.waterEquilibriumY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('Undisturbed water level', layout.tankRight - 8, layout.waterEquilibriumY - 6);
+
+        // 2. Find two adjacent visible crests to draw Wavelength (λ) and Amplitude (A)
+        // Crests occur where phase = pi/2 + 2*pi*n => x = v*t - lambda*(n + 0.25)
+        const crests = [];
+        const maxN = Math.ceil((state.waveSpeed * state.time) / lambda) + 1;
+        for (let n = 0; n <= maxN; n++) {
+          const xCrest = state.waveSpeed * state.time - lambda * (n + 0.25);
+          if (xCrest >= 2.0 && xCrest <= Math.min(state.tankLengthCm - 1.5, maxTravelCm - lambda * 0.25)) {
+            crests.push(xCrest);
+          }
+        }
+        crests.sort((a, b) => a - b);
+
+        // Draw Wavelength (λ) bracket between first two visible crests
+        if (crests.length >= 2) {
+          const c1Px = cmToPxX(crests[0]);
+          const c2Px = cmToPxX(crests[1]);
+          const peakY = layout.waterEquilibriumY - state.amplitudeCm * layout.pxPerCm * 1.35;
+          const bracketY = peakY - 16;
+
+          ctx.strokeStyle = '#38bdf8';
+          ctx.fillStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+
+          // Vertical guide ticks from crests
+          ctx.beginPath();
+          ctx.moveTo(c1Px, peakY - 2);
+          ctx.lineTo(c1Px, bracketY - 4);
+          ctx.moveTo(c2Px, peakY - 2);
+          ctx.lineTo(c2Px, bracketY - 4);
+          // Horizontal double arrow
+          ctx.moveTo(c1Px, bracketY);
+          ctx.lineTo(c2Px, bracketY);
+          ctx.stroke();
+
+          // Arrowheads
+          ctx.beginPath();
+          ctx.moveTo(c1Px, bracketY);
+          ctx.lineTo(c1Px + 6, bracketY - 3.5);
+          ctx.lineTo(c1Px + 6, bracketY + 3.5);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(c2Px, bracketY);
+          ctx.lineTo(c2Px - 6, bracketY - 3.5);
+          ctx.lineTo(c2Px - 6, bracketY + 3.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Label λ
+          const midX = (c1Px + c2Px) / 2;
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`λ = ${lambda.toFixed(1)} cm`, midX, bracketY - 7);
+        }
+
+        // Draw Amplitude (A) arrow on a visible crest
+        if (crests.length >= 1) {
+          const targetCrest = crests[crests.length - 1];
+          const cx = cmToPxX(targetCrest);
+          const peakY = layout.waterEquilibriumY - state.amplitudeCm * layout.pxPerCm * 1.35;
+
+          ctx.strokeStyle = '#34d399';
+          ctx.fillStyle = '#34d399';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, layout.waterEquilibriumY);
+          ctx.lineTo(cx, peakY + 2);
+          ctx.stroke();
+
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('Amplitude (A)', cx + 6, (layout.waterEquilibriumY + peakY) / 2 + 4);
+        }
+
+        ctx.restore();
+      }
+
+      function drawTrackedCrest() {
+        // Track a specific crest launched at trackedCrestBirthTime
+        // Crest is at x = v * (t - birthTime)
+        let trackedXCm = state.waveSpeed * (state.time - state.trackedCrestBirthTime);
+
+        // If the tracked crest leaves the right end of the tank, wrap smoothly to a newly born crest
+        if (trackedXCm > state.tankLengthCm || trackedXCm < 0) {
+          const period = 1 / state.frequency;
+          // Snap birth time so a crest starts near x = 0.5 cm
+          state.trackedCrestBirthTime = state.time - (0.25 * period);
+          trackedXCm = state.waveSpeed * (state.time - state.trackedCrestBirthTime);
+        }
+
+        const xPx = cmToPxX(trackedXCm);
+        const yDisp = getWaveDisplacementCm(trackedXCm, state.time);
+        const yPx = layout.waterEquilibriumY - yDisp * layout.pxPerCm * 1.35;
+
+        ctx.save();
+        // Glowing orange/red target circle on the tracked crest
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.3)';
+        ctx.beginPath();
+        ctx.arc(xPx, yPx, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f97316';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(xPx, yPx, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Position readout tag above tracked crest
+        const tagText = `Crest: ${trackedXCm.toFixed(1)} cm`;
+        ctx.font = '700 11px JetBrains Mono, monospace';
+        const textWidth = ctx.measureText(tagText).width;
+        const boxW = textWidth + 12;
+        const boxH = 20;
+        const boxX = Math.min(layout.tankRight - boxW, Math.max(layout.tankLeft, xPx - boxW / 2));
+        const boxY = yPx - 32;
+
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.roundRect(boxX, boxY, boxW, boxH, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(tagText, boxX + boxW / 2, boxY + 14);
+        ctx.restore();
+      }
+
+      function drawCountingLine() {
+        const markerX = cmToPxX(state.markerCm);
+        const topY = layout.tankTop - 10;
+        const botY = layout.tankBottom + 8;
+
+        ctx.save();
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(markerX, topY);
+        ctx.lineTo(markerX, botY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Top handle badge
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.roundRect(markerX - 44, topY - 22, 88, 20, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`LINE (${state.markerCm.toFixed(1)} cm)`, markerX, topY - 8);
+        ctx.restore();
+      }
+
+      function drawRuler() {
+        const rulerX = cmToPxX(state.rulerStartCm);
+        const rulerW = 50 * layout.pxPerCm;
+        const rulerH = 34;
+        const rulerY = layout.tankBottom - 44 + state.rulerYOffset;
+
+        ctx.save();
+        // Ruler shadow
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+
+        // Classroom yellow wooden/plastic ruler body
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.94)';
+        ctx.strokeStyle = '#a16207';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(rulerX, rulerY, rulerW, rulerH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Turn off shadow for tick marks
+        ctx.shadowColor = 'transparent';
+
+        // Millimetre / Centimetre tick marks (0 to 50 cm)
+        ctx.strokeStyle = '#1e293b';
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+
+        for (let cm = 0; cm <= 50; cm++) {
+          const tx = rulerX + cm * layout.pxPerCm;
+          const isMajor = cm % 5 === 0;
+          const isMid = cm % 1 === 0 && !isMajor;
+          const tickH = isMajor ? 14 : isMid ? 8 : 5;
+
+          ctx.lineWidth = isMajor ? 1.6 : 1;
+          ctx.beginPath();
+          ctx.moveTo(tx, rulerY);
+          ctx.lineTo(tx, rulerY + tickH);
+          ctx.stroke();
+
+          if (isMajor) {
+            const label = cm === 50 ? '50 cm' : `${cm}`;
+            ctx.fillText(label, tx, rulerY + 26);
+          }
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. MAIN ANIMATION LOOP & AUTO WAVE PASSING DETECTION
+      // =========================================================================
+      let previousMarkerDisp = 0;
+
+      function animate(timestamp) {
+        if (state.lastTimestamp === null) {
+          state.lastTimestamp = timestamp;
+        }
+        const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+        state.lastTimestamp = timestamp;
+
+        if (state.isPlaying) {
+          stepSimulation(dt);
+        }
+
+        drawScene();
+        requestAnimationFrame(animate);
+      }
+
+      function stepSimulation(dt) {
+        const prevDisp = getWaveDisplacementCm(state.markerCm, state.time);
+        state.time += dt;
+        const currDisp = getWaveDisplacementCm(state.markerCm, state.time);
+
+        if (state.timerRunning) {
+          state.timerSeconds += dt;
+          stopwatchDisplay.textContent = `${state.timerSeconds.toFixed(2)} s`;
+        }
+
+        previousMarkerDisp = currDisp;
+      }
+
+      // =========================================================================
+      // 7. GCSE SCAFFOLDING VALUES UPDATER
+      // =========================================================================
+      function updateScaffoldingPanel() {
+        const f = state.frequency;
+        const v = state.waveSpeed;
+        const lambda = v / f;
+        const dist4Waves = 4 * lambda;
+        const time40Cm = 40.0 / v;
+        const speedMetersPerSec = v / 100;
+
+        // Tracked crest distance if active
+        let trackedDist = state.waveSpeed * (state.time - state.trackedCrestBirthTime);
+        if (trackedDist < 0 || trackedDist > state.tankLengthCm) trackedDist = 0;
+
+        const m1Spans = document.querySelectorAll('.method1-val');
+        const m1Values = [
+          `${dist4Waves.toFixed(1)} cm`,
+          `${lambda.toFixed(2)} cm`,
+          `${f.toFixed(1)} Hz`,
+          `${v.toFixed(1)} cm/s (${speedMetersPerSec.toFixed(2)} m/s)`
+        ];
+
+        m1Spans.forEach((el, idx) => {
+          if (state.revealMethod1) {
+            el.textContent = m1Values[idx];
+            el.classList.remove('bg-slate-200/80');
+          } else {
+            el.textContent = idx === 3 ? 'Hidden' : '•••';
+            if (idx !== 3) el.classList.add('bg-slate-200/80');
+          }
+        });
+
+        const m2Spans = document.querySelectorAll('.method2-val');
+        const m2Values = [
+          state.highlightCrest ? `${trackedDist.toFixed(1)} cm` : '40.0 cm (example)',
+          `${time40Cm.toFixed(2)} s`,
+          `${speedMetersPerSec.toFixed(3)} m/s`,
+          `${v.toFixed(1)} cm/s`
+        ];
+
+        m2Spans.forEach((el, idx) => {
+          if (state.revealMethod2) {
+            el.textContent = m2Values[idx];
+            el.classList.remove('bg-slate-200/80');
+          } else {
+            el.textContent = idx === 3 ? 'Hidden' : '•••';
+            if (idx !== 3) el.classList.add('bg-slate-200/80');
+          }
+        });
+
+        // Update button labels
+        revealSectionBtns.forEach(btn => {
+          const target = btn.getAttribute('data-target');
+          const isShown = target === 'method1' ? state.revealMethod1 : state.revealMethod2;
+          btn.textContent = isShown ? 'Hide' : 'Reveal';
+        });
+
+        const allShown = state.revealMethod1 && state.revealMethod2;
+        btnToggleAllAnswers.textContent = allShown ? 'Hide All Values' : 'Reveal All Values';
+      }
+
+      // =========================================================================
+      // 8. POINTER / TOUCH INTERACTIONS FOR DRAGGING RULER & COUNTING LINE
+      // =========================================================================
+      function getPointerPos(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function handlePointerDown(evt) {
+        const pos = getPointerPos(evt);
+
+        // Check hit on Red Counting Line first
+        if (state.showMarker) {
+          const markerX = cmToPxX(state.markerCm);
+          if (Math.abs(pos.x - markerX) <= 18 && pos.y >= layout.tankTop - 28 && pos.y <= layout.tankBottom + 12) {
+            drag.active = 'marker';
+            drag.startX = pos.x;
+            drag.initialValCm = state.markerCm;
+            canvas.style.cursor = 'ew-resize';
+            evt.preventDefault();
+            return;
+          }
+        }
+
+        // Check hit on Yellow 50 cm Ruler
+        if (state.showRuler) {
+          const rulerX = cmToPxX(state.rulerStartCm);
+          const rulerW = 50 * layout.pxPerCm;
+          const rulerY = layout.tankBottom - 44 + state.rulerYOffset;
+          const rulerH = 34;
+
+          if (pos.x >= rulerX - 8 && pos.x <= rulerX + rulerW + 8 && pos.y >= rulerY - 8 && pos.y <= rulerY + rulerH + 8) {
+            drag.active = 'ruler';
+            drag.startX = pos.x;
+            drag.startY = pos.y;
+            drag.initialValCm = state.rulerStartCm;
+            drag.initialYOffset = state.rulerYOffset;
+            canvas.style.cursor = 'grabbing';
+            evt.preventDefault();
+          }
+        }
+      }
+
+      function handlePointerMove(evt) {
+        const pos = getPointerPos(evt);
+
+        if (!drag.active) {
+          // Hover cursor feedback
+          let hoverCursor = 'default';
+          if (state.showMarker && Math.abs(pos.x - cmToPxX(state.markerCm)) <= 16) {
+            hoverCursor = 'ew-resize';
+          } else if (state.showRuler) {
+            const rulerX = cmToPxX(state.rulerStartCm);
+            const rulerW = 50 * layout.pxPerCm;
+            const rulerY = layout.tankBottom - 44 + state.rulerYOffset;
+            if (pos.x >= rulerX && pos.x <= rulerX + rulerW && pos.y >= rulerY && pos.y <= rulerY + 34) {
+              hoverCursor = 'grab';
+            }
+          }
+          canvas.style.cursor = hoverCursor;
+          return;
+        }
+
+        evt.preventDefault();
+        const deltaCm = (pos.x - drag.startX) / layout.pxPerCm;
+
+        if (drag.active === 'marker') {
+          state.markerCm = Math.max(1.0, Math.min(state.tankLengthCm - 1.0, drag.initialValCm + deltaCm));
+        } else if (drag.active === 'ruler') {
+          state.rulerStartCm = Math.max(-15.0, Math.min(25.0, drag.initialValCm + deltaCm));
+          const deltaY = pos.y - drag.startY;
+          state.rulerYOffset = Math.max(-150, Math.min(45, drag.initialYOffset + deltaY));
+        }
+      }
+
+      function handlePointerUp() {
+        drag.active = null;
+        canvas.style.cursor = 'default';
+      }
+
+      canvas.addEventListener('mousedown', handlePointerDown);
+      window.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mouseup', handlePointerUp);
+
+      canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
+      window.addEventListener('touchmove', handlePointerMove, { passive: false });
+      window.addEventListener('touchend', handlePointerUp);
+
+      // =========================================================================
+      // 9. UI CONTROL EVENT LISTENERS
+      // =========================================================================
+      function setPlaying(playing) {
+        state.isPlaying = playing;
+        if (playing) {
+          iconPlayPause.textContent = '⏸';
+          labelPlayPause.textContent = 'Pause';
+          btnPlayPause.classList.remove('bg-sky-600', 'hover:bg-sky-500');
+          btnPlayPause.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+        } else {
+          iconPlayPause.textContent = '▶';
+          labelPlayPause.textContent = 'Play';
+          btnPlayPause.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+          btnPlayPause.classList.add('bg-sky-600', 'hover:bg-sky-500');
+        }
+      }
+
+      btnPlayPause.addEventListener('click', () => {
+        setPlaying(!state.isPlaying);
+      });
+
+      btnStep.addEventListener('click', () => {
+        if (state.isPlaying) {
+          setPlaying(false);
+        }
+        stepSimulation(0.05);
+        updateScaffoldingPanel();
+      });
+
+      btnResetWave.addEventListener('click', () => {
+        state.time = 0;
+        state.trackedCrestBirthTime = 0;
+        state.timerSeconds = 0;
+        state.timerRunning = false;
+        state.manualCrestCount = 0;
+        stopwatchDisplay.textContent = '0.00 s';
+        btnTimerToggle.textContent = 'Start';
+        crestCounterDisplay.textContent = '0';
+        updateScaffoldingPanel();
+      });
+
+      // Overlays
+      toggleRuler.addEventListener('change', (e) => { state.showRuler = e.target.checked; });
+      toggleRays.addEventListener('change', (e) => {
+        state.showRays = e.target.checked;
+        updateCanvasSize();
+      });
+      toggleEquilibrium.addEventListener('change', (e) => { state.showEquilibrium = e.target.checked; });
+      toggleMarker.addEventListener('change', (e) => { state.showMarker = e.target.checked; });
+
+      btnHighlightCrest.addEventListener('click', () => {
+        state.highlightCrest = !state.highlightCrest;
+        if (state.highlightCrest) {
+          // Spawn tracked crest near left side of tank
+          const period = 1 / state.frequency;
+          state.trackedCrestBirthTime = state.time - 0.25 * period;
+          labelHighlightCrest.textContent = 'Track Single Crest: ON';
+          btnHighlightCrest.classList.remove('bg-amber-100', 'text-amber-900');
+          btnHighlightCrest.classList.add('bg-orange-600', 'text-white', 'border-orange-700');
+        } else {
+          labelHighlightCrest.textContent = 'Track Single Crest: OFF';
+          btnHighlightCrest.classList.remove('bg-orange-600', 'text-white', 'border-orange-700');
+          btnHighlightCrest.classList.add('bg-amber-100', 'text-amber-900');
+        }
+        updateScaffoldingPanel();
+      });
+
+      // Sliders
+      sliderFrequency.addEventListener('input', (e) => {
+        state.frequency = parseFloat(e.target.value);
+        valFrequency.textContent = `${state.frequency.toFixed(1)} Hz`;
+        updateScaffoldingPanel();
+      });
+
+      sliderSpeed.addEventListener('input', (e) => {
+        state.waveSpeed = parseFloat(e.target.value);
+        valSpeedBadge.textContent = `${state.waveSpeed.toFixed(1)} cm/s`;
+        updateScaffoldingPanel();
+      });
+
+      // Stopwatch & Wave Counter
+      btnTimerToggle.addEventListener('click', () => {
+        state.timerRunning = !state.timerRunning;
+        btnTimerToggle.textContent = state.timerRunning ? 'Stop' : 'Start';
+        if (state.timerRunning && !state.isPlaying) {
+          setPlaying(true);
+        }
+      });
+
+      btnTimerReset.addEventListener('click', () => {
+        state.timerRunning = false;
+        state.timerSeconds = 0;
+        stopwatchDisplay.textContent = '0.00 s';
+        btnTimerToggle.textContent = 'Start';
+      });
+
+      function incrementWaveCounter() {
+        state.manualCrestCount += 1;
+        crestCounterDisplay.textContent = `${state.manualCrestCount}`;
+      }
+
+      btnCountCrest.addEventListener('click', incrementWaveCounter);
+
+      // Keyboard shortcut: Spacebar increments wave counter when not focused on a button/slider
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          incrementWaveCounter();
+        }
+      });
+
+      // Scaffolding Reveal Controls
+      revealSectionBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-target');
+          if (target === 'method1') state.revealMethod1 = !state.revealMethod1;
+          if (target === 'method2') state.revealMethod2 = !state.revealMethod2;
+          updateScaffoldingPanel();
+        });
+      });
+
+      btnToggleAllAnswers.addEventListener('click', () => {
+        const nextState = !(state.revealMethod1 && state.revealMethod2);
+        state.revealMethod1 = nextState;
+        state.revealMethod2 = nextState;
+        updateScaffoldingPanel();
+      });
+
+      // =========================================================================
+      // 10. INITIALISE ON WINDOW LOAD
+      // =========================================================================
+      window.addEventListener('resize', updateCanvasSize);
+
+      window.onload = function () {
+        updateCanvasSize();
+        // Pre-warm wave slightly so tank has visible waves immediately on launch
+        state.time = 3.2;
+        updateScaffoldingPanel();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
