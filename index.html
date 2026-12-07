@@ -436,7 +436,9 @@
           id: sim.id,
           title: sim.title,
           description: sim.description,
-          levels: Array.isArray(sim.levels) ? sim.levels : [sim.level || 'A-Level'],
+          levels: Array.isArray(sim.levels)
+            ? sim.levels
+            : (sim.level || 'A-Level').split(',').map(l => l.trim()).filter(Boolean),
           ocrCode: sim.ocrCode || sim.specCode || 'OCR Physics',
           topic: sim.topic || 'General',
           keywords: Array.isArray(sim.keywords) ? sim.keywords : [],
