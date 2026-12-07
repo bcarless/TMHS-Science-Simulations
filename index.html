@@ -441,7 +441,8 @@
           topic: sim.topic || 'General',
           keywords: Array.isArray(sim.keywords) ? sim.keywords : [],
           url: sim.url || sim.file || '#',
-          icon: sim.icon || 'ripple'
+          icon: sim.icon || 'ripple',
+          iconSvg: sim.iconSvg || null
         }));
 
         // Automatically add any new topics (like Astrophysics) to the filter pills
@@ -836,7 +837,7 @@
             <!-- SVG Thumbnail -->
             <div class="h-36 bg-gradient-to-br ${style.thumbBg} border-b border-slate-100 dark:border-slate-800 relative flex items-center justify-center overflow-hidden">
               <div class="w-full h-full group-hover:scale-[1.03] transition-transform duration-300">
-                ${getThumbnailSVG(sim.icon)}
+                ${sim.iconSvg || getThumbnailSVG(sim.icon)}
               </div>
               <span class="absolute top-3 right-3 px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700 shadow-sm">
                 ${sim.ocrCode}
@@ -899,7 +900,7 @@
     function openSimModal(sim) {
       const style = TOPIC_STYLES[sim.topic] || TOPIC_STYLES['Waves & Optics'];
       simModalThumb.className = `h-40 bg-gradient-to-br ${style.thumbBg} flex items-center justify-center border-b border-slate-200 dark:border-slate-800 relative`;
-      simModalThumb.innerHTML = getThumbnailSVG(sim.icon);
+      simModalThumb.innerHTML = sim.iconSvg || getThumbnailSVG(sim.icon);
 
       simModalBadges.innerHTML = `
         ${renderLevelBadges(sim.levels)}
