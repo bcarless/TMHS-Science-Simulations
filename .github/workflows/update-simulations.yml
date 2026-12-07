@@ -1,0 +1,67 @@
+name: Update Simulations List
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'simulations/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate simulations.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const simDir = "./simulations";
+            if (!fs.existsSync(simDir)) {
+              fs.writeFileSync("simulations.json", "[]");
+              process.exit(0);
+            }
+
+            const files = fs.readdirSync(simDir).filter(f => f.endsWith(".html"));
+
+            const getMeta = (html, name) => {
+              const regex = new RegExp(`<meta\\s+name=["'\'']${name}["'\'']\\s+content=["'\'']([^"'\'']+)["'\'']`, "i");
+              const match = html.match(regex);
+              return match ? match[1].trim() : null;
+            };
+
+            const simulations = files.map(file => {
+              const html = fs.readFileSync(path.join(simDir, file), "utf8");
+              const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+              const fallbackTitle = file.replace(/\.html$/i, "").replace(/[-_]/g, " ");
+              const keywordsRaw = getMeta(html, "keywords");
+
+              return {
+                id: file.replace(/\.html$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                title: titleMatch ? titleMatch[1].trim() : fallbackTitle,
+                level: getMeta(html, "sim-level") || "A-Level",
+                specCode: getMeta(html, "sim-spec") || "OCR Physics",
+                topic: getMeta(html, "sim-topic") || "General",
+                description: getMeta(html, "description") || "Interactive OCR Physics simulation.",
+                file: `./simulations/${file}`,
+                keywords: keywordsRaw ? keywordsRaw.split(",").map(k => k.trim()) : []
+              };
+            });
+
+            fs.writeFileSync("simulations.json", JSON.stringify(simulations, null, 2));
+          '
+
+      - name: Commit and push simulations.json
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add simulations.json
+          git diff --staged --quiet || git commit -m "Auto-update simulations.json"
+          git push
