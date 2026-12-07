@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P1.3">
+<meta name="sim-topic" content="Pressure & Fluids">
+<meta name="description" content="Explore hydrostatic pressure in a column of liquid using p = hρg by dragging a submersible across ocean depths, comparing liquid densities, and testing a 35 MPa crush threshold. Includes live step-by-step worked calculations, real-world depth landmarks, and a classroom mini-whiteboard reveal mode.">
+<meta name="keywords" content="pressure, liquid column, hydrostatic pressure, depth, density, submersible, fluids, pascals">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M 24 22 Q 48 17 72 22 T 120 22 T 168 22 T 216 22" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="34" y1="22" x2="34" y2="108" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.7"/>
+    <line x1="28" y1="38" x2="34" y2="38" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.7"/>
+    <line x1="28" y1="56" x2="34" y2="56" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.7"/>
+    <line x1="28" y1="74" x2="34" y2="74" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.7"/>
+    <line x1="28" y1="92" x2="34" y2="92" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.7"/>
+    <line x1="28" y1="108" x2="34" y2="108" stroke="#64748B" stroke-width="1.5" stroke-opacity="0.7"/>
+    <rect x="92" y="22" width="76" height="43" fill="#F59E0B" fill-opacity="0.14"/>
+    <line x1="92" y1="22" x2="92" y2="65" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <line x1="168" y1="22" x2="168" y2="65" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <path d="M 78 26 V 64 M 75 29 L 78 25 L 81 29 M 75 61 L 78 65 L 81 61" stroke="#F59E0B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 44 104 H 114 M 146 104 H 216" stroke="#F43F5E" stroke-width="1.5" stroke-dasharray="5 4" stroke-opacity="0.65"/>
+    <rect x="86" y="71" width="9" height="14" rx="2" fill="#64748B" fill-opacity="0.3" stroke="#64748B" stroke-width="1.8"/>
+    <rect x="118" y="58" width="18" height="7" rx="2.5" fill="#F59E0B" fill-opacity="0.25" stroke="#F59E0B" stroke-width="1.8"/>
+    <rect x="96" y="65" width="66" height="26" rx="13" fill="#0284C7" fill-opacity="0.18" stroke="#0EA5E9" stroke-width="2.2"/>
+    <path d="M 151 69 A 9 9 0 0 1 151 87" fill="#38BDF8" fill-opacity="0.4" stroke="#38BDF8" stroke-width="2"/>
+    <path d="M 106 91 L 110 97 H 148 L 152 91" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 130 32 V 51 M 125.5 46.5 L 130 52 L 134.5 46.5" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 130 115 V 102 M 125.5 106.5 L 130 101 L 134.5 106.5" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 56 78 H 78 M 73.5 73.5 L 79 78 L 73.5 82.5" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 204 78 H 170 M 174.5 73.5 L 169 78 L 174.5 82.5" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 188 50 L 166 64 M 168 58.5 L 165.5 64.5 L 172 64.5" stroke="#F43F5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 188 106 L 166 92 M 172 91.5 L 165.5 91.5 L 168 97.5" stroke="#F43F5E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pressure in a Liquid Column (p = hρg) | GCSE Physics Revision</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Smooth custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #CBD5E1;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 19px;
+      width: 19px;
+      border-radius: 50%;
+      background: #0284C7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      margin-top: -6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0369A1;
+    }
+
+    /* Subtle pulse for implosion warning badge and stress aura */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+    .pulse-alert {
+      animation: softPulse 1.8s infinite ease-in-out;
+    }
+
+    @keyframes stressPulse {
+      0%, 100% { opacity: 0.35; stroke-width: 2.2; }
+      50% { opacity: 0.95; stroke-width: 3.4; }
+    }
+    .stress-aura-pulse {
+      animation: stressPulse 0.9s infinite ease-in-out;
+    }
+
+    /* Implosion shockwave ring animation */
+    @keyframes shockwaveExpand {
+      0% { r: 10; opacity: 0.95; stroke-width: 5; }
+      100% { r: 85; opacity: 0; stroke-width: 0.6; }
+    }
+    .shockwave-active {
+      animation: shockwaveExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Escaping air bubbles rising after implosion */
+    @keyframes bubbleRise {
+      0% { transform: translate(0, 0) scale(0.5); opacity: 0.95; }
+      60% { opacity: 0.85; }
+      100% { transform: translate(var(--bx, 0px), -75px) scale(1.15); opacity: 0; }
+    }
+    .bubble-active {
+      animation: bubbleRise 1.15s ease-out forwards;
+    }
+
+    /* Matching backdrop behind the SVG so any aspect ratio letterboxing blends seamlessly */
+    .ocean-backdrop {
+      background: linear-gradient(to bottom, #E0F2FE 0%, #E0F2FE 8.1%, #38BDF8 8.2%, #0284C7 19%, #0369A1 34%, #1E3A8A 54%, #172554 76%, #090D16 100%);
+    }
+  </style>
+</head>
+<body class="max-lg:min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+  <!-- Compact Top Navigation / Breadcrumb Header -->
+  <header class="bg-white border-b border-slate-200 shrink-0 z-30 shadow-2xs">
+    <div class="max-w-[1440px] mx-auto px-4 py-1.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <!-- Brand Mark -->
+        <div class="w-8 h-8 rounded-lg bg-sky-600 flex items-center justify-center text-white font-display font-extrabold text-base shadow-xs shrink-0">
+          P
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 text-[10px] font-semibold text-sky-700 uppercase tracking-wider leading-none mb-0.5">
+            <span>GCSE Physics</span>
+            <span class="text-slate-300">/</span>
+            <span>Forces &amp; Pressure</span>
+            <span class="hidden sm:inline text-slate-300">/</span>
+            <span class="hidden sm:inline bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded-full text-[10px]">Interactive Revision Note</span>
+          </div>
+          <h1 class="font-display font-extrabold text-slate-900 text-sm sm:text-base leading-tight truncate">
+            Pressure in a Column of Liquid (<span class="font-mono text-sky-700">p = hρg</span>)
+          </h1>
+        </div>
+      </div>
+
+      <!-- Classroom Teacher Control: Mini-Whiteboard Mode -->
+      <button id="toggleQuizBtn"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-semibold text-xs sm:text-sm border transition-all shadow-2xs bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100 active:scale-[0.99] shrink-0">
+        <svg id="eyeIcon" class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+        </svg>
+        <span id="toggleQuizText">Hide Answer (Test Class)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Single-Screen Grid -->
+  <main class="max-w-[1440px] w-full mx-auto px-3 py-2.5 flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:overflow-hidden">
+
+    <!-- LEFT PANEL: Interactive Depth Controls & Ocean Column Simulation (7 cols on lg) -->
+    <section class="lg:col-span-7 flex flex-col min-h-0 gap-2.5">
+
+      <!-- Compact Depth Control Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-2xs shrink-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Interactive Depth Control</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Drag submersible, slide, or click a landmark</span>
+          </div>
+          <!-- Direct Depth Input Pill -->
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+            <label for="depthNumberInput" class="text-[11px] font-semibold text-slate-600">Depth (<span class="font-mono">h</span>):</label>
+            <input id="depthNumberInput" type="number" min="0" max="11000" step="1" value="3800"
+              class="w-20 font-mono font-bold text-right text-sky-700 bg-white border border-slate-300 rounded-md px-1.5 py-0.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <span class="text-[11px] font-bold text-slate-600">m</span>
+          </div>
+        </div>
+
+        <!-- Depth Slider -->
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="text-[11px] font-mono font-semibold text-slate-500 w-8">0 m</span>
+          <input id="depthSlider" type="range" min="0" max="11000" step="1" value="3800" class="flex-1" aria-label="Depth in metres" />
+          <span class="text-[11px] font-mono font-semibold text-slate-500 w-14 text-right">11,000 m</span>
+        </div>
+
+        <!-- Quick-Jump Landmark Pills -->
+        <div class="flex flex-wrap gap-1">
+          <button data-depth="0" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 transition">
+            0 m · Surface
+          </button>
+          <button data-depth="40" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 transition">
+            40 m · Scuba Limit
+          </button>
+          <button data-depth="332" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 transition">
+            332 m · Deepest Scuba
+          </button>
+          <button data-depth="500" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 transition">
+            500 m · Military Sub
+          </button>
+          <button data-depth="2250" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-100 text-slate-700 hover:text-sky-800 border border-slate-200 transition">
+            2,250 m · Sperm Whale
+          </button>
+          <button data-depth="3800" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 transition">
+            3,800 m · Titanic &amp; Titan
+          </button>
+          <button data-depth="10925" class="landmark-btn px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 transition">
+            10,925 m · Mariana Trench
+          </button>
+        </div>
+      </div>
+
+      <!-- Vector Ocean Column & Submersible Diagram Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-2xs flex-1 min-h-0 flex flex-col">
+        <div class="flex items-center justify-between mb-1.5 px-1 shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            <h2 class="font-display font-bold text-xs sm:text-sm text-slate-800">Cross-Section: Hydrostatic Pressure vs. Ocean Depth</h2>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer select-none">
+            <input id="nonLinearToggle" type="checkbox" checked class="rounded text-sky-600 focus:ring-sky-500" />
+            <span>Expanded shallow scale</span>
+          </label>
+        </div>
+
+        <!-- Fluid SVG Diagram Container (scales to fill remaining viewport height) -->
+        <div id="diagramWrapper" class="flex-1 min-h-[360px] lg:min-h-0 w-full relative rounded-xl overflow-hidden border border-slate-200 ocean-backdrop select-none">
+          <svg id="oceanSvg" viewBox="0 0 760 540" preserveAspectRatio="xMidYMid meet" class="w-full h-full block touch-none">
+            <defs>
+              <!-- Sky Gradient -->
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E0F2FE" />
+                <stop offset="100%" stop-color="#F0F9FF" />
+              </linearGradient>
+
+              <!-- Ocean Depth Gradient -->
+              <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="12%" stop-color="#0284C7" />
+                <stop offset="28%" stop-color="#0369A1" />
+                <stop offset="48%" stop-color="#1E3A8A" />
+                <stop offset="72%" stop-color="#172554" />
+                <stop offset="100%" stop-color="#090D16" />
+              </linearGradient>
+
+              <!-- Water Column Above Submarine Highlight -->
+              <linearGradient id="columnWeightGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FACC15" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.34" />
+              </linearGradient>
+
+              <!-- Crush Zone Subtle Red Tint -->
+              <linearGradient id="crushZoneGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#881337" stop-opacity="0.14" />
+              </linearGradient>
+
+              <!-- Arrowhead Marker for Pressure Vectors -->
+              <marker id="pressureArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="context-stroke" />
+              </marker>
+            </defs>
+
+            <!-- Sky Area (y: 0 to 44) -->
+            <rect x="0" y="0" width="760" height="44" fill="url(#skyGrad)" />
+            <!-- Subtle Clouds -->
+            <g fill="#FFFFFF" opacity="0.82">
+              <circle cx="115" cy="21" r="10" />
+              <circle cx="127" cy="18" r="13" />
+              <circle cx="141" cy="21" r="9" />
+              <circle cx="535" cy="18" r="8" />
+              <circle cx="546" cy="16" r="11" />
+              <circle cx="558" cy="19" r="7.5" />
+            </g>
+
+            <!-- Ocean Water Body (y: 44 to 540) -->
+            <rect x="0" y="44" width="760" height="496" fill="url(#oceanGrad)" />
+
+            <!-- Dynamic Crush Zone (> 35 MPa) Tinted Band & Threshold Line -->
+            <g id="crushZoneGroup">
+              <rect id="crushZoneTint" x="62" y="300" width="698" height="240" fill="url(#crushZoneGrad)" />
+              <line id="crushZoneLine" x1="62" y1="300" x2="760" y2="300" stroke="#FB7185" stroke-width="1.8" stroke-dasharray="6 4" />
+              <g id="crushZoneBadge" transform="translate(70, 300)">
+                <rect x="0" y="-18" width="136" height="16" rx="4" fill="#9F1239" fill-opacity="0.92" stroke="#FDA4AF" stroke-width="0.9" />
+                <text id="crushZoneBadgeText" x="68" y="-7" text-anchor="middle" fill="#FFE4E6" font-family="Inter, sans-serif" font-size="9" font-weight="700" letter-spacing="0.3">
+                  CRUSH ZONE (&gt; 35 MPa)
+                </text>
+              </g>
+            </g>
+
+            <!-- Ocean Zone Subtle Labels -->
+            <g id="zoneLabels" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#BAE6FD" opacity="0.42"></g>
+
+            <!-- Left Depth Ruler Track -->
+            <rect x="0" y="44" width="62" height="496" fill="#0F172A" fill-opacity="0.3" />
+            <line x1="62" y1="44" x2="62" y2="540" stroke="#94A3B8" stroke-opacity="0.4" stroke-width="1" />
+            <g id="depthTicks"></g>
+
+            <!-- Highlighted "Weight of Liquid Column Above" Visual Guide -->
+            <g id="liquidColumnGuide">
+              <rect id="columnHighlightRect" x="165" y="44" width="130" height="200" fill="url(#columnWeightGrad)" />
+              <line id="columnLeftLine" x1="165" y1="44" x2="165" y2="244" stroke="#FDE047" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85" />
+              <line id="columnRightLine" x1="295" y1="44" x2="295" y2="244" stroke="#FDE047" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85" />
+              <!-- Height 'h' dimension arrow -->
+              <line id="heightDimLine" x1="152" y1="46" x2="152" y2="242" stroke="#FDE047" stroke-width="1.5" />
+              <rect id="heightBadgeBg" x="122" y="134" width="60" height="19" rx="5" fill="#0F172A" fill-opacity="0.85" stroke="#FDE047" stroke-width="1" />
+              <text id="heightBadgeText" x="152" y="146.5" text-anchor="middle" fill="#FEF08A" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">h=3800m</text>
+            </g>
+
+            <!-- Sea Surface Wave Line -->
+            <path d="M 0 44 Q 25 40.5, 50 44 T 100 44 T 150 44 T 200 44 T 250 44 T 300 44 T 350 44 T 400 44 T 450 44 T 500 44 T 550 44 T 600 44 T 650 44 T 700 44 T 760 44"
+                  fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.9" />
+
+            <!-- Seafloor / Mariana Trench Bathymetry Contour -->
+            <path d="M 560 540 L 588 512 L 632 518 L 675 533 L 718 514 L 760 506 L 760 540 Z" fill="#1E293B" opacity="0.85" />
+
+            <!-- Landmark Callout Markers Group -->
+            <g id="landmarkMarkersLayer"></g>
+
+            <!-- Titanic Wreck Silhouette at 3,800 m -->
+            <g id="titanicWreckGroup" transform="translate(325, 300)">
+              <g transform="translate(15, -13)" opacity="0.88">
+                <path d="M 0 13 L 58 13 L 64 5 L 48 5 L 45 0 L 22 0 L 18 5 L 4 5 Z" fill="#334155" stroke="#94A3B8" stroke-width="0.8" />
+                <rect x="25" y="-5" width="4" height="5" fill="#475569" transform="rotate(-12 25 -5)" />
+                <rect x="35" y="-5" width="4" height="5" fill="#475569" transform="rotate(8 35 -5)" />
+              </g>
+            </g>
+
+            <!-- Interactive Submersible Group (Draggable) -->
+            <g id="submarineGroup" transform="translate(230, 260)" style="cursor: ns-resize;">
+              <!-- Invisible larger hit-area for effortless touch/mouse dragging -->
+              <rect x="-85" y="-60" width="170" height="120" fill="transparent" />
+
+              <!-- Implosion Shockwave Ring (Triggered when crossing 35 MPa) -->
+              <circle id="implosionShockwave" cx="0" cy="0" r="10" fill="none" stroke="#FDA4AF" stroke-width="4" opacity="0" />
+
+              <!-- Escaping Air Bubbles Group (Triggered on implosion) -->
+              <g id="implosionBubbles" opacity="0">
+                <circle class="impl-bubble" style="--bx: -18px;" cx="-10" cy="-8" r="3.5" fill="#E0F2FE" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="0.8" />
+                <circle class="impl-bubble" style="--bx: 14px;" cx="8" cy="-10" r="4.5" fill="#E0F2FE" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="0.8" />
+                <circle class="impl-bubble" style="--bx: -6px;" cx="0" cy="-14" r="3" fill="#E0F2FE" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="0.8" />
+                <circle class="impl-bubble" style="--bx: 24px;" cx="16" cy="-4" r="2.8" fill="#E0F2FE" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="0.8" />
+                <circle class="impl-bubble" style="--bx: -26px;" cx="-18" cy="-2" r="2.6" fill="#E0F2FE" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="0.8" />
+                <circle class="impl-bubble" style="--bx: 4px;" cx="-4" cy="-6" r="5" fill="#BAE6FD" fill-opacity="0.75" stroke="#FFFFFF" stroke-width="0.8" />
+              </g>
+
+              <!-- Inward Pressure Arrows Container -->
+              <g id="pressureArrowsGroup"></g>
+
+              <!-- Hull Stress Aura (Pulses amber/red at 25–35 MPa) -->
+              <ellipse id="hullStressAura" cx="0" cy="0" rx="58" ry="29" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="5 3" opacity="0" />
+
+              <!-- INTACT SUBMERSIBLE HULL (< 35 MPa) -->
+              <g id="subHullIntact">
+                <!-- Rear Thruster Shroud -->
+                <rect x="-48" y="-10" width="12" height="20" rx="3" fill="#334155" stroke="#0F172A" stroke-width="1.5" />
+                <line x1="-51" y1="-7" x2="-51" y2="7" stroke="#94A3B8" stroke-width="2" />
+
+                <!-- Lower Skids / Ballast Frame -->
+                <path d="M -28 14 L -24 21 L 24 21 L 28 14" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round" />
+                <line x1="-32" y1="21" x2="32" y2="21" stroke="#334155" stroke-width="3" stroke-linecap="round" />
+
+                <!-- Top Conning / Recovery Beacon -->
+                <rect x="-12" y="-21" width="22" height="8" rx="3" fill="#F59E0B" stroke="#0F172A" stroke-width="1.4" />
+                <line x1="-1" y1="-21" x2="-1" y2="-28" stroke="#E2E8F0" stroke-width="2" />
+                <circle cx="-1" cy="-29" r="2.5" fill="#EF4444" />
+
+                <!-- Main Cylindrical Pressure Hull -->
+                <rect x="-38" y="-15" width="74" height="30" rx="15" fill="#F8FAFC" stroke="#0F172A" stroke-width="2" />
+                <!-- Accent Stripe -->
+                <rect x="-24" y="-4" width="44" height="8" rx="3" fill="#0284C7" />
+
+                <!-- Forward Acrylic Viewport Hemisphere -->
+                <path d="M 32 -12 A 13 13 0 0 1 32 12 Z" fill="#38BDF8" stroke="#0F172A" stroke-width="1.8" />
+                <path d="M 35 -7 A 7 7 0 0 1 38 1" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" />
+
+                <!-- Drag Handle Grip Dots -->
+                <g fill="#0F172A" opacity="0.45">
+                  <circle cx="-10" cy="0" r="1.3" />
+                  <circle cx="-4" cy="0" r="1.3" />
+                  <circle cx="2" cy="0" r="1.3" />
+                  <circle cx="8" cy="0" r="1.3" />
+                </g>
+              </g>
+
+              <!-- CRUSHED / IMPLODED SUBMERSIBLE HULL (>= 35 MPa) -->
+              <g id="subHullCrushed" style="display: none;">
+                <!-- Detached Debris Shards -->
+                <g id="debrisShards">
+                  <polygon points="-44,-20 -38,-18 -41,-13" fill="#CBD5E1" stroke="#0F172A" stroke-width="0.9" />
+                  <polygon points="36,-18 43,-15 38,-11" fill="#38BDF8" stroke="#0F172A" stroke-width="0.9" />
+                  <polygon points="39,14 45,18 37,20" fill="#94A3B8" stroke="#0F172A" stroke-width="0.9" />
+                  <polygon points="-38,16 -32,20 -40,22" fill="#64748B" stroke="#0F172A" stroke-width="0.9" />
+                  <rect x="14" y="-23" width="6" height="2.5" rx="0.5" fill="#F59E0B" transform="rotate(28 17 -22)" />
+                </g>
+
+                <!-- Bent / Buckled Lower Skids -->
+                <path d="M -26 11 L -16 19 L 0 14 L 17 20 L 25 10" fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M -29 18 L -6 16 L 12 22 L 28 16" fill="none" stroke="#334155" stroke-width="2.6" stroke-linecap="round" />
+
+                <!-- Snapped / Tilted Top Beacon -->
+                <g transform="translate(-4, -13) rotate(-24)">
+                  <rect x="-8" y="-6" width="16" height="6" rx="2" fill="#D97706" stroke="#0F172A" stroke-width="1.3" />
+                  <line x1="0" y1="-6" x2="5" y2="-13" stroke="#94A3B8" stroke-width="1.8" />
+                </g>
+
+                <!-- Twisted Rear Thruster -->
+                <polygon points="-42,-8 -31,-6 -32,8 -43,6" fill="#334155" stroke="#0F172A" stroke-width="1.4" />
+
+                <!-- Buckled / Crumpled Main Pressure Hull -->
+                <path d="M -33,-11 L -16,-6 L -4,-13 L 10,-5 L 26,-11 L 31,-3 L 24,2 L 30,9 L 15,12 L 2,6 L -12,13 L -26,8 L -34,11 L -29,0 Z"
+                      fill="#E2E8F0" stroke="#0F172A" stroke-width="1.9" stroke-linejoin="round" />
+
+                <!-- Crumpled Blue Accent Stripe -->
+                <path d="M -22,-2 L -9,2 L 4,-3 L 19,1 L 17,5 L 3,1 L -10,6 L -23,2 Z" fill="#0369A1" opacity="0.85" />
+
+                <!-- Jagged Metallic Creases & Fracture Lines -->
+                <path d="M -16,-6 L -9,2 L -12,13 M 10,-5 L 4,-3 L 2,6 M -4,-13 L -2,-1 L 4,-3 M -26,8 L -14,3"
+                      fill="none" stroke="#475569" stroke-width="1.3" stroke-linecap="round" />
+                <path d="M -18,-3 L -4,1 L 12,-2" fill="none" stroke="#9F1239" stroke-width="1.2" stroke-dasharray="3 2" />
+
+                <!-- Shattered / Cracked Acrylic Viewport -->
+                <path d="M 24,-8 L 32,-4 L 27,1 L 31,6 L 23,8 L 26,0 Z" fill="#7DD3FC" stroke="#0F172A" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M 25,-5 L 29,0 L 25,5 M 27,-2 L 31,-1" fill="none" stroke="#0F172A" stroke-width="1" />
+              </g>
+
+              <!-- Floating Depth & Status Tag Above Submersible -->
+              <g id="subLiveTag" transform="translate(-94, -40)">
+                <rect id="subLiveTagBg" x="0" y="0" width="188" height="21" rx="6" fill="#0F172A" fill-opacity="0.92" stroke="#38BDF8" stroke-width="1.2" />
+                <text id="subLiveTagText" x="94" y="14" text-anchor="middle" fill="#FFFFFF" font-family="JetBrains Mono, monospace" font-size="10.2" font-weight="700">
+                  3,800 m · 38.2 MPa · IMPLODED
+                </text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Compact 1-Line Legend Bar Below Diagram -->
+        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200 shrink-0">
+          <div class="flex items-center gap-3 flex-wrap">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-amber-300/70 border border-amber-500 inline-block"></span>
+              <span>Water column (<span class="font-mono font-semibold">h</span>)</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="text-rose-600 font-bold">➔</span>
+              <span>Pressure acts at <strong>90° (normal)</strong></span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="w-3 border-t-2 border-dashed border-rose-500 inline-block"></span>
+              <span>Crush threshold (<strong>35 MPa</strong>)</span>
+            </span>
+          </div>
+          <span class="text-[10px] text-slate-400 font-medium hidden sm:inline">Click any right-hand label to jump</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: Compact GCSE Equation, Live Worked Example & Case Study Cards (5 cols on lg) -->
+    <section class="lg:col-span-5 flex flex-col min-h-0 gap-2.5">
+
+      <!-- Card 1: GCSE Equation & Variables Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs shrink-0">
+        <div class="bg-sky-600 px-3.5 py-1.5 flex items-center justify-between">
+          <h2 class="font-display font-bold text-white text-xs sm:text-sm tracking-wide flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            GCSE Physics Equation
+          </h2>
+          <span class="text-[10px] font-semibold bg-sky-700/80 text-sky-100 px-2 py-0.5 rounded-md">Given on Equation Sheet</span>
+        </div>
+
+        <div class="p-2.5 space-y-2">
+          <!-- Compact Word & Symbol Equation Row -->
+          <div class="bg-sky-50/80 border border-sky-200 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] font-semibold text-slate-700 leading-tight">
+              pressure = height &times; density &times; gravitational field strength
+            </p>
+            <div class="bg-white border border-sky-200 px-3 py-0.5 rounded-lg shadow-2xs shrink-0">
+              <span class="font-mono font-extrabold text-base sm:text-lg text-sky-800 tracking-tight">p = h &rho; g</span>
+            </div>
+          </div>
+
+          <!-- Compact Variable Definitions & Inline Selectors -->
+          <div class="space-y-1.5 text-[11px] sm:text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-sky-700 bg-sky-50 border border-sky-200 w-6 h-5 rounded flex items-center justify-center shrink-0">p</span>
+              <p class="text-slate-700"><strong>Pressure</strong> in pascals (<span class="font-mono font-semibold">Pa</span>) &nbsp;|&nbsp; <span class="font-mono font-bold text-sky-700">h</span> <strong>Depth</strong> in metres (<span class="font-mono font-semibold">m</span>)</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono font-bold text-sky-700 bg-sky-50 border border-sky-200 w-6 h-5 rounded flex items-center justify-center shrink-0">&rho;</span>
+              <span class="text-slate-700 font-semibold">Density (<span class="font-mono">kg/m&sup3;</span>):</span>
+              <div class="flex flex-wrap gap-1">
+                <button data-density="1025" data-liquid="Seawater" class="density-btn px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-600 text-white border border-sky-600 transition">
+                  Seawater (1025)
+                </button>
+                <button data-density="1000" data-liquid="Fresh Water" class="density-btn px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+                  Fresh Water (1000)
+                </button>
+                <button data-density="13600" data-liquid="Mercury" class="density-btn px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+                  Mercury (13,600)
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sky-700 bg-sky-50 border border-sky-200 w-6 h-5 rounded flex items-center justify-center shrink-0">g</span>
+                <span class="text-slate-700"><strong>Gravitational field strength</strong> (<span class="font-mono font-semibold">N/kg</span>)</span>
+              </div>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-[11px]">
+                <button data-g="9.8" class="g-btn px-2 py-0.5 rounded-md font-mono font-bold bg-white text-sky-700 shadow-2xs">9.8 N/kg</button>
+                <button data-g="10" class="g-btn px-2 py-0.5 rounded-md font-mono font-semibold text-slate-600">10 N/kg</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Live Worked Example & Step-by-Step Substitution -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs shrink-0">
+        <div class="bg-emerald-600 px-3.5 py-1.5 flex items-center justify-between">
+          <h2 class="font-display font-bold text-white text-xs sm:text-sm tracking-wide flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Live Worked Example
+          </h2>
+          <span id="currentLandmarkBadge" class="text-[10px] font-bold bg-white/20 text-white px-2 py-0.5 rounded-full">
+            Titanic &amp; Titan
+          </span>
+        </div>
+
+        <div class="p-2.5 space-y-2">
+          <!-- Step 1: Identify Values -->
+          <div class="grid grid-cols-3 gap-1.5 text-center font-mono">
+            <div class="bg-slate-50 border border-slate-200 rounded-lg py-1 px-1.5">
+              <div class="text-[10px] text-slate-500 font-sans font-semibold">Depth (h)</div>
+              <div id="valH" class="text-xs sm:text-sm font-bold text-slate-900">3,800 m</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg py-1 px-1.5">
+              <div class="text-[10px] text-slate-500 font-sans font-semibold">Density (&rho;)</div>
+              <div id="valRho" class="text-xs sm:text-sm font-bold text-slate-900">1,025 kg/m&sup3;</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-lg py-1 px-1.5">
+              <div class="text-[10px] text-slate-500 font-sans font-semibold">Gravity (g)</div>
+              <div id="valG" class="text-xs sm:text-sm font-bold text-slate-900">9.8 N/kg</div>
+            </div>
+          </div>
+
+          <!-- Step 2: Substitute into Formula -->
+          <div class="bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200 flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 shrink-0">Substitute:</span>
+            <div id="substitutionLine" class="font-mono text-xs sm:text-sm font-semibold text-slate-800 truncate">
+              p = 3,800 &times; 1,025 &times; 9.8
+            </div>
+          </div>
+
+          <!-- Step 3: Calculated Pressure Output (Maskable in Test Class Mode) -->
+          <div class="relative rounded-xl border-2 border-emerald-200 bg-emerald-50/60 p-2.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Liquid Column Pressure (p)</span>
+              <label class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-600 cursor-pointer">
+                <input id="includeAtmToggle" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" />
+                <span>+ Atmospheric (101 kPa)</span>
+              </label>
+            </div>
+
+            <!-- Answer Content -->
+            <div id="answerRevealBox" class="transition-all duration-200">
+              <div class="flex flex-wrap items-baseline justify-between gap-1.5">
+                <div id="pressurePa" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-900 leading-tight">
+                  38,171,000 Pa
+                </div>
+                <div id="pressureStdForm" class="font-mono text-[11px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-md border border-emerald-200">
+                  3.82 &times; 10&#8311; Pa
+                </div>
+              </div>
+
+              <!-- Converted Units Row -->
+              <div class="grid grid-cols-3 gap-1.5 mt-1.5 pt-1.5 border-t border-emerald-200/80 text-center font-mono">
+                <div class="bg-white/90 rounded-lg py-1 px-1.5 border border-emerald-100">
+                  <div class="text-[9px] font-sans font-semibold text-slate-500">Kilopascals</div>
+                  <div id="pressureKpa" class="text-[11px] sm:text-xs font-bold text-slate-800">38,171.0 kPa</div>
+                </div>
+                <div class="bg-white/90 rounded-lg py-1 px-1.5 border border-emerald-100">
+                  <div class="text-[9px] font-sans font-semibold text-slate-500">Megapascals</div>
+                  <div id="pressureMpa" class="text-[11px] sm:text-xs font-bold text-sky-700">38.17 MPa</div>
+                </div>
+                <div class="bg-white/90 rounded-lg py-1 px-1.5 border border-emerald-100">
+                  <div class="text-[9px] font-sans font-semibold text-slate-500">Atmospheres</div>
+                  <div id="pressureAtm" class="text-[11px] sm:text-xs font-bold text-slate-800">~376.7 atm</div>
+                </div>
+              </div>
+
+              <!-- Relatable Force per Square Metre Comparison -->
+              <div class="mt-1.5 text-[11px] text-emerald-950 bg-white/85 rounded-lg px-2.5 py-1.5 border border-emerald-200/70 flex items-center gap-1.5 leading-snug">
+                <span class="text-sm shrink-0">⚖️</span>
+                <span id="forceComparisonText">
+                  Equivalent to <strong>3,895 tonnes</strong> (~<strong>312 double-decker buses</strong>) pushing on every 1 m&sup2; of hull!
+                </span>
+              </div>
+            </div>
+
+            <!-- Masked Overlay for Classroom Mini-Whiteboard Challenge -->
+            <div id="answerHiddenOverlay" class="hidden flex-col items-center justify-center text-center py-4 px-3 bg-amber-50/95 rounded-lg border border-amber-300 mt-1">
+              <p class="font-display font-bold text-amber-900 text-xs sm:text-sm mb-0.5">Mini-Whiteboard Challenge Active</p>
+              <p class="text-[11px] text-amber-800 mb-2">Calculate <span class="font-mono font-bold">p = h &times; &rho; &times; g</span> using the values above before revealing!</p>
+              <button id="revealInlineBtn" class="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shadow-xs transition">
+                Reveal Answer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Case Study & Examiner Tip Card -->
+      <div id="contextCard" class="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-2xs flex-1 min-h-0 flex flex-col justify-between overflow-hidden">
+        <div class="flex items-start gap-2.5">
+          <div id="contextIconBg" class="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h3 id="contextTitle" class="font-display font-bold text-xs sm:text-sm text-slate-900 leading-tight">
+                Case Study: RMS Titanic &amp; Titan Submersible (3,800 m)
+              </h3>
+              <span id="hullStatusPill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">
+                IMPLODED (&gt;35 MPa)
+              </span>
+            </div>
+            <p id="contextDescription" class="text-[11px] text-slate-600 leading-snug">
+              At <strong>3,800 m</strong>, seawater exerts <strong>~38.2 MPa</strong> (nearly 380 atmospheres). Below the 35 MPa crush threshold, the inward compressive force overwhelms the hull, causing catastrophic implosion.
+            </p>
+          </div>
+        </div>
+
+        <!-- Examiner Tip Box -->
+        <div class="mt-2 bg-sky-50 border-l-4 border-sky-500 rounded-r-lg px-2.5 py-1.5 text-[11px] text-slate-700 leading-snug">
+          <strong class="text-sky-900">Examiner Tip:</strong> Fluid pressure increases linearly with depth (<span class="font-mono font-semibold">p &prop; h</span>) due to the greater <strong>weight of liquid</strong> above. Pressure acts <strong>equally in all directions</strong> and at <strong>90&deg; (normal)</strong> to any surface.
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. STATE & CONSTANTS
+      // =========================================================================
+      const state = {
+        depth: 3800,           // Start at Titanic/Titan depth so crushed state is immediately visible
+        density: 1025,         // kg/m^3 (Seawater)
+        liquidName: 'Seawater',
+        gravity: 9.8,          // N/kg
+        includeAtm: false,     // + 101,325 Pa atmospheric pressure
+        quizHidden: false,     // Mini-whiteboard mode
+        nonLinearScale: true,  // Expanded shallow scale
+        isDragging: false,
+        wasCrushed: true       // Track crush state transitions for shockwave/bubble animation
+      };
+
+      const ATM_PRESSURE = 101325;        // Pa (101.325 kPa)
+      const CRUSH_PRESSURE = 35000000;    // 35 MPa crush threshold
+      const STRESS_PRESSURE = 25000000;   // 25 MPa warning stress threshold
+      const MAX_DEPTH = 11000;
+      const SVG_TOP_Y = 44;               // Sea surface Y in 760x540 viewBox
+      const SVG_BOTTOM_Y = 524;           // Bottom of ocean column in 760x540 viewBox
+
+      const LANDMARKS = [
+        { depth: 0,     label: '0 m · Sea Level (Surface)',                 short: 'Sea Level',      color: '#0284C7', bg: '#F0F9FF', border: '#BAE6FD' },
+        { depth: 40,    label: '40 m · Recreational Scuba Limit',           short: 'Scuba Limit',    color: '#0369A1', bg: '#FFFFFF', border: '#CBD5E1' },
+        { depth: 332,   label: '332 m · Deepest Scuba Record',              short: 'Deepest Scuba',  color: '#0369A1', bg: '#FFFFFF', border: '#CBD5E1' },
+        { depth: 500,   label: '500 m · Military Submarine Depth',          short: 'Military Sub',   color: '#1D4ED8', bg: '#FFFFFF', border: '#CBD5E1' },
+        { depth: 1000,  label: '1,000 m · Midnight Zone (No Sunlight)',     short: 'Midnight Zone',  color: '#1E3A8A', bg: '#FFFFFF', border: '#CBD5E1' },
+        { depth: 2250,  label: '2,250 m · Sperm Whale Max Dive',            short: 'Sperm Whale',    color: '#1E3A8A', bg: '#FFFFFF', border: '#CBD5E1' },
+        { depth: 3800,  label: '3,800 m · Titanic Wreck & Titan Implosion', short: 'Titanic & Titan',color: '#BE123C', bg: '#FFF1F2', border: '#FDA4AF', highlight: true },
+        { depth: 6000,  label: '6,000 m · Hadal Zone Begins',               short: 'Hadal Zone',     color: '#312E81', bg: '#FFFFFF', border: '#CBD5E1' },
+        { depth: 10925, label: '10,925 m · Mariana Trench (Challenger Deep)',short: 'Mariana Trench', color: '#312E81', bg: '#EEF2FF', border: '#A5B4FC' }
+      ];
+
+      // =========================================================================
+      // 2. DOM ELEMENT REFERENCES
+      // =========================================================================
+      const depthSlider = document.getElementById('depthSlider');
+      const depthNumberInput = document.getElementById('depthNumberInput');
+      const nonLinearToggle = document.getElementById('nonLinearToggle');
+      const includeAtmToggle = document.getElementById('includeAtmToggle');
+
+      const oceanSvg = document.getElementById('oceanSvg');
+      const depthTicks = document.getElementById('depthTicks');
+      const zoneLabels = document.getElementById('zoneLabels');
+      const landmarkMarkersLayer = document.getElementById('landmarkMarkersLayer');
+      const titanicWreckGroup = document.getElementById('titanicWreckGroup');
+      const submarineGroup = document.getElementById('submarineGroup');
+      const pressureArrowsGroup = document.getElementById('pressureArrowsGroup');
+      const hullStressAura = document.getElementById('hullStressAura');
+
+      // Submarine intact vs crushed elements & implosion FX
+      const subHullIntact = document.getElementById('subHullIntact');
+      const subHullCrushed = document.getElementById('subHullCrushed');
+      const implosionShockwave = document.getElementById('implosionShockwave');
+      const implosionBubbles = document.getElementById('implosionBubbles');
+      const subLiveTagBg = document.getElementById('subLiveTagBg');
+      const subLiveTagText = document.getElementById('subLiveTagText');
+
+      // Crush Zone Threshold Elements
+      const crushZoneGroup = document.getElementById('crushZoneGroup');
+      const crushZoneTint = document.getElementById('crushZoneTint');
+      const crushZoneLine = document.getElementById('crushZoneLine');
+      const crushZoneBadge = document.getElementById('crushZoneBadge');
+
+      // Liquid Column Highlight Elements
+      const columnHighlightRect = document.getElementById('columnHighlightRect');
+      const columnLeftLine = document.getElementById('columnLeftLine');
+      const columnRightLine = document.getElementById('columnRightLine');
+      const heightDimLine = document.getElementById('heightDimLine');
+      const heightBadgeBg = document.getElementById('heightBadgeBg');
+      const heightBadgeText = document.getElementById('heightBadgeText');
+
+      // Calculation & Readout Elements
+      const currentLandmarkBadge = document.getElementById('currentLandmarkBadge');
+      const valH = document.getElementById('valH');
+      const valRho = document.getElementById('valRho');
+      const valG = document.getElementById('valG');
+      const substitutionLine = document.getElementById('substitutionLine');
+      const pressurePa = document.getElementById('pressurePa');
+      const pressureStdForm = document.getElementById('pressureStdForm');
+      const pressureKpa = document.getElementById('pressureKpa');
+      const pressureMpa = document.getElementById('pressureMpa');
+      const pressureAtm = document.getElementById('pressureAtm');
+      const forceComparisonText = document.getElementById('forceComparisonText');
+
+      // Quiz / Mini-Whiteboard Mode Elements
+      const toggleQuizBtn = document.getElementById('toggleQuizBtn');
+      const toggleQuizText = document.getElementById('toggleQuizText');
+      const answerRevealBox = document.getElementById('answerRevealBox');
+      const answerHiddenOverlay = document.getElementById('answerHiddenOverlay');
+      const revealInlineBtn = document.getElementById('revealInlineBtn');
+
+      // Context Card Elements
+      const contextIconBg = document.getElementById('contextIconBg');
+      const hullStatusPill = document.getElementById('hullStatusPill');
+      const contextTitle = document.getElementById('contextTitle');
+      const contextDescription = document.getElementById('contextDescription');
+
+      // =========================================================================
+      // 3. COORDINATE MAPPING (DEPTH <-> SVG Y) & ACCURATE SVG POINTER MAPPING
+      // =========================================================================
+      function depthToY(depth) {
+        const clamped = Math.max(0, Math.min(MAX_DEPTH, depth));
+        const ratio = clamped / MAX_DEPTH;
+        const mapped = state.nonLinearScale ? Math.pow(ratio, 0.62) : ratio;
+        return SVG_TOP_Y + mapped * (SVG_BOTTOM_Y - SVG_TOP_Y);
+      }
+
+      function yToDepth(y) {
+        const clampedY = Math.max(SVG_TOP_Y, Math.min(SVG_BOTTOM_Y, y));
+        const mapped = (clampedY - SVG_TOP_Y) / (SVG_BOTTOM_Y - SVG_TOP_Y);
+        const ratio = state.nonLinearScale ? Math.pow(mapped, 1 / 0.62) : mapped;
+        return Math.round(ratio * MAX_DEPTH);
+      }
+
+      // Uses getScreenCTM().inverse() so dragging & clicking stay 100% accurate at any screen size
+      function getSvgPointFromEvent(evt) {
+        const pt = oceanSvg.createSVGPoint();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = oceanSvg.getScreenCTM();
+        return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: SVG_TOP_Y };
+      }
+
+      // =========================================================================
+      // 4. RENDER STATIC & SCALE-DEPENDENT DIAGRAM LAYERS
+      // =========================================================================
+      function renderScaleAndLandmarks() {
+        // 1. Depth Ruler Ticks on Left
+        depthTicks.innerHTML = '';
+        const tickDepths = state.nonLinearScale
+          ? [0, 100, 300, 500, 1000, 2000, 3000, 4000, 5000, 6000, 7500, 9000, 11000]
+          : [0, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000, 11000];
+
+        tickDepths.forEach(d => {
+          const y = depthToY(d);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', '53');
+          line.setAttribute('y1', y);
+          line.setAttribute('x2', '62');
+          line.setAttribute('y2', y);
+          line.setAttribute('stroke', '#E2E8F0');
+          line.setAttribute('stroke-width', '1.2');
+          depthTicks.appendChild(line);
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', '49');
+          text.setAttribute('y', y + 3.2);
+          text.setAttribute('text-anchor', 'end');
+          text.setAttribute('fill', '#E2E8F0');
+          text.setAttribute('font-family', 'JetBrains Mono, monospace');
+          text.setAttribute('font-size', '9');
+          text.textContent = d >= 1000 ? `${(d / 1000).toFixed(d % 1000 === 0 ? 0 : 1)}km` : `${d}m`;
+          depthTicks.appendChild(text);
+        });
+
+        // 2. Subtle Ocean Zone Labels
+        zoneLabels.innerHTML = '';
+        const zones = [
+          { d: 80, name: 'SUNLIGHT ZONE' },
+          { d: 650, name: 'TWILIGHT ZONE' },
+          { d: 2400, name: 'MIDNIGHT ZONE' },
+          { d: 5000, name: 'ABYSSAL ZONE' },
+          { d: 8800, name: 'HADAL ZONE' }
+        ];
+        zones.forEach(z => {
+          const y = depthToY(z.d);
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', '456');
+          t.setAttribute('y', y);
+          t.setAttribute('text-anchor', 'end');
+          t.textContent = z.name;
+          zoneLabels.appendChild(t);
+        });
+
+        // 3. Position Titanic Wreck Silhouette at 3,800 m
+        const titanicY = depthToY(3800);
+        titanicWreckGroup.setAttribute('transform', `translate(325, ${titanicY})`);
+
+        // 4. Interactive Landmark Callout Pills on Right Side of Column
+        landmarkMarkersLayer.innerHTML = '';
+        LANDMARKS.forEach(lm => {
+          const y = depthToY(lm.depth);
+          const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          group.setAttribute('class', 'cursor-pointer transition-opacity hover:opacity-100');
+          group.addEventListener('click', () => setDepth(lm.depth));
+
+          // Horizontal guide line
+          const guide = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          guide.setAttribute('x1', '62');
+          guide.setAttribute('y1', y);
+          guide.setAttribute('x2', '466');
+          guide.setAttribute('y2', y);
+          guide.setAttribute('stroke', lm.highlight ? '#FDA4AF' : '#BAE6FD');
+          guide.setAttribute('stroke-width', lm.highlight ? '1.3' : '0.85');
+          guide.setAttribute('stroke-dasharray', lm.highlight ? '4 3' : '2 4');
+          guide.setAttribute('opacity', lm.highlight ? '0.85' : '0.42');
+          group.appendChild(guide);
+
+          // Anchor dot
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', '466');
+          dot.setAttribute('cy', y);
+          dot.setAttribute('r', lm.highlight ? '3.4' : '2.6');
+          dot.setAttribute('fill', lm.highlight ? '#F43F5E' : '#38BDF8');
+          group.appendChild(dot);
+
+          // Callout Pill Box
+          const pillW = 278;
+          const pillH = 20;
+          const pillX = 472;
+          const pillY = y - pillH / 2;
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', pillX);
+          rect.setAttribute('y', pillY);
+          rect.setAttribute('width', pillW);
+          rect.setAttribute('height', pillH);
+          rect.setAttribute('rx', '5.5');
+          rect.setAttribute('fill', lm.bg);
+          rect.setAttribute('stroke', lm.border);
+          rect.setAttribute('stroke-width', lm.highlight ? '1.5' : '1');
+          group.appendChild(rect);
+
+          const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          label.setAttribute('x', pillX + 8);
+          label.setAttribute('y', y + 3.5);
+          label.setAttribute('fill', lm.color);
+          label.setAttribute('font-family', 'Inter, sans-serif');
+          label.setAttribute('font-size', '10.2');
+          label.setAttribute('font-weight', lm.highlight ? '700' : '600');
+          label.textContent = lm.label;
+          group.appendChild(label);
+
+          landmarkMarkersLayer.appendChild(group);
+        });
+      }
+
+      // =========================================================================
+      // 5. DYNAMIC 35 MPa CRUSH ZONE LINE & IMPLOSION ANIMATION
+      // =========================================================================
+      function updateCrushZoneLine() {
+        // Exact depth where h * rho * g = 35,000,000 Pa
+        const crushDepth = CRUSH_PRESSURE / (state.density * state.gravity);
+        if (crushDepth > MAX_DEPTH) {
+          crushZoneGroup.style.display = 'none';
+          return;
+        }
+        crushZoneGroup.style.display = '';
+        const crushY = depthToY(crushDepth);
+        crushZoneLine.setAttribute('y1', crushY);
+        crushZoneLine.setAttribute('y2', crushY);
+        crushZoneTint.setAttribute('y', crushY);
+        crushZoneTint.setAttribute('height', Math.max(0, 540 - crushY));
+        // Keep badge clearly visible even if crushY is very close to sea surface (e.g. Mercury)
+        const badgeY = crushY < SVG_TOP_Y + 22 ? crushY + 22 : crushY;
+        crushZoneBadge.setAttribute('transform', `translate(70, ${badgeY})`);
+      }
+
+      function triggerImplosionEffect() {
+        // Restart shockwave animation cleanly
+        implosionShockwave.classList.remove('shockwave-active');
+        void implosionShockwave.offsetWidth; // Force reflow
+        implosionShockwave.classList.add('shockwave-active');
+
+        // Restart rising air bubbles animation
+        implosionBubbles.setAttribute('opacity', '1');
+        implosionBubbles.querySelectorAll('.impl-bubble').forEach((b, idx) => {
+          b.classList.remove('bubble-active');
+          b.style.animationDelay = `${idx * 45}ms`;
+          void b.offsetWidth;
+          b.classList.add('bubble-active');
+        });
+      }
+
+      // =========================================================================
+      // 6. INWARD HYDROSTATIC PRESSURE ARROWS AROUND SUBMERSIBLE
+      // =========================================================================
+      function updatePressureVectors(pressurePascals, isCrushed) {
+        pressureArrowsGroup.innerHTML = '';
+        if (pressurePascals <= 0) return;
+
+        const intensity = Math.min(1, pressurePascals / 110000000);
+        const arrowLen = 11 + Math.pow(intensity, 0.55) * 21;
+        const strokeW = 1.5 + Math.pow(intensity, 0.6) * 1.8;
+
+        let arrowColor = '#7DD3FC';
+        if (isCrushed) {
+          arrowColor = '#FB7185'; // Rose-400 in crush zone
+        } else if (pressurePascals >= 10000000) {
+          arrowColor = '#FBBF24'; // Amber-400 at high deep-sea pressure
+        }
+
+        // Bring arrow tips slightly closer inward when hull is crushed
+        const inset = isCrushed ? 0.8 : 1;
+        const vectors = [
+          [-21 * inset, -17 * inset,  0, -1],
+          [  0,         -22 * inset,  0, -1],
+          [ 19 * inset, -17 * inset,  0, -1],
+          [-21 * inset,  23 * inset,  0,  1],
+          [  0,          23 * inset,  0,  1],
+          [ 21 * inset,  23 * inset,  0,  1],
+          [-52 * inset,   0,         -1,  0],
+          [ 45 * inset,   0,          1,  0],
+          [ 39 * inset, -11 * inset,  0.75, -0.66],
+          [ 39 * inset,  11 * inset,  0.75,  0.66]
+        ];
+
+        vectors.forEach(([tipX, tipY, dx, dy]) => {
+          const tailX = tipX + dx * arrowLen;
+          const tailY = tipY + dy * arrowLen;
+
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', tailX);
+          line.setAttribute('y1', tailY);
+          line.setAttribute('x2', tipX);
+          line.setAttribute('y2', tipY);
+          line.setAttribute('stroke', arrowColor);
+          line.setAttribute('stroke-width', strokeW.toFixed(2));
+          line.setAttribute('stroke-linecap', 'round');
+          line.setAttribute('marker-end', 'url(#pressureArrow)');
+          pressureArrowsGroup.appendChild(line);
+        });
+      }
+
+      // =========================================================================
+      // 7. FORMATTERS & MAIN SIMULATION UPDATE LOOP
+      // =========================================================================
+      function formatNumber(num, decimals = 0) {
+        return num.toLocaleString('en-GB', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      function formatStandardForm(num) {
+        if (num === 0) return '0 Pa';
+        const exp = Math.floor(Math.log10(num));
+        const mantissa = (num / Math.pow(10, exp)).toFixed(2);
+        const superscripts = {
+          '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+          '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹'
+        };
+        const expStr = String(exp).split('').map(c => superscripts[c] || c).join('');
+        return `${mantissa} × 10${expStr} Pa`;
+      }
+
+      function getClosestLandmarkName(depth) {
+        if (depth === 0) return 'Sea Level';
+        let closest = null;
+        let minDiff = Infinity;
+        LANDMARKS.forEach(lm => {
+          const diff = Math.abs(lm.depth - depth);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closest = lm;
+          }
+        });
+        if (closest && minDiff <= Math.max(15, closest.depth * 0.04)) {
+          return closest.short;
+        }
+        if (depth < 200) return 'Sunlight Zone';
+        if (depth < 1000) return 'Twilight Zone';
+        if (depth < 4000) return 'Midnight Zone';
+        if (depth < 6000) return 'Abyssal Plain';
+        return 'Hadal Trench Zone';
+      }
+
+      function updateSimulation() {
+        const h = state.depth;
+        const rho = state.density;
+        const g = state.gravity;
+
+        // Sync inputs
+        depthSlider.value = h;
+        depthNumberInput.value = h;
+
+        // Calculate hydrostatic pressure p = h * rho * g
+        const hydroPressure = h * rho * g;
+        const displayPressure = state.includeAtm ? hydroPressure + ATM_PRESSURE : hydroPressure;
+        const isCrushed = hydroPressure >= CRUSH_PRESSURE;
+
+        // Update dynamic 35 MPa crush zone line
+        updateCrushZoneLine();
+
+        // Position submarine & water column highlight in SVG
+        const subY = depthToY(h);
+        submarineGroup.setAttribute('transform', `translate(230, ${subY})`);
+
+        const colHeight = Math.max(0, subY - SVG_TOP_Y);
+        columnHighlightRect.setAttribute('height', colHeight);
+        columnLeftLine.setAttribute('y2', subY);
+        columnRightLine.setAttribute('y2', subY);
+
+        // Update height 'h' dimension indicator
+        if (colHeight > 24) {
+          heightDimLine.style.display = '';
+          heightBadgeBg.style.display = '';
+          heightBadgeText.style.display = '';
+          heightDimLine.setAttribute('y2', subY - 2);
+          const midY = SVG_TOP_Y + colHeight / 2;
+          heightBadgeBg.setAttribute('y', midY - 9.5);
+          heightBadgeText.setAttribute('y', midY + 3.5);
+          heightBadgeText.textContent = `h=${formatNumber(h)}m`;
+        } else {
+          heightDimLine.style.display = 'none';
+          heightBadgeBg.style.display = 'none';
+          heightBadgeText.style.display = 'none';
+        }
+
+        // Toggle Intact vs Crushed Submarine Hull & Stress Aura
+        if (isCrushed) {
+          subHullIntact.style.display = 'none';
+          subHullCrushed.style.display = '';
+          // Compress crushed wreckage slightly tighter as pressure climbs further above 35 MPa
+          const extraRatio = Math.min(1, (hydroPressure - CRUSH_PRESSURE) / 80000000);
+          const scaleX = (1 - extraRatio * 0.14).toFixed(3);
+          const scaleY = (1 - extraRatio * 0.18).toFixed(3);
+          subHullCrushed.setAttribute('transform', `scale(${scaleX}, ${scaleY})`);
+
+          hullStressAura.setAttribute('opacity', '0');
+          hullStressAura.classList.remove('stress-aura-pulse');
+
+          // Trigger implosion shockwave & bubbles when crossing from intact -> crushed
+          if (!state.wasCrushed) {
+            triggerImplosionEffect();
+          }
+        } else {
+          subHullIntact.style.display = '';
+          subHullCrushed.style.display = 'none';
+
+          // Show pulsing amber/red stress aura when approaching 35 MPa (25–35 MPa)
+          if (hydroPressure >= STRESS_PRESSURE) {
+            const stressRatio = (hydroPressure - STRESS_PRESSURE) / (CRUSH_PRESSURE - STRESS_PRESSURE);
+            hullStressAura.setAttribute('stroke', stressRatio > 0.55 ? '#F43F5E' : '#F59E0B');
+            hullStressAura.setAttribute('opacity', '0.85');
+            hullStressAura.classList.add('stress-aura-pulse');
+          } else {
+            hullStressAura.setAttribute('opacity', '0');
+            hullStressAura.classList.remove('stress-aura-pulse');
+          }
+        }
+        state.wasCrushed = isCrushed;
+
+        // Update inward pressure arrows
+        updatePressureVectors(hydroPressure, isCrushed);
+
+        // Update floating live tag on submarine
+        const mpaVal = displayPressure / 1e6;
+        if (isCrushed) {
+          subLiveTagBg.setAttribute('fill', '#881337');
+          subLiveTagBg.setAttribute('stroke', '#FDA4AF');
+          if (state.quizHidden) {
+            subLiveTagText.textContent = `${formatNumber(h)} m · p = ? · IMPLODED`;
+          } else {
+            subLiveTagText.textContent = `${formatNumber(h)} m · ${mpaVal.toFixed(1)} MPa · IMPLODED`;
+          }
+        } else {
+          subLiveTagBg.setAttribute('fill', '#0F172A');
+          subLiveTagBg.setAttribute('stroke', '#38BDF8');
+          if (state.quizHidden) {
+            subLiveTagText.textContent = `${formatNumber(h)} m · p = ? Pa`;
+          } else {
+            subLiveTagText.textContent = displayPressure >= 1e6
+              ? `${formatNumber(h)} m · ${mpaVal.toFixed(2)} MPa`
+              : `${formatNumber(h)} m · ${(displayPressure / 1e3).toFixed(1)} kPa`;
+          }
+        }
+
+        // Update Worked Example Values
+        currentLandmarkBadge.textContent = getClosestLandmarkName(h);
+        valH.textContent = `${formatNumber(h)} m`;
+        valRho.textContent = `${formatNumber(rho)} kg/m³`;
+        valG.textContent = `${g} N/kg`;
+
+        substitutionLine.textContent = state.includeAtm
+          ? `p = (${formatNumber(h)} × ${formatNumber(rho)} × ${g}) + 101,325`
+          : `p = ${formatNumber(h)} × ${formatNumber(rho)} × ${g}`;
+
+        // Update Calculated Results
+        pressurePa.textContent = `${formatNumber(Math.round(displayPressure))} Pa`;
+        pressureStdForm.textContent = formatStandardForm(displayPressure);
+        pressureKpa.textContent = `${formatNumber(displayPressure / 1000, 1)} kPa`;
+        pressureMpa.textContent = `${(displayPressure / 1e6).toFixed(2)} MPa`;
+        pressureAtm.textContent = `~${formatNumber(displayPressure / ATM_PRESSURE, 1)} atm`;
+
+        // Relatable Force per 1 m^2 comparison
+        const equivTonnes = (displayPressure / g) / 1000;
+        const equivBuses = equivTonnes / 12.5; // Average double-decker bus ~12.5 tonnes
+        if (displayPressure === 0) {
+          forceComparisonText.innerHTML = `At the surface (<strong>h = 0 m</strong>), gauge pressure from the liquid column is <strong>0 Pa</strong>.`;
+        } else {
+          forceComparisonText.innerHTML = `Equivalent to <strong>${formatNumber(equivTonnes, equivTonnes < 10 ? 1 : 0)} tonnes</strong> (~<strong>${formatNumber(equivBuses, equivBuses < 10 ? 1 : 0)} double-decker buses</strong>) pushing on every 1 m&sup2; of hull!`;
+        }
+
+        // Update Context Card
+        updateContextCard(h, hydroPressure, isCrushed);
+      }
+
+      function updateContextCard(depth, hydroPressure, isCrushed) {
+        if (isCrushed) {
+          contextIconBg.className = 'w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5';
+          hullStatusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 pulse-alert';
+          hullStatusPill.textContent = 'IMPLODED (>35 MPa)';
+          if (depth >= 3600 && depth <= 4000 && state.density === 1025) {
+            contextTitle.textContent = 'Case Study: RMS Titanic & Titan Submersible (3,800 m)';
+            contextDescription.innerHTML = `At <strong>3,800 m</strong>, seawater exerts <strong>~38.2 MPa</strong> (nearly 380 atmospheres). In June 2023, the <em>Titan</em> submersible suffered catastrophic implosion when its hull failed under this extreme inward compressive force.`;
+          } else if (depth > 6000) {
+            contextTitle.textContent = 'Hadal Zone & Mariana Trench Crush Depth';
+            contextDescription.innerHTML = `At <strong>${formatNumber(depth)} m</strong>, pressure reaches <strong>${(hydroPressure / 1e6).toFixed(1)} MPa</strong>. Only specialist spherical titanium hulls (e.g. <em>DSV Limiting Factor</em>) can survive without imploding.`;
+          } else {
+            contextTitle.textContent = 'Hull Imploded Below 35 MPa Crush Zone';
+            contextDescription.innerHTML = `At <strong>${formatNumber(depth)} m</strong> in <strong>${state.liquidName.toLowerCase()}</strong>, hydrostatic pressure exceeds <strong>35 MPa</strong> (${(hydroPressure / 1e6).toFixed(1)} MPa). Drag the submersible above the red dashed line to reset the hull.`;
+          }
+        } else if (hydroPressure >= STRESS_PRESSURE) {
+          contextIconBg.className = 'w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5';
+          hullStatusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          hullStatusPill.textContent = 'Critical Hull Stress (25–35 MPa)';
+          contextTitle.textContent = 'Approaching Crush Zone Threshold';
+          contextDescription.innerHTML = `At <strong>${formatNumber(depth)} m</strong>, pressure is <strong>${(hydroPressure / 1e6).toFixed(2)} MPa</strong>. The hull is under severe inward stress—descending past the red <strong>35 MPa</strong> line will trigger implosion.`;
+        } else if (hydroPressure >= 5000000) {
+          contextIconBg.className = 'w-8 h-8 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5';
+          hullStatusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          hullStatusPill.textContent = 'High Deep-Sea Pressure';
+          contextTitle.textContent = 'Deep-Sea Submersibles & Marine Life';
+          contextDescription.innerHTML = `At <strong>${formatNumber(depth)} m</strong>, pressure is <strong>${(hydroPressure / 1e6).toFixed(2)} MPa</strong>—far beyond military submarines (~500 m). Deep-diving whales survive with flexible ribcages and collapsible lungs.`;
+        } else {
+          contextIconBg.className = 'w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5';
+          hullStatusPill.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          hullStatusPill.textContent = 'Hull Intact · Safe Zone';
+          contextTitle.textContent = 'Shallow Water & Diving Limits';
+          contextDescription.innerHTML = `In the upper ocean (<strong>${formatNumber(depth)} m</strong>), seawater pressure rises by roughly <strong>100 kPa (1 atm)</strong> every <strong>10 m</strong>. Recreational scuba divers are limited to 40 m (~402 kPa water pressure).`;
+        }
+      }
+
+      // =========================================================================
+      // 8. INTERACTIVE EVENT LISTENERS
+      // =========================================================================
+      function setDepth(newDepth) {
+        state.depth = Math.max(0, Math.min(MAX_DEPTH, Math.round(newDepth)));
+        updateSimulation();
+      }
+
+      depthSlider.addEventListener('input', (e) => setDepth(Number(e.target.value)));
+      depthNumberInput.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!isNaN(val)) setDepth(val);
+      });
+
+      document.querySelectorAll('.landmark-btn').forEach(btn => {
+        btn.addEventListener('click', () => setDepth(Number(btn.dataset.depth)));
+      });
+
+      document.querySelectorAll('.density-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.density = Number(btn.dataset.density);
+          state.liquidName = btn.dataset.liquid;
+          document.querySelectorAll('.density-btn').forEach(b => {
+            b.className = 'density-btn px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition';
+          });
+          btn.className = 'density-btn px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-600 text-white border border-sky-600 transition';
+          updateSimulation();
+        });
+      });
+
+      document.querySelectorAll('.g-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.gravity = Number(btn.dataset.g);
+          document.querySelectorAll('.g-btn').forEach(b => {
+            b.className = 'g-btn px-2 py-0.5 rounded-md font-mono font-semibold text-slate-600';
+          });
+          btn.className = 'g-btn px-2 py-0.5 rounded-md font-mono font-bold bg-white text-sky-700 shadow-2xs';
+          updateSimulation();
+        });
+      });
+
+      nonLinearToggle.addEventListener('change', (e) => {
+        state.nonLinearScale = e.target.checked;
+        renderScaleAndLandmarks();
+        updateSimulation();
+      });
+
+      includeAtmToggle.addEventListener('change', (e) => {
+        state.includeAtm = e.target.checked;
+        updateSimulation();
+      });
+
+      // Teacher Classroom Mode: Hide / Reveal Answer
+      function setQuizHidden(hidden) {
+        state.quizHidden = hidden;
+        if (hidden) {
+          answerRevealBox.classList.add('hidden');
+          answerHiddenOverlay.classList.remove('hidden');
+          answerHiddenOverlay.classList.add('flex');
+          toggleQuizText.textContent = 'Reveal Answer';
+          toggleQuizBtn.classList.remove('bg-amber-50', 'text-amber-900', 'border-amber-300');
+          toggleQuizBtn.classList.add('bg-emerald-600', 'text-white', 'border-emerald-600');
+        } else {
+          answerRevealBox.classList.remove('hidden');
+          answerHiddenOverlay.classList.add('hidden');
+          answerHiddenOverlay.classList.remove('flex');
+          toggleQuizText.textContent = 'Hide Answer (Test Class)';
+          toggleQuizBtn.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300');
+          toggleQuizBtn.classList.remove('bg-emerald-600', 'text-white', 'border-emerald-600');
+        }
+        updateSimulation();
+      }
+
+      toggleQuizBtn.addEventListener('click', () => setQuizHidden(!state.quizHidden));
+      revealInlineBtn.addEventListener('click', () => setQuizHidden(false));
+
+      // Pointer / Touch Dragging Inside Ocean SVG (CTM-accurate)
+      submarineGroup.addEventListener('pointerdown', (e) => {
+        state.isDragging = true;
+        submarineGroup.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+
+      oceanSvg.addEventListener('pointermove', (e) => {
+        if (!state.isDragging) return;
+        const pt = getSvgPointFromEvent(e);
+        setDepth(yToDepth(pt.y));
+      });
+
+      window.addEventListener('pointerup', () => {
+        state.isDragging = false;
+      });
+
+      // Click anywhere in the water column to move submersible directly
+      oceanSvg.addEventListener('click', (e) => {
+        if (e.target.closest('#landmarkMarkersLayer')) return;
+        const pt = getSvgPointFromEvent(e);
+        if (pt.x < 465) {
+          setDepth(yToDepth(pt.y));
+        }
+      });
+
+      // =========================================================================
+      // 9. INITIALIZE ON LOAD
+      // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        renderScaleAndLandmarks();
+        updateSimulation();
+      });
+    })();
+  </script>
+</body>
+</html>
