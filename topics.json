@@ -127,23 +127,5 @@
     "badge": "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/80",
     "thumbBg": "from-fuchsia-50 to-pink-50 dark:from-fuchsia-950/40 dark:to-pink-950/40",
     "accent": "#c026d3"
-  },
-  "Quantum &amp; Spectra": {
-    "aliases": [],
-    "badge": "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/80",
-    "thumbBg": "from-purple-50 to-fuchsia-50 dark:from-purple-950/40 dark:to-fuchsia-950/40",
-    "accent": "#9333ea"
-  },
-  "Waves &amp; Optics": {
-    "aliases": [],
-    "badge": "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/80",
-    "thumbBg": "from-pink-50 to-rose-50 dark:from-pink-950/40 dark:to-rose-950/40",
-    "accent": "#db2777"
-  },
-  "Thermal &amp; Matter": {
-    "aliases": [],
-    "badge": "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/80",
-    "thumbBg": "from-teal-50 to-cyan-50 dark:from-teal-950/40 dark:to-cyan-950/40",
-    "accent": "#0d9488"
   }
 }

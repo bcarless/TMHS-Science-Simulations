@@ -21,12 +21,12 @@
   },
   {
     "id": "energy-levels-spectra",
-    "title": "Atomic Energy Levels &amp; Spectra Lab — OCR A Physics (H556)",
+    "title": "Atomic Energy Levels & Spectra Lab — OCR A Physics (H556)",
     "level": "A-Level",
     "specCode": "H556 5.5.2",
-    "topic": "Quantum &amp; Spectra",
+    "topic": "Quantum & Spectra",
     "topics": [
-      "Quantum &amp; Spectra"
+      "Quantum & Spectra"
     ],
     "description": "Explore discrete atomic energy levels, quantised photon absorption, ionisation, and de-excitation across hydrogen, mercury, and helium atoms. Compare aligned continuous, line emission, and line absorption spectra alongside a real-world phosphor fluorescence model of LED streetlights.",
     "file": "./simulations/energy_levels_spectra.html",
@@ -67,12 +67,12 @@
   },
   {
     "id": "gcse-physics-reflection-refraction-practical",
-    "title": "GCSE Physics: Reflection &amp; Refraction Practical",
+    "title": "GCSE Physics: Reflection & Refraction Practical",
     "level": "GCSE",
     "specCode": "J249 P5.2",
-    "topic": "Waves &amp; Optics",
+    "topic": "Waves & Optics",
     "topics": [
-      "Waves &amp; Optics"
+      "Waves & Optics"
     ],
     "description": "Investigate the law of reflection, refraction through a rectangular block, and total internal reflection in a semi-circular block using an interactive ray box. Practise measuring angles with a movable 360° protractor, mark rays with pencil crosses, and record readings in a practical results table.",
     "file": "./simulations/gcse_physics_reflection_refraction_practical.html",
@@ -91,7 +91,7 @@
   },
   {
     "id": "gcse-ripple-tank-simulation",
-    "title": "GCSE Physics: Ripple Tank Cross-Section &amp; Wave Speed",
+    "title": "GCSE Physics: Ripple Tank Cross-Section & Wave Speed",
     "level": "GCSE",
     "specCode": "J249 P5.1",
     "topic": "Waves & Optics",
@@ -164,9 +164,9 @@
     "title": "Thermal Conduction: Metals vs Non-Metals (GCSE Physics)",
     "level": "GCSE",
     "specCode": "J249 P7.2",
-    "topic": "Thermal &amp; Matter",
+    "topic": "Thermal & Matter",
     "topics": [
-      "Thermal &amp; Matter"
+      "Thermal & Matter"
     ],
     "description": "Compare thermal conduction in metals and non-metals using an interactive particle model with lattice vibrations, delocalised electrons, melting wax pins, and a live temperature-time graph. Switch between copper, aluminium, iron, glass, plastic, and wood to observe how thermal conductivity affects the rate of energy transfer.",
     "file": "./simulations/thermal_conduction_metals_vs_non_metals_gcse_physics.html",
@@ -185,7 +185,7 @@
   },
   {
     "id": "wiens-displacment",
-    "title": "Stellar Colour, Temperature &amp; Wien's Displacement Law",
+    "title": "Stellar Colour, Temperature & Wien's Displacement Law",
     "level": "A-Level",
     "specCode": "H556 5.5.2",
     "topic": "Astrophysics, Quantum & Spectra",
