@@ -24,9 +24,10 @@
     "title": "Atomic Energy Levels & Spectra Lab — OCR A Physics (H556)",
     "level": "A-Level",
     "specCode": "H556 5.5.2",
-    "topic": "Quantum & Spectra",
+    "topic": "Quantum & Spectra, Astrophysics",
     "topics": [
-      "Quantum & Spectra"
+      "Quantum & Spectra",
+      "Astrophysics"
     ],
     "description": "Explore discrete atomic energy levels, quantised photon absorption, ionisation, and de-excitation across hydrogen, mercury, and helium atoms. Compare aligned continuous, line emission, and line absorption spectra alongside a real-world phosphor fluorescence model of LED streetlights.",
     "file": "./simulations/energy_levels_spectra.html",
