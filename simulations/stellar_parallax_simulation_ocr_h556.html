@@ -126,14 +126,19 @@
                     <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
                         Stellar Parallax Measurement
                     </h1>
-                    <p class="text-xs text-slate-400">
-                        OCR A Level Physics A (H556) • Astrometry &amp; Cosmology Lab
-                    </p>
+                    <p class="text-xs text-slate-400">OCR A Level Physics A (H556) — Astrophysics &amp; Cosmology</p>
                 </div>
             </div>
 
-            <!-- Lab Mode Status Pill -->
-            <div class="flex items-center gap-2">
+            <!-- Lab Mode Status Pill & Show Answers Toggle -->
+            <div class="flex flex-wrap items-center gap-3">
+                <label for="toggleShowAnswers" class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-800/90 hover:bg-slate-800 border border-slate-700 cursor-pointer select-none transition">
+                    <span class="text-xs font-semibold text-slate-200">Show Answers</span>
+                    <span class="relative inline-flex items-center">
+                        <input type="checkbox" id="toggleShowAnswers" class="sr-only peer">
+                        <span class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:after:translate-x-4"></span>
+                    </span>
+                </label>
                 <span id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/30">
                     <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
                     Exploration Mode
@@ -142,23 +147,20 @@
         </div>
     </header>
 
-    <!-- Main Content Grid -->
+    <!-- Main Observatory Workspace -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
-        <!-- Synchronised Visual Panels (2 Columns on Desktop, Stacked on Mobile) -->
+        <!-- Synchronised Dual-Panel Simulation Views -->
         <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
 
             <!-- PANEL 1: Orbital Geometry View -->
             <div class="bg-observatory-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
                 <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-observatory-800/40">
                     <div>
-                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-                            1. Orbital Geometry View
-                            <span class="text-[11px] font-normal px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700">Not to scale</span>
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Top-down view of Earth's orbit &amp; line of sight</p>
+                        <h2 class="text-sm font-semibold text-white">1. Orbital Geometry View</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Not to scale — angle exaggerated for clarity</p>
                     </div>
-                    <!-- Geometry Overlay Toggles -->
+                    <!-- Geometry Toggles -->
                     <div class="flex flex-wrap items-center gap-2">
                         <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer bg-slate-800/70 hover:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700/80 transition">
                             <input type="checkbox" id="toggleSightlines" checked class="accent-sky-400 rounded">
@@ -172,9 +174,9 @@
                 </div>
                 <div class="relative w-full h-72 sm:h-80 lg:h-96 bg-observatory-950">
                     <canvas id="orbitalCanvas" class="w-full h-full block"></canvas>
-                    <!-- Live Month Overlay Badge -->
-                    <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/80 backdrop-blur-sm text-xs font-mono text-sky-300 pointer-events-none">
-                        <span id="orbitalMonthLabel">January (0.0 mo)</span>
+                    <!-- Month Overlay Badge -->
+                    <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 backdrop-blur-sm text-xs font-mono text-sky-300 pointer-events-none">
+                        Earth: <span id="orbitalMonthLabel">January (0.0 mo)</span>
                     </div>
                 </div>
             </div>
@@ -305,28 +307,28 @@
 
             <!-- Live Calliper Calculations (7 cols) -->
             <div class="lg:col-span-7 bg-observatory-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <h3 class="text-sm font-semibold text-white">Live Calliper Measurement &amp; Calculations</h3>
-                    <span class="text-xs text-slate-400">Derived from calliper separation Δθ</span>
+                    <span id="answersStatusHint" class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">Answers hidden — calculate from Δθ</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-                    <!-- 2p -->
+                    <!-- Raw Measured Δθ (Always Visible) -->
                     <div class="rounded-xl bg-observatory-950 border border-slate-800 p-3.5">
-                        <div class="text-xs text-slate-400">6-Month Angular Shift (2p)</div>
+                        <div class="text-xs text-slate-400">Measured Shift (Δθ)</div>
                         <div id="calc2p" class="text-xl font-mono font-bold text-white mt-1">1.54"</div>
-                        <div class="text-[11px] text-slate-500 mt-1 font-mono">Δθ = |M1 − M2|</div>
+                        <div class="text-[11px] text-slate-500 mt-1 font-mono">Raw reading: |M1 − M2|</div>
                     </div>
-                    <!-- p -->
+                    <!-- p (Hidden when Show Answers is OFF) -->
                     <div class="rounded-xl bg-observatory-950 border border-slate-800 p-3.5">
                         <div class="text-xs text-slate-400">Parallax Angle (p)</div>
-                        <div id="calcP" class="text-xl font-mono font-bold text-sky-400 mt-1">0.77"</div>
-                        <div class="text-[11px] text-slate-500 mt-1 font-mono">p = (2p) / 2</div>
+                        <div id="calcP" class="text-xl font-mono font-bold text-sky-400 mt-1">Hidden</div>
+                        <div id="calcPRad" class="text-[11px] text-slate-500 mt-1 font-mono">p = Δθ / 2</div>
                     </div>
-                    <!-- d in pc -->
+                    <!-- d in pc (Hidden when Show Answers is OFF) -->
                     <div class="rounded-xl bg-observatory-950 border border-sky-500/30 p-3.5">
                         <div class="text-xs text-sky-300">Calculated Distance (d)</div>
-                        <div id="calcDpc" class="text-xl font-mono font-bold text-emerald-400 mt-1">1.30 pc</div>
+                        <div id="calcDpc" class="text-xl font-mono font-bold text-emerald-400 mt-1">Hidden</div>
                         <div class="text-[11px] text-slate-500 mt-1 font-mono">d = 1 / p</div>
                     </div>
                 </div>
@@ -335,12 +337,21 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
                         <span class="text-xs text-slate-400">Distance in light-years (1 pc = 3.26 ly)</span>
-                        <span id="calcDly" class="text-sm font-mono font-semibold text-slate-200">4.24 ly</span>
+                        <span id="calcDly" class="text-sm font-mono font-semibold text-slate-200">Hidden</span>
                     </div>
                     <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
                         <span class="text-xs text-slate-400">Distance in metres (1 pc = 3.09 × 10¹⁶ m)</span>
-                        <span id="calcDm" class="text-sm font-mono font-semibold text-slate-200">4.02 × 10¹⁶ m</span>
+                        <span id="calcDm" class="text-sm font-mono font-semibold text-slate-200">Hidden</span>
                     </div>
+                </div>
+
+                <!-- Worked Calculation Summary (Visible only when Show Answers is ON) -->
+                <div id="workedSummaryBox" class="hidden mt-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 p-3.5 space-y-1.5">
+                    <div class="text-xs font-semibold text-emerald-300 flex items-center justify-between">
+                        <span>Worked Calculation Summary (True Star Values)</span>
+                        <span id="workedStarName" class="font-mono text-[11px] text-emerald-200/80"></span>
+                    </div>
+                    <div id="workedSteps" class="text-xs font-mono text-slate-200 space-y-1 leading-relaxed"></div>
                 </div>
             </div>
 
@@ -398,7 +409,7 @@
                 trueDistancePc: 1.30,       // Parsecs (0.80 to 10.00)
                 starName: 'Proxima Centauri',
                 isMysteryMode: false,
-                isRevealed: false,
+                showAnswers: false,         // Default OFF so students calculate first
 
                 // Visual overlays
                 showSightlines: true,
@@ -449,6 +460,8 @@
 
             const ui = {
                 modeBadge: document.getElementById('modeBadge'),
+                toggleShowAnswers: document.getElementById('toggleShowAnswers'),
+                answersStatusHint: document.getElementById('answersStatusHint'),
                 orbitalMonthLabel: document.getElementById('orbitalMonthLabel'),
                 monthNumericLabel: document.getElementById('monthNumericLabel'),
                 monthSlider: document.getElementById('monthSlider'),
@@ -479,9 +492,13 @@
                 deltaThetaBadge: document.getElementById('deltaThetaBadge'),
                 calc2p: document.getElementById('calc2p'),
                 calcP: document.getElementById('calcP'),
+                calcPRad: document.getElementById('calcPRad'),
                 calcDpc: document.getElementById('calcDpc'),
                 calcDly: document.getElementById('calcDly'),
                 calcDm: document.getElementById('calcDm'),
+                workedSummaryBox: document.getElementById('workedSummaryBox'),
+                workedStarName: document.getElementById('workedStarName'),
+                workedSteps: document.getElementById('workedSteps'),
             };
 
             // =========================================================================
@@ -521,6 +538,14 @@
                 return `${mantissa.toFixed(2)} × 10${toUnicodeSuperscript(exp)} m`;
             }
 
+            function formatSciRadians(arcsec) {
+                const rad = arcsec * (Math.PI / (180 * 3600));
+                if (!isFinite(rad) || rad <= 0) return '—';
+                const exp = Math.floor(Math.log10(rad));
+                const mantissa = rad / Math.pow(10, exp);
+                return `${mantissa.toFixed(2)} × 10${toUnicodeSuperscript(exp)} rad`;
+            }
+
             function getMonthName(m) {
                 const idx = Math.floor(m) % 12;
                 return MONTHS[idx];
@@ -529,18 +554,44 @@
             // =========================================================================
             // 4. UI UPDATES
             // =========================================================================
+            function setShowAnswers(show) {
+                state.showAnswers = Boolean(show);
+                ui.toggleShowAnswers.checked = state.showAnswers;
+                updateStarControlsUI();
+                updateCalculationsUI();
+                drawOrbitalView();
+            }
+
             function updateCalculationsUI() {
                 const m1 = state.marker1Arcsec;
                 const m2 = state.marker2Arcsec;
                 const twoP = Math.abs(m1 - m2);
                 const p = twoP / 2.0;
 
+                // Raw calliper readings are always visible so students can calculate
                 ui.m1Readout.textContent = formatSignedArcsec(m1);
                 ui.m2Readout.textContent = formatSignedArcsec(m2);
                 ui.deltaThetaBadge.textContent = `${twoP.toFixed(2)}"`;
-
                 ui.calc2p.textContent = `${twoP.toFixed(2)}"`;
+
+                if (!state.showAnswers) {
+                    ui.answersStatusHint.textContent = 'Answers hidden — calculate from Δθ';
+                    ui.answersStatusHint.className = 'text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full';
+
+                    ui.calcP.innerHTML = '<span class="text-slate-500 text-base font-sans font-medium">🔒 Hidden</span>';
+                    ui.calcPRad.textContent = 'p = Δθ / 2';
+                    ui.calcDpc.innerHTML = '<span class="text-slate-500 text-base font-sans font-medium">🔒 Hidden</span>';
+                    ui.calcDly.innerHTML = '<span class="text-slate-500 font-sans font-medium">🔒 Hidden</span>';
+                    ui.calcDm.innerHTML = '<span class="text-slate-500 font-sans font-medium">🔒 Hidden</span>';
+                    ui.workedSummaryBox.classList.add('hidden');
+                    return;
+                }
+
+                ui.answersStatusHint.textContent = 'Answers revealed — check your working';
+                ui.answersStatusHint.className = 'text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full';
+
                 ui.calcP.textContent = `${p.toFixed(3)}"`;
+                ui.calcPRad.textContent = p >= 0.005 ? formatSciRadians(p) : 'p = Δθ / 2';
 
                 if (p < 0.005) {
                     ui.calcDpc.textContent = '∞ pc';
@@ -554,6 +605,21 @@
                     ui.calcDly.textContent = `${dLy.toFixed(2)} ly`;
                     ui.calcDm.textContent = formatSciMetres(dMetres);
                 }
+
+                // Populate Worked Calculation Summary using the star's true values
+                const trueP = getTrueParallaxArcsec();
+                const trueTwoP = 2 * trueP;
+                const trueDpc = state.trueDistancePc;
+                const trueDly = trueDpc * 3.26;
+                const trueDm = trueDpc * 3.09e16;
+
+                ui.workedStarName.textContent = state.starName || 'Custom Star';
+                ui.workedSteps.innerHTML =
+                    `<div>1. True 6-month shift: <span class="text-white">2p = ${trueTwoP.toFixed(2)}"</span></div>` +
+                    `<div>2. Parallax angle: <span class="text-sky-300">p = 2p / 2 = ${trueP.toFixed(3)}"</span> (${formatSciRadians(trueP)})</div>` +
+                    `<div>3. Distance in parsecs: <span class="text-emerald-300">d = 1 / p = 1 / ${trueP.toFixed(3)} = ${trueDpc.toFixed(2)} pc</span></div>` +
+                    `<div>4. Unit conversions: <span class="text-slate-100">${trueDly.toFixed(2)} ly</span> &nbsp;|&nbsp; <span class="text-slate-100">${formatSciMetres(trueDm)}</span></div>`;
+                ui.workedSummaryBox.classList.remove('hidden');
             }
 
             function updateMonthUI() {
@@ -572,7 +638,7 @@
                     ui.mysteryBanner.classList.remove('hidden');
                     ui.btnRevealTrue.classList.remove('hidden');
 
-                    if (state.isRevealed) {
+                    if (state.showAnswers) {
                         const trueP = getTrueParallaxArcsec();
                         ui.mysteryRevealedText.textContent = `True: d = ${state.trueDistancePc.toFixed(2)} pc | p = ${trueP.toFixed(3)}" | 2p = ${(2 * trueP).toFixed(2)}"`;
                         ui.mysteryRevealedText.classList.remove('hidden');
@@ -590,12 +656,22 @@
 
                     ui.distanceSlider.value = state.trueDistancePc.toFixed(2);
                     const suffix = state.starName ? ` (${state.starName})` : ' (Custom)';
-                    ui.trueDistanceDisplay.textContent = `${state.trueDistancePc.toFixed(2)} pc${suffix}`;
+                    if (state.showAnswers) {
+                        ui.trueDistanceDisplay.textContent = `${state.trueDistancePc.toFixed(2)} pc${suffix}`;
+                        ui.trueDistanceDisplay.className = 'font-mono font-semibold text-sky-300';
+                    } else {
+                        ui.trueDistanceDisplay.textContent = `🔒 Hidden${suffix}`;
+                        ui.trueDistanceDisplay.className = 'font-sans font-medium text-slate-400';
+                    }
                 }
 
-                // Highlight active preset
+                // Highlight active preset and mask distances when Show Answers is OFF
                 ui.presetBtns.forEach(btn => {
-                    const isMatch = !state.isMysteryMode && Math.abs(parseFloat(btn.dataset.dist) - state.trueDistancePc) < 0.005;
+                    const name = btn.dataset.name;
+                    const dist = btn.dataset.dist;
+                    btn.textContent = state.showAnswers ? `${name} (${dist} pc)` : name;
+
+                    const isMatch = !state.isMysteryMode && Math.abs(parseFloat(dist) - state.trueDistancePc) < 0.005;
                     if (isMatch) {
                         btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium transition';
                     } else {
@@ -785,12 +861,12 @@
                     ctx.beginPath();
                     ctx.arc(starX, starY, 28, angDown, angToJan);
                     ctx.stroke();
-
-                    // Labels: p, 1 AU, d
+                    // Labels: p, 1 AU, d (show numerical values only when Show Answers is ON)
+                    const trueP = getTrueParallaxArcsec();
                     ctx.fillStyle = '#fbbf24';
                     ctx.font = '600 11px JetBrains Mono, monospace';
                     ctx.textAlign = 'right';
-                    ctx.fillText('p', starX - 8, starY + 42);
+                    ctx.fillText(state.showAnswers ? `p = ${trueP.toFixed(2)}"` : 'p', starX - 8, starY + 42);
 
                     ctx.textAlign = 'center';
                     ctx.fillStyle = '#e2e8f0';
@@ -798,7 +874,7 @@
 
                     ctx.textAlign = 'left';
                     ctx.fillStyle = '#94a3b8';
-                    ctx.fillText('d', sunX + 6, (sunY + starY) / 2);
+                    ctx.fillText(state.showAnswers ? `d = ${state.trueDistancePc.toFixed(2)} pc` : 'd', sunX + 6, (sunY + starY) / 2);
                     ctx.restore();
                 }
 
@@ -1136,6 +1212,10 @@
             // =========================================================================
             // 9. EVENT LISTENERS FOR CONTROLS
             // =========================================================================
+            ui.toggleShowAnswers.addEventListener('change', (e) => {
+                setShowAnswers(e.target.checked);
+            });
+
             ui.btnPlayPause.addEventListener('click', () => {
                 state.isPlaying = !state.isPlaying;
                 ui.playPauseText.textContent = state.isPlaying ? 'Pause' : 'Play';
@@ -1212,23 +1292,23 @@
                 state.trueDistancePc = parseFloat(e.target.value);
                 state.starName = '';
                 updateStarControlsUI();
+                updateCalculationsUI();
                 renderAll();
             });
 
             ui.presetBtns.forEach(btn => {
                 btn.addEventListener('click', () => {
                     state.isMysteryMode = false;
-                    state.isRevealed = false;
                     state.trueDistancePc = parseFloat(btn.dataset.dist);
                     state.starName = btn.dataset.name;
                     updateStarControlsUI();
+                    updateCalculationsUI();
                     renderAll();
                 });
             });
 
             ui.btnMysteryStar.addEventListener('click', () => {
                 state.isMysteryMode = true;
-                state.isRevealed = false;
                 // Generate random distance between 1.00 pc and 8.00 pc
                 state.trueDistancePc = Math.round((1.0 + Math.random() * 7.0) * 100) / 100;
                 state.starName = 'Mystery Star';
@@ -1236,14 +1316,13 @@
                 const span = getTelescopeHalfSpanArcsec();
                 state.marker1Arcsec = span * 0.45;
                 state.marker2Arcsec = -span * 0.45;
-                updateStarControlsUI();
-                updateCalculationsUI();
+                // Automatically turn Show Answers OFF for the new mystery star
+                setShowAnswers(false);
                 renderAll();
             });
 
             ui.btnRevealTrue.addEventListener('click', () => {
-                state.isRevealed = !state.isRevealed;
-                updateStarControlsUI();
+                setShowAnswers(!state.showAnswers);
             });
 
             // =========================================================================
