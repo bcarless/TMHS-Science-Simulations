@@ -1,62 +1,149 @@
 {
   "Forces & Motion": {
-    "aliases": ["forces", "motion", "mechanics", "kinematics", "dynamics", "materials", "momentum", "newton"],
+    "aliases": [
+      "forces",
+      "motion",
+      "mechanics",
+      "kinematics",
+      "dynamics",
+      "materials",
+      "momentum",
+      "newton"
+    ],
     "badge": "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800/80",
     "thumbBg": "from-orange-50 to-amber-50 dark:from-orange-950/40 dark:to-amber-950/40",
     "accent": "#ea580c"
   },
   "Waves & Optics": {
-    "aliases": ["waves", "optics", "light", "sound", "electromagnetic spectrum", "em waves"],
+    "aliases": [
+      "waves",
+      "optics",
+      "light",
+      "sound",
+      "electromagnetic spectrum",
+      "em waves"
+    ],
     "badge": "bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800/80",
     "thumbBg": "from-cyan-50 to-blue-50 dark:from-cyan-950/40 dark:to-blue-950/40",
     "accent": "#0891b2"
   },
   "Electricity": {
-    "aliases": ["circuits", "charge", "current", "magnetism", "electromagnetism", "electricity & magnetism"],
+    "aliases": [
+      "circuits",
+      "charge",
+      "current",
+      "magnetism",
+      "electromagnetism",
+      "electricity & magnetism"
+    ],
     "badge": "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/80",
     "thumbBg": "from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40",
     "accent": "#059669"
   },
   "Thermal & Matter": {
-    "aliases": ["thermal", "thermal physics", "matter", "particles", "particle model", "heat", "ideal gases", "energy"],
+    "aliases": [
+      "thermal",
+      "thermal physics",
+      "matter",
+      "particles",
+      "particle model",
+      "heat",
+      "ideal gases",
+      "energy"
+    ],
     "badge": "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/80",
     "thumbBg": "from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/40",
     "accent": "#d97706"
   },
   "Pressure & Fluids": {
-    "aliases": ["pressure", "fluids", "gases", "density", "upthrust"],
+    "aliases": [
+      "pressure",
+      "fluids",
+      "gases",
+      "density",
+      "upthrust"
+    ],
     "badge": "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/80",
     "thumbBg": "from-rose-50 to-pink-50 dark:from-rose-950/40 dark:to-pink-950/40",
     "accent": "#e11d48"
   },
   "Fields": {
-    "aliases": ["electric fields", "magnetic fields", "gravitational fields", "capacitors", "electromagnetism"],
+    "aliases": [
+      "electric fields",
+      "magnetic fields",
+      "gravitational fields",
+      "capacitors",
+      "electromagnetism"
+    ],
     "badge": "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800/80",
     "thumbBg": "from-indigo-50 to-violet-50 dark:from-indigo-950/40 dark:to-violet-950/40",
     "accent": "#4f46e5"
   },
   "Quantum & Spectra": {
-    "aliases": ["quantum", "quantum physics", "spectra", "photons", "photoelectric"],
+    "aliases": [
+      "quantum",
+      "quantum physics",
+      "spectra",
+      "photons",
+      "photoelectric"
+    ],
     "badge": "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/60 dark:text-violet-300 dark:border-violet-800/80",
     "thumbBg": "from-violet-50 to-purple-50 dark:from-violet-950/40 dark:to-purple-950/40",
     "accent": "#7c3aed"
   },
   "Nuclear & Particle": {
-    "aliases": ["nuclear", "nuclear physics", "radioactivity", "radiation", "particles", "quantum & nuclear", "medical imaging"],
+    "aliases": [
+      "nuclear",
+      "nuclear physics",
+      "radioactivity",
+      "radiation",
+      "particles",
+      "quantum & nuclear",
+      "medical imaging"
+    ],
     "badge": "bg-lime-50 text-lime-700 border-lime-200 dark:bg-lime-950/60 dark:text-lime-300 dark:border-lime-800/80",
     "thumbBg": "from-lime-50 to-emerald-50 dark:from-lime-950/40 dark:to-emerald-950/40",
     "accent": "#65a30d"
   },
   "Astrophysics": {
-    "aliases": ["astro", "space", "cosmology", "stars", "astrophysics & cosmology"],
+    "aliases": [
+      "astro",
+      "space",
+      "cosmology",
+      "stars",
+      "astrophysics & cosmology"
+    ],
     "badge": "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/80",
     "thumbBg": "from-sky-50 to-indigo-50 dark:from-sky-950/40 dark:to-indigo-950/40",
     "accent": "#0284c7"
   },
   "Oscillations & Circular Motion": {
-    "aliases": ["shm", "oscillations", "circular motion", "simple harmonic motion"],
+    "aliases": [
+      "shm",
+      "oscillations",
+      "circular motion",
+      "simple harmonic motion"
+    ],
     "badge": "bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-950/60 dark:text-fuchsia-300 dark:border-fuchsia-800/80",
     "thumbBg": "from-fuchsia-50 to-pink-50 dark:from-fuchsia-950/40 dark:to-pink-950/40",
     "accent": "#c026d3"
+  },
+  "Quantum &amp; Spectra": {
+    "aliases": [],
+    "badge": "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/80",
+    "thumbBg": "from-purple-50 to-fuchsia-50 dark:from-purple-950/40 dark:to-fuchsia-950/40",
+    "accent": "#9333ea"
+  },
+  "Waves &amp; Optics": {
+    "aliases": [],
+    "badge": "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/80",
+    "thumbBg": "from-pink-50 to-rose-50 dark:from-pink-950/40 dark:to-rose-950/40",
+    "accent": "#db2777"
+  },
+  "Thermal &amp; Matter": {
+    "aliases": [],
+    "badge": "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/80",
+    "thumbBg": "from-teal-50 to-cyan-50 dark:from-teal-950/40 dark:to-cyan-950/40",
+    "accent": "#0d9488"
   }
 }

@@ -5,6 +5,9 @@
     "level": "A-Level, GCSE",
     "specCode": "H556 6.2",
     "topic": "Fields",
+    "topics": [
+      "Fields"
+    ],
     "description": "Explore 2D electric field lines, equipotential contours, and 3D potential landscapes for point charges and charged parallel plates. Measure field strength and potential with an interactive probe, locate null points, and release test charges to observe their trajectories.",
     "file": "./simulations/Electric_field_viewer.html",
     "keywords": [
@@ -22,6 +25,9 @@
     "level": "A-Level",
     "specCode": "H556 5.5.2",
     "topic": "Quantum &amp; Spectra",
+    "topics": [
+      "Quantum &amp; Spectra"
+    ],
     "description": "Explore discrete atomic energy levels, quantised photon absorption, ionisation, and de-excitation across hydrogen, mercury, and helium atoms. Compare aligned continuous, line emission, and line absorption spectra alongside a real-world phosphor fluorescence model of LED streetlights.",
     "file": "./simulations/energy_levels_spectra.html",
     "keywords": [
@@ -42,6 +48,9 @@
     "level": "GCSE",
     "specCode": "J249 P4.1",
     "topic": "Fields",
+    "topics": [
+      "Fields"
+    ],
     "description": "Explore magnetic field patterns around bar magnets, attracting and repelling poles, uniform fields, current-carrying wires, solenoids, and Earth",
     "file": "./simulations/gcse_physics_magnetic_field_viewer.html",
     "keywords": [
@@ -62,6 +71,9 @@
     "level": "GCSE",
     "specCode": "J249 P5.2",
     "topic": "Waves &amp; Optics",
+    "topics": [
+      "Waves &amp; Optics"
+    ],
     "description": "Investigate the law of reflection, refraction through a rectangular block, and total internal reflection in a semi-circular block using an interactive ray box. Practise measuring angles with a movable 360° protractor, mark rays with pencil crosses, and record readings in a practical results table.",
     "file": "./simulations/gcse_physics_reflection_refraction_practical.html",
     "keywords": [
@@ -83,6 +95,9 @@
     "level": "GCSE",
     "specCode": "J249 P5.1",
     "topic": "Waves & Optics",
+    "topics": [
+      "Waves & Optics"
+    ],
     "description": "Explore a side-on ripple tank cross-section linking transverse water waves, overhead lamp shadow bands, and wave speed calculations. Adjust motor frequency and water depth, then use the draggable ruler, counting line, and stopwatch to determine wave speed using v = fλ and v = s / t.",
     "file": "./simulations/gcse_ripple_tank_simulation.html",
     "keywords": [
@@ -103,6 +118,9 @@
     "level": "A-Level",
     "specCode": "H556 3.1.3",
     "topic": "Forces & Motion",
+    "topics": [
+      "Forces & Motion"
+    ],
     "description": "Explore two-dimensional projectile motion by adjusting launch speed, angle, cliff height, gravity, and a vertical wall barrier. Students can test SUVAT predictions, inspect velocity component triangles, and view step-by-step mark scheme working.",
     "file": "./simulations/ocr_a_physics_projectile_motion_simulator (13).html",
     "keywords": [
@@ -123,6 +141,9 @@
     "level": "GCSE",
     "specCode": "J249 P1.3",
     "topic": "Pressure & Fluids",
+    "topics": [
+      "Pressure & Fluids"
+    ],
     "description": "Explore hydrostatic pressure in a column of liquid using p = hρg by dragging a submersible across ocean depths, comparing liquid densities, and testing a 35 MPa crush threshold. Includes live step-by-step worked calculations, real-world depth landmarks, and a classroom mini-whiteboard reveal mode.",
     "file": "./simulations/pressure_in_a_liquid_column_p_h_g_simulation.html",
     "keywords": [
@@ -144,6 +165,9 @@
     "level": "GCSE",
     "specCode": "J249 P7.2",
     "topic": "Thermal &amp; Matter",
+    "topics": [
+      "Thermal &amp; Matter"
+    ],
     "description": "Compare thermal conduction in metals and non-metals using an interactive particle model with lattice vibrations, delocalised electrons, melting wax pins, and a live temperature-time graph. Switch between copper, aluminium, iron, glass, plastic, and wood to observe how thermal conductivity affects the rate of energy transfer.",
     "file": "./simulations/thermal_conduction_metals_vs_non_metals_gcse_physics.html",
     "keywords": [
@@ -165,6 +189,10 @@
     "level": "A-Level",
     "specCode": "H556 5.5.2",
     "topic": "Astrophysics, Quantum & Spectra",
+    "topics": [
+      "Astrophysics",
+      "Quantum & Spectra"
+    ],
     "description": "Explore how a star",
     "file": "./simulations/wiens_displacment.html",
     "keywords": [
