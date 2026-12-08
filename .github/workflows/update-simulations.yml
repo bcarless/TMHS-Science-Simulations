@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'simulations/**'
+      - 'topics.json'
   workflow_dispatch:
 
 permissions:
@@ -17,54 +18,127 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate simulations.json
+      - name: Generate simulations.json and update topics.json
         run: |
-          node -e '
-            const fs = require("fs");
-            const path = require("path");
+          node << 'EOF'
+          const fs = require("fs");
+          const path = require("path");
 
-            const simDir = "./simulations";
-            if (!fs.existsSync(simDir)) {
-              fs.writeFileSync("simulations.json", "[]");
-              process.exit(0);
+          const simDir = "./simulations";
+          const topicsFile = "./topics.json";
+
+          // Load existing topic dictionary or start empty
+          let topicsDict = {};
+          if (fs.existsSync(topicsFile)) {
+            topicsDict = JSON.parse(fs.readFileSync(topicsFile, "utf8"));
+          }
+
+          // Rotating colour themes for automatically added new topics
+          const PALETTE = [
+            {
+              badge: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800/80",
+              thumbBg: "from-teal-50 to-cyan-50 dark:from-teal-950/40 dark:to-cyan-950/40",
+              accent: "#0d9488"
+            },
+            {
+              badge: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/80",
+              thumbBg: "from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40",
+              accent: "#2563eb"
+            },
+            {
+              badge: "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/80",
+              thumbBg: "from-purple-50 to-fuchsia-50 dark:from-purple-950/40 dark:to-fuchsia-950/40",
+              accent: "#9333ea"
+            },
+            {
+              badge: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-950/60 dark:text-pink-300 dark:border-pink-800/80",
+              thumbBg: "from-pink-50 to-rose-50 dark:from-pink-950/40 dark:to-rose-950/40",
+              accent: "#db2777"
+            }
+          ];
+
+          // Build a case-insensitive lookup map from canonical names and aliases
+          const lookup = new Map();
+          for (const [canonical, config] of Object.entries(topicsDict)) {
+            lookup.set(canonical.toLowerCase(), canonical);
+            if (Array.isArray(config.aliases)) {
+              for (const alias of config.aliases) {
+                lookup.set(alias.toLowerCase().trim(), canonical);
+              }
+            }
+          }
+
+          let topicsUpdated = false;
+
+          function resolveTopic(rawTopic) {
+            const cleaned = rawTopic.trim();
+            if (!cleaned) return null;
+            const key = cleaned.toLowerCase();
+
+            if (lookup.has(key)) {
+              return lookup.get(key);
             }
 
-            const files = fs.readdirSync(simDir).filter(f => f.endsWith(".html"));
-
-            const getMeta = (html, name) => {
-              const regex = new RegExp(`<meta\\s+name=["'\'']${name}["'\'']\\s+content=["'\'']([^"'\'']+)["'\'']`, "i");
-              const match = html.match(regex);
-              return match ? match[1].trim() : null;
+            // Brand-new topic: add it automatically to topics.json
+            const style = PALETTE[Object.keys(topicsDict).length % PALETTE.length];
+            topicsDict[cleaned] = {
+              aliases: [],
+              ...style
             };
+            lookup.set(key, cleaned);
+            topicsUpdated = true;
+            return cleaned;
+          }
 
-            const simulations = files.map(file => {
-              const html = fs.readFileSync(path.join(simDir, file), "utf8");
-              const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
-              const fallbackTitle = file.replace(/\.html$/i, "").replace(/[-_]/g, " ");
-              const keywordsRaw = getMeta(html, "keywords");
-              const iconSvgMatch = html.match(/<template\s+id=["'\'']sim-icon["'\''][^>]*>([\s\S]*?)<\/template>/i);
+          if (!fs.existsSync(simDir)) {
+            fs.writeFileSync("simulations.json", "[]");
+            process.exit(0);
+          }
 
-              return {
-                id: file.replace(/\.html$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                title: titleMatch ? titleMatch[1].trim() : fallbackTitle,
-                level: getMeta(html, "sim-level") || "A-Level",
-                specCode: getMeta(html, "sim-spec") || "OCR Physics",
-                topic: getMeta(html, "sim-topic") || "General",
-                description: getMeta(html, "description") || "Interactive OCR Physics simulation.",
-                file: `./simulations/${file}`,
-                keywords: keywordsRaw ? keywordsRaw.split(",").map(k => k.trim()) : [],
-                icon: getMeta(html, "sim-icon") || null,
-                iconSvg: iconSvgMatch ? iconSvgMatch[1].trim() : null
-              };
-            });
+          const files = fs.readdirSync(simDir).filter(f => f.endsWith(".html"));
 
-            fs.writeFileSync("simulations.json", JSON.stringify(simulations, null, 2));
-          '
+          const getMeta = (html, name) => {
+            const regex = new RegExp(`<meta\\s+name=["']${name}["']\\s+content=["']([^"']+)["']`, "i");
+            const match = html.match(regex);
+            return match ? match[1].trim() : null;
+          };
 
-      - name: Commit and push simulations.json
+          const simulations = files.map(file => {
+            const html = fs.readFileSync(path.join(simDir, file), "utf8");
+            const titleMatch = html.match(/<title>([^<]+)<\/title>/i);
+            const fallbackTitle = file.replace(/\.html$/i, "").replace(/[-_]/g, " ");
+            const keywordsRaw = getMeta(html, "keywords");
+            const iconSvgMatch = html.match(/<template\s+id=["']sim-icon["'][^>]*>([\s\S]*?)<\/template>/i);
+
+            const rawTopics = (getMeta(html, "sim-topic") || "General").split(",");
+            const resolvedTopics = [...new Set(rawTopics.map(resolveTopic).filter(Boolean))];
+
+            return {
+              id: file.replace(/\.html$/i, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+              title: titleMatch ? titleMatch[1].trim() : fallbackTitle,
+              level: getMeta(html, "sim-level") || "A-Level",
+              specCode: getMeta(html, "sim-spec") || "OCR Physics",
+              topic: resolvedTopics.join(", "),
+              topics: resolvedTopics,
+              description: getMeta(html, "description") || "Interactive OCR Physics simulation.",
+              file: `./simulations/${file}`,
+              keywords: keywordsRaw ? keywordsRaw.split(",").map(k => k.trim()) : [],
+              icon: getMeta(html, "sim-icon") || null,
+              iconSvg: iconSvgMatch ? iconSvgMatch[1].trim() : null
+            };
+          });
+
+          fs.writeFileSync("simulations.json", JSON.stringify(simulations, null, 2));
+
+          if (topicsUpdated) {
+            fs.writeFileSync(topicsFile, JSON.stringify(topicsDict, null, 2));
+          }
+          EOF
+
+      - name: Commit and push updated JSON files
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add simulations.json
-          git diff --staged --quiet || git commit -m "Auto-update simulations.json"
+          git add simulations.json topics.json
+          git diff --staged --quiet || git commit -m "Auto-update simulations.json and topics.json"
           git push
