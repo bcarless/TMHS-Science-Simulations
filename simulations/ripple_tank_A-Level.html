@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 4.4.3">
+<meta name="sim-topic" content="Waves &amp; Optics">
+<meta name="description" content="Explore top-down ripple tank interference through two to six slits and derive the diffraction grating equation nλ = d sin(θ). Adjust wavelength and slit separation, toggle Huygens wavefront lines and the derivation triangle, and annotate the paused wave pattern with interactive measuring tools.">
+<meta name="keywords" content="ripple tank, diffraction grating, interference, superposition, wavefronts, path difference, wavelength, huygens">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Incident plane wavefronts below barrier -->
+    <line x1="28" y1="101" x2="212" y2="101" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <line x1="28" y1="111" x2="212" y2="111" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Circular diffracted wavefronts from Slit 1 (86, 88) -->
+    <path d="M66 88 A20 20 0 0 1 106 88" stroke="#38bdf8" stroke-width="1.6" opacity="0.75"/>
+    <path d="M46 88 A40 40 0 0 1 126 88" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+    <path d="M26 88 A60 60 0 0 1 146 88" stroke="#38bdf8" stroke-width="1.6" opacity="0.45"/>
+    <path d="M6 88 A80 80 0 0 1 166 88" stroke="#38bdf8" stroke-width="1.4" opacity="0.28"/>
+
+    <!-- Circular diffracted wavefronts from Slit 2 (154, 88) -->
+    <path d="M134 88 A20 20 0 0 1 174 88" stroke="#38bdf8" stroke-width="1.6" opacity="0.75"/>
+    <path d="M114 88 A40 40 0 0 1 194 88" stroke="#38bdf8" stroke-width="1.6" opacity="0.6"/>
+    <path d="M94 88 A60 60 0 0 1 214 88" stroke="#38bdf8" stroke-width="1.6" opacity="0.45"/>
+    <path d="M74 88 A80 80 0 0 1 234 88" stroke="#38bdf8" stroke-width="1.4" opacity="0.28"/>
+
+    <!-- Derivation triangle shading -->
+    <polygon points="86,88 154,88 91.9,68.9" fill="#10b981" fill-opacity="0.24"/>
+
+    <!-- Parallel n = 1 order rays -->
+    <line x1="86" y1="88" x2="108.9" y2="13.4" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
+    <line x1="154" y1="88" x2="176.9" y2="13.4" stroke="#10b981" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
+
+    <!-- Perpendicular wavefront & Huygens tangent wavefront -->
+    <line x1="154" y1="88" x2="91.9" y2="68.9" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="94" y1="27.6" x2="175.4" y2="52.8" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="103.6" cy="30.6" r="2.8" fill="#f59e0b"/>
+    <circle cx="165.8" cy="49.8" r="2.8" fill="#f59e0b"/>
+
+    <!-- Path difference segment (nλ) -->
+    <line x1="86" y1="88" x2="91.9" y2="68.9" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+
+    <!-- Right-angle marker at foot of perpendicular -->
+    <polyline points="90.1,74.6 95.8,76.4 97.6,70.7" stroke="#10b981" stroke-width="1.5" stroke-linejoin="round"/>
+
+    <!-- Barrier segments with two slits -->
+    <line x1="20" y1="88" x2="77" y2="88" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+    <line x1="95" y1="88" x2="145" y2="88" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+    <line x1="163" y1="88" x2="220" y2="88" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+
+    <!-- Slit centre markers -->
+    <circle cx="86" cy="88" r="2.6" fill="#38bdf8"/>
+    <circle cx="154" cy="88" r="2.6" fill="#38bdf8"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ripple Tank Simulation — Deriving nλ = d sin(θ)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #020617;
+      color: #f1f5f9;
+      user-select: none;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      margin-top: -6px;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #7dd3fc;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+    }
+    /* Custom thin scrollbars for side panel */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Canvas touch handling */
+    #tankCanvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Active button states */
+    .tool-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+    }
+    .swatch-btn.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #f8fafc;
+    }
+    .label-chip.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen bg-slate-950 text-slate-100">
+
+  <!-- TOP HEADER BAR -->
+  <header class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-900 border-b border-slate-800 shrink-0 z-20">
+    <!-- Title & Badge -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="18" r="2" fill="currentColor"/>
+          <path d="M7.5 15.5a6 6 0 0 1 9 0" stroke-linecap="round"/>
+          <path d="M4.5 12.5a10.5 10.5 0 0 1 15 0" stroke-linecap="round"/>
+          <path d="M2 9a15 15 0 0 1 20 0" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Ripple Tank Simulation</h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Top-Down Interference &amp; Derivation of <span class="font-mono-num text-sky-300">nλ = d sin(θ)</span></p>
+      </div>
+    </div>
+
+    <!-- Primary Playback Controls (Centre) -->
+    <div class="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-xl border border-slate-800">
+      <button id="btnStepBack" title="Step Phase Back (Left Arrow)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 active:scale-95 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M19 20L9 12l10-8v16z" stroke-linejoin="round"/>
+          <line x1="5" y1="19" x2="5" y2="5" stroke-linecap="round"/>
+        </svg>
+        <span class="hidden md:inline">Step</span>
+      </button>
+
+      <button id="btnPlayPause" title="Play / Pause (Spacebar)" class="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md active:scale-95 transition min-w-[96px] justify-center">
+        <span id="playPauseIcon">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+        </span>
+        <span id="playPauseText">Pause</span>
+      </button>
+
+      <button id="btnStepFwd" title="Step Phase Forward (Right Arrow)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 active:scale-95 transition">
+        <span class="hidden md:inline">Step</span>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M5 4l10 8-10 8V4z" stroke-linejoin="round"/>
+          <line x1="19" y1="5" x2="19" y2="19" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Theme & Panel Toggle (Right) -->
+    <div class="flex items-center gap-2">
+      <div class="flex items-center bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs">
+        <button id="themeGrey" class="px-2.5 py-1 rounded-md font-medium bg-slate-700 text-white transition" title="Classic Greyscale (Light Projection)">
+          Greyscale
+        </button>
+        <button id="themeCyan" class="px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition" title="Cyan Water">
+          Cyan Water
+        </button>
+      </div>
+
+      <button id="btnToggleSidebar" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+        </svg>
+        Controls
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- LEFT / MAIN TANK AREA -->
+    <main class="flex-1 flex flex-col min-w-0 relative bg-slate-950">
+
+      <!-- INTERACTIVE DRAWING & ANNOTATION TOOLBAR -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-slate-900/95 border-b border-slate-800 shrink-0 z-10">
+        <!-- Tool Buttons -->
+        <div class="flex flex-wrap items-center gap-1">
+          <button data-tool="line" class="tool-btn active flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium transition" title="Straight Line (shows length in cm & angle from vertical)">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="19" x2="19" y2="5" stroke-linecap="round"/>
+              <circle cx="5" cy="19" r="2" fill="currentColor"/>
+              <circle cx="19" cy="5" r="2" fill="currentColor"/>
+            </svg>
+            <span class="hidden xl:inline">Line</span>
+          </button>
+
+          <button data-tool="ray" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium transition" title="Dashed Ray / Normal Line">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="4 3">
+              <line x1="4" y1="20" x2="20" y2="4" stroke-linecap="round"/>
+            </svg>
+            <span class="hidden xl:inline">Dashed</span>
+          </button>
+
+          <button data-tool="pen" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium transition" title="Freehand Pen">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 20h9" stroke-linecap="round"/>
+              <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" stroke-linejoin="round"/>
+            </svg>
+            <span class="hidden xl:inline">Pen</span>
+          </button>
+
+          <button data-tool="angle" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium transition" title="Angle / Protractor: Click Vertex, then Ray 1, then Ray 2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 19h16M4 19L16 5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11 19a7 7 0 0 0-2.5-5.3" stroke-linecap="round"/>
+            </svg>
+            <span class="hidden xl:inline">Angle</span>
+          </button>
+
+          <button data-tool="label" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium transition" title="Quick Label Stamp">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7V4h16v3M9 20h6M12 4v16" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hidden xl:inline">Label</span>
+          </button>
+
+          <button data-tool="eraser" class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-xs font-medium transition" title="Eraser: Click or drag over an annotation to remove it">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 20H7L3 16c-1-1-1-2.5 0-3.5l9.5-9.5c1-1 2.5-1 3.5 0l5 5c1 1 1 2.5 0 3.5L13 19.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="hidden xl:inline">Eraser</span>
+          </button>
+
+          <div class="h-5 w-px bg-slate-700 mx-1"></div>
+
+          <!-- Snap to Slits -->
+          <label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-800/70 border border-slate-700/80 cursor-pointer hover:bg-slate-800 text-xs select-none" title="Snap start/end points directly onto slit centres and central midpoint">
+            <input id="chkSnapSlits" type="checkbox" checked class="accent-sky-400 w-3.5 h-3.5 rounded cursor-pointer">
+            <span class="text-slate-200 font-medium">Snap to Slits</span>
+          </label>
+        </div>
+
+        <!-- Colour, Width & History Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Colour Swatches -->
+          <div class="flex items-center gap-1.5 px-2 py-1 bg-slate-950/70 rounded-lg border border-slate-800" aria-label="Drawing Colour">
+            <button data-color="#facc15" class="swatch-btn active w-4 h-4 rounded-full bg-yellow-400 transition" title="Yellow"></button>
+            <button data-color="#f87171" class="swatch-btn w-4 h-4 rounded-full bg-red-400 transition" title="Red"></button>
+            <button data-color="#4ade80" class="swatch-btn w-4 h-4 rounded-full bg-green-400 transition" title="Lime Green"></button>
+            <button data-color="#22d3ee" class="swatch-btn w-4 h-4 rounded-full bg-cyan-400 transition" title="Cyan"></button>
+            <button data-color="#fb923c" class="swatch-btn w-4 h-4 rounded-full bg-orange-400 transition" title="Orange"></button>
+            <button data-color="#ffffff" class="swatch-btn w-4 h-4 rounded-full bg-white transition" title="White"></button>
+          </div>
+
+          <!-- Line Width -->
+          <div class="flex items-center bg-slate-950/70 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+            <button data-width="2" class="width-btn px-2 py-1 rounded-md text-slate-400 hover:text-white transition" title="Thin Line">Thin</button>
+            <button data-width="3.5" class="width-btn active px-2 py-1 rounded-md bg-slate-700 text-white font-medium transition" title="Medium Line">Med</button>
+            <button data-width="6" class="width-btn px-2 py-1 rounded-md text-slate-400 hover:text-white transition" title="Thick Line">Thick</button>
+          </div>
+
+          <div class="h-5 w-px bg-slate-700 hidden sm:block"></div>
+
+          <!-- Undo / Redo / Hide / Clear -->
+          <div class="flex items-center gap-1">
+            <button id="btnUndo" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 7v6h6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="btnRedo" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 disabled:opacity-40 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 7v6h-6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button id="btnToggleDrawings" title="Hide or Show Drawings" class="px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+              Hide Ink
+            </button>
+            <button id="btnClearDrawings" title="Clear All Drawings" class="px-2 py-1.5 rounded-lg border border-rose-500/40 bg-rose-950/50 hover:bg-rose-900/70 text-xs font-medium text-rose-200 transition">
+              Clear All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK LABEL STRIP (shown when Label tool is active) -->
+      <div id="labelStrip" class="hidden flex-wrap items-center gap-1.5 px-3 py-1.5 bg-slate-900/90 border-b border-slate-800 text-xs shrink-0 z-10">
+        <span class="text-slate-400 font-medium mr-1">Stamp Label:</span>
+        <button data-label="d" class="label-chip active px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">d</button>
+        <button data-label="θ" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">θ</button>
+        <button data-label="nλ" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">nλ</button>
+        <button data-label="λ" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">λ</button>
+        <button data-label="2λ" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">2λ</button>
+        <button data-label="n = 0" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">n = 0</button>
+        <button data-label="n = 1" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">n = 1</button>
+        <button data-label="n = 2" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">n = 2</button>
+        <button data-label="90°" class="label-chip px-2.5 py-1 rounded-md border border-slate-700 bg-slate-800 hover:bg-slate-700 font-mono-num">90°</button>
+        <div class="flex items-center gap-1 ml-1">
+          <input id="customLabelInput" type="text" maxlength="20" placeholder="Custom text…" class="px-2 py-1 w-28 rounded-md bg-slate-950 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400">
+        </div>
+      </div>
+
+      <!-- ANGLE TOOL HINT BANNER -->
+      <div id="angleHint" class="hidden items-center justify-between px-3 py-1 bg-sky-950/70 border-b border-sky-800/60 text-xs text-sky-200 shrink-0">
+        <span id="angleHintText">Angle Tool: Click the <strong>vertex</strong> first, then a point on the <strong>first ray</strong>, then a point on the <strong>second ray</strong>.</span>
+        <button id="btnCancelAngle" class="px-2 py-0.5 rounded bg-sky-900 hover:bg-sky-800 text-sky-100 text-[11px]">Cancel</button>
+      </div>
+
+      <!-- CANVAS VIEWPORT -->
+      <div id="canvasContainer" class="flex-1 relative min-h-0 w-full overflow-hidden bg-black">
+        <canvas id="tankCanvas"></canvas>
+
+        <!-- Paused Status Badge (top-left of tank) -->
+        <div id="pausedBadge" class="hidden pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-full bg-amber-500/90 text-slate-950 text-xs font-bold tracking-wide shadow-lg flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-slate-950"></span>
+          PAUSED — READY TO ANNOTATE
+        </div>
+
+        <!-- Derivation Live Readout Card (shown only when Derivation Triangle is ON) -->
+        <div id="derivationCard" class="hidden absolute top-3 right-3 max-w-xs bg-slate-900/92 backdrop-blur-md border border-emerald-400/50 rounded-xl p-3 shadow-2xl text-xs">
+          <div class="flex items-center justify-between gap-3 mb-1.5">
+            <span class="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">Derivation Check (n = <span id="derivOrderLabel">1</span>)</span>
+            <span id="derivStatusBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-num text-[10px]">Exact Match</span>
+          </div>
+          <div id="derivMathBody" class="space-y-1 font-mono-num text-slate-200">
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">Path diff (nλ):</span>
+              <span id="derivNLambda" class="text-amber-300 font-semibold">2.50 cm</span>
+            </div>
+            <div class="flex justify-between gap-4">
+              <span class="text-slate-400">Angle (θ):</span>
+              <span id="derivTheta" class="text-sky-300 font-semibold">18.21°</span>
+            </div>
+            <div class="flex justify-between gap-4 pt-1 border-t border-slate-700/80">
+              <span class="text-slate-400">d sin(θ):</span>
+              <span id="derivDSinTheta" class="text-emerald-300 font-semibold">2.50 cm</span>
+            </div>
+          </div>
+          <div id="derivImpossibleMsg" class="hidden text-rose-300 text-[11px] mt-1">
+            Order n = <span id="derivImpOrder">2</span> exceeds n<sub>max</sub> (since nλ &ge; d). Increase d or decrease λ.
+          </div>
+        </div>
+      </div>
+
+      <!-- COLLAPSIBLE BOTTOM EQUATION REFERENCE BAR -->
+      <div class="bg-slate-900 border-t border-slate-800 px-3 py-1.5 shrink-0 z-10">
+        <div class="flex items-center justify-between gap-2">
+          <div id="refBarContent" class="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
+            <span class="font-mono-num font-bold text-sky-300 text-sm">nλ = d sin(θ)</span>
+            <span class="text-slate-300">Wavelength <strong class="font-mono-num text-white">λ = <span id="refLambda">2.5</span> cm</strong></span>
+            <span class="text-slate-300">Slit Separation <strong class="font-mono-num text-white">d = <span id="refD">8.0</span> cm</strong></span>
+            <span class="text-slate-300">Max Order <strong class="font-mono-num text-emerald-300">n<sub>max</sub> = ⌊d / λ⌋ = <span id="refNMax">3</span></strong></span>
+            <span class="text-slate-400 hidden md:inline" id="refOrdersList">θ₁ = 18.2°, θ₂ = 38.7°, θ₃ = 69.6°</span>
+          </div>
+          <button id="btnToggleRefBar" class="ml-auto px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-300 shrink-0 transition">
+            Hide Reference
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: SIMULATION CONTROLS & OVERLAYS -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-30 w-80 max-w-[88vw] bg-slate-900 border-l border-slate-800 flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl lg:shadow-none">
+      <!-- Mobile Sidebar Header -->
+      <div class="flex lg:hidden items-center justify-between px-4 py-3 border-b border-slate-800">
+        <span class="font-bold text-sm text-white">Simulation Controls</span>
+        <button id="btnCloseSidebar" class="p-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-5">
+
+        <!-- SECTION 1: WAVE & SLIT PARAMETERS -->
+        <section class="space-y-4">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            Wave &amp; Barrier Parameters
+          </h2>
+
+          <!-- Wavelength Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderLambda" class="font-medium text-slate-200">Wavelength (λ)</label>
+              <span class="font-mono-num text-sky-300 font-semibold"><span id="valLambda">2.5</span> cm</span>
+            </div>
+            <input id="sliderLambda" type="range" min="1.5" max="5.0" step="0.1" value="2.5" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+              <span>1.5 cm</span><span>3.2 cm</span><span>5.0 cm</span>
+            </div>
+          </div>
+
+          <!-- Slit Separation Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderD" class="font-medium text-slate-200">Slit Separation (d)</label>
+              <span class="font-mono-num text-sky-300 font-semibold"><span id="valD">8.0</span> cm</span>
+            </div>
+            <input id="sliderD" type="range" min="4.0" max="14.0" step="0.1" value="8.0" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+              <span>4.0 cm</span><span>9.0 cm</span><span>14.0 cm</span>
+            </div>
+          </div>
+
+          <!-- Number of Slits -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-slate-200">Number of Slits</span>
+              <span id="valSlits" class="font-mono-num text-sky-300 font-semibold">2 Slits</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button data-slits="2" class="slit-btn active py-1.5 rounded-lg border border-sky-400 bg-sky-600 text-white text-xs font-bold transition">2</button>
+              <button data-slits="3" class="slit-btn py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">3</button>
+              <button data-slits="4" class="slit-btn py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">4</button>
+              <button data-slits="5" class="slit-btn py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">5</button>
+              <button data-slits="6" class="slit-btn py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">6</button>
+            </div>
+          </div>
+
+          <!-- Wave Speed Slider -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="sliderSpeed" class="font-medium text-slate-200">Wave Speed</label>
+              <span class="font-mono-num text-sky-300 font-semibold"><span id="valSpeed">1.0</span>×</span>
+            </div>
+            <input id="sliderSpeed" type="range" min="0.15" max="2.0" step="0.05" value="1.0" class="w-full">
+            <div class="flex justify-between text-[10px] text-slate-500">
+              <span>Slow Motion</span><span>Normal</span><span>Fast</span>
+            </div>
+          </div>
+        </section>
+
+        <hr class="border-slate-800">
+
+        <!-- SECTION 2: TEACHING VIEW OVERLAYS -->
+        <section class="space-y-3">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            Teaching View Overlays
+          </h2>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+            <input id="chkCrests" type="checkbox" class="mt-0.5 accent-sky-400 w-4 h-4 rounded cursor-pointer">
+            <div class="text-xs">
+              <div class="font-semibold text-slate-100">Show Wavefront Crests</div>
+              <div class="text-[11px] text-slate-400 leading-snug">Crisp circular arcs from each slit to highlight crest-crest intersections.</div>
+            </div>
+          </label>
+
+          <!-- Wavefront Lines (Straight Tangent Wavefronts) -->
+          <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition space-y-2.5">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="chkWavefrontLines" type="checkbox" class="mt-0.5 accent-amber-400 w-4 h-4 rounded cursor-pointer">
+              <div class="text-xs">
+                <div class="font-semibold text-amber-300">Wavefront Lines</div>
+                <div class="text-[11px] text-slate-400 leading-snug">Straight tangent lines connecting corresponding circular crests (Huygens' plane wavefronts).</div>
+              </div>
+            </label>
+
+            <div id="wfOrderControls" class="hidden pl-6 space-y-2">
+              <div class="grid grid-cols-3 gap-1 text-[11px]">
+                <button data-wf-order="0" class="wf-order-btn px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-semibold transition">n = 0</button>
+                <button data-wf-order="+1" class="wf-order-btn active px-2 py-1 rounded-md bg-amber-500 text-slate-950 font-mono-num font-bold transition">n = +1</button>
+                <button data-wf-order="-1" class="wf-order-btn px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-semibold transition">n = -1</button>
+                <button data-wf-order="+-1" class="wf-order-btn px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-semibold transition">n = ±1</button>
+                <button data-wf-order="+2" class="wf-order-btn px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-semibold transition">n = +2</button>
+                <button data-wf-order="-2" class="wf-order-btn px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-semibold transition">n = -2</button>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
+                <input id="chkIncidentWavefronts" type="checkbox" checked class="accent-amber-400 w-3.5 h-3.5 rounded cursor-pointer">
+                <span>Show incident horizontal crests</span>
+              </label>
+              <div id="wfOrderHint" class="hidden text-[11px] text-rose-300 leading-snug">
+                Selected order exceeds n<sub>max</sub> (since |n|λ &ge; d). Increase d or decrease λ.
+              </div>
+            </div>
+          </div>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+            <input id="chkNormal" type="checkbox" class="mt-0.5 accent-sky-400 w-4 h-4 rounded cursor-pointer">
+            <div class="text-xs">
+              <div class="font-semibold text-slate-100">Show Central Normal (n = 0)</div>
+              <div class="text-[11px] text-slate-400 leading-snug">Vertical dashed reference line perpendicular to the barrier.</div>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 cursor-pointer transition">
+            <input id="chkOrders" type="checkbox" class="mt-0.5 accent-sky-400 w-4 h-4 rounded cursor-pointer">
+            <div class="text-xs">
+              <div class="font-semibold text-slate-100">Show Order Lines (n = 0, ±1, ±2…)</div>
+              <div class="text-[11px] text-slate-400 leading-snug">Theoretical constructive interference rays at θ = arcsin(nλ / d).</div>
+            </div>
+          </label>
+
+          <!-- Derivation Triangle Overlay -->
+          <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 transition space-y-2.5">
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input id="chkDerivation" type="checkbox" class="mt-0.5 accent-emerald-400 w-4 h-4 rounded cursor-pointer">
+              <div class="text-xs">
+                <div class="font-semibold text-emerald-300">Show Derivation Triangle</div>
+                <div class="text-[11px] text-slate-400 leading-snug">Highlights d, perpendicular wavefront, path difference nλ, 90°, and θ.</div>
+              </div>
+            </label>
+
+            <div id="derivOrderSelector" class="hidden pl-6 flex items-center gap-2 text-xs">
+              <span class="text-slate-400">Order:</span>
+              <button data-deriv-n="1" class="deriv-n-btn active px-2.5 py-1 rounded-md bg-emerald-600 text-white font-mono-num font-bold text-xs">n = 1</button>
+              <button data-deriv-n="2" class="deriv-n-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-bold text-xs">n = 2</button>
+            </div>
+          </div>
+        </section>
+
+        <hr class="border-slate-800">
+
+        <!-- SECTION 3: CLASSROOM TIPS -->
+        <section class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 text-[11px] text-slate-400 space-y-1.5">
+          <div class="font-semibold text-slate-200 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            Classroom Derivation Tip
+          </div>
+          <p class="leading-relaxed">
+            Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono-num text-[10px]">Space</kbd> to pause and use <strong>Step</strong> to align a crest on the slits. Turn on <strong>Wavefront Crests</strong> or <strong>Wavefront Lines</strong>, then use the <strong>Line</strong> tool with <strong>Snap to Slits</strong> to draw parallel rays to the <span class="font-mono-num text-slate-200">n = 1</span> maximum and measure the path difference directly in centimetres.
+          </p>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & PHYSICS CONFIGURATION
+      // =========================================================================
+      const state = {
+        playing: true,
+        phase: 0,              // Wave phase in radians (advances continuously)
+        lambdaCm: 2.5,         // Wavelength in cm (1.5 to 5.0)
+        dCm: 8.0,              // Slit separation in cm (4.0 to 14.0)
+        numSlits: 2,           // 2, 3, 4, 5, or 6
+        speed: 1.0,            // Wave speed multiplier
+        theme: 'grey',         // 'grey' | 'cyan'
+
+        // Teaching Overlays (all default OFF)
+        showCrests: false,
+        showWavefrontLines: false,
+        wavefrontOrder: '+1',  // '0' | '+1' | '-1' | '+-1' | '+2' | '-2'
+        showIncidentWavefronts: true,
+        showNormal: false,
+        showOrders: false,
+        showDerivation: false,
+        derivOrder: 1,         // 1 or 2
+
+        // Drawing & Annotation State
+        tool: 'line',          // 'line' | 'ray' | 'pen' | 'angle' | 'label' | 'eraser'
+        color: '#facc15',
+        lineWidth: 3.5,
+        snapToSlits: true,
+        showDrawings: true,
+        activeLabel: 'd',
+
+        // Annotation history
+        annotations: [],
+        redoStack: [],
+
+        // Transient interaction state
+        isDrawing: false,
+        currentDraft: null,
+        anglePoints: [],       // [vertex, p1] while placing a 3-point angle
+        pointerPos: null,      // { x, y } in CSS pixels
+        snappedPoint: null     // { x, y, label } when snapped near a slit
+      };
+
+      // =========================================================================
+      // 2. CANVAS & VIEWPORT GEOMETRY (ISOTROPIC PHYSICAL SCALING)
+      // =========================================================================
+      const container = document.getElementById('canvasContainer');
+      const canvas = document.getElementById('tankCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // Offscreen low-res buffer for smooth 60 FPS wave field evaluation
+      const waveCanvas = document.createElement('canvas');
+      const waveCtx = waveCanvas.getContext('2d');
+      let waveImageData = null;
+
+      const view = {
+        width: 800,
+        height: 600,
+        dpr: 1,
+        pxPerCm: 18,
+        centerX: 400,
+        barrierY: 460,
+        waveScale: 0.36
+      };
+
+      // Compute slit x-positions in cm centred around 0
+      function getSlitPositionsCm() {
+        const positions = [];
+        const n = state.numSlits;
+        const d = state.dCm;
+        const halfSpan = ((n - 1) * d) / 2;
+        for (let i = 0; i < n; i++) {
+          positions.push(-halfSpan + i * d);
+        }
+        return positions;
+      }
+
+      // Compute snap target points (slit centres + central midpoint) in CSS pixels
+      function getSnapTargetsPx() {
+        const slits = getSlitPositionsCm();
+        const targets = slits.map((xCm, idx) => ({
+          x: view.centerX + xCm * view.pxPerCm,
+          y: view.barrierY,
+          label: `S${idx + 1}`
+        }));
+        if (state.numSlits % 2 === 0) {
+          targets.push({
+            x: view.centerX,
+            y: view.barrierY,
+            label: 'Centre'
+          });
+        }
+        return targets;
+      }
+
+      function resizeCanvas() {
+        const rect = container.getBoundingClientRect();
+        view.width = Math.max(100, Math.floor(rect.width));
+        view.height = Math.max(100, Math.floor(rect.height));
+        view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(view.width * view.dpr);
+        canvas.height = Math.floor(view.height * view.dpr);
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+
+        view.centerX = view.width * 0.5;
+        view.barrierY = Math.round(view.height * 0.78);
+
+        // Isotropic scale: ~42 cm across the shorter/reference dimension
+        const targetSpanCm = 44;
+        view.pxPerCm = Math.max(10, Math.min(view.width / targetSpanCm, (view.barrierY) / 26));
+
+        // Resize offscreen wave buffer
+        const wBuf = Math.max(80, Math.round(view.width * view.waveScale));
+        const hBuf = Math.max(60, Math.round(view.height * view.waveScale));
+        waveCanvas.width = wBuf;
+        waveCanvas.height = hBuf;
+        waveImageData = waveCtx.createImageData(wBuf, hBuf);
+      }
+
+      // =========================================================================
+      // 3. WAVE INTERFERENCE FIELD RENDERER
+      // =========================================================================
+      function renderWaveField() {
+        if (!waveImageData) return;
+
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        const data = waveImageData.data;
+
+        const scaleX = view.width / w;
+        const scaleY = view.height / h;
+        const invPxPerCm = 1 / view.pxPerCm;
+
+        const k = (Math.PI * 2) / state.lambdaCm;
+        const phase = state.phase;
+        const slits = getSlitPositionsCm();
+        const numSlits = slits.length;
+        const normFactor = 1 / Math.sqrt(numSlits);
+        const by = view.barrierY;
+        const cx = view.centerX;
+        const isCyan = state.theme === 'cyan';
+
+        let idx = 0;
+        for (let py = 0; py < h; py++) {
+          const yPx = (py + 0.5) * scaleY;
+          const dyPx = by - yPx; // Positive above barrier, negative below barrier
+          const dyCm = dyPx * invPxPerCm;
+          const isBelow = dyPx < 0;
+
+          if (isBelow) {
+            // Incident plane waves travelling UPWARDS towards the barrier
+            const val = Math.cos(k * dyCm - phase);
+            const norm = 0.5 + 0.5 * val;
+
+            let r, g, b;
+            if (isCyan) {
+              r = Math.round(6 + norm * 52);
+              g = Math.round(32 + norm * 168);
+              b = Math.round(58 + norm * 185);
+            } else {
+              const lum = Math.round(28 + norm * 204);
+              r = lum;
+              g = lum;
+              b = lum;
+            }
+
+            for (let px = 0; px < w; px++) {
+              data[idx] = r;
+              data[idx + 1] = g;
+              data[idx + 2] = b;
+              data[idx + 3] = 255;
+              idx += 4;
+            }
+          } else {
+            // Diffracted circular wavelets from each slit interfering above the barrier
+            const dy2 = dyCm * dyCm;
+            for (let px = 0; px < w; px++) {
+              const xPx = (px + 0.5) * scaleX;
+              const xCm = (xPx - cx) * invPxPerCm;
+
+              let sum = 0;
+              for (let s = 0; s < numSlits; s++) {
+                const dxCm = xCm - slits[s];
+                const distCm = Math.sqrt(dxCm * dxCm + dy2);
+                // Mild geometric attenuation for realistic ripple tank contrast
+                const atten = 1 / (1 + 0.032 * distCm);
+                sum += Math.cos(k * distCm - phase) * atten;
+              }
+
+              // Soft-clip to preserve crisp constructive maxima & nodal troughs
+              const amp = Math.tanh(sum * normFactor * 1.15);
+              const norm = 0.5 + 0.5 * amp;
+
+              if (isCyan) {
+                data[idx] = Math.round(5 + norm * 68);
+                data[idx + 1] = Math.round(26 + norm * 190);
+                data[idx + 2] = Math.round(52 + norm * 198);
+              } else {
+                const lum = Math.round(18 + norm * 224);
+                data[idx] = lum;
+                data[idx + 1] = lum;
+                data[idx + 2] = lum;
+              }
+              data[idx + 3] = 255;
+              idx += 4;
+            }
+          }
+        }
+
+        waveCtx.putImageData(waveImageData, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(waveCanvas, 0, 0, view.width, view.height);
+      }
+
+      // =========================================================================
+      // 4. BARRIER, SLITS & SCALE BAR RENDERER
+      // =========================================================================
+      function renderBarrierAndScale() {
+        const slits = getSlitPositionsCm();
+        const by = view.barrierY;
+        const slitHalfWidthPx = Math.max(4, Math.min(9, state.lambdaCm * view.pxPerCm * 0.22));
+        const barrierHalfThick = 5;
+
+        // Build solid barrier segments between slits
+        const slitRanges = slits
+          .map(xCm => {
+            const xPx = view.centerX + xCm * view.pxPerCm;
+            return [xPx - slitHalfWidthPx, xPx + slitHalfWidthPx];
+          })
+          .sort((a, b) => a[0] - b[0]);
+
+        ctx.save();
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+
+        let cursorX = 0;
+        for (const [left, right] of slitRanges) {
+          if (left > cursorX) {
+            ctx.fillRect(cursorX, by - barrierHalfThick, left - cursorX, barrierHalfThick * 2);
+            ctx.strokeRect(cursorX, by - barrierHalfThick, left - cursorX, barrierHalfThick * 2);
+          }
+          cursorX = Math.max(cursorX, right);
+        }
+        if (cursorX < view.width) {
+          ctx.fillRect(cursorX, by - barrierHalfThick, view.width - cursorX, barrierHalfThick * 2);
+          ctx.strokeRect(cursorX, by - barrierHalfThick, view.width - cursorX, barrierHalfThick * 2);
+        }
+
+        // Subtle centre markers on each slit so snapping is intuitive
+        for (let i = 0; i < slits.length; i++) {
+          const sx = view.centerX + slits[i] * view.pxPerCm;
+          ctx.beginPath();
+          ctx.arc(sx, by, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.fill();
+        }
+
+        // Physical Scale Bar (bottom-left of tank)
+        const scaleCm = 5;
+        const scalePx = scaleCm * view.pxPerCm;
+        const sx0 = 18;
+        const sy0 = view.height - 20;
+
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        ctx.beginPath();
+        ctx.roundRect(sx0 - 8, sy0 - 20, scalePx + 16, 28, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(sx0, sy0);
+        ctx.lineTo(sx0 + scalePx, sy0);
+        ctx.moveTo(sx0, sy0 - 5);
+        ctx.lineTo(sx0, sy0 + 3);
+        ctx.moveTo(sx0 + scalePx, sy0 - 5);
+        ctx.lineTo(sx0 + scalePx, sy0 + 3);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`${scaleCm} cm`, sx0 + scalePx * 0.5, sy0 - 4);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 5. TEACHING OVERLAYS (CRESTS, WAVEFRONT LINES, NORMAL, ORDERS, TRIANGLE)
+      // =========================================================================
+      function getActiveWavefrontOrders() {
+        switch (state.wavefrontOrder) {
+          case '0': return [0];
+          case '+1': return [1];
+          case '-1': return [-1];
+          case '+-1': return [1, -1];
+          case '+2': return [2];
+          case '-2': return [-2];
+          default: return [1];
+        }
+      }
+
+      function renderOverlays() {
+        const slits = getSlitPositionsCm();
+        const by = view.barrierY;
+        const lambda = state.lambdaCm;
+        const d = state.dCm;
+
+        ctx.save();
+
+        // 1. SHOW WAVEFRONT CRESTS (Circular arcs from each slit)
+        if (state.showCrests) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, 0, view.width, by);
+          ctx.clip();
+
+          const phaseFrac = (((state.phase / (Math.PI * 2)) % 1) + 1) % 1;
+          const maxRCm = Math.hypot(view.width, by) / view.pxPerCm + lambda;
+          const maxK = Math.ceil(maxRCm / lambda);
+
+          ctx.strokeStyle = state.theme === 'cyan'
+            ? 'rgba(186, 230, 253, 0.58)'
+            : 'rgba(56, 189, 248, 0.58)';
+          ctx.lineWidth = 1.4;
+
+          for (let s = 0; s < slits.length; s++) {
+            const sxPx = view.centerX + slits[s] * view.pxPerCm;
+            for (let m = 0; m <= maxK; m++) {
+              const rCm = (m + phaseFrac) * lambda;
+              if (rCm <= 0.05) continue;
+              const rPx = rCm * view.pxPerCm;
+              ctx.beginPath();
+              ctx.arc(sxPx, by, rPx, Math.PI, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 1B. SHOW WAVEFRONT LINES (Straight Tangent Plane Wavefronts)
+        if (state.showWavefrontLines) {
+          renderWavefrontLines(ctx, slits);
+        }
+
+        // 2. SHOW CENTRAL NORMAL (n = 0)
+        if (state.showNormal) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.78)';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([7, 6]);
+          ctx.beginPath();
+          ctx.moveTo(view.centerX, by);
+          ctx.lineTo(view.centerX, 0);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawPillLabel(ctx, 'Normal (n = 0)', view.centerX, 20, '#0f172a', '#e2e8f0');
+          ctx.restore();
+        }
+
+        // 3. SHOW ORDER LINES (n = 0, ±1, ±2…)
+        if (state.showOrders) {
+          ctx.save();
+          const nMax = Math.floor((d - 1e-6) / lambda);
+          const rayLen = Math.hypot(view.width, by);
+
+          for (let n = -nMax; n <= nMax; n++) {
+            const sinTheta = (n * lambda) / d;
+            if (Math.abs(sinTheta) >= 0.999) continue;
+            const theta = Math.asin(sinTheta);
+            const dx = Math.sin(theta);
+            const dy = -Math.cos(theta);
+
+            ctx.strokeStyle = n === 0
+              ? 'rgba(56, 189, 248, 0.85)'
+              : 'rgba(52, 211, 153, 0.78)';
+            ctx.lineWidth = n === 0 ? 2 : 1.7;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(view.centerX, by);
+            ctx.lineTo(view.centerX + dx * rayLen, by + dy * rayLen);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Place label inside the upper tank area
+            const labelDist = Math.min(by * 0.78, (view.width * 0.44) / Math.max(0.25, Math.abs(dx)));
+            const lx = view.centerX + dx * labelDist;
+            const ly = Math.max(24, by + dy * labelDist);
+            const lbl = n === 0 ? 'n = 0' : `n = ${n > 0 ? '+' + n : n}`;
+            drawPillLabel(ctx, lbl, lx, ly, '#064e3b', '#6ee7b7');
+          }
+          ctx.restore();
+        }
+
+        // 4. SHOW DERIVATION TRIANGLE
+        if (state.showDerivation) {
+          renderDerivationTriangle(ctx, slits);
+        }
+
+        ctx.restore();
+      }
+
+      // Renders straight tangent wavefront lines connecting corresponding circular crests
+      function renderWavefrontLines(ctx, slits) {
+        const lambda = state.lambdaCm;
+        const d = state.dCm;
+        const by = view.barrierY;
+        const numSlits = slits.length;
+        const phaseFrac = (((state.phase / (Math.PI * 2)) % 1) + 1) % 1;
+
+        // Optional horizontal incident crest lines below the barrier
+        if (state.showIncidentWavefronts) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, by + 5, view.width, view.height - by - 5);
+          ctx.clip();
+
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+          ctx.lineWidth = 1.6;
+          const maxBelowCm = (view.height - by) / view.pxPerCm + lambda;
+          const minK = -Math.ceil(maxBelowCm / lambda) - 1;
+          for (let k = minK; k <= 0; k++) {
+            const yCm = (k + phaseFrac) * lambda;
+            if (yCm >= 0) continue;
+            const yPx = by - yCm * view.pxPerCm;
+            if (yPx > view.height + 2) continue;
+            ctx.beginPath();
+            ctx.moveTo(0, yPx);
+            ctx.lineTo(view.width, yPx);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Straight tangent wavefront lines above the barrier
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, view.width, by);
+        ctx.clip();
+
+        const orders = getActiveWavefrontOrders();
+        const maxRCm = Math.hypot(view.width, by) / view.pxPerCm + lambda;
+        const extendPx = Math.min(26, lambda * view.pxPerCm * 0.55);
+
+        for (const n of orders) {
+          const sinTheta = (n * lambda) / d;
+          if (Math.abs(sinTheta) >= 0.999) continue;
+
+          const theta = Math.asin(sinTheta);
+          const cosTheta = Math.cos(theta);
+
+          const isNegInPair = state.wavefrontOrder === '+-1' && n < 0;
+          const lineColor = isNegInPair ? 'rgba(232, 121, 249, 0.92)' : 'rgba(251, 191, 36, 0.94)';
+          const glowColor = isNegInPair ? 'rgba(232, 121, 249, 0.25)' : 'rgba(251, 191, 36, 0.25)';
+          const dotFill = isNegInPair ? '#f0abfc' : '#fef08a';
+
+          // Unit tangent vector along the wavefront in pixel coordinates
+          const tx = cosTheta;
+          const ty = sinTheta;
+
+          const minM = Math.min(0, (numSlits - 1) * n) - 1;
+          const maxM = Math.ceil(maxRCm / lambda) + Math.max(0, (numSlits - 1) * n) + 1;
+
+          for (let M = minM; M <= maxM; M++) {
+            const tangentPts = [];
+            for (let i = 0; i < numSlits; i++) {
+              const rCm = (M - i * n + phaseFrac) * lambda;
+              if (rCm < 0) continue;
+              const rPx = rCm * view.pxPerCm;
+              const sxPx = view.centerX + slits[i] * view.pxPerCm;
+              tangentPts.push({
+                x: sxPx + rPx * sinTheta,
+                y: by - rPx * cosTheta
+              });
+            }
+
+            if (tangentPts.length < 2) continue;
+
+            const first = tangentPts[0];
+            const last = tangentPts[tangentPts.length - 1];
+
+            const x1 = first.x - tx * extendPx;
+            const y1 = first.y - ty * extendPx;
+            const x2 = last.x + tx * extendPx;
+            const y2 = last.y + ty * extendPx;
+
+            ctx.strokeStyle = glowColor;
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = 2.1;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            for (const pt of tangentPts) {
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, 3.6, 0, Math.PI * 2);
+              ctx.fillStyle = dotFill;
+              ctx.fill();
+              ctx.strokeStyle = '#020617';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+            }
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function renderDerivationTriangle(ctx, slits) {
+        const n = state.derivOrder;
+        const lambda = state.lambdaCm;
+        const d = state.dCm;
+        const sinTheta = (n * lambda) / d;
+        if (Math.abs(sinTheta) >= 0.999) return;
+
+        const theta = Math.asin(sinTheta);
+        const cosTheta = Math.cos(theta);
+        const by = view.barrierY;
+
+        // Pick two adjacent slits near the centre
+        const leftIdx = Math.floor((slits.length - 1) / 2);
+        const rightIdx = leftIdx + 1;
+        const s1x = view.centerX + slits[leftIdx] * view.pxPerCm;
+        const s2x = view.centerX + slits[rightIdx] * view.pxPerCm;
+        const dPx = s2x - s1x;
+
+        // Propagation unit vector for order +n
+        const ux = sinTheta;
+        const uy = -cosTheta;
+
+        // Foot of perpendicular from S2 onto ray from S1
+        const pathDiffPx = dPx * sinTheta;
+        const px = s1x + ux * pathDiffPx;
+        const py = by + uy * pathDiffPx;
+
+        const rayLen = Math.min(view.height * 0.65, by - 24);
+
+        ctx.save();
+
+        // Shaded right-angled triangle
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(s1x, by);
+        ctx.lineTo(s2x, by);
+        ctx.lineTo(px, py);
+        ctx.closePath();
+        ctx.fill();
+
+        // Parallel rays from S1 and S2 at angle theta
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(s1x, by);
+        ctx.lineTo(s1x + ux * rayLen, by + uy * rayLen);
+        ctx.moveTo(s2x, by);
+        ctx.lineTo(s2x + ux * rayLen, by + uy * rayLen);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Vertical normal at S1 for theta reference
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(s1x, by);
+        ctx.lineTo(s1x, by - Math.min(120, by * 0.4));
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Hypotenuse d (along barrier between S1 and S2)
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(s1x, by);
+        ctx.lineTo(s2x, by);
+        ctx.stroke();
+
+        // Path difference side (nλ) from S1 to P
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(s1x, by);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Perpendicular wavefront side from S2 to P
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(s2x, by);
+        ctx.lineTo(px, py);
+        ctx.stroke();
+
+        // Right-angle square marker at P
+        const sq = Math.min(13, pathDiffPx * 0.35, (dPx * cosTheta) * 0.25);
+        if (sq > 4) {
+          // Unit vector from P to S1 is (-ux, -uy); from P to S2 is (cosTheta, sinTheta)
+          const v1x = -ux * sq;
+          const v1y = -uy * sq;
+          const v2x = cosTheta * sq;
+          const v2y = sinTheta * sq;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px + v1x, py + v1y);
+          ctx.lineTo(px + v1x + v2x, py + v1y + v2y);
+          ctx.lineTo(px + v2x, py + v2y);
+          ctx.stroke();
+        }
+
+        // Angle arc theta at S2 (between barrier and perpendicular wavefront)
+        const arcR = Math.min(34, dPx * 0.32);
+        const angleBarrier = Math.PI; // pointing left from S2 to S1
+        const angleWavefront = Math.atan2(py - by, px - s2x);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(s2x, by, arcR, angleBarrier, angleWavefront, false);
+        ctx.stroke();
+
+        // Labels for d, nλ, and θ
+        drawPillLabel(ctx, `d = ${d.toFixed(1)} cm`, (s1x + s2x) * 0.5, by + 20, '#0c4a6e', '#7dd3fc');
+        drawPillLabel(
+          ctx,
+          n === 1 ? 'λ' : `${n}λ`,
+          (s1x + px) * 0.5 - cosTheta * 18,
+          (by + py) * 0.5 - sinTheta * 18,
+          '#422006',
+          '#fde047'
+        );
+        drawPillLabel(
+          ctx,
+          `θ = ${(theta * 180 / Math.PI).toFixed(1)}°`,
+          s2x - arcR - 30,
+          by - 14,
+          '#0f172a',
+          '#f8fafc'
+        );
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. ANNOTATION RENDERER & GEOMETRY HELPERS
+      // =========================================================================
+      function drawPillLabel(context, text, x, y, bgColor, textColor) {
+        context.save();
+        context.font = '600 12px "JetBrains Mono", monospace';
+        const metrics = context.measureText(text);
+        const padX = 7;
+        const h = 20;
+        const w = metrics.width + padX * 2;
+
+        context.fillStyle = bgColor;
+        context.beginPath();
+        context.roundRect(x - w / 2, y - h / 2, w, h, 6);
+        context.fill();
+        context.strokeStyle = 'rgba(255,255,255,0.22)';
+        context.lineWidth = 1;
+        context.stroke();
+
+        context.fillStyle = textColor;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillText(text, x, y + 0.5);
+        context.restore();
+      }
+
+      function drawSingleAnnotation(ann, isDraft = false) {
+        ctx.save();
+        ctx.strokeStyle = ann.color;
+        ctx.fillStyle = ann.color;
+        ctx.lineWidth = ann.width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (isDraft) ctx.globalAlpha = 0.9;
+
+        if (ann.type === 'line' || ann.type === 'ray') {
+          if (ann.type === 'ray') ctx.setLineDash([10, 7]);
+          ctx.beginPath();
+          ctx.moveTo(ann.x1, ann.y1);
+          ctx.lineTo(ann.x2, ann.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Endpoint dots
+          ctx.beginPath();
+          ctx.arc(ann.x1, ann.y1, Math.max(3, ann.width * 0.9), 0, Math.PI * 2);
+          ctx.arc(ann.x2, ann.y2, Math.max(3, ann.width * 0.9), 0, Math.PI * 2);
+          ctx.fill();
+
+          // Live measurement badge for straight lines
+          const distPx = Math.hypot(ann.x2 - ann.x1, ann.y2 - ann.y1);
+          if (distPx > 14) {
+            const distCm = distPx / view.pxPerCm;
+            // Angle from upward vertical normal
+            let dx = ann.x2 - ann.x1;
+            let dy = ann.y2 - ann.y1;
+            if (dy > 0) { dx = -dx; dy = -dy; }
+            const thetaDeg = Math.abs(Math.atan2(dx, -dy) * 180 / Math.PI);
+            const midX = (ann.x1 + ann.x2) * 0.5;
+            const midY = (ann.y1 + ann.y2) * 0.5 - 14;
+            const text = ann.type === 'line'
+              ? `${distCm.toFixed(2)} cm | θ=${thetaDeg.toFixed(1)}°`
+              : `θ = ${thetaDeg.toFixed(1)}°`;
+            drawPillLabel(ctx, text, midX, midY, 'rgba(2, 6, 23, 0.84)', ann.color);
+          }
+        } else if (ann.type === 'pen') {
+          if (ann.points && ann.points.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(ann.points[0].x, ann.points[0].y);
+            for (let i = 1; i < ann.points.length; i++) {
+              ctx.lineTo(ann.points[i].x, ann.points[i].y);
+            }
+            ctx.stroke();
+          }
+        } else if (ann.type === 'angle') {
+          const { v, p1, p2 } = ann;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(v.x, v.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+
+          const a1 = Math.atan2(p1.y - v.y, p1.x - v.x);
+          const a2 = Math.atan2(p2.y - v.y, p2.x - v.x);
+          let diff = a2 - a1;
+          while (diff <= -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          const deg = Math.abs(diff * 180 / Math.PI);
+
+          const arcR = Math.min(
+            38,
+            Math.hypot(p1.x - v.x, p1.y - v.y) * 0.45,
+            Math.hypot(p2.x - v.x, p2.y - v.y) * 0.45
+          );
+          if (arcR > 6) {
+            ctx.beginPath();
+            ctx.arc(v.x, v.y, arcR, a1, a2, diff < 0);
+            ctx.stroke();
+
+            const midAngle = a1 + diff * 0.5;
+            const lx = v.x + Math.cos(midAngle) * (arcR + 22);
+            const ly = v.y + Math.sin(midAngle) * (arcR + 22);
+            drawPillLabel(ctx, `${deg.toFixed(1)}°`, lx, ly, 'rgba(2, 6, 23, 0.88)', ann.color);
+          }
+        } else if (ann.type === 'label') {
+          drawPillLabel(ctx, ann.text, ann.x, ann.y, 'rgba(2, 6, 23, 0.88)', ann.color);
+        }
+
+        ctx.restore();
+      }
+
+      function renderAnnotations() {
+        if (!state.showDrawings) return;
+
+        for (const ann of state.annotations) {
+          drawSingleAnnotation(ann, false);
+        }
+
+        if (state.currentDraft) {
+          drawSingleAnnotation(state.currentDraft, true);
+        }
+
+        // In-progress 3-point angle preview
+        if (state.tool === 'angle' && state.anglePoints.length > 0 && state.pointerPos) {
+          const pts = state.anglePoints;
+          const cur = state.snappedPoint || state.pointerPos;
+          ctx.save();
+          ctx.strokeStyle = state.color;
+          ctx.fillStyle = state.color;
+          ctx.lineWidth = state.lineWidth;
+          ctx.setLineDash([5, 5]);
+          if (pts.length === 1) {
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(cur.x, cur.y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(pts[0].x, pts[0].y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (pts.length === 2) {
+            drawSingleAnnotation({
+              type: 'angle',
+              v: pts[0],
+              p1: pts[1],
+              p2: cur,
+              color: state.color,
+              width: state.lineWidth
+            }, true);
+          }
+          ctx.restore();
+        }
+
+        // Snap ring indicator when hovering near a slit
+        if (state.snappedPoint && state.tool !== 'eraser') {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(state.snappedPoint.x, state.snappedPoint.y, 10, 0, Math.PI * 2);
+          ctx.stroke();
+          drawPillLabel(ctx, state.snappedPoint.label, state.snappedPoint.x, state.snappedPoint.y - 20, '#0c4a6e', '#bae6fd');
+          ctx.restore();
+        }
+      }
+
+      // Distance from point (px, py) to segment (x1, y1)-(x2, y2) for eraser hit-testing
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      }
+
+      function hitTestAnnotation(ann, px, py, threshold = 14) {
+        if (ann.type === 'line' || ann.type === 'ray') {
+          return distToSegment(px, py, ann.x1, ann.y1, ann.x2, ann.y2) <= threshold;
+        }
+        if (ann.type === 'pen' && ann.points) {
+          for (let i = 1; i < ann.points.length; i++) {
+            if (distToSegment(px, py, ann.points[i - 1].x, ann.points[i - 1].y, ann.points[i].x, ann.points[i].y) <= threshold) {
+              return true;
+            }
+          }
+          return false;
+        }
+        if (ann.type === 'angle') {
+          return (
+            distToSegment(px, py, ann.v.x, ann.v.y, ann.p1.x, ann.p1.y) <= threshold ||
+            distToSegment(px, py, ann.v.x, ann.v.y, ann.p2.x, ann.p2.y) <= threshold
+          );
+        }
+        if (ann.type === 'label') {
+          return Math.hypot(px - ann.x, py - ann.y) <= 24;
+        }
+        return false;
+      }
+
+      function eraseAt(px, py) {
+        for (let i = state.annotations.length - 1; i >= 0; i--) {
+          if (hitTestAnnotation(state.annotations[i], px, py)) {
+            state.annotations.splice(i, 1);
+            state.redoStack = [];
+            updateHistoryButtons();
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // 7. READOUTS & UI SYNCHRONISATION
+      // =========================================================================
+      function updateReadouts() {
+        const lambda = state.lambdaCm;
+        const d = state.dCm;
+        const nMax = Math.floor((d - 1e-6) / lambda);
+
+        document.getElementById('valLambda').textContent = lambda.toFixed(1);
+        document.getElementById('valD').textContent = d.toFixed(1);
+        document.getElementById('valSlits').textContent = `${state.numSlits} Slits`;
+        document.getElementById('valSpeed').textContent = state.speed.toFixed(2).replace(/\.00$/, '.0');
+
+        document.getElementById('refLambda').textContent = lambda.toFixed(1);
+        document.getElementById('refD').textContent = d.toFixed(1);
+        document.getElementById('refNMax').textContent = String(nMax);
+
+        const orderAngles = [];
+        for (let n = 1; n <= Math.min(nMax, 4); n++) {
+          const deg = Math.asin((n * lambda) / d) * (180 / Math.PI);
+          orderAngles.push(`θ${n} = ${deg.toFixed(1)}°`);
+        }
+        document.getElementById('refOrdersList').textContent =
+          orderAngles.length ? orderAngles.join(', ') : 'No side orders (d < λ)';
+
+        // Wavefront Lines order controls & feasibility warning
+        const wfControls = document.getElementById('wfOrderControls');
+        const wfHint = document.getElementById('wfOrderHint');
+        if (state.showWavefrontLines) {
+          wfControls.classList.remove('hidden');
+          const activeOrders = getActiveWavefrontOrders();
+          const anyInvalid = activeOrders.some(n => Math.abs((n * lambda) / d) >= 0.999);
+          wfHint.classList.toggle('hidden', !anyInvalid);
+        } else {
+          wfControls.classList.add('hidden');
+        }
+
+        // Derivation Card & Order Selector
+        const derivCard = document.getElementById('derivationCard');
+        const derivSel = document.getElementById('derivOrderSelector');
+        if (state.showDerivation) {
+          derivCard.classList.remove('hidden');
+          derivSel.classList.remove('hidden');
+
+          const n = state.derivOrder;
+          const nLambda = n * lambda;
+          const sinTheta = nLambda / d;
+
+          document.getElementById('derivOrderLabel').textContent = String(n);
+          const mathBody = document.getElementById('derivMathBody');
+          const impMsg = document.getElementById('derivImpossibleMsg');
+          const badge = document.getElementById('derivStatusBadge');
+
+          if (sinTheta >= 0.999) {
+            mathBody.classList.add('hidden');
+            impMsg.classList.remove('hidden');
+            document.getElementById('derivImpOrder').textContent = String(n);
+            badge.textContent = 'Unavailable';
+            badge.className = 'px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono-num text-[10px]';
+          } else {
+            mathBody.classList.remove('hidden');
+            impMsg.classList.add('hidden');
+            const thetaDeg = Math.asin(sinTheta) * (180 / Math.PI);
+            const dSinTheta = d * Math.sin(thetaDeg * Math.PI / 180);
+
+            document.getElementById('derivNLambda').textContent = `${nLambda.toFixed(2)} cm`;
+            document.getElementById('derivTheta').textContent = `${thetaDeg.toFixed(2)}°`;
+            document.getElementById('derivDSinTheta').textContent = `${dSinTheta.toFixed(2)} cm`;
+            badge.textContent = 'Exact Match';
+            badge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono-num text-[10px]';
+          }
+        } else {
+          derivCard.classList.add('hidden');
+          derivSel.classList.add('hidden');
+        }
+      }
+
+      function updatePlayPauseUI() {
+        const btn = document.getElementById('btnPlayPause');
+        const icon = document.getElementById('playPauseIcon');
+        const text = document.getElementById('playPauseText');
+        const badge = document.getElementById('pausedBadge');
+
+        if (state.playing) {
+          btn.className = 'flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md active:scale-95 transition min-w-[96px] justify-center';
+          icon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+          text.textContent = 'Pause';
+          badge.classList.add('hidden');
+        } else {
+          btn.className = 'flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md active:scale-95 transition min-w-[96px] justify-center';
+          icon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8V4z"/></svg>';
+          text.textContent = 'Play';
+          badge.classList.remove('hidden');
+        }
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('btnUndo').disabled = state.annotations.length === 0;
+        document.getElementById('btnRedo').disabled = state.redoStack.length === 0;
+      }
+
+      function updateAngleHint() {
+        const banner = document.getElementById('angleHint');
+        const txt = document.getElementById('angleHintText');
+        if (state.tool !== 'angle') {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+          return;
+        }
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        if (state.anglePoints.length === 0) {
+          txt.innerHTML = 'Angle Tool (1/3): Click the <strong>vertex</strong> first.';
+        } else if (state.anglePoints.length === 1) {
+          txt.innerHTML = 'Angle Tool (2/3): Click a point along the <strong>first ray</strong>.';
+        } else {
+          txt.innerHTML = 'Angle Tool (3/3): Click a point along the <strong>second ray</strong>.';
+        }
+      }
+
+      // =========================================================================
+      // 8. POINTER EVENTS FOR CANVAS ANNOTATION
+      // =========================================================================
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function resolvePoint(rawPt) {
+        state.pointerPos = rawPt;
+        state.snappedPoint = null;
+        if (state.snapToSlits && state.tool !== 'eraser' && state.tool !== 'pen') {
+          const targets = getSnapTargetsPx();
+          let best = null;
+          let bestDist = 18;
+          for (const t of targets) {
+            const dist = Math.hypot(rawPt.x - t.x, rawPt.y - t.y);
+            if (dist < bestDist) {
+              bestDist = dist;
+              best = t;
+            }
+          }
+          if (best) {
+            state.snappedPoint = best;
+            return { x: best.x, y: best.y };
+          }
+        }
+        return rawPt;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        canvas.setPointerCapture(e.pointerId);
+        const pt = resolvePoint(getCanvasCoords(e));
+
+        if (!state.showDrawings) {
+          state.showDrawings = true;
+          document.getElementById('btnToggleDrawings').textContent = 'Hide Ink';
+        }
+
+        if (state.tool === 'eraser') {
+          state.isDrawing = true;
+          eraseAt(pt.x, pt.y);
+          return;
+        }
+
+        if (state.tool === 'label') {
+          const customTxt = document.getElementById('customLabelInput').value.trim();
+          const text = customTxt || state.activeLabel;
+          state.annotations.push({
+            type: 'label',
+            x: pt.x,
+            y: pt.y,
+            text,
+            color: state.color,
+            width: state.lineWidth
+          });
+          state.redoStack = [];
+          updateHistoryButtons();
+          return;
+        }
+
+        if (state.tool === 'angle') {
+          state.anglePoints.push(pt);
+          if (state.anglePoints.length === 3) {
+            state.annotations.push({
+              type: 'angle',
+              v: state.anglePoints[0],
+              p1: state.anglePoints[1],
+              p2: state.anglePoints[2],
+              color: state.color,
+              width: state.lineWidth
+            });
+            state.anglePoints = [];
+            state.redoStack = [];
+            updateHistoryButtons();
+          }
+          updateAngleHint();
+          return;
+        }
+
+        state.isDrawing = true;
+        if (state.tool === 'line' || state.tool === 'ray') {
+          state.currentDraft = {
+            type: state.tool,
+            x1: pt.x,
+            y1: pt.y,
+            x2: pt.x,
+            y2: pt.y,
+            color: state.color,
+            width: state.lineWidth
+          };
+        } else if (state.tool === 'pen') {
+          state.currentDraft = {
+            type: 'pen',
+            points: [pt],
+            color: state.color,
+            width: state.lineWidth
+          };
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = resolvePoint(getCanvasCoords(e));
+        if (!state.isDrawing) return;
+
+        if (state.tool === 'eraser') {
+          eraseAt(pt.x, pt.y);
+          return;
+        }
+        if (!state.currentDraft) return;
+
+        if (state.currentDraft.type === 'line' || state.currentDraft.type === 'ray') {
+          state.currentDraft.x2 = pt.x;
+          state.currentDraft.y2 = pt.y;
+        } else if (state.currentDraft.type === 'pen') {
+          const pts = state.currentDraft.points;
+          const last = pts[pts.length - 1];
+          if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.5) {
+            pts.push(pt);
+          }
+        }
+      });
+
+      function finishStroke() {
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+
+        if (state.currentDraft) {
+          const d = state.currentDraft;
+          let valid = false;
+          if (d.type === 'line' || d.type === 'ray') {
+            valid = Math.hypot(d.x2 - d.x1, d.y2 - d.y1) > 4;
+          } else if (d.type === 'pen') {
+            valid = d.points.length > 1;
+          }
+          if (valid) {
+            state.annotations.push(d);
+            state.redoStack = [];
+            updateHistoryButtons();
+          }
+          state.currentDraft = null;
+        }
+      }
+
+      canvas.addEventListener('pointerup', finishStroke);
+      canvas.addEventListener('pointercancel', finishStroke);
+      canvas.addEventListener('pointerleave', () => {
+        state.snappedPoint = null;
+        if (!state.isDrawing) state.pointerPos = null;
+      });
+
+      // =========================================================================
+      // 9. UI EVENT BINDINGS
+      // =========================================================================
+      // Playback controls
+      document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.playing = !state.playing;
+        updatePlayPauseUI();
+      });
+
+      document.getElementById('btnStepBack').addEventListener('click', () => {
+        state.playing = false;
+        state.phase -= Math.PI / 8;
+        updatePlayPauseUI();
+      });
+
+      document.getElementById('btnStepFwd').addEventListener('click', () => {
+        state.playing = false;
+        state.phase += Math.PI / 8;
+        updatePlayPauseUI();
+      });
+
+      // Theme buttons
+      const btnThemeGrey = document.getElementById('themeGrey');
+      const btnThemeCyan = document.getElementById('themeCyan');
+      function setTheme(theme) {
+        state.theme = theme;
+        btnThemeGrey.className = theme === 'grey'
+          ? 'px-2.5 py-1 rounded-md font-medium bg-slate-700 text-white transition'
+          : 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+        btnThemeCyan.className = theme === 'cyan'
+          ? 'px-2.5 py-1 rounded-md font-medium bg-sky-700 text-white transition'
+          : 'px-2.5 py-1 rounded-md font-medium text-slate-400 hover:text-slate-200 transition';
+      }
+      btnThemeGrey.addEventListener('click', () => setTheme('grey'));
+      btnThemeCyan.addEventListener('click', () => setTheme('cyan'));
+
+      // Mobile sidebar drawer
+      const sidebar = document.getElementById('sidebar');
+      document.getElementById('btnToggleSidebar').addEventListener('click', () => {
+        sidebar.classList.toggle('translate-x-full');
+      });
+      document.getElementById('btnCloseSidebar').addEventListener('click', () => {
+        sidebar.classList.add('translate-x-full');
+      });
+
+      // Sliders & Slit buttons
+      document.getElementById('sliderLambda').addEventListener('input', (e) => {
+        state.lambdaCm = parseFloat(e.target.value);
+        updateReadouts();
+      });
+      document.getElementById('sliderD').addEventListener('input', (e) => {
+        state.dCm = parseFloat(e.target.value);
+        updateReadouts();
+      });
+      document.getElementById('sliderSpeed').addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        updateReadouts();
+      });
+
+      document.querySelectorAll('.slit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.numSlits = parseInt(btn.dataset.slits, 10);
+          document.querySelectorAll('.slit-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'slit-btn active py-1.5 rounded-lg border border-sky-400 bg-sky-600 text-white text-xs font-bold transition'
+              : 'slit-btn py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition';
+          });
+          updateReadouts();
+        });
+      });
+
+      // Overlay Checkboxes
+      document.getElementById('chkCrests').addEventListener('change', (e) => {
+        state.showCrests = e.target.checked;
+      });
+      document.getElementById('chkWavefrontLines').addEventListener('change', (e) => {
+        state.showWavefrontLines = e.target.checked;
+        updateReadouts();
+      });
+      document.getElementById('chkIncidentWavefronts').addEventListener('change', (e) => {
+        state.showIncidentWavefronts = e.target.checked;
+      });
+      document.querySelectorAll('.wf-order-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.wavefrontOrder = btn.dataset.wfOrder;
+          document.querySelectorAll('.wf-order-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'wf-order-btn active px-2 py-1 rounded-md bg-amber-500 text-slate-950 font-mono-num font-bold transition'
+              : 'wf-order-btn px-2 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-semibold transition';
+          });
+          updateReadouts();
+        });
+      });
+      document.getElementById('chkNormal').addEventListener('change', (e) => {
+        state.showNormal = e.target.checked;
+      });
+      document.getElementById('chkOrders').addEventListener('change', (e) => {
+        state.showOrders = e.target.checked;
+      });
+      document.getElementById('chkDerivation').addEventListener('change', (e) => {
+        state.showDerivation = e.target.checked;
+        updateReadouts();
+      });
+      document.querySelectorAll('.deriv-n-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.derivOrder = parseInt(btn.dataset.derivN, 10);
+          document.querySelectorAll('.deriv-n-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'deriv-n-btn active px-2.5 py-1 rounded-md bg-emerald-600 text-white font-mono-num font-bold text-xs'
+              : 'deriv-n-btn px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 hover:bg-slate-700 font-mono-num font-bold text-xs';
+          });
+          updateReadouts();
+        });
+      });
+
+      // Drawing tools
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tool = btn.dataset.tool;
+          state.anglePoints = [];
+          document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b === btn));
+
+          const labelStrip = document.getElementById('labelStrip');
+          if (state.tool === 'label') {
+            labelStrip.classList.remove('hidden');
+            labelStrip.classList.add('flex');
+          } else {
+            labelStrip.classList.add('hidden');
+            labelStrip.classList.remove('flex');
+          }
+
+          canvas.style.cursor = state.tool === 'eraser' ? 'cell' : 'crosshair';
+          updateAngleHint();
+        });
+      });
+
+      document.getElementById('btnCancelAngle').addEventListener('click', () => {
+        state.anglePoints = [];
+        updateAngleHint();
+      });
+
+      document.getElementById('chkSnapSlits').addEventListener('change', (e) => {
+        state.snapToSlits = e.target.checked;
+      });
+
+      document.querySelectorAll('.swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.color = btn.dataset.color;
+          document.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.querySelectorAll('.width-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lineWidth = parseFloat(btn.dataset.width);
+          document.querySelectorAll('.width-btn').forEach(b => {
+            const active = b === btn;
+            b.className = active
+              ? 'width-btn active px-2 py-1 rounded-md bg-slate-700 text-white font-medium transition'
+              : 'width-btn px-2 py-1 rounded-md text-slate-400 hover:text-white transition';
+          });
+        });
+      });
+
+      document.querySelectorAll('.label-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeLabel = btn.dataset.label;
+          document.getElementById('customLabelInput').value = '';
+          document.querySelectorAll('.label-chip').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.getElementById('btnUndo').addEventListener('click', () => {
+        if (state.annotations.length > 0) {
+          state.redoStack.push(state.annotations.pop());
+          updateHistoryButtons();
+        }
+      });
+
+      document.getElementById('btnRedo').addEventListener('click', () => {
+        if (state.redoStack.length > 0) {
+          state.annotations.push(state.redoStack.pop());
+          updateHistoryButtons();
+        }
+      });
+
+      document.getElementById('btnToggleDrawings').addEventListener('click', (e) => {
+        state.showDrawings = !state.showDrawings;
+        e.target.textContent = state.showDrawings ? 'Hide Ink' : 'Show Ink';
+      });
+
+      document.getElementById('btnClearDrawings').addEventListener('click', () => {
+        if (state.annotations.length > 0) {
+          state.annotations = [];
+          state.redoStack = [];
+          state.anglePoints = [];
+          updateHistoryButtons();
+          updateAngleHint();
+        }
+      });
+
+      // Bottom Reference Bar Collapse
+      const refContent = document.getElementById('refBarContent');
+      document.getElementById('btnToggleRefBar').addEventListener('click', (e) => {
+        const hidden = refContent.classList.toggle('hidden');
+        e.target.textContent = hidden ? 'Show Reference' : 'Hide Reference';
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.playing = !state.playing;
+          updatePlayPauseUI();
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          state.playing = false;
+          state.phase -= Math.PI / 8;
+          updatePlayPauseUI();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          state.playing = false;
+          state.phase += Math.PI / 8;
+          updatePlayPauseUI();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (state.annotations.length > 0) {
+            state.redoStack.push(state.annotations.pop());
+            updateHistoryButtons();
+          }
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          if (state.redoStack.length > 0) {
+            state.annotations.push(state.redoStack.pop());
+            updateHistoryButtons();
+          }
+        } else if (e.key === 'Escape' && state.anglePoints.length > 0) {
+          state.anglePoints = [];
+          updateAngleHint();
+        }
+      });
+
+      // =========================================================================
+      // 10. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.playing) {
+          // Advance phase smoothly (radians/sec)
+          state.phase += dt * 4.2 * state.speed;
+        }
+
+        renderWaveField();
+        renderBarrierAndScale();
+        renderOverlays();
+        renderAnnotations();
+
+        requestAnimationFrame(animate);
+      }
+
+      // Initialise
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        updateReadouts();
+        updatePlayPauseUI();
+        updateHistoryButtons();
+        canvas.style.cursor = 'crosshair';
+        lastTime = performance.now();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
