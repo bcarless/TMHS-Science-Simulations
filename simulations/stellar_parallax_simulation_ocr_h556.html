@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en-GB" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar Parallax Simulation — OCR A Level Physics A (H556)</title>
+    <meta name="sim-level" content="A-Level">
+    <meta name="sim-spec" content="H556 5.5.3">
+    <meta name="sim-topic" content="Astrophysics">
+    <meta name="description" content="Explore how Earth's orbit creates an apparent shift in a nearby star against distant background stars. Measure the parallax angle with interactive callipers to calculate stellar distances in parsecs and test your measurements in Mystery Star lab mode.">
+    <meta name="keywords" content="stellar parallax, parsec, arcsecond, astronomical unit, astrophysics, distance measurement, background stars">
+    <template id="sim-icon">
+      <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Earth's orbit -->
+        <ellipse cx="45" cy="60" rx="16" ry="38" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" />
+        <!-- Baseline from Sun to nearby star -->
+        <line x1="45" y1="60" x2="130" y2="60" stroke="#94a3b8" stroke-width="1.25" stroke-dasharray="3 3" />
+        <!-- Distant background sky plane -->
+        <line x1="215" y1="12" x2="215" y2="108" stroke="#64748b" stroke-width="1.25" stroke-dasharray="3 4" />
+        <!-- Sightlines from January and July positions through nearby star -->
+        <line x1="45" y1="22" x2="215" y2="98" stroke="#38bdf8" stroke-width="1.75" stroke-linecap="round" />
+        <line x1="45" y1="98" x2="215" y2="22" stroke="#f59e0b" stroke-width="1.75" stroke-linecap="round" />
+        <!-- Parallax angle arc p -->
+        <path d="M 106 60 A 24 24 0 0 1 108.1 50.2" stroke="#10b981" stroke-width="2" stroke-linecap="round" />
+        <!-- Sun -->
+        <circle cx="45" cy="60" r="8" fill="#f59e0b" />
+        <circle cx="45" cy="60" r="11" stroke="#f59e0b" stroke-opacity="0.35" stroke-width="2" />
+        <!-- Earth positions (6 months apart) -->
+        <circle cx="45" cy="22" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1" />
+        <circle cx="45" cy="98" r="4.5" fill="#38bdf8" stroke="#0f172a" stroke-width="1" />
+        <!-- Nearby target star -->
+        <path d="M130 50 L132.4 57.6 L140 60 L132.4 62.4 L130 70 L127.6 62.4 L120 60 L127.6 57.6 Z" fill="#fbbf24" stroke="#d97706" stroke-width="0.75" />
+        <!-- Apparent positions on background sky -->
+        <circle cx="215" cy="98" r="3.5" stroke="#38bdf8" stroke-width="1.75" />
+        <circle cx="215" cy="22" r="3.5" stroke="#f59e0b" stroke-width="1.75" />
+        <!-- Distant background reference stars -->
+        <circle cx="215" cy="40" r="1.8" fill="#94a3b8" />
+        <circle cx="215" cy="60" r="2.2" fill="#94a3b8" />
+        <circle cx="215" cy="80" r="1.8" fill="#94a3b8" />
+        <circle cx="226" cy="30" r="1.3" fill="#94a3b8" />
+        <circle cx="228" cy="70" r="1.3" fill="#94a3b8" />
+        <circle cx="224" cy="90" r="1.3" fill="#94a3b8" />
+      </svg>
+    </template>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        observatory: {
+                            950: '#040812',
+                            900: '#091122',
+                            800: '#101b33',
+                            700: '#1b2a4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Observatory Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0f172a;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+        input[type="range"]:disabled::-webkit-slider-thumb {
+            background: #475569;
+            box-shadow: none;
+        }
+        canvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-observatory-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30">
+
+    <!-- Top Observatory Header -->
+    <header class="border-b border-slate-800/80 bg-observatory-900/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-400/30 flex items-center justify-center text-sky-400 shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3M2 12h3m14 0h3m-3.5-6.5l-2 2m-7 7l-2 2m0-11l2 2m7 7l2 2" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+                        Stellar Parallax Measurement
+                    </h1>
+                    <p class="text-xs text-slate-400">
+                        OCR A Level Physics A (H556) • Astrometry &amp; Cosmology Lab
+                    </p>
+                </div>
+            </div>
+
+            <!-- Lab Mode Status Pill -->
+            <div class="flex items-center gap-2">
+                <span id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/30">
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    Exploration Mode
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- Synchronised Visual Panels (2 Columns on Desktop, Stacked on Mobile) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- PANEL 1: Orbital Geometry View -->
+            <div class="bg-observatory-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-observatory-800/40">
+                    <div>
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            1. Orbital Geometry View
+                            <span class="text-[11px] font-normal px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-700">Not to scale</span>
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Top-down view of Earth's orbit &amp; line of sight</p>
+                    </div>
+                    <!-- Geometry Overlay Toggles -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer bg-slate-800/70 hover:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700/80 transition">
+                            <input type="checkbox" id="toggleSightlines" checked class="accent-sky-400 rounded">
+                            <span>Jan/Jul Sightlines</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer bg-slate-800/70 hover:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700/80 transition">
+                            <input type="checkbox" id="toggleTriangle" checked class="accent-amber-400 rounded">
+                            <span>Right Triangle (p)</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="relative w-full h-72 sm:h-80 lg:h-96 bg-observatory-950">
+                    <canvas id="orbitalCanvas" class="w-full h-full block"></canvas>
+                    <!-- Live Month Overlay Badge -->
+                    <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/85 border border-slate-700/80 backdrop-blur-sm text-xs font-mono text-sky-300 pointer-events-none">
+                        <span id="orbitalMonthLabel">January (0.0 mo)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 2: Telescope View (Sky Comparison) -->
+            <div class="bg-observatory-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+                <div class="px-4 py-3 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-observatory-800/40">
+                    <div>
+                        <h2 class="text-sm font-semibold text-white">2. Telescope View (Sky Comparison)</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Drag cyan &amp; amber callipers to measure 2p</p>
+                    </div>
+                    <!-- Zoom & Overlay Controls -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80" role="group" aria-label="Telescope Zoom">
+                            <button type="button" data-zoom="1" class="zoom-btn px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500 text-slate-950 transition">1×</button>
+                            <button type="button" data-zoom="2" class="zoom-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">2×</button>
+                            <button type="button" data-zoom="5" class="zoom-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition">5×</button>
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer bg-slate-800/70 hover:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700/80 transition">
+                            <input type="checkbox" id="toggleGhostOverlay" checked class="accent-indigo-400 rounded">
+                            <span>6-Month Overlay</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="relative w-full h-72 sm:h-80 lg:h-96 bg-observatory-950">
+                    <canvas id="telescopeCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    <!-- Live Calliper Δθ Readout on Canvas -->
+                    <div class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 backdrop-blur-sm text-xs font-mono text-slate-200 pointer-events-none flex items-center gap-2">
+                        <span class="text-cyan-400">M1: <span id="m1Readout">+0.77"</span></span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-amber-400">M2: <span id="m2Readout">-0.77"</span></span>
+                        <span class="text-slate-600">|</span>
+                        <span class="text-white font-semibold">Δθ = <span id="deltaThetaBadge">1.54"</span></span>
+                    </div>
+                    <!-- Snap Callipers Button -->
+                    <button type="button" id="btnSnapCallipers" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs font-medium text-sky-300 border border-sky-500/30 backdrop-blur-sm transition shadow-md active:scale-95">
+                        Snap Callipers to Jan/Jul
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Controls & Lab Mode Bar -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+            <!-- Orbit Controls (5 cols) -->
+            <div class="lg:col-span-5 bg-observatory-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-semibold text-white">Orbit Controls</h3>
+                    <span id="monthNumericLabel" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md border border-sky-500/20">0.0 / 12.0 mo</span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btnPlayPause" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition shadow-lg shadow-sky-500/20 min-w-[96px]">
+                        <svg id="iconPause" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+                        <svg id="iconPlay" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        <span id="playPauseText">Pause</span>
+                    </button>
+                    <input type="range" id="monthSlider" min="0" max="12" step="0.05" value="0" class="flex-1" aria-label="Orbit Month">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button type="button" id="btnJumpJan" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                        January (0 mo)
+                    </button>
+                    <button type="button" id="btnJumpJul" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                        July (6 mo)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Target Star Selection & Lab Mode (7 cols) -->
+            <div class="lg:col-span-7 bg-observatory-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold text-white">Target Star Selection</h3>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnMysteryStar" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-semibold transition">
+                            Mystery Star (Lab Mode)
+                        </button>
+                        <button type="button" id="btnRevealTrue" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition">
+                            Reveal True Values
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Distance Slider (Hidden in Mystery Mode until revealed) -->
+                <div id="distanceControlGroup" class="space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-slate-400">True Distance to Star (<span class="font-mono text-slate-300">d</span>)</span>
+                        <span id="trueDistanceDisplay" class="font-mono font-semibold text-sky-300">1.30 pc (Proxima Centauri)</span>
+                    </div>
+                    <input type="range" id="distanceSlider" min="0.80" max="10.00" step="0.01" value="1.30" class="w-full" aria-label="Star Distance in Parsecs">
+                </div>
+
+                <!-- Mystery Mode Banner -->
+                <div id="mysteryBanner" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                        <strong class="text-amber-300">Lab Mode Active:</strong> True distance hidden. Align the cyan &amp; amber callipers on the January and July positions to measure 2p and calculate d = 1 / p.
+                    </span>
+                    <span id="mysteryRevealedText" class="hidden font-mono font-semibold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-500/30"></span>
+                </div>
+
+                <!-- Real Star Presets -->
+                <div class="flex flex-wrap gap-2 pt-0.5">
+                    <button type="button" data-dist="1.30" data-name="Proxima Centauri" class="preset-btn px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium transition">
+                        Proxima Centauri (1.30 pc)
+                    </button>
+                    <button type="button" data-dist="1.83" data-name="Barnard's Star" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">
+                        Barnard's Star (1.83 pc)
+                    </button>
+                    <button type="button" data-dist="2.64" data-name="Sirius" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">
+                        Sirius (2.64 pc)
+                    </button>
+                    <button type="button" data-dist="3.22" data-name="Epsilon Eridani" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">
+                        Epsilon Eridani (3.22 pc)
+                    </button>
+                    <button type="button" data-dist="7.68" data-name="Vega" class="preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">
+                        Vega (7.68 pc)
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Live Physics & Calculation Panel + H556 Reference -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 pb-6">
+
+            <!-- Live Calliper Calculations (7 cols) -->
+            <div class="lg:col-span-7 bg-observatory-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-semibold text-white">Live Calliper Measurement &amp; Calculations</h3>
+                    <span class="text-xs text-slate-400">Derived from calliper separation Δθ</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                    <!-- 2p -->
+                    <div class="rounded-xl bg-observatory-950 border border-slate-800 p-3.5">
+                        <div class="text-xs text-slate-400">6-Month Angular Shift (2p)</div>
+                        <div id="calc2p" class="text-xl font-mono font-bold text-white mt-1">1.54"</div>
+                        <div class="text-[11px] text-slate-500 mt-1 font-mono">Δθ = |M1 − M2|</div>
+                    </div>
+                    <!-- p -->
+                    <div class="rounded-xl bg-observatory-950 border border-slate-800 p-3.5">
+                        <div class="text-xs text-slate-400">Parallax Angle (p)</div>
+                        <div id="calcP" class="text-xl font-mono font-bold text-sky-400 mt-1">0.77"</div>
+                        <div class="text-[11px] text-slate-500 mt-1 font-mono">p = (2p) / 2</div>
+                    </div>
+                    <!-- d in pc -->
+                    <div class="rounded-xl bg-observatory-950 border border-sky-500/30 p-3.5">
+                        <div class="text-xs text-sky-300">Calculated Distance (d)</div>
+                        <div id="calcDpc" class="text-xl font-mono font-bold text-emerald-400 mt-1">1.30 pc</div>
+                        <div class="text-[11px] text-slate-500 mt-1 font-mono">d = 1 / p</div>
+                    </div>
+                </div>
+
+                <!-- Unit Conversions Row -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Distance in light-years (1 pc = 3.26 ly)</span>
+                        <span id="calcDly" class="text-sm font-mono font-semibold text-slate-200">4.24 ly</span>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/60 border border-slate-800/80 px-4 py-2.5 flex items-center justify-between">
+                        <span class="text-xs text-slate-400">Distance in metres (1 pc = 3.09 × 10¹⁶ m)</span>
+                        <span id="calcDm" class="text-sm font-mono font-semibold text-slate-200">4.02 × 10¹⁶ m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- H556 Key Definitions & Equations Card (5 cols) -->
+            <div class="lg:col-span-5 bg-observatory-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+                        <span class="w-1.5 h-4 rounded-full bg-sky-400"></span>
+                        OCR H556 Key Definitions &amp; Equations
+                    </h3>
+                    <ul class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+                        <li class="flex gap-2">
+                            <span class="text-sky-400 font-bold">•</span>
+                            <span><strong class="text-white">1 parsec (pc):</strong> The distance at which a radius of 1 AU subtends an angle of 1 arcsecond (1").</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <span class="text-sky-400 font-bold">•</span>
+                            <span><strong class="text-white">1 arcsecond ("):</strong> 1 / 3600 of a degree (1° = 60' = 3600").</span>
+                        </li>
+                        <li class="flex gap-2">
+                            <span class="text-sky-400 font-bold">•</span>
+                            <span><strong class="text-white">Parallax Equation:</strong> <span class="font-mono text-sky-300 bg-sky-500/10 px-1.5 py-0.5 rounded">d = 1 / p</span> (where d is in pc and p is in arcseconds).</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400">
+                    <span>1 AU = 1.50 × 10¹¹ m</span>
+                    <span>1 pc = 3.09 × 10¹⁶ m = 3.26 ly</span>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Application Script -->
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. STATE & CONSTANTS
+            // =========================================================================
+            const MONTHS = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+
+            const state = {
+                month: 0.0,                 // 0.0 (Jan) to 12.0 (Jan next year)
+                isPlaying: true,
+                lastTimestamp: 0,
+                orbitSpeed: 1.6,            // months per second
+
+                trueDistancePc: 1.30,       // Parsecs (0.80 to 10.00)
+                starName: 'Proxima Centauri',
+                isMysteryMode: false,
+                isRevealed: false,
+
+                // Visual overlays
+                showSightlines: true,
+                showTriangle: true,
+                showGhostOverlay: true,
+                zoom: 1,                    // 1, 2, or 5
+
+                // Interactive Callipers (positions in arcseconds)
+                marker1Arcsec: 0.77,        // Cyan calliper
+                marker2Arcsec: -0.77,       // Amber calliper
+                draggingMarker: null,       // 'm1', 'm2', or null
+            };
+
+            // Deterministic distant background starfield for Telescope View
+            // Angular positions span -2.0" to +2.0" horizontally, -1.0 to +1.0 vertically
+            const backgroundStars = [
+                // Distinct Reference Stars (with subtle labels)
+                { theta: -1.10, y: -0.32, r: 2.6, alpha: 0.95, colour: '#bae6fd', label: 'Ref A' },
+                { theta: 0.25,  y: -0.45, r: 2.4, alpha: 0.90, colour: '#fde68a', label: 'Ref B' },
+                { theta: 1.05,  y: 0.35,  r: 2.5, alpha: 0.92, colour: '#e2e8f0', label: 'Ref C' },
+                // Additional fixed distant stars for rich starfield
+                { theta: -1.42, y: 0.42,  r: 1.5, alpha: 0.65, colour: '#cbd5e1' },
+                { theta: -1.28, y: -0.68, r: 1.2, alpha: 0.50, colour: '#94a3b8' },
+                { theta: -0.88, y: 0.58,  r: 1.8, alpha: 0.70, colour: '#e2e8f0' },
+                { theta: -0.72, y: -0.18, r: 1.3, alpha: 0.55, colour: '#cbd5e1' },
+                { theta: -0.55, y: 0.28,  r: 1.6, alpha: 0.65, colour: '#fde68a' },
+                { theta: -0.38, y: -0.62, r: 1.2, alpha: 0.50, colour: '#94a3b8' },
+                { theta: -0.18, y: 0.48,  r: 1.7, alpha: 0.75, colour: '#bae6fd' },
+                { theta: -0.05, y: -0.22, r: 1.1, alpha: 0.45, colour: '#cbd5e1' },
+                { theta: 0.12,  y: 0.64,  r: 1.4, alpha: 0.60, colour: '#94a3b8' },
+                { theta: 0.44,  y: 0.22,  r: 1.5, alpha: 0.65, colour: '#e2e8f0' },
+                { theta: 0.62,  y: -0.55, r: 1.8, alpha: 0.72, colour: '#bae6fd' },
+                { theta: 0.78,  y: -0.15, r: 1.2, alpha: 0.50, colour: '#cbd5e1' },
+                { theta: 0.92,  y: -0.68, r: 1.4, alpha: 0.55, colour: '#94a3b8' },
+                { theta: 1.24,  y: -0.28, r: 1.7, alpha: 0.70, colour: '#fde68a' },
+                { theta: 1.38,  y: 0.55,  r: 1.3, alpha: 0.55, colour: '#cbd5e1' },
+                { theta: -0.26, y: 0.16,  r: 1.1, alpha: 0.45, colour: '#94a3b8' },
+                { theta: 0.18,  y: -0.14, r: 1.2, alpha: 0.50, colour: '#cbd5e1' },
+            ];
+
+            // =========================================================================
+            // 2. DOM REFERENCES
+            // =========================================================================
+            const orbitalCanvas = document.getElementById('orbitalCanvas');
+            const orbitalCtx = orbitalCanvas.getContext('2d');
+            const telescopeCanvas = document.getElementById('telescopeCanvas');
+            const telescopeCtx = telescopeCanvas.getContext('2d');
+
+            const ui = {
+                modeBadge: document.getElementById('modeBadge'),
+                orbitalMonthLabel: document.getElementById('orbitalMonthLabel'),
+                monthNumericLabel: document.getElementById('monthNumericLabel'),
+                monthSlider: document.getElementById('monthSlider'),
+                btnPlayPause: document.getElementById('btnPlayPause'),
+                playPauseText: document.getElementById('playPauseText'),
+                iconPlay: document.getElementById('iconPlay'),
+                iconPause: document.getElementById('iconPause'),
+                btnJumpJan: document.getElementById('btnJumpJan'),
+                btnJumpJul: document.getElementById('btnJumpJul'),
+
+                toggleSightlines: document.getElementById('toggleSightlines'),
+                toggleTriangle: document.getElementById('toggleTriangle'),
+                toggleGhostOverlay: document.getElementById('toggleGhostOverlay'),
+                zoomBtns: document.querySelectorAll('.zoom-btn'),
+                btnSnapCallipers: document.getElementById('btnSnapCallipers'),
+
+                distanceControlGroup: document.getElementById('distanceControlGroup'),
+                distanceSlider: document.getElementById('distanceSlider'),
+                trueDistanceDisplay: document.getElementById('trueDistanceDisplay'),
+                presetBtns: document.querySelectorAll('.preset-btn'),
+                btnMysteryStar: document.getElementById('btnMysteryStar'),
+                btnRevealTrue: document.getElementById('btnRevealTrue'),
+                mysteryBanner: document.getElementById('mysteryBanner'),
+                mysteryRevealedText: document.getElementById('mysteryRevealedText'),
+
+                m1Readout: document.getElementById('m1Readout'),
+                m2Readout: document.getElementById('m2Readout'),
+                deltaThetaBadge: document.getElementById('deltaThetaBadge'),
+                calc2p: document.getElementById('calc2p'),
+                calcP: document.getElementById('calcP'),
+                calcDpc: document.getElementById('calcDpc'),
+                calcDly: document.getElementById('calcDly'),
+                calcDm: document.getElementById('calcDm'),
+            };
+
+            // =========================================================================
+            // 3. PHYSICS HELPERS & FORMATTING
+            // =========================================================================
+            function getTrueParallaxArcsec() {
+                return 1.0 / state.trueDistancePc;
+            }
+
+            // Apparent angular position θ(t) in arcseconds
+            // Month 0 (Jan): Earth at left (-1 AU) -> Star appears shifted right (+p)
+            // Month 6 (Jul): Earth at right (+1 AU) -> Star appears shifted left (-p)
+            function getApparentAngleArcsec(monthVal) {
+                const p = getTrueParallaxArcsec();
+                const angleRad = (monthVal / 12.0) * Math.PI * 2;
+                return p * Math.cos(angleRad);
+            }
+
+            function getTelescopeHalfSpanArcsec() {
+                return 1.5 / state.zoom;
+            }
+
+            function formatSignedArcsec(val) {
+                const sign = val >= 0 ? '+' : '−';
+                return `${sign}${Math.abs(val).toFixed(2)}"`;
+            }
+
+            function toUnicodeSuperscript(numStr) {
+                const map = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻', '+': '' };
+                return String(numStr).split('').map(c => map[c] !== undefined ? map[c] : c).join('');
+            }
+
+            function formatSciMetres(metres) {
+                if (!isFinite(metres) || metres <= 0) return '—';
+                const exp = Math.floor(Math.log10(metres));
+                const mantissa = metres / Math.pow(10, exp);
+                return `${mantissa.toFixed(2)} × 10${toUnicodeSuperscript(exp)} m`;
+            }
+
+            function getMonthName(m) {
+                const idx = Math.floor(m) % 12;
+                return MONTHS[idx];
+            }
+
+            // =========================================================================
+            // 4. UI UPDATES
+            // =========================================================================
+            function updateCalculationsUI() {
+                const m1 = state.marker1Arcsec;
+                const m2 = state.marker2Arcsec;
+                const twoP = Math.abs(m1 - m2);
+                const p = twoP / 2.0;
+
+                ui.m1Readout.textContent = formatSignedArcsec(m1);
+                ui.m2Readout.textContent = formatSignedArcsec(m2);
+                ui.deltaThetaBadge.textContent = `${twoP.toFixed(2)}"`;
+
+                ui.calc2p.textContent = `${twoP.toFixed(2)}"`;
+                ui.calcP.textContent = `${p.toFixed(3)}"`;
+
+                if (p < 0.005) {
+                    ui.calcDpc.textContent = '∞ pc';
+                    ui.calcDly.textContent = '—';
+                    ui.calcDm.textContent = '—';
+                } else {
+                    const dPc = 1.0 / p;
+                    const dLy = dPc * 3.26;
+                    const dMetres = dPc * 3.09e16;
+                    ui.calcDpc.textContent = `${dPc.toFixed(2)} pc`;
+                    ui.calcDly.textContent = `${dLy.toFixed(2)} ly`;
+                    ui.calcDm.textContent = formatSciMetres(dMetres);
+                }
+            }
+
+            function updateMonthUI() {
+                const m = state.month % 12;
+                const name = getMonthName(m);
+                ui.orbitalMonthLabel.textContent = `${name} (${m.toFixed(1)} mo)`;
+                ui.monthNumericLabel.textContent = `${m.toFixed(1)} / 12.0 mo`;
+                ui.monthSlider.value = m.toFixed(2);
+            }
+
+            function updateStarControlsUI() {
+                if (state.isMysteryMode) {
+                    ui.modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Lab Mode (Mystery Star)';
+                    ui.modeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/40';
+                    ui.distanceControlGroup.classList.add('hidden');
+                    ui.mysteryBanner.classList.remove('hidden');
+                    ui.btnRevealTrue.classList.remove('hidden');
+
+                    if (state.isRevealed) {
+                        const trueP = getTrueParallaxArcsec();
+                        ui.mysteryRevealedText.textContent = `True: d = ${state.trueDistancePc.toFixed(2)} pc | p = ${trueP.toFixed(3)}" | 2p = ${(2 * trueP).toFixed(2)}"`;
+                        ui.mysteryRevealedText.classList.remove('hidden');
+                        ui.btnRevealTrue.textContent = 'Hide True Values';
+                    } else {
+                        ui.mysteryRevealedText.classList.add('hidden');
+                        ui.btnRevealTrue.textContent = 'Reveal True Values';
+                    }
+                } else {
+                    ui.modeBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span> Exploration Mode';
+                    ui.modeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sky-500/10 text-sky-300 border border-sky-500/30';
+                    ui.distanceControlGroup.classList.remove('hidden');
+                    ui.mysteryBanner.classList.add('hidden');
+                    ui.btnRevealTrue.classList.add('hidden');
+
+                    ui.distanceSlider.value = state.trueDistancePc.toFixed(2);
+                    const suffix = state.starName ? ` (${state.starName})` : ' (Custom)';
+                    ui.trueDistanceDisplay.textContent = `${state.trueDistancePc.toFixed(2)} pc${suffix}`;
+                }
+
+                // Highlight active preset
+                ui.presetBtns.forEach(btn => {
+                    const isMatch = !state.isMysteryMode && Math.abs(parseFloat(btn.dataset.dist) - state.trueDistancePc) < 0.005;
+                    if (isMatch) {
+                        btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium transition';
+                    } else {
+                        btn.className = 'preset-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition';
+                    }
+                });
+            }
+
+            function clampCallipersToView() {
+                const span = getTelescopeHalfSpanArcsec();
+                state.marker1Arcsec = Math.max(-span, Math.min(span, state.marker1Arcsec));
+                state.marker2Arcsec = Math.max(-span, Math.min(span, state.marker2Arcsec));
+                updateCalculationsUI();
+            }
+
+            // =========================================================================
+            // 5. CANVAS SIZING (HiDPI / Responsive)
+            // =========================================================================
+            function resizeCanvas(canvas) {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function handleResize() {
+                resizeCanvas(orbitalCanvas);
+                resizeCanvas(telescopeCanvas);
+                renderAll();
+            }
+
+            // =========================================================================
+            // 6. RENDERING: PANEL 1 (ORBITAL GEOMETRY VIEW)
+            // =========================================================================
+            function drawOrbitalView() {
+                const w = orbitalCanvas.clientWidth;
+                const h = orbitalCanvas.clientHeight;
+                if (!w || !h) return;
+
+                const ctx = orbitalCtx;
+                ctx.clearRect(0, 0, w, h);
+
+                // Deep space background gradient
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+                bgGrad.addColorStop(0, '#040814');
+                bgGrad.addColorStop(1, '#0b1426');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Key vertical coordinates
+                const bgBandY = 26;
+                const sunX = w * 0.5;
+                const sunY = h * 0.78;
+                const orbitRx = Math.min(w * 0.24, 115);
+                const orbitRy = Math.min(h * 0.11, 38);
+
+                // Map trueDistancePc (0.80 to 10.00) to starY between sunY - orbitRy - 45 and bgBandY + 42
+                const minStarY = bgBandY + 44;
+                const maxStarY = sunY - orbitRy - 46;
+                const tDist = (state.trueDistancePc - 0.80) / (10.00 - 0.80);
+                // Use slight non-linear curve so closer stars show dramatic shift clearly
+                const starY = maxStarY - Math.pow(tDist, 0.75) * (maxStarY - minStarY);
+                const starX = sunX;
+
+                // 1. Distant Background Stars Band along top
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.35)';
+                ctx.fillRect(0, 0, w, bgBandY + 14);
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, bgBandY + 14);
+                ctx.lineTo(w, bgBandY + 14);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '10px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('Distant Background Stars', w - 12, 16);
+
+                // Draw small fixed stars along top band
+                for (let i = 0; i < 19; i++) {
+                    const sx = (w * 0.06) + (i / 18) * (w * 0.88);
+                    const sy = bgBandY + ((i % 3) - 1) * 4;
+                    ctx.fillStyle = i % 4 === 0 ? '#bae6fd' : '#cbd5e1';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, i % 5 === 0 ? 1.8 : 1.1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // 2. Helper to project line from (x1, y1) through (starX, starY) to y = bgBandY
+                function projectToBackground(x1, y1) {
+                    const dy = starY - y1;
+                    const dx = starX - x1;
+                    const t = (bgBandY - y1) / dy;
+                    return { x: x1 + dx * t, y: bgBandY };
+                }
+
+                const janX = sunX - orbitRx;
+                const julX = sunX + orbitRx;
+                const janProj = projectToBackground(janX, sunY);
+                const julProj = projectToBackground(julX, sunY);
+
+                // 3. Toggleable: Jan & Jul Sightlines + 2 AU Baseline
+                if (state.showSightlines) {
+                    // 2 AU Baseline
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                    ctx.setLineDash([4, 4]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(janX, sunY);
+                    ctx.lineTo(julX, sunY);
+                    ctx.stroke();
+
+                    // Jan sightline (left to right)
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+                    ctx.beginPath();
+                    ctx.moveTo(janX, sunY);
+                    ctx.lineTo(janProj.x, janProj.y);
+                    ctx.stroke();
+
+                    // Jul sightline (right to left)
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+                    ctx.beginPath();
+                    ctx.moveTo(julX, sunY);
+                    ctx.lineTo(julProj.x, julProj.y);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Projected Jan/Jul markers on background band
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.arc(janProj.x, janProj.y, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(julProj.x, julProj.y, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 2p arc above the star
+                    const angleToJanProj = Math.atan2(janProj.y - starY, janProj.x - starX);
+                    const angleToJulProj = Math.atan2(julProj.y - starY, julProj.x - starX);
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(starX, starY, 24, angleToJulProj, angleToJanProj);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fde68a';
+                    ctx.font = '600 11px JetBrains Mono, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('2p', starX, starY - 28);
+                }
+
+                // 4. Toggleable: Right-Angled Triangle (Sun - Earth(Jan) - Star)
+                if (state.showTriangle) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+                    ctx.beginPath();
+                    ctx.moveTo(sunX, sunY);
+                    ctx.lineTo(janX, sunY);
+                    ctx.lineTo(starX, starY);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(sunX, sunY);
+                    ctx.lineTo(starX, starY);
+                    ctx.moveTo(sunX, sunY);
+                    ctx.lineTo(janX, sunY);
+                    ctx.stroke();
+
+                    // Right-angle square at Sun
+                    const sq = 9;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+                    ctx.strokeRect(sunX - sq, sunY - sq, sq, sq);
+
+                    // Parallax angle p arc at the star
+                    const angDown = Math.PI / 2;
+                    const angToJan = Math.atan2(sunY - starY, janX - starX);
+                    ctx.beginPath();
+                    ctx.arc(starX, starY, 28, angDown, angToJan);
+                    ctx.stroke();
+
+                    // Labels: p, 1 AU, d
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 11px JetBrains Mono, monospace';
+                    ctx.textAlign = 'right';
+                    ctx.fillText('p', starX - 8, starY + 42);
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText('r = 1 AU', (sunX + janX) / 2, sunY + 16);
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText('d', sunX + 6, (sunY + starY) / 2);
+                    ctx.restore();
+                }
+
+                // 5. Earth's Orbit Ellipse
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.ellipse(sunX, sunY, orbitRx, orbitRy, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Jan & Jul labels on orbit
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('Jan', janX - 10, sunY + 4);
+                ctx.textAlign = 'left';
+                ctx.fillText('Jul', julX + 10, sunY + 4);
+
+                // 6. Sun at the centre
+                const sunGlow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 22);
+                sunGlow.addColorStop(0, '#fef08a');
+                sunGlow.addColorStop(0.4, '#f59e0b');
+                sunGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = sunGlow;
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 7, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 7. Earth's Current Position
+                const orbitAngle = (state.month / 12.0) * Math.PI * 2;
+                // Month 0 = Jan (left: -cos = -1), Month 3 = Apr (front/bottom: +sin = +1), Month 6 = Jul (right: +1)
+                const earthX = sunX - Math.cos(orbitAngle) * orbitRx;
+                const earthY = sunY + Math.sin(orbitAngle) * orbitRy;
+
+                // Live Line of Sight from Earth through Nearby Star to Background
+                const liveProj = projectToBackground(earthX, earthY);
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(earthX, earthY);
+                ctx.lineTo(liveProj.x, liveProj.y);
+                ctx.stroke();
+
+                // Projected dot on background
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(liveProj.x, liveProj.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Draw Earth
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(earthX, earthY, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // 8. Nearby Target Star
+                const starGlow = ctx.createRadialGradient(starX, starY, 1, starX, starY, 16);
+                starGlow.addColorStop(0, '#ffffff');
+                starGlow.addColorStop(0.4, '#7dd3fc');
+                starGlow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = starGlow;
+                ctx.beginPath();
+                ctx.arc(starX, starY, 16, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(starX, starY, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('Target Star', starX + 12, starY + 4);
+            }
+
+            // =========================================================================
+            // 7. RENDERING: PANEL 2 (TELESCOPE VIEW & CALLIPERS)
+            // =========================================================================
+            function arcsecToCanvasX(theta, width) {
+                const halfSpan = getTelescopeHalfSpanArcsec();
+                const pad = 28;
+                const usableW = width - pad * 2;
+                return pad + ((theta + halfSpan) / (2 * halfSpan)) * usableW;
+            }
+
+            function canvasXToArcsec(x, width) {
+                const halfSpan = getTelescopeHalfSpanArcsec();
+                const pad = 28;
+                const usableW = width - pad * 2;
+                const norm = (x - pad) / usableW;
+                return Math.max(-halfSpan, Math.min(halfSpan, (norm * 2 - 1) * halfSpan));
+            }
+
+            function drawTelescopeView() {
+                const w = telescopeCanvas.clientWidth;
+                const h = telescopeCanvas.clientHeight;
+                if (!w || !h) return;
+
+                const ctx = telescopeCtx;
+                ctx.clearRect(0, 0, w, h);
+
+                // Deep sky background
+                ctx.fillStyle = '#030712';
+                ctx.fillRect(0, 0, w, h);
+
+                const cy = h * 0.52;
+                const halfSpan = getTelescopeHalfSpanArcsec();
+
+                // 1. Subtle Telescope Reticle Grid & Angular Scale
+                const scaleY = h - 42;
+                ctx.strokeStyle = 'rgba(51, 65, 85, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(w, cy);
+                ctx.stroke();
+
+                // Scale axis bar
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.7)';
+                ctx.beginPath();
+                ctx.moveTo(20, scaleY);
+                ctx.lineTo(w - 20, scaleY);
+                ctx.stroke();
+
+                // Determine tick spacing based on zoom
+                const minorStep = state.zoom === 5 ? 0.02 : (state.zoom === 2 ? 0.05 : 0.1);
+                const majorStep = state.zoom === 5 ? 0.1 : (state.zoom === 2 ? 0.25 : 0.5);
+                const count = Math.round(halfSpan / minorStep);
+
+                ctx.font = '10px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+
+                for (let i = -count; i <= count; i++) {
+                    const val = i * minorStep;
+                    const x = arcsecToCanvasX(val, w);
+                    const isMajor = Math.abs(Math.round(val / majorStep) * majorStep - val) < 1e-4;
+
+                    ctx.strokeStyle = isMajor ? 'rgba(148, 163, 184, 0.8)' : 'rgba(71, 85, 105, 0.5)';
+                    ctx.beginPath();
+                    ctx.moveTo(x, scaleY - (isMajor ? 7 : 4));
+                    ctx.lineTo(x, scaleY + (isMajor ? 7 : 4));
+                    ctx.stroke();
+
+                    if (isMajor) {
+                        ctx.fillStyle = '#94a3b8';
+                        const label = val === 0 ? '0"' : `${val > 0 ? '+' : '−'}${Math.abs(val).toFixed(state.zoom === 1 ? 1 : 2)}"`;
+                        ctx.fillText(label, x, scaleY + 20);
+                    }
+                }
+
+                // 2. Fixed Distant Background Stars
+                backgroundStars.forEach(star => {
+                    if (Math.abs(star.theta) > halfSpan * 1.05) return;
+                    const sx = arcsecToCanvasX(star.theta, w);
+                    const sy = cy + star.y * (h * 0.36);
+
+                    ctx.fillStyle = star.colour;
+                    ctx.globalAlpha = star.alpha;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, star.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+
+                    if (star.label) {
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+                        ctx.font = '10px Inter, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(star.label, sx, sy - 8);
+                    }
+                });
+
+                // 3. 6-Month Overlay (Jan & Jul Ghost Markers)
+                const trueP = getTrueParallaxArcsec();
+                if (state.showGhostOverlay) {
+                    const janX = arcsecToCanvasX(trueP, w);
+                    const julX = arcsecToCanvasX(-trueP, w);
+
+                    // Horizontal connecting dashed line
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(129, 140, 248, 0.45)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(julX, cy);
+                    ctx.lineTo(janX, cy);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // Ghost ring: Jan (+p)
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(janX, cy, 8, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.9)';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Jan', janX, cy - 13);
+
+                    // Ghost ring: Jul (-p)
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(julX, cy, 8, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
+                    ctx.fillText('Jul', julX, cy - 13);
+                }
+
+                // 4. Nearby Target Star (Live Position)
+                const currentTheta = getApparentAngleArcsec(state.month);
+                const targetX = arcsecToCanvasX(currentTheta, w);
+
+                const glow = ctx.createRadialGradient(targetX, cy, 1, targetX, cy, 18);
+                glow.addColorStop(0, '#ffffff');
+                glow.addColorStop(0.35, '#38bdf8');
+                glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(targetX, cy, 18, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(targetX, cy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 5. Interactive Measurement Callipers (Marker 1 Cyan, Marker 2 Amber)
+                const m1X = arcsecToCanvasX(state.marker1Arcsec, w);
+                const m2X = arcsecToCanvasX(state.marker2Arcsec, w);
+
+                // Shaded measurement span between callipers
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+                ctx.fillRect(Math.min(m1X, m2X), 34, Math.abs(m1X - m2X), scaleY - 34);
+
+                function drawCalliper(x, colour, label) {
+                    ctx.save();
+                    ctx.strokeStyle = colour;
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(x, 34);
+                    ctx.lineTo(x, scaleY);
+                    ctx.stroke();
+
+                    // Draggable handle pill at top
+                    ctx.fillStyle = colour;
+                    ctx.beginPath();
+                    ctx.roundRect(x - 14, 34, 28, 18, 5);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#040812';
+                    ctx.font = '700 10px JetBrains Mono, monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x, 46);
+                    ctx.restore();
+                }
+
+                drawCalliper(m1X, '#22d3ee', 'M1');
+                drawCalliper(m2X, '#fbbf24', 'M2');
+            }
+
+            function renderAll() {
+                drawOrbitalView();
+                drawTelescopeView();
+            }
+
+            // =========================================================================
+            // 8. INTERACTIVE CALLIPER DRAGGING (Mouse & Touch)
+            // =========================================================================
+            function getPointerX(evt) {
+                const rect = telescopeCanvas.getBoundingClientRect();
+                const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+                return clientX - rect.left;
+            }
+
+            function onCalliperDown(evt) {
+                const x = getPointerX(evt);
+                const w = telescopeCanvas.clientWidth;
+                const m1X = arcsecToCanvasX(state.marker1Arcsec, w);
+                const m2X = arcsecToCanvasX(state.marker2Arcsec, w);
+
+                const d1 = Math.abs(x - m1X);
+                const d2 = Math.abs(x - m2X);
+                const hitRadius = 28;
+
+                if (d1 <= d2 && d1 <= hitRadius) {
+                    state.draggingMarker = 'm1';
+                    evt.preventDefault();
+                } else if (d2 < d1 && d2 <= hitRadius) {
+                    state.draggingMarker = 'm2';
+                    evt.preventDefault();
+                }
+            }
+
+            function onCalliperMove(evt) {
+                if (!state.draggingMarker) return;
+                evt.preventDefault();
+                const x = getPointerX(evt);
+                const w = telescopeCanvas.clientWidth;
+                const theta = canvasXToArcsec(x, w);
+
+                if (state.draggingMarker === 'm1') {
+                    state.marker1Arcsec = theta;
+                } else if (state.draggingMarker === 'm2') {
+                    state.marker2Arcsec = theta;
+                }
+                updateCalculationsUI();
+                drawTelescopeView();
+            }
+
+            function onCalliperUp() {
+                state.draggingMarker = null;
+            }
+
+            telescopeCanvas.addEventListener('mousedown', onCalliperDown);
+            window.addEventListener('mousemove', onCalliperMove);
+            window.addEventListener('mouseup', onCalliperUp);
+
+            telescopeCanvas.addEventListener('touchstart', onCalliperDown, { passive: false });
+            window.addEventListener('touchmove', onCalliperMove, { passive: false });
+            window.addEventListener('touchend', onCalliperUp);
+
+            // =========================================================================
+            // 9. EVENT LISTENERS FOR CONTROLS
+            // =========================================================================
+            ui.btnPlayPause.addEventListener('click', () => {
+                state.isPlaying = !state.isPlaying;
+                ui.playPauseText.textContent = state.isPlaying ? 'Pause' : 'Play';
+                ui.iconPause.classList.toggle('hidden', !state.isPlaying);
+                ui.iconPlay.classList.toggle('hidden', state.isPlaying);
+            });
+
+            ui.monthSlider.addEventListener('input', (e) => {
+                state.month = parseFloat(e.target.value);
+                updateMonthUI();
+                renderAll();
+            });
+
+            ui.btnJumpJan.addEventListener('click', () => {
+                state.isPlaying = false;
+                ui.playPauseText.textContent = 'Play';
+                ui.iconPause.classList.add('hidden');
+                ui.iconPlay.classList.remove('hidden');
+                state.month = 0.0;
+                updateMonthUI();
+                renderAll();
+            });
+
+            ui.btnJumpJul.addEventListener('click', () => {
+                state.isPlaying = false;
+                ui.playPauseText.textContent = 'Play';
+                ui.iconPause.classList.add('hidden');
+                ui.iconPlay.classList.remove('hidden');
+                state.month = 6.0;
+                updateMonthUI();
+                renderAll();
+            });
+
+            ui.toggleSightlines.addEventListener('change', (e) => {
+                state.showSightlines = e.target.checked;
+                drawOrbitalView();
+            });
+
+            ui.toggleTriangle.addEventListener('change', (e) => {
+                state.showTriangle = e.target.checked;
+                drawOrbitalView();
+            });
+
+            ui.toggleGhostOverlay.addEventListener('change', (e) => {
+                state.showGhostOverlay = e.target.checked;
+                drawTelescopeView();
+            });
+
+            ui.zoomBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.zoom = parseInt(btn.dataset.zoom, 10);
+                    ui.zoomBtns.forEach(b => {
+                        const active = parseInt(b.dataset.zoom, 10) === state.zoom;
+                        b.className = active
+                            ? 'zoom-btn px-2.5 py-1 text-xs font-medium rounded-md bg-sky-500 text-slate-950 transition'
+                            : 'zoom-btn px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white transition';
+                    });
+                    clampCallipersToView();
+                    drawTelescopeView();
+                });
+            });
+
+            ui.btnSnapCallipers.addEventListener('click', () => {
+                const p = getTrueParallaxArcsec();
+                const span = getTelescopeHalfSpanArcsec();
+                state.marker1Arcsec = Math.min(span, p);
+                state.marker2Arcsec = Math.max(-span, -p);
+                updateCalculationsUI();
+                drawTelescopeView();
+            });
+
+            ui.distanceSlider.addEventListener('input', (e) => {
+                state.isMysteryMode = false;
+                state.trueDistancePc = parseFloat(e.target.value);
+                state.starName = '';
+                updateStarControlsUI();
+                renderAll();
+            });
+
+            ui.presetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    state.isMysteryMode = false;
+                    state.isRevealed = false;
+                    state.trueDistancePc = parseFloat(btn.dataset.dist);
+                    state.starName = btn.dataset.name;
+                    updateStarControlsUI();
+                    renderAll();
+                });
+            });
+
+            ui.btnMysteryStar.addEventListener('click', () => {
+                state.isMysteryMode = true;
+                state.isRevealed = false;
+                // Generate random distance between 1.00 pc and 8.00 pc
+                state.trueDistancePc = Math.round((1.0 + Math.random() * 7.0) * 100) / 100;
+                state.starName = 'Mystery Star';
+                // Reset callipers to neutral positions so students must measure
+                const span = getTelescopeHalfSpanArcsec();
+                state.marker1Arcsec = span * 0.45;
+                state.marker2Arcsec = -span * 0.45;
+                updateStarControlsUI();
+                updateCalculationsUI();
+                renderAll();
+            });
+
+            ui.btnRevealTrue.addEventListener('click', () => {
+                state.isRevealed = !state.isRevealed;
+                updateStarControlsUI();
+            });
+
+            // =========================================================================
+            // 10. ANIMATION LOOP & INITIALISATION
+            // =========================================================================
+            function animate(timestamp) {
+                if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+                const dt = Math.min((timestamp - state.lastTimestamp) / 1000, 0.1);
+                state.lastTimestamp = timestamp;
+
+                if (state.isPlaying) {
+                    state.month = (state.month + state.orbitSpeed * dt) % 12.0;
+                    updateMonthUI();
+                    renderAll();
+                }
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', handleResize);
+
+            window.onload = function () {
+                updateMonthUI();
+                updateStarControlsUI();
+                updateCalculationsUI();
+                handleResize();
+                requestAnimationFrame(animate);
+            };
+        })();
+    </script>
+</body>
+</html>
