@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P2.3">
+<meta name="sim-topic" content="Forces & Motion">
+<meta name="description" content="Investigate how base width, centre of mass height, and the vertical line of action of weight govern when an object topples on an inclined hydraulic tipper. Test real-world presets including a London double-decker bus and a Formula 1 car, or build a custom block to measure the critical toppling angle.">
+<meta name="keywords" content="stability, centre of mass, toppling, line of action, weight, pivot, critical angle, moments">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Ground Base -->
+    <line x1="28" y1="100" x2="212" y2="100" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    <!-- Hydraulic Piston Strut -->
+    <line x1="142" y1="100" x2="142" y2="62" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+    <line x1="142" y1="100" x2="142" y2="80" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+    <!-- Tilt Angle Arc -->
+    <path d="M78 100A34 34 0 0 0 75.6 87.6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    <!-- Inclined Tipper Ramp -->
+    <line x1="44" y1="100" x2="192" y2="42" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+    <!-- Hinge Pin -->
+    <circle cx="44" cy="100" r="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+    <!-- Tilted Test Block -->
+    <polygon points="97,79 140,62 120,12 77,29" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>
+    <!-- Support Base Highlight -->
+    <line x1="97" y1="79" x2="140" y2="62" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+    <!-- Downhill Pivot Marker -->
+    <rect x="93" y="75" width="8" height="8" transform="rotate(45 97 79)" fill="#f97316" stroke="#ffffff" stroke-width="1.5"/>
+    <!-- Vertical Line of Action & Weight Vector -->
+    <line x1="108.5" y1="45.5" x2="108.5" y2="108" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.7"/>
+    <line x1="108.5" y1="53" x2="108.5" y2="95" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M103.5 89L108.5 97.5L113.5 89" stroke="#f43f5e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Centre of Mass Quartered Target -->
+    <circle cx="108.5" cy="45.5" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+    <path d="M108.5 45.5L115.5 45.5A7 7 0 0 1 108.5 52.5Z" fill="#d946ef"/>
+    <path d="M108.5 45.5L101.5 45.5A7 7 0 0 1 108.5 38.5Z" fill="#d946ef"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stability & Centre of Mass — Tilt Test Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            background: #334155;
+            height: 8px;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #38bdf8;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: 2px solid #0f172a;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background-color: #7dd3fc;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        .obj-card.active {
+            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 0 1px #38bdf8;
+        }
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Top Navigation & Classroom Header -->
+    <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 sticky top-0 z-30 backdrop-blur-md">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-sky-400 shadow-inner">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-9-6l9-12 9 12H3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg md:text-xl font-extrabold tracking-tight text-white">Stability & Centre of Mass Lab</h1>
+                        <span class="hidden sm:inline-block text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30">GCSE / A-Level Physics</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Investigate how base width, centre of mass height, and the line of action of weight govern when an object topples on an inclined plane.</p>
+                </div>
+            </div>
+
+            <!-- Live Status Banner -->
+            <div id="statusBadge" class="flex items-center gap-2.5 px-4 py-2 rounded-xl border font-semibold text-sm transition-all duration-200 bg-emerald-500/15 border-emerald-500/40 text-emerald-300">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="statusText">STABLE — Weight Arrow Points Inside Base</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Left Column: Interactive Canvas & Angle Controls (8 Cols on Desktop) -->
+        <section class="lg:col-span-8 flex flex-col gap-4 w-full">
+
+            <!-- Canvas Container -->
+            <div class="relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                
+                <!-- Top Floating Telemetry Bar inside Canvas -->
+                <div class="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+                    <div class="flex flex-wrap items-center gap-2 bg-slate-950/85 border border-slate-800/90 backdrop-blur-md px-3.5 py-2 rounded-xl shadow-lg pointer-events-auto">
+                        <div class="pr-3 border-r border-slate-800">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Tilt Angle (θ)</div>
+                            <div id="readoutAngle" class="text-xl font-bold mono text-sky-400">0.0°</div>
+                        </div>
+                        <div class="px-3 border-r border-slate-800">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Base Width (b)</div>
+                            <div id="readoutBase" class="text-sm font-bold mono text-amber-300">0.00 m</div>
+                        </div>
+                        <div class="px-3 border-r border-slate-800">
+                            <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">CoM Height (h)</div>
+                            <div id="readoutHeight" class="text-sm font-bold mono text-fuchsia-300">0.00 m</div>
+                        </div>
+                        <div class="pl-2 flex items-center gap-2">
+                            <div>
+                                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Critical Angle (θc)</div>
+                                <div id="readoutCritical" class="text-sm font-bold mono text-emerald-400">28.5°</div>
+                            </div>
+                            <button id="toggleRevealBtn" title="Hide or reveal critical angle for classroom predictions" class="ml-1 px-2 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                                Hide
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Drag Hint Pill -->
+                    <div class="hidden sm:flex items-center gap-1.5 bg-slate-950/75 border border-slate-800/80 backdrop-blur-md px-3 py-1.5 rounded-xl text-xs text-slate-300">
+                        <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/>
+                        </svg>
+                        <span>Drag the tipper ramp directly or use controls below</span>
+                    </div>
+                </div>
+
+                <!-- Main Physics Canvas -->
+                <div class="w-full h-[430px] sm:h-[500px] md:h-[540px] relative">
+                    <canvas id="simCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                </div>
+
+                <!-- Bottom Floating Legend inside Canvas -->
+                <div class="bg-slate-950/90 border-t border-slate-800/80 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-fuchsia-500 inline-block border border-white"></span>
+                            <span>Centre of Mass (CoM)</span>
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-1 bg-rose-500 inline-block"></span>
+                            <span>Weight Vector (W = mg)</span>
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-3 h-1 bg-amber-400 inline-block"></span>
+                            <span>Support Base Width (b)</span>
+                        </span>
+                        <span class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rotate-45 bg-orange-500 inline-block"></span>
+                            <span>Downhill Pivot Point (P)</span>
+                        </span>
+                    </div>
+                    <div id="lineStatusText" class="font-medium text-emerald-400 mono">
+                        Line of Action: Inside Base (Stable)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hydraulic Tipper Controls Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    
+                    <!-- Slider Section -->
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <label for="angleSlider" class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                                <span>Hydraulic Tipper Angle (θ)</span>
+                                <span id="sliderValueLabel" class="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 mono">0.0°</span>
+                            </label>
+                            <span class="text-xs text-slate-400">Range: 0° to 85°</span>
+                        </div>
+                        <input id="angleSlider" type="range" min="0" max="85" step="0.1" value="0" class="w-full" />
+                        <div class="flex justify-between text-[11px] text-slate-500 mono mt-1">
+                            <span>0° (Flat)</span>
+                            <span>15°</span>
+                            <span>30°</span>
+                            <span>45°</span>
+                            <span>60°</span>
+                            <span>75°</span>
+                            <span>85°</span>
+                        </div>
+                    </div>
+
+                    <!-- Step & Auto-Tilt Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <button id="stepDown1" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-bold mono transition" title="Decrease by 1.0°">
+                            -1.0°
+                        </button>
+                        <button id="stepDown05" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-bold mono transition" title="Decrease by 0.5°">
+                            -0.5°
+                        </button>
+                        <button id="stepUp05" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-bold mono transition" title="Increase by 0.5°">
+                            +0.5°
+                        </button>
+                        <button id="stepUp1" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 text-xs font-bold mono transition" title="Increase by 1.0°">
+                            +1.0°
+                        </button>
+
+                        <div class="h-6 w-[1px] bg-slate-800 mx-1 hidden sm:block"></div>
+
+                        <button id="autoTiltBtn" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-95 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition">
+                            <svg id="autoTiltIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                            </svg>
+                            <span id="autoTiltText">Auto-Tilt</span>
+                        </button>
+
+                        <button id="resetBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 text-rose-300 border border-rose-500/40 font-bold text-xs flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            <span>Reset (0°)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Object Gallery, Custom Builder, & Pedagogical Toggles (4 Cols on Desktop) -->
+        <aside class="lg:col-span-4 flex flex-col gap-4 w-full">
+
+            <!-- Object Selection Array -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">1. Select Test Object</h2>
+                    <span class="text-xs text-slate-400">7 Presets</span>
+                </div>
+
+                <div id="objectGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2">
+                    <!-- Dynamic Object Buttons Inserted via JS -->
+                </div>
+
+                <!-- Selected Object Description Box -->
+                <div id="objectNoteBox" class="mt-3 p-3 rounded-xl bg-slate-950/90 border border-slate-800/90 text-xs text-slate-300 leading-relaxed">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Custom Block Builder Sliders (Shown when Custom Block is active) -->
+                <div id="customBuilderPanel" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Custom Block Parameters</span>
+                        <span class="text-[11px] text-slate-400">Adjust to test hypotheses</span>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Base Width (b)</span>
+                            <span id="customBaseVal" class="mono font-bold text-amber-300">1.20 m</span>
+                        </div>
+                        <input id="customBaseSlider" type="range" min="0.3" max="2.6" step="0.05" value="1.20" class="w-full" />
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Total Object Height</span>
+                            <span id="customTotalHeightVal" class="mono font-bold text-slate-200">2.00 m</span>
+                        </div>
+                        <input id="customTotalHeightSlider" type="range" min="0.8" max="3.2" step="0.05" value="2.00" class="w-full" />
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Centre of Mass Height Ratio</span>
+                            <span id="customComRatioVal" class="mono font-bold text-fuchsia-300">50% (Midpoint)</span>
+                        </div>
+                        <input id="customComRatioSlider" type="range" min="15" max="85" step="1" value="50" class="w-full" />
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                            <span>Weighted Base (15%)</span>
+                            <span>Uniform (50%)</span>
+                            <span>Top-Heavy (85%)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual Pedagogical Toggles -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 mb-3">2. Visual Overlays & Vectors</h2>
+                
+                <div class="space-y-2.5">
+                    <!-- Toggle: Show Centre of Mass -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded-full bg-fuchsia-500 border border-white inline-block"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Show Centre of Mass (CoM)</div>
+                                <div class="text-[11px] text-slate-400">Point where all mass appears concentrated</div>
+                            </div>
+                        </div>
+                        <input id="toggleCoM" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+                    </label>
+
+                    <!-- Toggle: Show Weight Arrow -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded bg-rose-500 inline-flex items-center justify-center text-[10px] font-bold text-white">↓</span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Show Weight Arrow & Line of Action</div>
+                                <div class="text-[11px] text-slate-400">Vertical gravitational pull (W) downwards</div>
+                            </div>
+                        </div>
+                        <input id="toggleWeight" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+                    </label>
+
+                    <!-- Toggle: Show Base Width & Pivot -->
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span>
+                            <div>
+                                <div class="text-xs font-semibold text-slate-200">Show Support Base & Pivot Point</div>
+                                <div class="text-[11px] text-slate-400">Highlights base width (b) & downhill corner</div>
+                            </div>
+                        </div>
+                        <input id="toggleBase" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded cursor-pointer" />
+                    </label>
+                </div>
+            </div>
+
+            <!-- Live Physics Theory & Stability Gauge Card -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">3. Stability Margin & Principle</h2>
+                    <span id="marginPercentBadge" class="text-xs font-bold mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">100% Stable</span>
+                </div>
+
+                <!-- Visual Stability Bar -->
+                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                    <div id="stabilityProgressBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 rounded-full transition-all duration-150" style="width: 0%;"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 mono">
+                    <span>0° (Flat)</span>
+                    <span>Approaching Pivot</span>
+                    <span>Topples (θ &gt; θc)</span>
+                </div>
+
+                <!-- Key Physics Principle Summary -->
+                <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-xs space-y-2 text-slate-300">
+                    <div class="font-semibold text-white flex items-center justify-between">
+                        <span>Condition for Toppling:</span>
+                        <span class="mono text-sky-300">tan(θc) = (b ÷ 2) ÷ h</span>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed">
+                        An object remains <strong class="text-emerald-400">stable</strong> as long as the vertical line of action of its <strong class="text-rose-400">Weight (W)</strong> points <em>inside</em> its support base.
+                    </p>
+                    <p class="text-slate-400 leading-relaxed">
+                        Once tilted past the critical angle (θc), the weight arrow points <em>outside</em> the base of support (past the downhill pivot point P), causing the object to topple over.
+                    </p>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <script>
+        /***********************************************************************
+         * 1. OBJECT PRESETS & PHYSICS DATA (British English)
+         ***********************************************************************/
+        const OBJECT_PRESETS = [
+            {
+                id: 'pencil',
+                name: 'Standing Pencil',
+                subtitle: 'Narrow base, high CoM',
+                icon: '✏️',
+                baseWidth: 0.28,      // metres (scaled for comparison)
+                totalHeight: 2.35,    // metres
+                comHeight: 0.98,      // tan(theta) = 0.14 / 0.98 => ~8.1 degrees
+                note: 'Standing a pencil on its flat end gives an extremely narrow support base (b) compared to its high Centre of Mass (h). Even a tiny tilt (~8.1°) causes the line of action of weight to pass outside the base.'
+            },
+            {
+                id: 'bus',
+                name: 'London Bus',
+                subtitle: '28° Statutory Tilt Test',
+                icon: '🚌',
+                baseWidth: 2.42,      // metres (real double-decker width ~2.5m)
+                totalHeight: 4.38,    // metres (real height ~4.4m)
+                comHeight: 2.20,      // Heavy engine & chassis at bottom keeps CoM at ~2.20m -> critical angle = atan(1.21/2.20) = 28.8°
+                note: 'Engineering Fact: Every London Double-Decker Bus must pass a statutory 28° tilt test without toppling! Heavy batteries, engine blocks, and axles at the bottom keep the Centre of Mass low despite the tall upper deck.'
+            },
+            {
+                id: 'f1',
+                name: 'Formula 1 Car',
+                subtitle: 'Wide track, ultra-low CoM',
+                icon: '🏎️',
+                baseWidth: 2.00,      // 2.0m wide track
+                totalHeight: 0.95,    // 0.95m tall
+                comHeight: 0.36,      // Ultra-low CoM -> atan(1.0 / 0.36) = 70.2°
+                note: 'Formula 1 cars are engineered with an ultra-wide wheel track (b = 2.00 m) and a very low Centre of Mass (h = 0.36 m) so they never roll over during high-speed cornering. Critical angle exceeds 70°!'
+            },
+            {
+                id: 'glass',
+                name: 'Tall Wine Glass',
+                subtitle: 'Slender stem, high bowl',
+                icon: '🍷',
+                baseWidth: 0.76,
+                totalHeight: 2.25,
+                comHeight: 1.15,      // atan(0.38 / 1.15) = 18.3°
+                note: 'A filled wine glass or trophy has most of its mass elevated in the upper bowl while resting on a narrow circular foot, giving it a modest critical angle of ~18.3°.'
+            },
+            {
+                id: 'suv',
+                name: '4x4 Off-Road SUV',
+                subtitle: 'High ground clearance',
+                icon: '🚙',
+                baseWidth: 1.84,
+                totalHeight: 1.92,
+                comHeight: 1.08,      // atan(0.92 / 1.08) = 40.4°
+                note: 'Compared to a sports car, a 4x4 SUV has raised suspension for off-road ground clearance. This higher Centre of Mass lowers its rollover angle to ~40.4°.'
+            },
+            {
+                id: 'cone',
+                name: 'Traffic Cone',
+                subtitle: 'Weighted rubber base',
+                icon: '⚠️',
+                baseWidth: 1.60,
+                totalHeight: 1.90,
+                comHeight: 0.62,      // Heavy recycled rubber base lowers CoM -> atan(0.80 / 0.62) = 52.2°
+                note: 'Motorway traffic cones have a heavy recycled rubber collar in the base and a hollow plastic top. This shifts the Centre of Mass close to the ground, resisting wind and passing lorries up to ~52.2°.'
+            },
+            {
+                id: 'custom',
+                name: 'Custom Block',
+                subtitle: 'Build & test your own',
+                icon: '🧱',
+                baseWidth: 1.20,
+                totalHeight: 2.00,
+                comHeight: 1.00,
+                note: 'Use the sliders below to vary the Base Width (b), Object Height, and Centre of Mass position (h) to test how each variable affects the critical toppling angle.'
+            }
+        ];
+
+        /***********************************************************************
+         * 2. SIMULATION STATE
+         ***********************************************************************/
+        const state = {
+            selectedId: 'bus',        // Default to the iconic London Double-Decker Bus
+            rampAngleDeg: 0.0,        // Current tilt angle of platform (0 to 85 deg)
+            isAutoTilting: false,
+            revealCritical: true,
+
+            // Visual Toggles
+            showCoM: true,
+            showWeight: true,
+            showBase: true,
+
+            // Custom Block Parameters
+            customBase: 1.20,
+            customTotalHeight: 2.00,
+            customComRatio: 0.50,
+
+            // Toppling Physics State (rotation about downhill corner P)
+            toppleAngleRad: 0.0,      // 0 when upright on the ramp; increases to PI/2 when toppled
+            toppleAngularVel: 0.0,    // rad/s
+            isToppled: false,
+
+            // Canvas Drag Interaction
+            isDraggingRamp: false
+        };
+
+        /***********************************************************************
+         * 3. DOM ELEMENTS & INITIALISATION
+         ***********************************************************************/
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const angleSlider = document.getElementById('angleSlider');
+        const sliderValueLabel = document.getElementById('sliderValueLabel');
+        const readoutAngle = document.getElementById('readoutAngle');
+        const readoutBase = document.getElementById('readoutBase');
+        const readoutHeight = document.getElementById('readoutHeight');
+        const readoutCritical = document.getElementById('readoutCritical');
+        const toggleRevealBtn = document.getElementById('toggleRevealBtn');
+
+        const statusBadge = document.getElementById('statusBadge');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const lineStatusText = document.getElementById('lineStatusText');
+        const marginPercentBadge = document.getElementById('marginPercentBadge');
+        const stabilityProgressBar = document.getElementById('stabilityProgressBar');
+
+        const objectGrid = document.getElementById('objectGrid');
+        const objectNoteBox = document.getElementById('objectNoteBox');
+        const customBuilderPanel = document.getElementById('customBuilderPanel');
+
+        const customBaseSlider = document.getElementById('customBaseSlider');
+        const customTotalHeightSlider = document.getElementById('customTotalHeightSlider');
+        const customComRatioSlider = document.getElementById('customComRatioSlider');
+        const customBaseVal = document.getElementById('customBaseVal');
+        const customTotalHeightVal = document.getElementById('customTotalHeightVal');
+        const customComRatioVal = document.getElementById('customComRatioVal');
+
+        const autoTiltBtn = document.getElementById('autoTiltBtn');
+        const autoTiltText = document.getElementById('autoTiltText');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // Helper to get active object dimensions
+        function getCurrentObject() {
+            const preset = OBJECT_PRESETS.find(o => o.id === state.selectedId) || OBJECT_PRESETS[0];
+            if (preset.id === 'custom') {
+                return {
+                    ...preset,
+                    baseWidth: state.customBase,
+                    totalHeight: state.customTotalHeight,
+                    comHeight: state.customTotalHeight * state.customComRatio
+                };
+            }
+            return preset;
+        }
+
+        // Calculate exact critical angle in degrees: tan(theta_c) = (b / 2) / h
+        function getCriticalAngleDeg(obj) {
+            const rad = Math.atan((obj.baseWidth / 2) / obj.comHeight);
+            return rad * (180 / Math.PI);
+        }
+
+        // Render Object Gallery Cards
+        function renderObjectGallery() {
+            objectGrid.innerHTML = '';
+            OBJECT_PRESETS.forEach(obj => {
+                const isSelected = obj.id === state.selectedId;
+                const critDeg = getCriticalAngleDeg(obj.id === 'custom' ? getCurrentObject() : obj).toFixed(1);
+                const btn = document.createElement('button');
+                btn.className = `obj-card text-left p-2.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:bg-slate-800/60 transition flex items-start gap-2.5 ${isSelected ? 'active' : ''}`;
+                btn.innerHTML = `
+                    <span class="text-xl leading-none mt-0.5">${obj.icon}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-white truncate">${obj.name}</div>
+                        <div class="text-[10px] text-slate-400 truncate">${obj.subtitle}</div>
+                        <div class="text-[10px] font-semibold mono text-sky-400 mt-1">
+                            ${state.revealCritical ? `θc ≈ ${critDeg}°` : 'θc: Hidden'}
+                        </div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => selectObject(obj.id));
+                objectGrid.appendChild(btn);
+            });
+        }
+
+        function selectObject(id) {
+            state.selectedId = id;
+            // Reset topple rotation if new angle is safe, or recalculate
+            state.toppleAngleRad = 0;
+            state.toppleAngularVel = 0;
+            state.isToppled = false;
+
+            if (id === 'custom') {
+                customBuilderPanel.classList.remove('hidden');
+            } else {
+                customBuilderPanel.classList.add('hidden');
+            }
+
+            renderObjectGallery();
+            updateUIReadouts();
+        }
+
+        /***********************************************************************
+         * 4. UI READOUTS & CONTROL LISTENERS
+         ***********************************************************************/
+        function setRampAngle(newAngleDeg) {
+            const clamped = Math.max(0, Math.min(85, newAngleDeg));
+            state.rampAngleDeg = clamped;
+            angleSlider.value = clamped.toFixed(1);
+            sliderValueLabel.textContent = `${clamped.toFixed(1)}°`;
+
+            // If user lowers angle back below critical angle, upright the object smoothly
+            const obj = getCurrentObject();
+            const critDeg = getCriticalAngleDeg(obj);
+            if (clamped <= critDeg) {
+                state.toppleAngleRad = 0;
+                state.toppleAngularVel = 0;
+                state.isToppled = false;
+            }
+            updateUIReadouts();
+        }
+
+        function updateUIReadouts() {
+            const obj = getCurrentObject();
+            const critDeg = getCriticalAngleDeg(obj);
+            const theta = state.rampAngleDeg;
+
+            readoutAngle.textContent = `${theta.toFixed(1)}°`;
+            readoutBase.textContent = `${obj.baseWidth.toFixed(2)} m`;
+            readoutHeight.textContent = `${obj.comHeight.toFixed(2)} m`;
+            readoutCritical.textContent = state.revealCritical ? `${critDeg.toFixed(1)}°` : '???°';
+            objectNoteBox.textContent = obj.note;
+
+            // Progress bar & stability status
+            const barWidth = Math.min(100, (theta / critDeg) * 100);
+            stabilityProgressBar.style.width = `${barWidth.toFixed(1)}%`;
+
+            const diff = critDeg - theta;
+
+            if (theta > critDeg + 0.05 || state.toppleAngleRad > 0.05) {
+                // TOPPLED
+                statusBadge.className = 'flex items-center gap-2.5 px-4 py-2 rounded-xl border font-semibold text-sm transition-all duration-200 bg-rose-500/20 border-rose-500/50 text-rose-300 shadow-lg shadow-rose-500/10';
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping';
+                statusText.textContent = 'TOPPLED! — Weight Arrow Points Outside Base';
+                lineStatusText.textContent = 'Line of Action: Outside Base (Topples!)';
+                lineStatusText.className = 'font-bold text-rose-400 mono';
+                marginPercentBadge.textContent = '0% (Toppled)';
+                marginPercentBadge.className = 'text-xs font-bold mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300';
+            } else if (Math.abs(diff) <= 0.6) {
+                // CRITICAL POINT (Balance Point)
+                statusBadge.className = 'flex items-center gap-2.5 px-4 py-2 rounded-xl border font-semibold text-sm transition-all duration-200 bg-amber-500/20 border-amber-500/50 text-amber-300';
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+                statusText.textContent = 'CRITICAL ANGLE — Weight Arrow Passing Directly Through Pivot';
+                lineStatusText.textContent = 'Line of Action: Directly Above Pivot Point (P)';
+                lineStatusText.className = 'font-bold text-amber-300 mono';
+                marginPercentBadge.textContent = 'Critical Point';
+                marginPercentBadge.className = 'text-xs font-bold mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300';
+            } else {
+                // STABLE
+                statusBadge.className = 'flex items-center gap-2.5 px-4 py-2 rounded-xl border font-semibold text-sm transition-all duration-200 bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+                statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                statusText.textContent = 'STABLE — Weight Arrow Points Inside Support Base';
+                lineStatusText.textContent = 'Line of Action: Inside Base (Stable)';
+                lineStatusText.className = 'font-medium text-emerald-400 mono';
+                const safetyPct = Math.max(1, Math.round((diff / critDeg) * 100));
+                marginPercentBadge.textContent = `${safetyPct}% Margin`;
+                marginPercentBadge.className = 'text-xs font-bold mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+            }
+        }
+
+        // Slider & Button Events
+        angleSlider.addEventListener('input', (e) => {
+            stopAutoTilt();
+            setRampAngle(parseFloat(e.target.value));
+        });
+
+        document.getElementById('stepDown1').addEventListener('click', () => { stopAutoTilt(); setRampAngle(state.rampAngleDeg - 1.0); });
+        document.getElementById('stepDown05').addEventListener('click', () => { stopAutoTilt(); setRampAngle(state.rampAngleDeg - 0.5); });
+        document.getElementById('stepUp05').addEventListener('click', () => { stopAutoTilt(); setRampAngle(state.rampAngleDeg + 0.5); });
+        document.getElementById('stepUp1').addEventListener('click', () => { stopAutoTilt(); setRampAngle(state.rampAngleDeg + 1.0); });
+
+        function stopAutoTilt() {
+            state.isAutoTilting = false;
+            autoTiltText.textContent = 'Auto-Tilt';
+            autoTiltBtn.classList.remove('bg-amber-400', 'hover:bg-amber-300');
+            autoTiltBtn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+        }
+
+        autoTiltBtn.addEventListener('click', () => {
+            state.isAutoTilting = !state.isAutoTilting;
+            if (state.isAutoTilting) {
+                // If already toppled, reset to 0 first so user can watch it climb
+                if (state.toppleAngleRad > 0.2) {
+                    setRampAngle(0);
+                }
+                autoTiltText.textContent = 'Pause Tilt';
+                autoTiltBtn.classList.remove('bg-sky-500', 'hover:bg-sky-400');
+                autoTiltBtn.classList.add('bg-amber-400', 'hover:bg-amber-300');
+            } else {
+                stopAutoTilt();
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            stopAutoTilt();
+            state.toppleAngleRad = 0;
+            state.toppleAngularVel = 0;
+            state.isToppled = false;
+            setRampAngle(0);
+        });
+
+        toggleRevealBtn.addEventListener('click', () => {
+            state.revealCritical = !state.revealCritical;
+            toggleRevealBtn.textContent = state.revealCritical ? 'Hide' : 'Reveal';
+            renderObjectGallery();
+            updateUIReadouts();
+        });
+
+        // Visual Overlay Toggles
+        document.getElementById('toggleCoM').addEventListener('change', e => state.showCoM = e.target.checked);
+        document.getElementById('toggleWeight').addEventListener('change', e => state.showWeight = e.target.checked);
+        document.getElementById('toggleBase').addEventListener('change', e => state.showBase = e.target.checked);
+
+        // Custom Block Sliders
+        customBaseSlider.addEventListener('input', e => {
+            state.customBase = parseFloat(e.target.value);
+            customBaseVal.textContent = `${state.customBase.toFixed(2)} m`;
+            state.toppleAngleRad = 0;
+            state.toppleAngularVel = 0;
+            renderObjectGallery();
+            updateUIReadouts();
+        });
+        customTotalHeightSlider.addEventListener('input', e => {
+            state.customTotalHeight = parseFloat(e.target.value);
+            customTotalHeightVal.textContent = `${state.customTotalHeight.toFixed(2)} m`;
+            state.toppleAngleRad = 0;
+            state.toppleAngularVel = 0;
+            renderObjectGallery();
+            updateUIReadouts();
+        });
+        customComRatioSlider.addEventListener('input', e => {
+            const pct = parseInt(e.target.value, 10);
+            state.customComRatio = pct / 100;
+            let desc = 'Midpoint';
+            if (pct < 40) desc = 'Low / Weighted Base';
+            else if (pct > 60) desc = 'Top-Heavy';
+            customComRatioVal.textContent = `${pct}% (${desc})`;
+            state.toppleAngleRad = 0;
+            state.toppleAngularVel = 0;
+            renderObjectGallery();
+            updateUIReadouts();
+        });
+
+        /***********************************************************************
+         * 5. CANVAS RESIZING & DIRECT RAMP DRAGGING
+         ***********************************************************************/
+        let canvasWidth = 800;
+        let canvasHeight = 520;
+        let hingeScreenPos = { x: 150, y: 420 }; // Updated every frame
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvasWidth = rect.width;
+            canvasHeight = rect.height;
+            canvas.width = canvasWidth * dpr;
+            canvas.height = canvasHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function handlePointerAngle(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const px = clientX - rect.left;
+            const py = clientY - rect.top;
+
+            const dx = px - hingeScreenPos.x;
+            const dy = hingeScreenPos.y - py; // Positive upwards
+            if (dx <= 5 && dy <= 5) return;
+
+            let angleDeg = Math.atan2(dy, Math.max(5, dx)) * (180 / Math.PI);
+            setRampAngle(angleDeg);
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            stopAutoTilt();
+            state.isDraggingRamp = true;
+            canvas.setPointerCapture(e.pointerId);
+            handlePointerAngle(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!state.isDraggingRamp) return;
+            handlePointerAngle(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            state.isDraggingRamp = false;
+        });
+
+        /***********************************************************************
+         * 6. CUSTOM VECTOR ARTWORK FOR EACH TEST OBJECT
+         * Drawn in Object Local Coordinates:
+         * Origin (0,0) is the DOWNHILL PIVOT CORNER (bottom-left of object base).
+         * X goes from 0 (downhill edge) to +W (uphill edge).
+         * Y goes from 0 (ramp surface) to -H (top of object).
+         ***********************************************************************/
+        function drawObjectArtwork(ctx, objId, W, H) {
+            ctx.save();
+
+            if (objId === 'bus') {
+                // Classic Red London Double-Decker Bus (Front/Rear Elevation)
+                const bodyR = 12;
+                // Tyres touching the ramp at left (0..W*0.18) and right (W*0.82..W)
+                const tyreW = W * 0.19;
+                const tyreH = H * 0.13;
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                // Left & Right Tyres
+                ctx.beginPath();
+                ctx.roundRect(0, -tyreH, tyreW, tyreH, 4);
+                ctx.roundRect(W - tyreW, -tyreH, tyreW, tyreH, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // Heavy undercarriage / axle beam
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(tyreW * 0.8, -tyreH * 0.85, W - tyreW * 1.6, tyreH * 0.45);
+
+                // Main Red Bus Body
+                const bodyBottom = -tyreH * 0.65;
+                const bodyHeight = H - tyreH * 0.65;
+                const grad = ctx.createLinearGradient(0, -H, W, bodyBottom);
+                grad.addColorStop(0, '#ef4444');
+                grad.addColorStop(1, '#b91c1c');
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#fca5a5';
+                ctx.lineWidth = 1.5;
+
+                ctx.beginPath();
+                ctx.roundRect(W * 0.02, -H, W * 0.96, bodyHeight, [16, 16, 4, 4]);
+                ctx.fill();
+                ctx.stroke();
+
+                // Cream Band between decks
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(W * 0.03, -H * 0.53, W * 0.94, H * 0.045);
+
+                // Upper Deck Windows (2 wide panes)
+                ctx.fillStyle = '#bae6fd';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 1.5;
+                const uwY = -H * 0.90;
+                const uwH = H * 0.30;
+                ctx.beginPath();
+                ctx.roundRect(W * 0.10, uwY, W * 0.36, uwH, 6);
+                ctx.roundRect(W * 0.54, uwY, W * 0.36, uwH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Destination Blind ("28° TILT TEST")
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#f8fafc';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(W * 0.18, -H * 0.56, W * 0.64, H * 0.085, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = `bold ${Math.max(9, Math.round(W * 0.085))}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('38 VICTORIA', W * 0.5, -H * 0.517);
+
+                // Lower Deck Windscreen & Grille
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.roundRect(W * 0.10, -H * 0.44, W * 0.52, H * 0.22, 5);
+                ctx.roundRect(W * 0.66, -H * 0.44, W * 0.24, H * 0.32, 5);
+                ctx.fill();
+
+                // Classic Silver Radiator Grille
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.roundRect(W * 0.32, -H * 0.20, W * 0.36, H * 0.12, 4);
+                ctx.fill();
+
+                // Headlamps
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(W * 0.16, -H * 0.15, W * 0.05, 0, Math.PI * 2);
+                ctx.arc(W * 0.84, -H * 0.15, W * 0.05, 0, Math.PI * 2);
+                ctx.fill();
+
+            } else if (objId === 'f1') {
+                // Formula 1 Car (Front/Rear Profile - Ultra wide & low)
+                const tyreW = W * 0.22;
+                const tyreH = H * 0.58;
+
+                // Wide Slick Tyres
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(0, -tyreH, tyreW, tyreH, 6);
+                ctx.roundRect(W - tyreW, -tyreH, tyreW, tyreH, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Pirelli-style Tyre Sidewall Rings
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(tyreW * 0.2, -tyreH * 0.8, tyreW * 0.6, tyreH * 0.6);
+                ctx.strokeRect(W - tyreW * 0.8, -tyreH * 0.8, tyreW * 0.6, tyreH * 0.6);
+
+                // Carbon Wishbone Suspension Arms
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(tyreW, -tyreH * 0.75);
+                ctx.lineTo(W * 0.38, -H * 0.48);
+                ctx.moveTo(tyreW, -tyreH * 0.25);
+                ctx.lineTo(W * 0.35, -H * 0.18);
+
+                ctx.moveTo(W - tyreW, -tyreH * 0.75);
+                ctx.lineTo(W * 0.62, -H * 0.48);
+                ctx.moveTo(W - tyreW, -tyreH * 0.25);
+                ctx.lineTo(W * 0.65, -H * 0.18);
+                ctx.stroke();
+
+                // High-Downforce Rear Wing
+                ctx.fillStyle = '#0f172a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(W * 0.22, -H, W * 0.56, H * 0.14, 4);
+                ctx.fill();
+                ctx.stroke();
+                // Wing Endplates
+                ctx.fillRect(W * 0.21, -H, W * 0.03, H * 0.42);
+                ctx.fillRect(W * 0.76, -H, W * 0.03, H * 0.42);
+
+                // Low Ground-Effect Floor & Sidepods
+                const bodyGrad = ctx.createLinearGradient(W * 0.2, -H * 0.7, W * 0.8, 0);
+                bodyGrad.addColorStop(0, '#0284c7');
+                bodyGrad.addColorStop(1, '#1e3a8a');
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.16, -H * 0.06);
+                ctx.lineTo(W * 0.84, -H * 0.06);
+                ctx.lineTo(W * 0.76, -H * 0.50);
+                ctx.lineTo(W * 0.58, -H * 0.58);
+                ctx.lineTo(W * 0.54, -H * 0.90);
+                ctx.lineTo(W * 0.46, -H * 0.90);
+                ctx.lineTo(W * 0.42, -H * 0.58);
+                ctx.lineTo(W * 0.24, -H * 0.50);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Driver Helmet & Airbox
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath();
+                ctx.arc(W * 0.5, -H * 0.66, H * 0.11, 0, Math.PI * 2);
+                ctx.fill();
+
+            } else if (objId === 'pencil') {
+                // Standing Pencil (Flat ferrule at bottom, sharpened tip at top)
+                const ferruleH = H * 0.11;
+                const tipH = H * 0.22;
+                const shaftH = H - ferruleH - tipH;
+
+                // Pink Eraser / Flat Base
+                ctx.fillStyle = '#f472b6';
+                ctx.fillRect(0, -ferruleH * 0.55, W, ferruleH * 0.55);
+
+                // Silver Ferrule Band
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, -ferruleH, W, ferruleH * 0.45);
+
+                // Hexagonal Yellow Wooden Shaft
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(0, -ferruleH - shaftH, W * 0.33, shaftH);
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(W * 0.33, -ferruleH - shaftH, W * 0.34, shaftH);
+                ctx.fillStyle = '#ca8a04';
+                ctx.fillRect(W * 0.67, -ferruleH - shaftH, W * 0.33, shaftH);
+
+                // Conical Wood Tip
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath();
+                ctx.moveTo(0, -H + tipH);
+                ctx.lineTo(W, -H + tipH);
+                ctx.lineTo(W * 0.5, -H);
+                ctx.closePath();
+                ctx.fill();
+
+                // Graphite Lead Point
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.moveTo(W * 0.32, -H + tipH * 0.36);
+                ctx.lineTo(W * 0.68, -H + tipH * 0.36);
+                ctx.lineTo(W * 0.5, -H);
+                ctx.closePath();
+                ctx.fill();
+
+            } else if (objId === 'glass') {
+                // Tall Wine Glass with Ruby Liquid inside the high bowl
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.35)';
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 2;
+
+                // Base Foot (0 to W)
+                const footH = H * 0.06;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(W, 0);
+                ctx.lineTo(W * 0.58, -footH);
+                ctx.lineTo(W * 0.42, -footH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Slender Stem
+                const stemTop = -H * 0.48;
+                ctx.fillRect(W * 0.45, stemTop, W * 0.10, -footH - stemTop);
+                ctx.strokeRect(W * 0.45, stemTop, W * 0.10, -footH - stemTop);
+
+                // Red Wine in Upper Bowl (Creates the high Centre of Mass)
+                ctx.fillStyle = 'rgba(225, 29, 72, 0.85)';
+                ctx.beginPath();
+                ctx.moveTo(W * 0.45, stemTop);
+                ctx.quadraticCurveTo(-W * 0.15, -H * 0.58, W * 0.05, -H * 0.82);
+                ctx.lineTo(W * 0.95, -H * 0.82);
+                ctx.quadraticCurveTo(W * 1.15, -H * 0.58, W * 0.55, stemTop);
+                ctx.closePath();
+                ctx.fill();
+
+                // Glass Bowl Outline
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.45, stemTop);
+                ctx.quadraticCurveTo(-W * 0.22, -H * 0.58, W * 0.12, -H);
+                ctx.lineTo(W * 0.88, -H);
+                ctx.quadraticCurveTo(W * 1.22, -H * 0.58, W * 0.55, stemTop);
+                ctx.closePath();
+                ctx.stroke();
+
+            } else if (objId === 'suv') {
+                // 4x4 Off-Road SUV (High Ground Clearance)
+                const tyreW = W * 0.21;
+                const tyreH = H * 0.28;
+
+                // Tall Off-Road Tyres
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(0, -tyreH, tyreW, tyreH, 5);
+                ctx.roundRect(W - tyreW, -tyreH, tyreW, tyreH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Differential & High Axle
+                ctx.fillStyle = '#475569';
+                ctx.fillRect(tyreW, -tyreH * 0.65, W - 2 * tyreW, tyreH * 0.22);
+                ctx.beginPath();
+                ctx.arc(W * 0.5, -tyreH * 0.54, tyreH * 0.24, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Boxy SUV Cabin elevated high above ground
+                const bodyBottom = -tyreH * 0.82;
+                const bodyH = H - tyreH * 0.82;
+                const grad = ctx.createLinearGradient(0, -H, W, bodyBottom);
+                grad.addColorStop(0, '#10b981');
+                grad.addColorStop(1, '#047857');
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#6ee7b7';
+                ctx.lineWidth = 1.5;
+
+                ctx.beginPath();
+                ctx.roundRect(W * 0.04, -H * 0.94, W * 0.92, bodyH * 0.92, 10);
+                ctx.fill();
+                ctx.stroke();
+
+                // Roof Rack & Expedition Box on Top
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(W * 0.18, -H, W * 0.64, H * 0.06);
+
+                // Windscreen
+                ctx.fillStyle = '#bae6fd';
+                ctx.beginPath();
+                ctx.roundRect(W * 0.14, -H * 0.86, W * 0.72, H * 0.28, 6);
+                ctx.fill();
+
+                // Bullbar & Grille
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.roundRect(W * 0.24, -H * 0.52, W * 0.52, H * 0.18, 4);
+                ctx.fill();
+
+                // Headlights
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath();
+                ctx.arc(W * 0.15, -H * 0.43, W * 0.055, 0, Math.PI * 2);
+                ctx.arc(W * 0.85, -H * 0.43, W * 0.055, 0, Math.PI * 2);
+                ctx.fill();
+
+            } else if (objId === 'cone') {
+                // Motorway Traffic Cone with Heavy Rubber Base
+                const baseH = H * 0.13;
+
+                // Heavy Black Recycled Rubber Base (0 to W)
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(0, -baseH, W, baseH, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                // Orange Tapered Cone Body
+                ctx.fillStyle = '#f97316';
+                ctx.strokeStyle = '#fdba74';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.12, -baseH);
+                ctx.lineTo(W * 0.88, -baseH);
+                ctx.lineTo(W * 0.57, -H);
+                ctx.lineTo(W * 0.43, -H);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // High-Visibility Reflective White Sleeve
+                ctx.fillStyle = '#f8fafc';
+                ctx.beginPath();
+                ctx.moveTo(W * 0.26, -H * 0.48);
+                ctx.lineTo(W * 0.74, -H * 0.48);
+                ctx.lineTo(W * 0.63, -H * 0.78);
+                ctx.lineTo(W * 0.37, -H * 0.78);
+                ctx.closePath();
+                ctx.fill();
+
+            } else {
+                // Custom Block Builder (Adjustable density distribution visual)
+                const grad = ctx.createLinearGradient(0, -H, 0, 0);
+                grad.addColorStop(0, '#38bdf8');
+                grad.addColorStop(1, '#1d4ed8');
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = '#bae6fd';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.roundRect(0, -H, W, H, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                // Internal Grid Lines to show dimensions clearly
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(W * 0.5, 0);
+                ctx.lineTo(W * 0.5, -H);
+                ctx.moveTo(0, -H * 0.5);
+                ctx.lineTo(W, -H * 0.5);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        /***********************************************************************
+         * 7. MAIN PHYSICS & RENDER LOOP
+         ***********************************************************************/
+        let lastTime = performance.now();
+
+        function updatePhysics(dt) {
+            // Handle Auto-Tilt slow ramp increase
+            if (state.isAutoTilting) {
+                const obj = getCurrentObject();
+                const critDeg = getCriticalAngleDeg(obj);
+                // Slow down slightly near critical angle so students can observe clearly
+                const distToCrit = Math.abs(critDeg - state.rampAngleDeg);
+                const speed = distToCrit < 3.0 ? 2.2 : 5.5; // deg per second
+                const nextAngle = state.rampAngleDeg + speed * dt;
+
+                if (nextAngle >= 85 || state.toppleAngleRad > 1.35) {
+                    stopAutoTilt();
+                } else {
+                    setRampAngle(nextAngle);
+                }
+            }
+
+            // Calculate torque / overturning angular acceleration around downhill pivot P
+            const obj = getCurrentObject();
+            const thetaRad = state.rampAngleDeg * (Math.PI / 180);
+
+            // In object frame relative to downhill pivot P(0,0):
+            // CoM is at (+b/2, -h_com).
+            // When tilted by ramp angle (-thetaRad) and topple angle (-toppleAngleRad):
+            // Let phi = thetaRad + state.toppleAngleRad
+            // Horizontal position of CoM relative to Pivot P in world coordinates:
+            // dx_world = (b/2) * cos(phi) - h_com * sin(phi)
+            const phi = thetaRad + state.toppleAngleRad;
+            const bHalf = obj.baseWidth / 2;
+            const hCom = obj.comHeight;
+
+            // Horizontal lever arm from Pivot P (positive = inside base/uphill, negative = outside base/downhill)
+            const leverArmInside = bHalf * Math.cos(phi) - hCom * Math.sin(phi);
+
+            if (leverArmInside < -0.001 || state.toppleAngleRad > 0.001) {
+                // Overturning torque!
+                // Angular acceleration alpha proportional to overturning lever arm (-leverArmInside)
+                const effectiveG = 14.0; // Tuned for crisp classroom topple visual speed
+                const inertia = (bHalf * bHalf + hCom * hCom);
+                const alpha = Math.max(0.25, (-leverArmInside * effectiveG) / Math.max(0.3, inertia));
+
+                state.toppleAngularVel += alpha * dt;
+                state.toppleAngleRad += state.toppleAngularVel * dt;
+
+                // Stop when object hits the ramp on its side (90 degrees = PI/2)
+                if (state.toppleAngleRad >= Math.PI / 2) {
+                    state.toppleAngleRad = Math.PI / 2;
+                    // Small inelastic bounce dampening
+                    if (Math.abs(state.toppleAngularVel) > 0.5) {
+                        state.toppleAngularVel = -state.toppleAngularVel * 0.18;
+                    } else {
+                        state.toppleAngularVel = 0;
+                    }
+                    state.isToppled = true;
+                }
+                updateUIReadouts();
+            } else {
+                state.toppleAngleRad = 0;
+                state.toppleAngularVel = 0;
+                state.isToppled = false;
+            }
+        }
+
+        function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 3, headLen = 11) {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.lineCap = 'round';
+
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x2, y2);
+            ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderScene() {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            // 1. Subtle Blueprint Grid Background
+            ctx.save();
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.25)';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            for (let x = 0; x < canvasWidth; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvasHeight);
+                ctx.stroke();
+            }
+            for (let y = 0; y < canvasHeight; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvasWidth, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 2. Compute Layout & Scale
+            const hingeX = Math.max(90, canvasWidth * 0.18);
+            const hingeY = canvasHeight - 72;
+            hingeScreenPos = { x: hingeX, y: hingeY };
+
+            const rampLengthPx = Math.min(canvasWidth * 0.68, canvasHeight * 0.80, 480);
+            // Scale metres to pixels so all objects fit comfortably on the tipper
+            const pxPerMetre = Math.min(82, rampLengthPx * 0.21);
+
+            const obj = getCurrentObject();
+            const W_px = obj.baseWidth * pxPerMetre;
+            const H_px = obj.totalHeight * pxPerMetre;
+            const comH_px = obj.comHeight * pxPerMetre;
+
+            const thetaRad = state.rampAngleDeg * (Math.PI / 180);
+
+            // 3. Draw Ground Base & Hydraulic Cylinder
+            ctx.save();
+            // Horizontal reference base beam
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(hingeX - 40, hingeY, rampLengthPx + 60, 22, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            // Hatching on ground beam
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            for (let gx = hingeX - 25; gx < hingeX + rampLengthPx + 45; gx += 18) {
+                ctx.beginPath();
+                ctx.moveTo(gx, hingeY + 22);
+                ctx.lineTo(gx - 10, hingeY + 34);
+                ctx.stroke();
+            }
+
+            // Hydraulic Piston connecting base to ramp
+            const pistonBaseX = hingeX + rampLengthPx * 0.62;
+            const pistonBaseY = hingeY;
+            const rampAttachDist = rampLengthPx * 0.62;
+            const pistonTopX = hingeX + rampAttachDist * Math.cos(thetaRad);
+            const pistonTopY = hingeY - rampAttachDist * Math.sin(thetaRad);
+
+            if (state.rampAngleDeg > 0.5) {
+                // Inner Chrome Rod
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(pistonBaseX, pistonBaseY);
+                ctx.lineTo(pistonTopX, pistonTopY);
+                ctx.stroke();
+
+                // Outer Hydraulic Sleeve (lower half)
+                const midX = (pistonBaseX + pistonTopX) * 0.52;
+                const midY = (pistonBaseY + pistonTopY) * 0.52;
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 14;
+                ctx.beginPath();
+                ctx.moveTo(pistonBaseX, pistonBaseY);
+                ctx.lineTo(midX, midY);
+                ctx.stroke();
+            }
+
+            // Angle Arc at Hinge showing θ
+            const arcRadius = 68;
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(hingeX, hingeY);
+            ctx.arc(hingeX, hingeY, arcRadius, -thetaRad, 0, false);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Angle Label θ inside/near arc
+            const labelAngle = -thetaRad / 2;
+            const labelDist = arcRadius + 24;
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 13px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`θ = ${state.rampAngleDeg.toFixed(1)}°`, hingeX + Math.cos(labelAngle) * labelDist, hingeY + Math.sin(labelAngle) * labelDist);
+            ctx.restore();
+
+            // 4. Draw Tilting Platform (Tipper) & Object
+            // Distance from hinge along the ramp to the downhill pivot corner P of the object
+            const pivotDistAlongRamp = Math.max(95, (rampLengthPx - W_px) * 0.42);
+
+            // Compute World Coordinates of Downhill Pivot Corner P, Uphill Base Corner Q, and Centre of Mass (CoM)
+            // Ramp unit vectors:
+            // u_ramp = (cos(theta), -sin(theta))  [uphill along ramp]
+            // n_ramp = (-sin(theta), -cos(theta)) [perpendicular upwards from ramp]
+            const cosT = Math.cos(thetaRad);
+            const sinT = Math.sin(thetaRad);
+
+            // Downhill Pivot P in screen coordinates:
+            const pivotWorldX = hingeX + pivotDistAlongRamp * cosT;
+            const pivotWorldY = hingeY - pivotDistAlongRamp * sinT;
+
+            // Total rotation angle of the object relative to horizontal is phi = thetaRad + state.toppleAngleRad
+            const phi = thetaRad + state.toppleAngleRad;
+            const cosP = Math.cos(phi);
+            const sinP = Math.sin(phi);
+
+            // CoM in world coordinates (rotating around Pivot P):
+            // In object frame: x_local = +W_px/2, y_local = -comH_px
+            const comWorldX = pivotWorldX + (W_px / 2) * cosP - comH_px * sinP;
+            const comWorldY = pivotWorldY - (W_px / 2) * sinP - comH_px * cosP;
+
+            // Draw the Tilting Ramp Deck
+            ctx.save();
+            ctx.translate(hingeX, hingeY);
+            ctx.rotate(-thetaRad);
+
+            // Steel Tipper Deck
+            const deckGrad = ctx.createLinearGradient(0, 0, rampLengthPx, 18);
+            deckGrad.addColorStop(0, '#475569');
+            deckGrad.addColorStop(1, '#334155');
+            ctx.fillStyle = deckGrad;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, rampLengthPx, 16, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // High-Friction Grip Ridges along Tipper Surface
+            ctx.fillStyle = '#64748b';
+            for (let rx = 25; rx < rampLengthPx - 15; rx += 16) {
+                ctx.fillRect(rx, -3, 6, 3);
+            }
+
+            // Downhill High-Friction Chock / Stop Block at Pivot P so students see why it topples instead of sliding
+            ctx.fillStyle = '#f97316';
+            ctx.strokeStyle = '#fdba74';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(pivotDistAlongRamp, 0);
+            ctx.lineTo(pivotDistAlongRamp - 14, 0);
+            ctx.lineTo(pivotDistAlongRamp, -12);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Highlight Base Width (b) on the ramp surface if toggled
+            if (state.showBase) {
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.moveTo(pivotDistAlongRamp, 2);
+                ctx.lineTo(pivotDistAlongRamp + W_px, 2);
+                ctx.stroke();
+
+                // Base width dimension bracket under the ramp
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pivotDistAlongRamp, 22);
+                ctx.lineTo(pivotDistAlongRamp, 30);
+                ctx.lineTo(pivotDistAlongRamp + W_px, 30);
+                ctx.lineTo(pivotDistAlongRamp + W_px, 22);
+                ctx.stroke();
+
+                ctx.fillStyle = '#fde68a';
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`b = ${obj.baseWidth.toFixed(2)} m`, pivotDistAlongRamp + W_px / 2, 43);
+            }
+
+            // Translate to Downhill Pivot Corner P and rotate by (-toppleAngleRad) to draw the Object
+            ctx.save();
+            ctx.translate(pivotDistAlongRamp, 0);
+            ctx.rotate(-state.toppleAngleRad);
+
+            // Draw Selected Object Artwork
+            drawObjectArtwork(ctx, obj.id, W_px, H_px);
+
+            // Optional CoM Height (h) internal dimension line when Show Base is active
+            if (state.showBase && state.showCoM) {
+                ctx.strokeStyle = 'rgba(232, 121, 249, 0.7)';
+                ctx.setLineDash([4, 3]);
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(W_px / 2, 0);
+                ctx.lineTo(W_px / 2, -comH_px);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            ctx.restore(); // End Object Pivot rotation
+            ctx.restore(); // End Ramp rotation
+
+            // 5. Hinge Pin Circle
+            ctx.save();
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(hingeX, hingeY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 6. Pedagogical Overlays in Screen Space (Always crisp & upright text)
+
+            // 6a. Downhill Pivot Point Marker (P)
+            if (state.showBase) {
+                ctx.save();
+                ctx.translate(pivotWorldX, pivotWorldY);
+                ctx.rotate(Math.PI / 4);
+                ctx.fillStyle = '#f97316';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1.5;
+                ctx.fillRect(-5, -5, 10, 10);
+                ctx.strokeRect(-5, -5, 10, 10);
+                ctx.restore();
+
+                ctx.save();
+                ctx.fillStyle = '#fdba74';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText('Pivot (P)', pivotWorldX - 10, pivotWorldY - 8);
+                ctx.restore();
+            }
+
+            // 6b. Weight Vector (W) & Line of Action (Strictly vertical downwards from CoM)
+            if (state.showWeight) {
+                const weightArrowLen = Math.max(95, comH_px + 42);
+                const weightEndX = comWorldX;
+                const weightEndY = comWorldY + weightArrowLen;
+
+                // Extended dashed Line of Action
+                ctx.save();
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(comWorldX, comWorldY);
+                ctx.lineTo(comWorldX, Math.min(canvasHeight - 15, weightEndY + 55));
+                ctx.stroke();
+                ctx.restore();
+
+                // Main Solid Weight Arrow
+                drawArrow(ctx, comWorldX, comWorldY, weightEndX, weightEndY, '#f43f5e', 3.5, 12);
+
+                // Weight Label Pill
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 1.5;
+                const labelX = weightEndX + 12;
+                const labelY = weightEndY - 12;
+                ctx.beginPath();
+                ctx.roundRect(labelX, labelY - 11, 78, 22, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('Weight (W)', labelX + 7, labelY);
+                ctx.restore();
+            }
+
+            // 6c. High-Contrast Centre of Mass (CoM) Target Symbol
+            if (state.showCoM) {
+                ctx.save();
+                ctx.translate(comWorldX, comWorldY);
+
+                // Outer glow ring
+                ctx.fillStyle = 'rgba(217, 70, 239, 0.25)';
+                ctx.beginPath();
+                ctx.arc(0, 0, 14, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Classic Physics Quartered CoM Target Symbol
+                const r = 9;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#d946ef';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, r, 0, Math.PI / 2);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.arc(0, 0, r, Math.PI, Math.PI * 1.5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // CoM Label Tag
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = '#d946ef';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(13, -22, 42, 18, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#f5d0fe';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('CoM', 34, -13);
+
+                ctx.restore();
+            }
+        }
+
+        function animate(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            updatePhysics(dt);
+            renderScene();
+
+            requestAnimationFrame(animate);
+        }
+
+        // Start simulation on window load
+        window.onload = function () {
+            resizeCanvas();
+            selectObject('bus');
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
