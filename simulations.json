@@ -137,6 +137,30 @@
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <line x1=\"20\" y1=\"98\" x2=\"220\" y2=\"98\" stroke=\"#64748b\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <path d=\"M 38 74 Q 112 18 188 98\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-dasharray=\"6 4\" stroke-linecap=\"round\"/>\n    <circle cx=\"112\" cy=\"46\" r=\"5\" fill=\"#f59e0b\"/>\n    <line x1=\"112\" y1=\"46\" x2=\"148\" y2=\"46\" stroke=\"#38bdf8\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <polygon points=\"154,46 146,42 146,50\" fill=\"#38bdf8\"/>\n    <line x1=\"112\" y1=\"46\" x2=\"112\" y2=\"70\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <polygon points=\"112,76 108,68 116,68\" fill=\"#f59e0b\"/>\n    <circle cx=\"38\" cy=\"74\" r=\"5.5\" fill=\"#e2e8f0\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  </svg>"
   },
   {
+    "id": "ocr-gateway-gcse-physics-j249-motors-generators",
+    "title": "OCR Gateway GCSE Physics (J249): Motors & Generators",
+    "level": "GCSE",
+    "specCode": "J249 P4.2",
+    "topic": "Fields",
+    "topics": [
+      "Fields"
+    ],
+    "description": "Explore the motor effect, DC motors, AC alternators, and DC dynamos with synchronised 3D and 2D cross-section views. Adjust current, magnetic flux density, wire length, coil turns, and rotation speed to investigate Fleming",
+    "file": "./simulations/ocr_gateway_gcse_physics_j249_motors_generators.html",
+    "keywords": [
+      "motor effect",
+      "dc motor",
+      "ac generator",
+      "alternator",
+      "dynamo",
+      "fleming left hand rule",
+      "split ring commutator",
+      "electromagnetic induction"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <!-- Left Magnet Pole (N) -->\n    <rect x=\"18\" y=\"24\" width=\"32\" height=\"72\" rx=\"6\" fill=\"#ef4444\"/>\n    <path d=\"M29 69V51L39 69V51\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <!-- Right Magnet Pole (S) -->\n    <rect x=\"190\" y=\"24\" width=\"32\" height=\"72\" rx=\"6\" fill=\"#3b82f6\"/>\n    <path d=\"M211 54.5C211 52.5 208.8 51 206 51C203.2 51 201 52.5 201 54.5C201 59 211 58.5 211 64.5C211 67 208.8 69 206 69C203.2 69 201 67.2 201 65\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <!-- Magnetic Field Lines (N to S) -->\n    <line x1=\"56\" y1=\"36\" x2=\"184\" y2=\"36\" stroke=\"#60a5fa\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n    <line x1=\"56\" y1=\"60\" x2=\"184\" y2=\"60\" stroke=\"#60a5fa\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n    <line x1=\"56\" y1=\"84\" x2=\"184\" y2=\"84\" stroke=\"#60a5fa\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/>\n    <path d=\"M117 32L124 36L117 40\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M117 80L124 84L117 88\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <!-- Rotation Path Guide -->\n    <circle cx=\"120\" cy=\"60\" r=\"33\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" opacity=\"0.7\"/>\n    <!-- Coil Plane & Central Axle -->\n    <line x1=\"88\" y1=\"68\" x2=\"152\" y2=\"52\" stroke=\"#64748b\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n    <circle cx=\"120\" cy=\"60\" r=\"3.5\" fill=\"#64748b\"/>\n    <!-- Force / Motion Arrows -->\n    <line x1=\"88\" y1=\"55\" x2=\"88\" y2=\"21\" stroke=\"#a855f7\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <path d=\"M82 28L88 19L94 28\" stroke=\"#a855f7\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"152\" y1=\"65\" x2=\"152\" y2=\"99\" stroke=\"#a855f7\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <path d=\"M146 92L152 101L158 92\" stroke=\"#a855f7\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <!-- Coil Side A (Current Out of Page) -->\n    <circle cx=\"88\" cy=\"68\" r=\"10\" fill=\"#ffffff\" stroke=\"#f97316\" stroke-width=\"3.5\"/>\n    <circle cx=\"88\" cy=\"68\" r=\"3.2\" fill=\"#f59e0b\"/>\n    <!-- Coil Side B (Current Into Page) -->\n    <circle cx=\"152\" cy=\"52\" r=\"10\" fill=\"#ffffff\" stroke=\"#0d9488\" stroke-width=\"3.5\"/>\n    <path d=\"M148 48L156 56M156 48L148 56\" stroke=\"#f59e0b\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n  </svg>"
+  },
+  {
     "id": "pressure-in-a-liquid-column-p-h-g-simulation",
     "title": "Pressure in a Liquid Column (p = hρg) | GCSE Physics Revision",
     "level": "GCSE",
