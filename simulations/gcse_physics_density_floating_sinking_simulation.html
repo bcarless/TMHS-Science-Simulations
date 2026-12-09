@@ -372,10 +372,6 @@
                 class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer">
                 Check
               </button>
-              <button id="btnRevealCalc" type="button"
-                class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
-                Reveal
-              </button>
             </div>
 
             <!-- Inline Calculation Feedback -->
@@ -1042,7 +1038,6 @@
       const waterDensityText = document.getElementById('waterDensityText');
       const densityInput = document.getElementById('densityInput');
       const btnCheckCalc = document.getElementById('btnCheckCalc');
-      const btnRevealCalc = document.getElementById('btnRevealCalc');
       const calcFeedback = document.getElementById('calcFeedback');
 
       const btnPredictFloat = document.getElementById('btnPredictFloat');
@@ -1309,19 +1304,6 @@
         }
       }
 
-      function revealCalculation() {
-        const fruit = getSelectedFruitData();
-        if (!fruit) return;
-        const exactDensity = fruit.mass / fruit.volume;
-        densityInput.value = exactDensity.toFixed(2);
-        state.calcChecked = true;
-        showCalcFeedback(
-          `Revealed: ρ = ${formatNumber(fruit.mass)} / ${formatNumber(fruit.volume)} = ${exactDensity.toFixed(2)} g cm⁻³.`,
-          'sky'
-        );
-        setCardEnabled(step3Card, true);
-      }
-
       function showCalcFeedback(message, colour) {
         calcFeedback.className = `rounded-lg px-2.5 py-1 text-[11px] font-medium border bg-${colour}-50 text-${colour}-800 border-${colour}-200 leading-snug`;
         calcFeedback.textContent = message;
@@ -1509,6 +1491,7 @@
             f.hasSplashed = true;
             f.inWater = true;
             spawnSplash(f.x, m.waterY, Math.abs(f.vy));
+            onFruitSettled(f);
           }
 
           const buoyAccel = GRAVITY * (state.waterDensity / f.density) * submergedFrac;
@@ -1845,13 +1828,30 @@
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = 'rgba(20, 83, 45, 0.7)';
+
+            // Clip stripes neatly inside the watermelon
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.clip();
+
+            ctx.strokeStyle = 'rgba(20, 83, 45, 0.75)';
             ctx.lineWidth = 4;
-            for (let s = -0.55; s <= 0.55; s += 0.36) {
+            ctx.lineCap = 'round';
+            const offsets = [-0.95, -0.45, 0, 0.45, 0.95];
+            offsets.forEach(o => {
               ctx.beginPath();
-              ctx.arc(s * r * 0.9, 0, r * 0.92, -Math.PI * 0.42, Math.PI * 0.42);
+              ctx.moveTo(0, -r);
+              ctx.quadraticCurveTo(o * r * 1.6, 0, 0, r);
               ctx.stroke();
-            }
+            });
+            ctx.restore();
+
+            // Subtle glossy highlight
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.32, -r * 0.32, r * 0.18, r * 0.32, -0.6, 0, Math.PI * 2);
+            ctx.fill();
             break;
           }
           case 'banana': {
@@ -2039,7 +2039,6 @@
       densityInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') checkCalculation();
       });
-      btnRevealCalc.addEventListener('click', revealCalculation);
 
       btnPredictFloat.addEventListener('click', () => selectPrediction('float'));
       btnPredictSink.addEventListener('click', () => selectPrediction('sink'));
