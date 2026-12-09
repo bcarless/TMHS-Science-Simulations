@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P1.1 / P1.3">
+<meta name="sim-topic" content="Pressure & Fluids">
+<meta name="description" content="Calculate the density of different fruits from their mass and volume, predict whether each will float or sink, and test them in a swimming pool. Toggle between freshwater and saltwater and display weight and upthrust force arrows to explore buoyancy.">
+<meta name="keywords" content="density, floating, sinking, buoyancy, upthrust, mass, volume, fluids">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M30 48 Q48 42 66 48 T102 48 T138 48 T174 48 T210 48 L210 108 L30 108 Z" fill="#0EA5E9" fill-opacity="0.18"/>
+    <path d="M30 48 Q48 42 66 48 T102 48 T138 48 T174 48 T210 48" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M28 24 L28 106 Q28 110 32 110 L208 110 Q212 110 212 106 L212 24" stroke="#64748B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="82" cy="48" r="14" fill="#F97316" stroke="#EA580C" stroke-width="2"/>
+    <path d="M84 34 Q90 28 96 31 Q92 37 84 34 Z" fill="#22C55E"/>
+    <path d="M75 43 A9 9 0 0 1 82 39" stroke="#FED7AA" stroke-width="2" stroke-linecap="round"/>
+    <line x1="82" y1="31" x2="82" y2="14" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M77 19 L82 13 L87 19" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="82" y1="65" x2="82" y2="82" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M77 77 L82 83 L87 77" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="158" cy="74" r="11" fill="#8B5CF6" stroke="#7C3AED" stroke-width="2"/>
+    <path d="M153 70 A6 6 0 0 1 158 67" stroke="#DDD6FE" stroke-width="2" stroke-linecap="round"/>
+    <line x1="158" y1="60" x2="158" y2="51" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M154 55 L158 50 L162 55" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="158" y1="88" x2="158" y2="104" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M153 99 L158 105 L163 99" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="140" cy="63" r="2.5" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="176" cy="66" r="2" stroke="#38BDF8" stroke-width="1.5"/>
+    <circle cx="145" cy="54" r="1.5" stroke="#38BDF8" stroke-width="1.5"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Physics (J249): Density, Floating &amp; Sinking</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+    .step-card {
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    }
+    .fruit-btn {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .fruit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .fruit-btn:active:not(:disabled) {
+      transform: translateY(0px);
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          ρ
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+            Density, Floating &amp; Sinking
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium">
+            OCR Gateway GCSE Physics (J249) &bull; Swimming Pool Lab
+          </p>
+        </div>
+      </div>
+
+      <!-- Running Score Badges -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-1.5 text-center">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-sky-700">Calculations</div>
+          <div id="scoreCalc" class="text-sm sm:text-base font-bold text-sky-900">0 / 0</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
+          <div class="text-[11px] uppercase tracking-wider font-semibold text-emerald-700">Predictions</div>
+          <div id="scorePred" class="text-sm sm:text-base font-bold text-emerald-900">0 / 0</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Pool Simulation Canvas & Controls -->
+      <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <!-- Pool Controls Toolbar -->
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <!-- Water Density Selector -->
+            <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+              <button id="btnFreshwater" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-xs">
+                Freshwater Pool (1.00 g cm⁻³)
+              </button>
+              <button id="btnSaltwater" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
+                Saltwater Pool (1.24 g cm⁻³)
+              </button>
+            </div>
+
+            <!-- Force Arrows & Clear Pool -->
+            <div class="flex items-center gap-2 sm:gap-3">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                <input id="toggleForces" type="checkbox" class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />
+                <span>Show Force Arrows</span>
+              </label>
+              <button id="btnClearPool" type="button"
+                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                Clear Pool
+              </button>
+            </div>
+          </div>
+
+          <!-- HTML5 Canvas Container -->
+          <div id="canvasContainer" class="relative w-full h-[380px] sm:h-[460px] lg:h-[510px] bg-sky-50 select-none">
+            <canvas id="poolCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Result Explanation Banner -->
+        <div id="resultBanner" class="hidden rounded-2xl border p-4 shadow-sm animate-fade-slide">
+          <div class="flex items-start gap-3">
+            <div id="resultIcon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-bold shrink-0"></div>
+            <div class="flex-1">
+              <h3 id="resultTitle" class="text-base font-bold"></h3>
+              <p id="resultText" class="text-sm mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Step-by-Step Pedagogical Panel -->
+      <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+        <!-- STEP 1: Select a Fruit -->
+        <div id="step1Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Select a Fruit</h2>
+            </div>
+            <button id="btnRandomise" type="button"
+              class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200"
+              title="Generate fresh realistic masses and volumes">
+              ↻ Randomise Sizes
+            </button>
+          </div>
+
+          <!-- Fruit Grid -->
+          <div id="fruitGrid" class="grid grid-cols-2 gap-2 mb-3">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Selected Fruit Measurements -->
+          <div id="measurementBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+              Selected: <span id="selectedFruitName" class="text-slate-900"></span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-center">
+                <div class="text-xs text-slate-500 font-medium">Mass (m)</div>
+                <div id="displayMass" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">-- g</div>
+              </div>
+              <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-center">
+                <div class="text-xs text-slate-500 font-medium">Volume (V)</div>
+                <div id="displayVolume" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">-- cm³</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Calculate Density -->
+        <div id="step2Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 opacity-50 pointer-events-none">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Calculate Density</h2>
+            </div>
+            <button id="btnHint" type="button"
+              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+              Show Formula Hint
+            </button>
+          </div>
+
+          <!-- Pool Water Density Reference -->
+          <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 mb-3 flex items-center justify-between text-xs sm:text-sm">
+            <span class="font-medium text-sky-800">Pool water density:</span>
+            <span id="waterDensityText" class="font-bold text-sky-950">1.00 g cm⁻³ (1000 kg m⁻³)</span>
+          </div>
+
+          <!-- Toggleable Formula Hint -->
+          <div id="formulaHint" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3 text-center">
+            <div class="text-xs font-semibold text-amber-900">
+              density = mass / volume &nbsp;&nbsp;|&nbsp;&nbsp; ρ = m / V
+            </div>
+          </div>
+
+          <!-- Numeric Input -->
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+              <input id="densityInput" type="number" step="0.01" min="0" placeholder="e.g. 0.85"
+                class="w-full rounded-xl border border-slate-300 pl-3 pr-16 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 pointer-events-none">
+                g cm⁻³
+              </span>
+            </div>
+            <button id="btnCheckCalc" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-xs transition">
+              Check
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between mt-2">
+            <span class="text-[11px] text-slate-500">Round to 2 decimal places (±0.02 accepted)</span>
+            <button id="btnRevealCalc" type="button"
+              class="text-xs font-medium text-slate-400 hover:text-slate-600 underline underline-offset-2 transition">
+              Reveal
+            </button>
+          </div>
+
+          <!-- Calculation Feedback -->
+          <div id="calcFeedback" class="hidden mt-3 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium"></div>
+        </div>
+
+        <!-- STEP 3: Predict Float or Sink -->
+        <div id="step3Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 opacity-50 pointer-events-none">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Predict: Float or Sink?</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btnPredictFloat" type="button"
+              class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5">
+              <span>⬆️</span> Predict: Float
+            </button>
+            <button id="btnPredictSink" type="button"
+              class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5">
+              <span>⬇️</span> Predict: Sink
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Drop into Pool -->
+        <div id="step4Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 opacity-50 pointer-events-none">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Test Your Prediction</h2>
+          </div>
+
+          <button id="btnDropFruit" type="button"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
+            <span>💧</span> Drop Fruit into Pool!
+          </button>
+        </div>
+
+      </aside>
+    </div>
+
+    <!-- Bottom Section: Results Log Table -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Experimental Results Log</h2>
+          <p class="text-xs text-slate-500">Compare the densities of different fruits against the pool water</p>
+        </div>
+        <button id="btnClearLog" type="button"
+          class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition px-2.5 py-1 rounded-lg hover:bg-rose-50">
+          Clear Log
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50/70 text-slate-600 border-b border-slate-200">
+              <th class="py-2.5 px-4 font-semibold">Fruit</th>
+              <th class="py-2.5 px-3 font-semibold">Pool Water</th>
+              <th class="py-2.5 px-3 font-semibold">Mass (g)</th>
+              <th class="py-2.5 px-3 font-semibold">Volume (cm³)</th>
+              <th class="py-2.5 px-3 font-semibold">Density (g cm⁻³)</th>
+              <th class="py-2.5 px-3 font-semibold">Prediction</th>
+              <th class="py-2.5 px-4 font-semibold">Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody" class="divide-y divide-slate-100">
+            <tr id="emptyLogRow">
+              <td colspan="7" class="py-6 text-center text-slate-400 italic">
+                No fruits dropped yet. Select a fruit above, calculate its density, and drop it into the pool!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * GCSE Physics (J249): Density, Floating & Sinking Simulation
+     * Interactive HTML5 Canvas physics engine + pedagogical workflow.
+     */
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. FRUIT CATALOGUE & INITIAL DATA
+      // ==========================================
+      const BASE_FRUITS = [
+        { id: 'apple',          name: 'Apple',           emoji: '🍎', baseMass: 180,  baseVol: 225,  radius: 22 },
+        { id: 'orange_unpeeled',name: 'Unpeeled Orange', emoji: '🍊', baseMass: 160,  baseVol: 186,  radius: 23 },
+        { id: 'orange_peeled',  name: 'Peeled Orange',   emoji: '🟠', baseMass: 130,  baseVol: 120,  radius: 20 },
+        { id: 'lemon',          name: 'Lemon',           emoji: '🍋', baseMass: 110,  baseVol: 120,  radius: 21 },
+        { id: 'lime',           name: 'Lime',            emoji: '🟢', baseMass: 72,   baseVol: 65,   radius: 18 },
+        { id: 'watermelon',     name: 'Watermelon',      emoji: '🍉', baseMass: 4200, baseVol: 4516, radius: 34 },
+        { id: 'banana',         name: 'Banana',          emoji: '🍌', baseMass: 120,  baseVol: 128,  radius: 24 },
+        { id: 'grape',          name: 'Grape',           emoji: '🍇', baseMass: 6.5,  baseVol: 5.5,  radius: 13 },
+        { id: 'mango',          name: 'Mango',           emoji: '🥭', baseMass: 340,  baseVol: 309,  radius: 25 },
+        { id: 'plum',           name: 'Plum',            emoji: '🟣', baseMass: 68,   baseVol: 60,   radius: 17 }
+      ];
+
+      // Working copy of fruits (updated when 'Randomise Sizes' is clicked)
+      let fruits = BASE_FRUITS.map(f => ({
+        ...f,
+        mass: f.baseMass,
+        volume: f.baseVol
+      }));
+
+      // ==========================================
+      // 2. APPLICATION STATE
+      // ==========================================
+      const state = {
+        waterType: 'fresh',       // 'fresh' (1.00) or 'salt' (1.24)
+        waterDensity: 1.00,       // g cm⁻³
+        showForces: false,
+        selectedFruitId: null,
+        calcChecked: false,
+        calcCorrect: false,
+        calcAttemptedForCurrent: false,
+        prediction: null,         // 'float' or 'sink'
+        pendingFruit: null,       // Fruit hovering in drop zone
+        poolFruits: [],           // Fruits currently falling or in the pool
+        splashes: [],             // Water droplet particles
+        bubbles: [],              // Rising air bubbles
+        waveTime: 0,
+        scores: {
+          calcCorrect: 0,
+          calcTotal: 0,
+          predCorrect: 0,
+          predTotal: 0
+        }
+      };
+
+      // ==========================================
+      // 3. DOM REFERENCES
+      // ==========================================
+      const canvas = document.getElementById('poolCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvasContainer');
+
+      const btnFreshwater = document.getElementById('btnFreshwater');
+      const btnSaltwater = document.getElementById('btnSaltwater');
+      const toggleForces = document.getElementById('toggleForces');
+      const btnClearPool = document.getElementById('btnClearPool');
+
+      const fruitGrid = document.getElementById('fruitGrid');
+      const btnRandomise = document.getElementById('btnRandomise');
+      const measurementBox = document.getElementById('measurementBox');
+      const selectedFruitName = document.getElementById('selectedFruitName');
+      const displayMass = document.getElementById('displayMass');
+      const displayVolume = document.getElementById('displayVolume');
+
+      const step2Card = document.getElementById('step2Card');
+      const step3Card = document.getElementById('step3Card');
+      const step4Card = document.getElementById('step4Card');
+
+      const waterDensityText = document.getElementById('waterDensityText');
+      const btnHint = document.getElementById('btnHint');
+      const formulaHint = document.getElementById('formulaHint');
+      const densityInput = document.getElementById('densityInput');
+      const btnCheckCalc = document.getElementById('btnCheckCalc');
+      const btnRevealCalc = document.getElementById('btnRevealCalc');
+      const calcFeedback = document.getElementById('calcFeedback');
+
+      const btnPredictFloat = document.getElementById('btnPredictFloat');
+      const btnPredictSink = document.getElementById('btnPredictSink');
+      const btnDropFruit = document.getElementById('btnDropFruit');
+
+      const resultBanner = document.getElementById('resultBanner');
+      const resultIcon = document.getElementById('resultIcon');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultText = document.getElementById('resultText');
+
+      const scoreCalcEl = document.getElementById('scoreCalc');
+      const scorePredEl = document.getElementById('scorePred');
+      const resultsTableBody = document.getElementById('resultsTableBody');
+      const btnClearLog = document.getElementById('btnClearLog');
+
+      // ==========================================
+      // 4. CANVAS SIZING & LAYOUT METRICS
+      // ==========================================
+      let cw = 800;
+      let ch = 480;
+
+      function getPoolMetrics() {
+        const wallWidth = Math.max(24, cw * 0.045);
+        const floorHeight = Math.max(26, ch * 0.075);
+        const waterY = ch * 0.30; // Top 30% is air / drop zone
+        const floorY = ch - floorHeight;
+        const poolLeft = wallWidth;
+        const poolRight = cw - wallWidth;
+        const dropZoneY = ch * 0.14;
+        return { wallWidth, floorHeight, waterY, floorY, poolLeft, poolRight, dropZoneY };
+      }
+
+      function resizeCanvas() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        cw = rect.width;
+        ch = rect.height;
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Keep pending fruit centred in drop zone
+        const m = getPoolMetrics();
+        if (state.pendingFruit) {
+          state.pendingFruit.x = cw / 2;
+          state.pendingFruit.y = m.dropZoneY;
+        }
+        // Keep pool fruits within bounds
+        state.poolFruits.forEach(f => {
+          f.x = Math.max(m.poolLeft + f.radius + 6, Math.min(m.poolRight - f.radius - 6, f.x));
+          if (f.y + f.radius > m.floorY) {
+            f.y = m.floorY - f.radius;
+          }
+        });
+      }
+
+      // ==========================================
+      // 5. UI RENDERING & WORKFLOW LOGIC
+      // ==========================================
+      function renderFruitButtons() {
+        fruitGrid.innerHTML = '';
+        fruits.forEach(fruit => {
+          const isSelected = state.selectedFruitId === fruit.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `fruit-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left text-xs sm:text-sm font-semibold ${
+            isSelected
+              ? 'bg-sky-50 border-sky-500 text-sky-900 ring-2 ring-sky-200'
+              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
+          }`;
+          btn.innerHTML = `<span class="text-base leading-none">${fruit.emoji}</span><span class="truncate">${fruit.name}</span>`;
+          btn.addEventListener('click', () => selectFruit(fruit.id));
+          fruitGrid.appendChild(btn);
+        });
+      }
+
+      function getSelectedFruitData() {
+        return fruits.find(f => f.id === state.selectedFruitId) || null;
+      }
+
+      function formatNumber(num) {
+        return Number.isInteger(num) ? num.toString() : num.toFixed(1);
+      }
+
+      function selectFruit(fruitId) {
+        state.selectedFruitId = fruitId;
+        state.calcChecked = false;
+        state.calcCorrect = false;
+        state.calcAttemptedForCurrent = false;
+        state.prediction = null;
+
+        const fruit = getSelectedFruitData();
+        if (!fruit) return;
+
+        // Place fruit in drop zone
+        const m = getPoolMetrics();
+        state.pendingFruit = {
+          ...fruit,
+          density: fruit.mass / fruit.volume,
+          x: cw / 2,
+          y: m.dropZoneY,
+          vx: 0,
+          vy: 0,
+          angle: 0,
+          inWater: false,
+          settled: false
+        };
+
+        // Update UI
+        renderFruitButtons();
+        measurementBox.classList.remove('hidden');
+        selectedFruitName.textContent = fruit.name;
+        displayMass.textContent = `${formatNumber(fruit.mass)} g`;
+        displayVolume.textContent = `${formatNumber(fruit.volume)} cm³`;
+
+        // Enable Step 2, reset Steps 3 & 4
+        setCardEnabled(step2Card, true);
+        setCardEnabled(step3Card, false);
+        setCardEnabled(step4Card, false);
+
+        densityInput.value = '';
+        calcFeedback.classList.add('hidden');
+        resetPredictionButtons();
+        resultBanner.classList.add('hidden');
+      }
+
+      function setCardEnabled(card, enabled) {
+        if (enabled) {
+          card.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          card.classList.add('opacity-50', 'pointer-events-none');
+        }
+      }
+
+      function resetPredictionButtons() {
+        btnPredictFloat.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5';
+        btnPredictSink.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5';
+      }
+
+      function randomiseSizes() {
+        fruits = BASE_FRUITS.map(f => {
+          // Scale factor between 0.85 and 1.15, with tiny ±1.5% natural density variation
+          const sizeFactor = 0.85 + Math.random() * 0.30;
+          const densityJitter = 0.985 + Math.random() * 0.03;
+          let newMass = f.baseMass * sizeFactor * densityJitter;
+          let newVol = f.baseVol * sizeFactor;
+
+          // Round cleanly based on scale
+          if (f.baseMass < 20) {
+            newMass = Math.round(newMass * 10) / 10;
+            newVol = Math.round(newVol * 10) / 10;
+          } else {
+            newMass = Math.round(newMass);
+            newVol = Math.round(newVol);
+          }
+
+          return { ...f, mass: newMass, volume: newVol };
+        });
+
+        // If a fruit is currently selected, re-select it with the fresh numbers
+        if (state.selectedFruitId) {
+          selectFruit(state.selectedFruitId);
+        }
+      }
+
+      function updateScoreDisplay() {
+        scoreCalcEl.textContent = `${state.scores.calcCorrect} / ${state.scores.calcTotal}`;
+        scorePredEl.textContent = `${state.scores.predCorrect} / ${state.scores.predTotal}`;
+      }
+
+      function checkCalculation() {
+        const fruit = getSelectedFruitData();
+        if (!fruit) return;
+
+        const rawVal = parseFloat(densityInput.value);
+        if (isNaN(rawVal) || rawVal <= 0) {
+          showCalcFeedback('Please enter a positive number for the density in g cm⁻³.', 'amber');
+          return;
+        }
+
+        const exactDensity = fruit.mass / fruit.volume;
+        const inverseDensity = fruit.volume / fruit.mass;
+
+        if (Math.abs(rawVal - exactDensity) <= 0.02) {
+          if (!state.calcAttemptedForCurrent) {
+            state.scores.calcTotal++;
+            state.scores.calcCorrect++;
+            state.calcAttemptedForCurrent = true;
+            updateScoreDisplay();
+          }
+          state.calcChecked = true;
+          state.calcCorrect = true;
+          showCalcFeedback(
+            `Spot on! ρ = ${formatNumber(fruit.mass)} / ${formatNumber(fruit.volume)} = ${exactDensity.toFixed(2)} g cm⁻³.`,
+            'emerald'
+          );
+          setCardEnabled(step3Card, true);
+        } else if (Math.abs(rawVal - inverseDensity) <= 0.03 && Math.abs(exactDensity - inverseDensity) > 0.05) {
+          if (!state.calcAttemptedForCurrent) {
+            state.scores.calcTotal++;
+            state.calcAttemptedForCurrent = true;
+            updateScoreDisplay();
+          }
+          showCalcFeedback(
+            `Watch out! It looks like you calculated volume / mass (${inverseDensity.toFixed(2)}). Remember: density = mass / volume.`,
+            'rose'
+          );
+        } else {
+          if (!state.calcAttemptedForCurrent) {
+            state.scores.calcTotal++;
+            state.calcAttemptedForCurrent = true;
+            updateScoreDisplay();
+          }
+          showCalcFeedback(
+            `Not quite. Check your division: mass (${formatNumber(fruit.mass)} g) divided by volume (${formatNumber(fruit.volume)} cm³).`,
+            'rose'
+          );
+        }
+      }
+
+      function revealCalculation() {
+        const fruit = getSelectedFruitData();
+        if (!fruit) return;
+        const exactDensity = fruit.mass / fruit.volume;
+        densityInput.value = exactDensity.toFixed(2);
+        state.calcChecked = true;
+        showCalcFeedback(
+          `Revealed: ρ = ${formatNumber(fruit.mass)} / ${formatNumber(fruit.volume)} = ${exactDensity.toFixed(2)} g cm⁻³.`,
+          'sky'
+        );
+        setCardEnabled(step3Card, true);
+      }
+
+      function showCalcFeedback(message, colour) {
+        calcFeedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200',
+          'bg-rose-50', 'text-rose-800', 'border-rose-200',
+          'bg-amber-50', 'text-amber-800', 'border-amber-200',
+          'bg-sky-50', 'text-sky-800', 'border-sky-200', 'border');
+        calcFeedback.classList.add('border', `bg-${colour}-50`, `text-${colour}-800`, `border-${colour}-200`);
+        calcFeedback.textContent = message;
+      }
+
+      function selectPrediction(pred) {
+        state.prediction = pred;
+        resetPredictionButtons();
+        if (pred === 'float') {
+          btnPredictFloat.className = 'py-2.5 px-3 rounded-xl border-2 border-sky-600 bg-sky-600 text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5';
+        } else {
+          btnPredictSink.className = 'py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5';
+        }
+        setCardEnabled(step4Card, true);
+      }
+
+      function dropFruit() {
+        if (!state.pendingFruit || !state.prediction) return;
+
+        const m = getPoolMetrics();
+        // Slight horizontal offset so multiple fruits spread nicely across the pool
+        const spread = (Math.random() - 0.5) * Math.min(180, (m.poolRight - m.poolLeft) * 0.35);
+        const startX = Math.max(m.poolLeft + state.pendingFruit.radius + 15,
+                       Math.min(m.poolRight - state.pendingFruit.radius - 15, cw / 2 + spread));
+
+        const dropped = {
+          ...state.pendingFruit,
+          x: startX,
+          y: m.dropZoneY,
+          vx: (Math.random() - 0.5) * 18,
+          vy: 0,
+          angle: (Math.random() - 0.5) * 0.2,
+          vAngle: (Math.random() - 0.5) * 0.6,
+          inWater: false,
+          hasSplashed: false,
+          settled: false,
+          settleTimer: 0,
+          prediction: state.prediction,
+          waterDensityAtDrop: state.waterDensity,
+          waterTypeAtDrop: state.waterType === 'fresh' ? 'Freshwater' : 'Saltwater',
+          logged: false
+        };
+
+        state.poolFruits.push(dropped);
+        state.pendingFruit = null;
+
+        // Lock steps 2-4 until a new fruit is chosen
+        setCardEnabled(step2Card, false);
+        setCardEnabled(step3Card, false);
+        setCardEnabled(step4Card, false);
+        state.selectedFruitId = null;
+        renderFruitButtons();
+      }
+
+      function onFruitSettled(fruit) {
+        if (fruit.logged) return;
+        fruit.logged = true;
+
+        const actualOutcome = fruit.density < fruit.waterDensityAtDrop ? 'float' : 'sink';
+        const isCorrect = fruit.prediction === actualOutcome;
+
+        state.scores.predTotal++;
+        if (isCorrect) state.scores.predCorrect++;
+        updateScoreDisplay();
+
+        // Display GCSE physics explanation banner
+        const dStr = fruit.density.toFixed(2);
+        const wStr = fruit.waterDensityAtDrop.toFixed(2);
+        const outcomeWord = actualOutcome === 'float' ? 'floated' : 'sank';
+        const compWord = actualOutcome === 'float' ? 'less dense than' : 'denser than';
+        const forceNote = actualOutcome === 'float'
+          ? 'At the surface, the upward upthrust balances its weight.'
+          : 'Its weight is greater than the maximum upthrust from the water, so it sinks to the pool floor.';
+
+        resultBanner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+        if (isCorrect) {
+          resultBanner.classList.add('bg-emerald-50', 'border-emerald-200');
+          resultIcon.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg font-bold shrink-0';
+          resultIcon.textContent = '✓';
+          resultTitle.className = 'text-base font-bold text-emerald-900';
+          resultTitle.textContent = `Correct Prediction! The ${fruit.name} ${outcomeWord}.`;
+          resultText.className = 'text-sm mt-1 leading-relaxed text-emerald-800';
+        } else {
+          resultBanner.classList.add('bg-rose-50', 'border-rose-200');
+          resultIcon.className = 'w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg font-bold shrink-0';
+          resultIcon.textContent = '✕';
+          resultTitle.className = 'text-base font-bold text-rose-900';
+          resultTitle.textContent = `Not quite — the ${fruit.name} ${outcomeWord}.`;
+          resultText.className = 'text-sm mt-1 leading-relaxed text-rose-800';
+        }
+        resultText.textContent = `The ${fruit.name.toLowerCase()} has a density of ${dStr} g cm⁻³, which is ${compWord} the ${fruit.waterTypeAtDrop.toLowerCase()} (${wStr} g cm⁻³). ${forceNote}`;
+
+        // Append to Results Log Table
+        const emptyRow = document.getElementById('emptyLogRow');
+        if (emptyRow) emptyRow.remove();
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition animate-fade-slide';
+        tr.innerHTML = `
+          <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${fruit.emoji} ${fruit.name}</td>
+          <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${fruit.waterTypeAtDrop} (${wStr})</td>
+          <td class="py-2.5 px-3 text-slate-700">${formatNumber(fruit.mass)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${formatNumber(fruit.volume)}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-900">${dStr}</td>
+          <td class="py-2.5 px-3 capitalize font-medium text-slate-700">${fruit.prediction}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
+              isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+            }">
+              ${actualOutcome === 'float' ? 'Floated' : 'Sank'} ${isCorrect ? '✓' : '✕'}
+            </span>
+          </td>
+        `;
+        resultsTableBody.prepend(tr);
+      }
+
+      function setWaterType(type) {
+        state.waterType = type;
+        state.waterDensity = type === 'fresh' ? 1.00 : 1.24;
+
+        if (type === 'fresh') {
+          btnFreshwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-xs';
+          btnSaltwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+          waterDensityText.textContent = '1.00 g cm⁻³ (1000 kg m⁻³)';
+        } else {
+          btnSaltwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-teal-600 text-white shadow-xs';
+          btnFreshwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
+          waterDensityText.textContent = '1.24 g cm⁻³ (1240 kg m⁻³)';
+        }
+
+        // Wake up any settled fruits in the pool so they respond dynamically to the new water density!
+        state.poolFruits.forEach(f => {
+          f.settled = false;
+          f.settleTimer = 0;
+          // Give a tiny upward nudge if it was resting on the floor and can now float
+          if (f.density < state.waterDensity) {
+            f.vy -= 12;
+          }
+        });
+      }
+
+      // ==========================================
+      // 6. PHYSICS ENGINE
+      // ==========================================
+      const GRAVITY = 420; // px / s²
+
+      function spawnSplash(x, y, intensity) {
+        const count = Math.min(18, Math.max(7, Math.round(intensity * 0.05)));
+        for (let i = 0; i < count; i++) {
+          const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+          const speed = 70 + Math.random() * 140;
+          state.splashes.push({
+            x: x + (Math.random() - 0.5) * 18,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: 2 + Math.random() * 3.5,
+            life: 1.0
+          });
+        }
+        // Spawn rising bubbles
+        const bCount = Math.min(10, Math.max(4, Math.round(intensity * 0.03)));
+        for (let i = 0; i < bCount; i++) {
+          state.bubbles.push({
+            x: x + (Math.random() - 0.5) * 26,
+            y: y + 10 + Math.random() * 25,
+            r: 2 + Math.random() * 3.5,
+            vy: -(25 + Math.random() * 35),
+            wobble: Math.random() * Math.PI * 2,
+            life: 1.0
+          });
+        }
+      }
+
+      function updatePhysics(dt) {
+        const m = getPoolMetrics();
+        state.waveTime += dt;
+
+        // Update fruits in pool
+        for (let i = 0; i < state.poolFruits.length; i++) {
+          const f = state.poolFruits[i];
+          const r = f.radius;
+
+          // Calculate submerged fraction (linear height fraction for clear GCSE visual proportion)
+          const submergedDepth = (f.y + r) - m.waterY;
+          const submergedFrac = Math.max(0, Math.min(1, submergedDepth / (2 * r)));
+          f.submergedFrac = submergedFrac;
+
+          if (submergedFrac > 0 && !f.hasSplashed) {
+            f.hasSplashed = true;
+            f.inWater = true;
+            spawnSplash(f.x, m.waterY, Math.abs(f.vy));
+          }
+
+          // Forces: Gravity downwards, Buoyancy upwards
+          const buoyAccel = GRAVITY * (state.waterDensity / f.density) * submergedFrac;
+          const ay = GRAVITY - buoyAccel;
+
+          f.vy += ay * dt;
+
+          // Water drag (damping)
+          if (submergedFrac > 0) {
+            const dragY = Math.exp(-3.4 * submergedFrac * dt);
+            const dragX = Math.exp(-2.8 * submergedFrac * dt);
+            f.vy *= dragY;
+            f.vx *= dragX;
+            f.vAngle *= Math.exp(-3.5 * dt);
+
+            // Gentle surface wave bobbing when floating
+            if (submergedFrac > 0.1 && submergedFrac < 0.98) {
+              const waveSlope = Math.cos(f.x * 0.025 + state.waveTime * 2.2) * 0.04;
+              f.angle += (waveSlope - f.angle) * 2 * dt;
+            }
+          }
+
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          f.angle += f.vAngle * dt;
+
+          // Pool wall collisions
+          if (f.x - r < m.poolLeft + 4) {
+            f.x = m.poolLeft + r + 4;
+            f.vx = Math.abs(f.vx) * 0.4;
+          } else if (f.x + r > m.poolRight - 4) {
+            f.x = m.poolRight - r - 4;
+            f.vx = -Math.abs(f.vx) * 0.4;
+          }
+
+          // Pool floor collision
+          if (f.y + r > m.floorY) {
+            f.y = m.floorY - r;
+            if (Math.abs(f.vy) > 15) {
+              f.vy = -f.vy * 0.15;
+            } else {
+              f.vy = 0;
+            }
+            f.vx *= 0.85;
+            f.vAngle *= 0.8;
+          }
+
+          // Check if settled
+          if (f.inWater && Math.abs(f.vy) < 6 && Math.abs(ay) < 25) {
+            f.settleTimer += dt;
+            if (f.settleTimer > 0.65 && !f.settled) {
+              f.settled = true;
+              onFruitSettled(f);
+            }
+          } else if (f.y + r >= m.floorY - 1 && Math.abs(f.vy) < 4) {
+            f.settleTimer += dt;
+            if (f.settleTimer > 0.45 && !f.settled) {
+              f.settled = true;
+              onFruitSettled(f);
+            }
+          } else {
+            f.settleTimer = 0;
+          }
+        }
+
+        // Gentle horizontal separation between overlapping fruits
+        for (let i = 0; i < state.poolFruits.length; i++) {
+          for (let j = i + 1; j < state.poolFruits.length; j++) {
+            const a = state.poolFruits[i];
+            const b = state.poolFruits[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.radius + b.radius + 4;
+            if (dist < minDist && dist > 0.01) {
+              const overlap = (minDist - dist) * 0.5;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              a.x -= nx * overlap * 0.6;
+              b.x += nx * overlap * 0.6;
+              // Slight vertical push only if not pinned to floor
+              if (a.y + a.radius < m.floorY - 2) a.y -= ny * overlap * 0.2;
+              if (b.y + b.radius < m.floorY - 2) b.y += ny * overlap * 0.2;
+            }
+          }
+        }
+
+        // Update splash droplets
+        for (let i = state.splashes.length - 1; i >= 0; i--) {
+          const p = state.splashes[i];
+          p.vy += GRAVITY * 0.85 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt * 1.4;
+          if (p.life <= 0 || p.y > m.waterY + 10) {
+            state.splashes.splice(i, 1);
+          }
+        }
+
+        // Update rising bubbles
+        for (let i = state.bubbles.length - 1; i >= 0; i--) {
+          const b = state.bubbles[i];
+          b.y += b.vy * dt;
+          b.x += Math.sin(state.waveTime * 5 + b.wobble) * 14 * dt;
+          b.life -= dt * 0.45;
+          if (b.y <= m.waterY + 3 || b.life <= 0) {
+            state.bubbles.splice(i, 1);
+          }
+        }
+      }
+
+      // ==========================================
+      // 7. CANVAS DRAWING (POOL, FRUITS, ARROWS)
+      // ==========================================
+      function drawPoolBackground(m) {
+        // Sky / Poolside Air
+        const airGrad = ctx.createLinearGradient(0, 0, 0, m.waterY);
+        airGrad.addColorStop(0, '#f0f9ff');
+        airGrad.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = airGrad;
+        ctx.fillRect(0, 0, cw, m.waterY);
+
+        // Subtle Drop Zone indicator
+        ctx.save();
+        ctx.strokeStyle = 'rgba(14, 165, 233, 0.35)';
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cw / 2 - 58, m.dropZoneY - 40, 116, 80, 14);
+        ctx.stroke();
+        ctx.restore();
+
+        if (!state.pendingFruit) {
+          ctx.fillStyle = 'rgba(2, 132, 199, 0.55)';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('DROP ZONE', cw / 2, m.dropZoneY + 4);
+        }
+
+        // Pool Back Wall Tiles (underwater)
+        const isSalt = state.waterType === 'salt';
+        const waterGrad = ctx.createLinearGradient(0, m.waterY, 0, m.floorY);
+        if (isSalt) {
+          waterGrad.addColorStop(0, '#5eead4');
+          waterGrad.addColorStop(0.25, '#2dd4bf');
+          waterGrad.addColorStop(1, '#0f766e');
+        } else {
+          waterGrad.addColorStop(0, '#7dd3fc');
+          waterGrad.addColorStop(0.25, '#38bdf8');
+          waterGrad.addColorStop(1, '#0369a1');
+        }
+        ctx.fillStyle = waterGrad;
+        ctx.fillRect(m.poolLeft, m.waterY, m.poolRight - m.poolLeft, m.floorY - m.waterY);
+
+        // Subtle tiled grid on back wall
+        const tileSize = 28;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = m.poolLeft; x <= m.poolRight; x += tileSize) {
+          ctx.moveTo(x, m.waterY);
+          ctx.lineTo(x, m.floorY);
+        }
+        for (let y = m.waterY; y <= m.floorY; y += tileSize) {
+          ctx.moveTo(m.poolLeft, y);
+          ctx.lineTo(m.poolRight, y);
+        }
+        ctx.stroke();
+
+        // Pool Side Walls & Tiled Floor
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(0, m.waterY - 12, m.poolLeft, ch - (m.waterY - 12));
+        ctx.fillRect(m.poolRight, m.waterY - 12, m.wallWidth, ch - (m.waterY - 12));
+        ctx.fillRect(0, m.floorY, cw, m.floorHeight);
+
+        // Pool Coping (top edge stones)
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, m.waterY - 16, m.poolLeft + 4, 8);
+        ctx.fillRect(m.poolRight - 4, m.waterY - 16, m.wallWidth + 4, 8);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0, m.waterY - 16, m.poolLeft + 4, 8);
+        ctx.strokeRect(m.poolRight - 4, m.waterY - 16, m.wallWidth + 4, 8);
+
+        // Tiled Floor Pattern
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        for (let x = m.poolLeft; x < m.poolRight; x += 32) {
+          ctx.strokeRect(x, m.floorY, 32, m.floorHeight);
+        }
+
+        // Water Density Watermark inside pool
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.font = '700 13px Inter, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(
+          `${isSalt ? 'Saltwater' : 'Freshwater'} • ρ = ${state.waterDensity.toFixed(2)} g cm⁻³`,
+          m.poolRight - 12,
+          m.floorY - 10
+        );
+      }
+
+      function drawWaterSurface(m) {
+        // Animated wavy surface line
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(m.poolLeft, m.waterY);
+        for (let x = m.poolLeft; x <= m.poolRight; x += 6) {
+          const wave = Math.sin(x * 0.03 + state.waveTime * 2.5) * 2.5 +
+                       Math.cos(x * 0.015 - state.waveTime * 1.6) * 1.5;
+          ctx.lineTo(x, m.waterY + wave);
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Subtle surface sheen
+        ctx.lineTo(m.poolRight, m.waterY + 14);
+        ctx.lineTo(m.poolLeft, m.waterY + 14);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawFruitVector(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.angle || 0);
+        const r = f.radius;
+
+        switch (f.id) {
+          case 'apple': {
+            // Red apple body
+            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#f87171');
+            grad.addColorStop(0.65, '#dc2626');
+            grad.addColorStop(1, '#991b1b');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(-r * 0.22, 0, r * 0.82, 0, Math.PI * 2);
+            ctx.arc(r * 0.22, 0, r * 0.82, 0, Math.PI * 2);
+            ctx.fill();
+            // Stem
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -r * 0.65);
+            ctx.quadraticCurveTo(2, -r * 1.1, 5, -r * 1.15);
+            ctx.stroke();
+            // Leaf
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.ellipse(7, -r * 0.9, 6, 3, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+            // Shine
+            ctx.fillStyle = 'rgba(255,255,255,0.35)';
+            ctx.beginPath();
+            ctx.ellipse(-r * 0.35, -r * 0.25, r * 0.16, r * 0.3, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'orange_unpeeled': {
+            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#fdba74');
+            grad.addColorStop(0.6, '#f97316');
+            grad.addColorStop(1, '#c2410c');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            // Dimples
+            ctx.fillStyle = 'rgba(154, 52, 18, 0.25)';
+            for (let i = 0; i < 6; i++) {
+              const a = i * 1.05;
+              ctx.beginPath();
+              ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            // Calyx
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath();
+            ctx.arc(0, -r * 0.88, 3, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'orange_peeled': {
+            // Segmented peeled orange
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffedd5';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 8; i++) {
+              const a = (i * Math.PI) / 4;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+              ctx.stroke();
+            }
+            ctx.fillStyle = '#ffedd5';
+            ctx.beginPath();
+            ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'lemon': {
+            const grad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * 1.1);
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.7, '#eab308');
+            grad.addColorStop(1, '#ca8a04');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 1.15, r * 0.82, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Pointed ends
+            ctx.beginPath();
+            ctx.arc(-r * 1.08, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.arc(r * 1.08, 0, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'lime': {
+            const grad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#86efac');
+            grad.addColorStop(0.65, '#22c55e');
+            grad.addColorStop(1, '#15803d');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 1.1, r * 0.85, 0, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'watermelon': {
+            const grad = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#4ade80');
+            grad.addColorStop(0.65, '#16a34a');
+            grad.addColorStop(1, '#14532d');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            // Dark green stripes
+            ctx.strokeStyle = 'rgba(20, 83, 45, 0.7)';
+            ctx.lineWidth = 4;
+            for (let s = -0.55; s <= 0.55; s += 0.36) {
+              ctx.beginPath();
+              ctx.arc(s * r * 0.9, 0, r * 0.92, -Math.PI * 0.42, Math.PI * 0.42);
+              ctx.stroke();
+            }
+            break;
+          }
+          case 'banana': {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-r * 1.05, -r * 0.35);
+            ctx.quadraticCurveTo(0, r * 0.95, r * 1.05, -r * 0.25);
+            ctx.quadraticCurveTo(0, r * 0.25, -r * 1.05, -r * 0.35);
+            ctx.fill();
+            ctx.stroke();
+            // Brown tips
+            ctx.fillStyle = '#713f12';
+            ctx.fillRect(-r * 1.1, -r * 0.42, 4, 4);
+            ctx.fillRect(r * 1.0, -r * 0.32, 4, 4);
+            break;
+          }
+          case 'grape': {
+            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r);
+            grad.addColorStop(0, '#c084fc');
+            grad.addColorStop(0.6, '#7e22ce');
+            grad.addColorStop(1, '#4c1d95');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.beginPath();
+            ctx.arc(-r * 0.3, -r * 0.3, r * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'mango': {
+            const grad = ctx.createLinearGradient(-r, -r, r, r);
+            grad.addColorStop(0, '#ef4444');
+            grad.addColorStop(0.5, '#f59e0b');
+            grad.addColorStop(1, '#84cc16');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, r * 1.12, r * 0.82, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            break;
+          }
+          case 'plum': {
+            const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+            grad.addColorStop(0, '#a855f7');
+            grad.addColorStop(0.65, '#6b21a8');
+            grad.addColorStop(1, '#3b0764');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            // Crease
+            ctx.strokeStyle = 'rgba(59, 7, 100, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(2, 0, r * 0.85, -Math.PI * 0.4, Math.PI * 0.4);
+            ctx.stroke();
+            break;
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawForceArrows(f) {
+        if (!state.showForces || !f.inWater) return;
+
+        // Visual arrow lengths proportional to Weight (constant reference) and Upthrust
+        const weightLen = 42;
+        const upthrustRatio = (state.waterDensity / f.density) * (f.submergedFrac || 0);
+        const upthrustLen = Math.min(65, Math.max(8, weightLen * upthrustRatio));
+
+        // Weight Arrow (Downwards - Rose/Red)
+        drawArrow(f.x, f.y, f.x, f.y + weightLen, '#e11d48', 'Weight');
+
+        // Upthrust Arrow (Upwards - Emerald/Green)
+        drawArrow(f.x, f.y, f.x, f.y - upthrustLen, '#059669', 'Upthrust');
+      }
+
+      function drawArrow(x1, y1, x2, y2, colour, label) {
+        const headLen = 8;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+
+        ctx.save();
+        ctx.strokeStyle = colour;
+        ctx.fillStyle = colour;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        // Label pill
+        ctx.font = '700 10px Inter, sans-serif';
+        const textW = ctx.measureText(label).width;
+        const lx = x2 + 8;
+        const ly = y2 + (y2 > y1 ? 4 : -4);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(lx - 3, ly - 9, textW + 6, 13, 4);
+        ctx.fill();
+        ctx.fillStyle = colour;
+        ctx.textAlign = 'left';
+        ctx.fillText(label, lx, ly + 1);
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        // Splashes
+        state.splashes.forEach(p => {
+          ctx.fillStyle = `rgba(224, 242, 254, ${Math.max(0, p.life)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Bubbles
+        state.bubbles.forEach(b => {
+          ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, b.life * 0.75)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, b.life * 0.25)})`;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      }
+
+      function render() {
+        const m = getPoolMetrics();
+        ctx.clearRect(0, 0, cw, ch);
+
+        drawPoolBackground(m);
+
+        // Draw fruits in pool
+        state.poolFruits.forEach(f => drawFruitVector(f));
+
+        // Draw pending fruit in drop zone
+        if (state.pendingFruit) {
+          drawFruitVector(state.pendingFruit);
+        }
+
+        // Draw water surface & particles over submerged parts
+        drawParticles();
+        drawWaterSurface(m);
+
+        // Draw force arrows on top of everything for legibility
+        state.poolFruits.forEach(f => drawForceArrows(f));
+      }
+
+      // ==========================================
+      // 8. ANIMATION LOOP
+      // ==========================================
+      let lastTime = 0;
+      function animate(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+
+        updatePhysics(dt);
+        render();
+        requestAnimationFrame(animate);
+      }
+
+      // ==========================================
+      // 9. EVENT LISTENERS
+      // ==========================================
+      btnFreshwater.addEventListener('click', () => setWaterType('fresh'));
+      btnSaltwater.addEventListener('click', () => setWaterType('salt'));
+      toggleForces.addEventListener('change', (e) => {
+        state.showForces = e.target.checked;
+      });
+      btnClearPool.addEventListener('click', () => {
+        state.poolFruits = [];
+        state.splashes = [];
+        state.bubbles = [];
+        resultBanner.classList.add('hidden');
+      });
+
+      btnRandomise.addEventListener('click', randomiseSizes);
+      btnHint.addEventListener('click', () => {
+        const hidden = formulaHint.classList.toggle('hidden');
+        btnHint.textContent = hidden ? 'Show Formula Hint' : 'Hide Formula Hint';
+      });
+
+      btnCheckCalc.addEventListener('click', checkCalculation);
+      densityInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') checkCalculation();
+      });
+      btnRevealCalc.addEventListener('click', revealCalculation);
+
+      btnPredictFloat.addEventListener('click', () => selectPrediction('float'));
+      btnPredictSink.addEventListener('click', () => selectPrediction('sink'));
+      btnDropFruit.addEventListener('click', dropFruit);
+
+      btnClearLog.addEventListener('click', () => {
+        resultsTableBody.innerHTML = `
+          <tr id="emptyLogRow">
+            <td colspan="7" class="py-6 text-center text-slate-400 italic">
+              No fruits dropped yet. Select a fruit above, calculate its density, and drop it into the pool!
+            </td>
+          </tr>
+        `;
+        state.scores = { calcCorrect: 0, calcTotal: 0, predCorrect: 0, predTotal: 0 };
+        updateScoreDisplay();
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Start simulation on window load
+      window.onload = function () {
+        renderFruitButtons();
+        resizeCanvas();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
