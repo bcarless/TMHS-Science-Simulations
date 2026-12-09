@@ -1,347 +1,982 @@
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
-<meta name="sim-level" content="GCSE">
-<meta name="sim-spec" content="J249 P1.1 / P1.3">
-<meta name="sim-topic" content="Pressure & Fluids">
-<meta name="description" content="Calculate the density of different fruits from their mass and volume, predict whether each will float or sink, and test them in a swimming pool. Toggle between freshwater and saltwater and display weight and upthrust force arrows to explore buoyancy.">
-<meta name="keywords" content="density, floating, sinking, buoyancy, upthrust, mass, volume, fluids">
-<template id="sim-icon">
-  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M30 48 Q48 42 66 48 T102 48 T138 48 T174 48 T210 48 L210 108 L30 108 Z" fill="#0EA5E9" fill-opacity="0.18"/>
-    <path d="M30 48 Q48 42 66 48 T102 48 T138 48 T174 48 T210 48" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M28 24 L28 106 Q28 110 32 110 L208 110 Q212 110 212 106 L212 24" stroke="#64748B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="82" cy="48" r="14" fill="#F97316" stroke="#EA580C" stroke-width="2"/>
-    <path d="M84 34 Q90 28 96 31 Q92 37 84 34 Z" fill="#22C55E"/>
-    <path d="M75 43 A9 9 0 0 1 82 39" stroke="#FED7AA" stroke-width="2" stroke-linecap="round"/>
-    <line x1="82" y1="31" x2="82" y2="14" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M77 19 L82 13 L87 19" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="82" y1="65" x2="82" y2="82" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M77 77 L82 83 L87 77" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="158" cy="74" r="11" fill="#8B5CF6" stroke="#7C3AED" stroke-width="2"/>
-    <path d="M153 70 A6 6 0 0 1 158 67" stroke="#DDD6FE" stroke-width="2" stroke-linecap="round"/>
-    <line x1="158" y1="60" x2="158" y2="51" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M154 55 L158 50 L162 55" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <line x1="158" y1="88" x2="158" y2="104" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M153 99 L158 105 L163 99" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="140" cy="63" r="2.5" stroke="#38BDF8" stroke-width="1.5"/>
-    <circle cx="176" cy="66" r="2" stroke="#38BDF8" stroke-width="1.5"/>
-    <circle cx="145" cy="54" r="1.5" stroke="#38BDF8" stroke-width="1.5"/>
-  </svg>
-</template>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GCSE Physics (J249): Density, Floating &amp; Sinking</title>
+  <title>Density, Floating &amp; Sinking — Fruit Pool Simulation</title>
+  <meta name="sim-level" content="GCSE">
+  <meta name="sim-spec" content="J249 P1.1 / P1.3">
+  <meta name="sim-topic" content="Pressure & Fluids">
+  <meta name="description" content="Calculate the density of different fruits from their mass and volume, predict whether each will float or sink, and test them in a swimming pool. Toggle between freshwater and saltwater and display weight and upthrust force arrows to explore buoyancy.">
+  <meta name="keywords" content="density, floating, sinking, buoyancy, upthrust, mass, volume, fluids">
+  <template id="sim-icon">
+    <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M30 48 Q48 42 66 48 T102 48 T138 48 T174 48 T210 48 L210 108 L30 108 Z" fill="#0EA5E9" fill-opacity="0.18"/>
+      <path d="M30 48 Q48 42 66 48 T102 48 T138 48 T174 48 T210 48" stroke="#0EA5E9" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M28 24 L28 106 Q28 110 32 110 L208 110 Q212 110 212 106 L212 24" stroke="#64748B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="82" cy="48" r="14" fill="#F97316" stroke="#EA580C" stroke-width="2"/>
+      <path d="M84 34 Q90 28 96 31 Q92 37 84 34 Z" fill="#22C55E"/>
+      <path d="M75 43 A9 9 0 0 1 82 39" stroke="#FED7AA" stroke-width="2" stroke-linecap="round"/>
+      <line x1="82" y1="31" x2="82" y2="14" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M77 19 L82 13 L87 19" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="82" y1="65" x2="82" y2="82" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M77 77 L82 83 L87 77" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="158" cy="74" r="11" fill="#8B5CF6" stroke="#7C3AED" stroke-width="2"/>
+      <path d="M153 70 A6 6 0 0 1 158 67" stroke="#DDD6FE" stroke-width="2" stroke-linecap="round"/>
+      <line x1="158" y1="60" x2="158" y2="51" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M154 55 L158 50 L162 55" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="158" y1="88" x2="158" y2="104" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M153 99 L158 105 L163 99" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="140" cy="63" r="2.5" stroke="#38BDF8" stroke-width="1.5"/>
+      <circle cx="176" cy="66" r="2" stroke="#38BDF8" stroke-width="1.5"/>
+      <circle cx="145" cy="54" r="1.5" stroke="#38BDF8" stroke-width="1.5"/>
+    </svg>
+  </template>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
+
     canvas {
       display: block;
       width: 100%;
       height: 100%;
       touch-action: manipulation;
     }
+
     .step-card {
       transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
     }
+
     .fruit-btn {
       transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
+
     .fruit-btn:hover:not(:disabled) {
       transform: translateY(-1px);
     }
+
     .fruit-btn:active:not(:disabled) {
       transform: translateY(0px);
     }
+
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
     .animate-fade-slide {
       animation: fadeSlideIn 0.3s ease-out forwards;
+    }
+
+    /* Compact responsive adjustments for shorter laptop screens (e.g. 1280x720, 1366x768) */
+    @media (min-width: 768px) and (max-height: 780px) {
+      .sim-compact-pad {
+        padding: 0.5rem 0.75rem !important;
+      }
+      .sim-compact-gap {
+        gap: 0.375rem !important;
+      }
+      .sim-step-card {
+        padding: 0.5rem 0.65rem !important;
+      }
+      .sim-fruit-btn {
+        padding: 0.25rem 0.2rem !important;
+      }
+    }
+
+    /* ==========================================
+       EMBEDDED WORKSHEET STYLES (A4 PRINTABLE)
+       ========================================== */
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      margin: 20px auto;
+      padding: 10mm 12mm;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .a4-page:last-of-type {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .pool-tile-bg {
+      background-color: #f0f9ff;
+      background-image:
+        linear-gradient(to right, rgba(14, 165, 233, 0.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(14, 165, 233, 0.10) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    .write-line {
+      border-bottom: 1.5px dotted #94a3b8;
+      min-height: 22px;
+      width: 100%;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      #sim-view,
+      .no-print,
+      #worksheet-toolbar {
+        display: none !important;
+      }
+
+      #worksheet-view {
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 10mm 12mm !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .a4-page:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
     }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-          ρ
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
-            Density, Floating &amp; Sinking
-          </h1>
-          <p class="text-xs sm:text-sm text-slate-500 font-medium">
-            OCR Gateway GCSE Physics (J249) &bull; Swimming Pool Lab
-          </p>
-        </div>
-      </div>
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: INTERACTIVE SIMULATION (#sim-view)                            -->
+  <!-- ===================================================================== -->
+  <div id="sim-view" class="flex flex-col">
 
-      <!-- Running Score Badges -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-1.5 text-center">
-          <div class="text-[11px] uppercase tracking-wider font-semibold text-sky-700">Calculations</div>
-          <div id="scoreCalc" class="text-sm sm:text-base font-bold text-sky-900">0 / 0</div>
-        </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-center">
-          <div class="text-[11px] uppercase tracking-wider font-semibold text-emerald-700">Predictions</div>
-          <div id="scorePred" class="text-sm sm:text-base font-bold text-emerald-900">0 / 0</div>
-        </div>
-      </div>
-    </div>
-  </header>
+    <!-- ===================================================== -->
+    <!-- A. TOP WORKSPACE SECTION (100dvh on md/lg+ screens)   -->
+    <!-- ===================================================== -->
+    <div id="workspace-top" class="md:h-[100dvh] md:min-h-[600px] flex flex-col md:overflow-hidden">
 
-  <!-- Main Workspace -->
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <!-- Compact Top Header Bar -->
+      <header class="bg-white border-b border-slate-200 shadow-xs shrink-0 z-20">
+        <div class="max-w-[1920px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <!-- Brand & Spec Badge -->
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sky-600 text-white flex items-center justify-center font-extrabold text-base shadow-xs shrink-0">
+              ρ
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+                Density, Floating &amp; Sinking — Fruit Pool Lab
+              </h1>
+              <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10.5px] font-bold">
+                OCR J249
+              </span>
+            </div>
+          </div>
 
-      <!-- Left Column: Pool Simulation Canvas & Controls -->
-      <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <!-- Pool Controls Toolbar -->
-          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-            <!-- Water Density Selector -->
-            <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
-              <button id="btnFreshwater" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-xs">
-                Freshwater Pool (1.00 g cm⁻³)
-              </button>
-              <button id="btnSaltwater" type="button"
-                class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100">
-                Saltwater Pool (1.24 g cm⁻³)
-              </button>
+          <!-- Header Actions: Results Log Jump & Worksheet Toggle -->
+          <div class="flex items-center gap-2">
+            <button id="btnJumpResults" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition cursor-pointer">
+              <span>Results Log ↓</span>
+            </button>
+            <button id="btnOpenWorksheet" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-xs transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10 9 9 9 8 9"/>
+              </svg>
+              <span>Worksheet</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 2-Column Workspace Grid -->
+      <main class="flex-1 min-h-0 max-w-[1920px] w-full mx-auto p-2.5 sm:p-3 sim-compact-pad grid grid-cols-1 md:grid-cols-12 gap-2.5 sm:gap-3 sim-compact-gap">
+
+        <!-- LEFT COLUMN (Pool Toolbar + Canvas + Compact Feedback Banner) -->
+        <section class="md:col-span-7 xl:col-span-8 flex flex-col min-h-0 h-full gap-2 sim-compact-gap">
+
+          <!-- Slim Pool Controls Toolbar -->
+          <div class="shrink-0 bg-white rounded-xl border border-slate-200 px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <!-- Freshwater / Saltwater Pill Toggle -->
+              <div class="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                <button id="btnFreshwater" type="button"
+                  class="px-2 py-1 rounded-md text-[11px] font-semibold transition bg-sky-600 text-white shadow-2xs cursor-pointer">
+                  Freshwater (1.00 g cm⁻³)
+                </button>
+                <button id="btnSaltwater" type="button"
+                  class="px-2 py-1 rounded-md text-[11px] font-semibold transition text-slate-600 hover:bg-white cursor-pointer">
+                  Saltwater (1.24 g cm⁻³)
+                </button>
+              </div>
+
+              <!-- Show Force Arrows Toggle -->
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
+                <input id="toggleForces" type="checkbox" class="w-3.5 h-3.5 rounded accent-sky-600 cursor-pointer" />
+                <span>Force Arrows</span>
+              </label>
             </div>
 
-            <!-- Force Arrows & Clear Pool -->
-            <div class="flex items-center gap-2 sm:gap-3">
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                <input id="toggleForces" type="checkbox" class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />
-                <span>Show Force Arrows</span>
-              </label>
+            <div class="flex items-center gap-1.5">
+              <button id="btnRandomise" type="button"
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer"
+                title="Generate fresh realistic masses and volumes while keeping true density">
+                ↻ Randomise Sizes
+              </button>
               <button id="btnClearPool" type="button"
-                class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+                class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
                 Clear Pool
               </button>
             </div>
           </div>
 
-          <!-- HTML5 Canvas Container -->
-          <div id="canvasContainer" class="relative w-full h-[380px] sm:h-[460px] lg:h-[510px] bg-sky-50 select-none">
-            <canvas id="poolCanvas"></canvas>
-          </div>
-        </div>
-
-        <!-- Result Explanation Banner -->
-        <div id="resultBanner" class="hidden rounded-2xl border p-4 shadow-sm animate-fade-slide">
-          <div class="flex items-start gap-3">
-            <div id="resultIcon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-bold shrink-0"></div>
-            <div class="flex-1">
-              <h3 id="resultTitle" class="text-base font-bold"></h3>
-              <p id="resultText" class="text-sm mt-1 leading-relaxed"></p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Right Column: Step-by-Step Pedagogical Panel -->
-      <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
-
-        <!-- STEP 1: Select a Fruit -->
-        <div id="step1Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">Select a Fruit</h2>
-            </div>
-            <button id="btnRandomise" type="button"
-              class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition border border-slate-200"
-              title="Generate fresh realistic masses and volumes">
-              ↻ Randomise Sizes
-            </button>
-          </div>
-
-          <!-- Fruit Grid -->
-          <div id="fruitGrid" class="grid grid-cols-2 gap-2 mb-3">
-            <!-- Populated by JS -->
-          </div>
-
-          <!-- Selected Fruit Measurements -->
-          <div id="measurementBox" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-              Selected: <span id="selectedFruitName" class="text-slate-900"></span>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-center">
-                <div class="text-xs text-slate-500 font-medium">Mass (m)</div>
-                <div id="displayMass" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">-- g</div>
+          <!-- Responsive HTML5 Canvas Container -->
+          <div class="flex-1 min-h-[270px] md:min-h-0 bg-white rounded-2xl shadow-xs border border-slate-200 overflow-hidden flex flex-col">
+            <!-- Slim Score Sub-bar -->
+            <div class="shrink-0 px-3 py-1 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 text-[11px]">
+              <div class="flex items-center gap-1.5 text-slate-600 font-semibold">
+                <span class="w-2 h-2 rounded-full bg-sky-500 inline-block"></span>
+                <span>Swimming Pool Cross-Section</span>
               </div>
-              <div class="bg-white rounded-lg border border-slate-200 p-2.5 text-center">
-                <div class="text-xs text-slate-500 font-medium">Volume (V)</div>
-                <div id="displayVolume" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">-- cm³</div>
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md">
+                  Calc: <span id="scoreCalc" class="font-bold">0 / 0</span>
+                </span>
+                <span class="font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                  Pred: <span id="scorePred" class="font-bold">0 / 0</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Canvas Viewport -->
+            <div id="canvasContainer" class="relative flex-1 min-h-0 w-full bg-sky-50 select-none">
+              <canvas id="poolCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Compact Fixed-Height GCSE Explanation / Feedback Banner -->
+          <div id="resultBanner" class="shrink-0 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 shadow-2xs min-h-[54px] flex items-center">
+            <div class="flex items-center gap-2.5 w-full">
+              <div id="resultIcon" class="w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center text-sm font-bold shrink-0">i</div>
+              <div class="flex-1 min-w-0">
+                <h3 id="resultTitle" class="text-xs font-bold text-sky-950 truncate">Ready to investigate buoyancy</h3>
+                <p id="resultText" class="text-[11px] text-sky-800 leading-snug line-clamp-2">
+                  Select a fruit on the right, calculate its density (ρ = m / V), predict float or sink, and drop it into the pool!
+                </p>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
-        <!-- STEP 2: Calculate Density -->
-        <div id="step2Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 opacity-50 pointer-events-none">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900">Calculate Density</h2>
-            </div>
-            <button id="btnHint" type="button"
-              class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
-              Show Formula Hint
-            </button>
-          </div>
+        <!-- RIGHT COLUMN: 4-Step Pedagogical Control Panel -->
+        <aside class="md:col-span-5 xl:col-span-4 flex flex-col min-h-0 h-full gap-2.5 sim-compact-gap">
 
-          <!-- Pool Water Density Reference -->
-          <div class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-2 mb-3 flex items-center justify-between text-xs sm:text-sm">
-            <span class="font-medium text-sky-800">Pool water density:</span>
-            <span id="waterDensityText" class="font-bold text-sky-950">1.00 g cm⁻³ (1000 kg m⁻³)</span>
-          </div>
-
-          <!-- Toggleable Formula Hint -->
-          <div id="formulaHint" class="hidden bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3 text-center">
-            <div class="text-xs font-semibold text-amber-900">
-              density = mass / volume &nbsp;&nbsp;|&nbsp;&nbsp; ρ = m / V
-            </div>
-          </div>
-
-          <!-- Numeric Input -->
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1">
-              <input id="densityInput" type="number" step="0.01" min="0" placeholder="e.g. 0.85"
-                class="w-full rounded-xl border border-slate-300 pl-3 pr-16 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 pointer-events-none">
-                g cm⁻³
+          <!-- STEP 1: Select a Fruit (5x2 Compact Grid + Mass/Volume Badges) -->
+          <div id="step1Card" class="step-card sim-step-card flex-1 min-h-0 bg-white rounded-xl shadow-xs border border-slate-200 p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                <h2 class="text-xs sm:text-sm font-bold text-slate-900">Select a Fruit</h2>
+              </div>
+              <span id="selectedFruitName" class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-md truncate">
+                None selected
               </span>
             </div>
-            <button id="btnCheckCalc" type="button"
-              class="px-3.5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold shadow-xs transition">
-              Check
+
+            <!-- 5-column x 2-row Fruit Grid -->
+            <div id="fruitGrid" class="grid grid-cols-5 gap-1.5 flex-1">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Compact Mass & Volume Readout Badges -->
+            <div id="measurementBox" class="grid grid-cols-2 gap-2">
+              <div class="bg-slate-50 rounded-lg border border-slate-200 px-2.5 py-1.5 flex items-center justify-between">
+                <span class="text-[11px] text-slate-500 font-semibold">Mass (m)</span>
+                <span id="displayMass" class="text-xs sm:text-sm font-extrabold text-slate-900">-- g</span>
+              </div>
+              <div class="bg-slate-50 rounded-lg border border-slate-200 px-2.5 py-1.5 flex items-center justify-between">
+                <span class="text-[11px] text-slate-500 font-semibold">Volume (V)</span>
+                <span id="displayVolume" class="text-xs sm:text-sm font-extrabold text-slate-900">-- cm³</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Calculate Density -->
+          <div id="step2Card" class="step-card sim-step-card bg-white rounded-xl shadow-xs border border-slate-200 p-2.5 opacity-50 pointer-events-none flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+                <h2 class="text-xs sm:text-sm font-bold text-slate-900">Calculate Density</h2>
+                <span class="text-[10.5px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
+                  ρ = m / V
+                </span>
+              </div>
+              <span class="text-[10.5px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
+                Water: <span id="waterDensityText" class="font-bold">1.00 g cm⁻³</span>
+              </span>
+            </div>
+
+            <!-- Numeric Input & Check Button -->
+            <div class="flex items-center gap-1.5">
+              <div class="relative flex-1">
+                <input id="densityInput" type="number" step="0.01" min="0" placeholder="e.g. 0.82"
+                  class="w-full rounded-lg border border-slate-300 pl-2.5 pr-14 py-1.5 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500" />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-semibold text-slate-500 pointer-events-none">
+                  g cm⁻³
+                </span>
+              </div>
+              <button id="btnCheckCalc" type="button"
+                class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition cursor-pointer">
+                Check
+              </button>
+              <button id="btnRevealCalc" type="button"
+                class="px-2 py-1.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                Reveal
+              </button>
+            </div>
+
+            <!-- Inline Calculation Feedback -->
+            <div id="calcFeedback" class="rounded-lg px-2.5 py-1 text-[11px] font-medium bg-slate-50 text-slate-500 border border-slate-200 truncate">
+              Enter density to 2 d.p. (±0.02 accepted) and click Check.
+            </div>
+          </div>
+
+          <!-- STEP 3: Predict Float or Sink -->
+          <div id="step3Card" class="step-card sim-step-card bg-white rounded-xl shadow-xs border border-slate-200 p-2.5 opacity-50 pointer-events-none flex flex-col gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+              <h2 class="text-xs sm:text-sm font-bold text-slate-900">Predict: Float or Sink?</h2>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnPredictFloat" type="button"
+                class="py-2 px-3 rounded-lg border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>⬆️</span> Will Float
+              </button>
+              <button id="btnPredictSink" type="button"
+                class="py-2 px-3 rounded-lg border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <span>⬇️</span> Will Sink
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Drop Fruit into Pool -->
+          <div id="step4Card" class="step-card sim-step-card bg-white rounded-xl shadow-xs border border-slate-200 p-2.5 opacity-50 pointer-events-none flex flex-col gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sky-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">4</span>
+              <h2 class="text-xs sm:text-sm font-bold text-slate-900">Drop Fruit into Pool</h2>
+            </div>
+
+            <button id="btnDropFruit" type="button"
+              class="w-full py-2 px-4 rounded-lg bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>💧</span> Drop in Pool!
             </button>
           </div>
 
-          <div class="flex items-center justify-between mt-2">
-            <span class="text-[11px] text-slate-500">Round to 2 decimal places (±0.02 accepted)</span>
-            <button id="btnRevealCalc" type="button"
-              class="text-xs font-medium text-slate-400 hover:text-slate-600 underline underline-offset-2 transition">
-              Reveal
-            </button>
-          </div>
-
-          <!-- Calculation Feedback -->
-          <div id="calcFeedback" class="hidden mt-3 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium"></div>
-        </div>
-
-        <!-- STEP 3: Predict Float or Sink -->
-        <div id="step3Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 opacity-50 pointer-events-none">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">3</span>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Predict: Float or Sink?</h2>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button id="btnPredictFloat" type="button"
-              class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5">
-              <span>⬆️</span> Predict: Float
-            </button>
-            <button id="btnPredictSink" type="button"
-              class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5">
-              <span>⬇️</span> Predict: Sink
-            </button>
-          </div>
-        </div>
-
-        <!-- STEP 4: Drop into Pool -->
-        <div id="step4Card" class="step-card bg-white rounded-2xl shadow-sm border border-slate-200 p-4 opacity-50 pointer-events-none">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center">4</span>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900">Test Your Prediction</h2>
-          </div>
-
-          <button id="btnDropFruit" type="button"
-            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base shadow-sm transition flex items-center justify-center gap-2">
-            <span>💧</span> Drop Fruit into Pool!
-          </button>
-        </div>
-
-      </aside>
+        </aside>
+      </main>
     </div>
 
-    <!-- Bottom Section: Results Log Table -->
-    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-slate-900">Experimental Results Log</h2>
-          <p class="text-xs text-slate-500">Compare the densities of different fruits against the pool water</p>
+    <!-- ===================================================== -->
+    <!-- B. BELOW-THE-FOLD RESULTS LOG SECTION                 -->
+    <!-- ===================================================== -->
+    <section id="results-section" class="border-t border-slate-200 bg-slate-100/80 py-6 px-3 sm:px-4">
+      <div class="max-w-[1920px] mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Experimental Results Log</h2>
+            <p class="text-xs text-slate-500">Compare the densities of different fruits against the pool water</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnBackToPool" type="button"
+              class="text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition px-3 py-1.5 rounded-lg cursor-pointer">
+              ↑ Back to Pool
+            </button>
+            <button id="btnClearLog" type="button"
+              class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition px-2.5 py-1.5 rounded-lg hover:bg-rose-50 cursor-pointer">
+              Clear Log
+            </button>
+          </div>
         </div>
-        <button id="btnClearLog" type="button"
-          class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition px-2.5 py-1 rounded-lg hover:bg-rose-50">
-          Clear Log
-        </button>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
-          <thead>
-            <tr class="bg-slate-50/70 text-slate-600 border-b border-slate-200">
-              <th class="py-2.5 px-4 font-semibold">Fruit</th>
-              <th class="py-2.5 px-3 font-semibold">Pool Water</th>
-              <th class="py-2.5 px-3 font-semibold">Mass (g)</th>
-              <th class="py-2.5 px-3 font-semibold">Volume (cm³)</th>
-              <th class="py-2.5 px-3 font-semibold">Density (g cm⁻³)</th>
-              <th class="py-2.5 px-3 font-semibold">Prediction</th>
-              <th class="py-2.5 px-4 font-semibold">Outcome</th>
-            </tr>
-          </thead>
-          <tbody id="resultsTableBody" class="divide-y divide-slate-100">
-            <tr id="emptyLogRow">
-              <td colspan="7" class="py-6 text-center text-slate-400 italic">
-                No fruits dropped yet. Select a fruit above, calculate its density, and drop it into the pool!
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50/70 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-4 font-semibold">Fruit</th>
+                <th class="py-2.5 px-3 font-semibold">Mass (g)</th>
+                <th class="py-2.5 px-3 font-semibold">Volume (cm³)</th>
+                <th class="py-2.5 px-3 font-semibold">Calculated Density (g cm⁻³)</th>
+                <th class="py-2.5 px-3 font-semibold">Water Type</th>
+                <th class="py-2.5 px-3 font-semibold">Prediction</th>
+                <th class="py-2.5 px-3 font-semibold">Actual Result</th>
+                <th class="py-2.5 px-4 font-semibold text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-slate-100">
+              <tr id="emptyLogRow">
+                <td colspan="8" class="py-6 text-center text-slate-400 italic">
+                  No fruits dropped yet. Select a fruit above, calculate its density, and drop it into the pool!
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
-  </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: EMBEDDED STUDENT WORKSHEET (#worksheet-view)                  -->
+  <!-- ===================================================================== -->
+  <div id="worksheet-view" class="hidden min-h-screen bg-slate-200 pb-10">
+
+    <!-- Sticky Worksheet Toolbar (Hidden when printing) -->
+    <div id="worksheet-toolbar" class="no-print sticky top-0 z-50 bg-slate-900 text-white border-b border-slate-700 shadow-md">
+      <div class="max-w-4xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btnBackToSim" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-white transition shadow-sm cursor-pointer">
+            ← Back to Simulation
+          </button>
+          <div class="text-xs sm:text-sm font-bold text-slate-100">
+            Student Worksheet — Fruit Pool Plunge! (2 Pages, A4)
+          </div>
+        </div>
+        <button id="btnPrintWorksheet" type="button"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-white transition shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Print / Save as PDF (A4)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- WORKSHEET PAGE 1                           -->
+    <!-- ========================================== -->
+    <section class="a4-page" id="ws-page-1">
+      <div class="flex flex-col gap-3.5">
+
+        <!-- Pool-Wave Header Banner -->
+        <header class="rounded-2xl overflow-hidden border border-sky-300 relative" style="background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #38bdf8 100%);">
+          <svg class="absolute bottom-0 left-0 w-full h-8 opacity-20 pointer-events-none" viewBox="0 0 600 40" preserveAspectRatio="none">
+            <path d="M0 20 Q 75 0, 150 20 T 300 20 T 450 20 T 600 20 L 600 40 L 0 40 Z" fill="#ffffff"/>
+          </svg>
+          <div class="relative px-4 py-3 text-white flex items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 bg-white/20 border border-white/30 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide uppercase mb-1.5">
+                <span>OCR Gateway GCSE Physics (J249)</span>
+                <span>|</span>
+                <span>Density, Floating &amp; Sinking</span>
+              </div>
+              <h1 class="text-2xl font-extrabold tracking-tight leading-none">
+                Fruit Pool Plunge!
+              </h1>
+            </div>
+            <!-- Student Fill-in Box -->
+            <div class="bg-white/95 text-slate-800 rounded-xl px-3.5 py-2 border border-sky-200 grid grid-cols-3 gap-2.5 text-[11px] w-[275px] shrink-0">
+              <div class="col-span-3 border-b border-slate-300 pb-1">
+                <span class="font-bold text-sky-700">Name:</span>
+              </div>
+              <div class="col-span-1 border-b border-slate-300 pb-1">
+                <span class="font-bold text-sky-700">Class:</span>
+              </div>
+              <div class="col-span-2 border-b border-slate-300 pb-1">
+                <span class="font-bold text-sky-700">Date:</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Key Formula & The Pool Rules (Side-by-Side) -->
+        <div class="grid grid-cols-12 gap-3">
+          <!-- Key Formula Box -->
+          <div class="col-span-7 pool-tile-bg rounded-xl border border-sky-200 px-3.5 py-2.5 flex flex-col justify-between gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-extrabold text-[10.5px] uppercase tracking-wider">Key Formula</span>
+              <span class="text-[11px] font-semibold text-sky-900">Units: g cm⁻³</span>
+            </div>
+            <div class="bg-white border border-sky-200 rounded-lg px-3 py-1.5 text-center font-extrabold text-sky-950 text-[13px]">
+              density = mass / volume &nbsp;&nbsp;|&nbsp;&nbsp; ρ = m / V
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-700 font-semibold">
+              <span>Freshwater = <b>1.00 g cm⁻³</b></span>
+              <span>Saltwater = <b>1.24 g cm⁻³</b></span>
+            </div>
+          </div>
+
+          <!-- The Pool Rules Box (Stacked cleanly on two non-wrapping lines) -->
+          <div class="col-span-5 pool-tile-bg rounded-xl border border-sky-200 px-3.5 py-2.5 flex flex-col justify-between gap-1.5">
+            <div>
+              <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-extrabold text-[10.5px] uppercase tracking-wider">The Pool Rules</span>
+            </div>
+            <div class="bg-white border border-sky-200 rounded-lg px-3 py-2 text-[12px] leading-relaxed space-y-0.5">
+              <span class="block whitespace-nowrap"><span class="font-bold text-emerald-700">Floats</span> if ρ<sub>fruit</sub> &lt; ρ<sub>water</sub></span>
+              <span class="block whitespace-nowrap"><span class="font-bold text-rose-700">Sinks</span> if ρ<sub>fruit</sub> &gt; ρ<sub>water</sub></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- How to Use the Simulation + Framed Screenshot -->
+        <div class="bg-white rounded-xl border border-slate-300 shadow-xs overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-200 px-3.5 py-1.5 flex items-center justify-between text-[10.5px]">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="font-bold text-slate-700 ml-1">How to Use the Simulation</span>
+            </div>
+            <span class="bg-sky-600 text-white font-bold px-2 py-0.5 rounded text-[9.5px]">Freshwater: 1.00 g cm⁻³</span>
+          </div>
+          <div class="grid grid-cols-12 items-stretch">
+            <!-- SVG Pool Canvas Screenshot -->
+            <div class="col-span-7 bg-sky-50 border-r border-slate-200 flex items-center">
+              <svg viewBox="0 0 420 156" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="wsPoolWater1" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7dd3fc"/>
+                    <stop offset="30%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#0369a1"/>
+                  </linearGradient>
+                  <pattern id="wsPoolTiles1" width="18" height="18" patternUnits="userSpaceOnUse">
+                    <path d="M 18 0 L 0 0 0 18" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <!-- Air -->
+                <rect x="0" y="0" width="420" height="48" fill="#e0f2fe"/>
+                <rect x="175" y="8" width="70" height="28" rx="6" fill="none" stroke="#0284c7" stroke-opacity="0.4" stroke-dasharray="4 3" stroke-width="1.2"/>
+                <text x="210" y="25" text-anchor="middle" font-size="8" font-weight="700" fill="#0284c7" opacity="0.65">DROP ZONE</text>
+                <!-- Water & Tiles -->
+                <rect x="18" y="48" width="384" height="94" fill="url(#wsPoolWater1)"/>
+                <rect x="18" y="48" width="384" height="94" fill="url(#wsPoolTiles1)"/>
+                <!-- Lane Marker -->
+                <line x1="18" y1="133" x2="402" y2="133" stroke="#0f172a" stroke-opacity="0.18" stroke-width="3" stroke-dasharray="14 8"/>
+                <!-- Walls & Floor -->
+                <rect x="0" y="40" width="18" height="116" fill="#cbd5e1"/>
+                <rect x="402" y="40" width="18" height="116" fill="#cbd5e1"/>
+                <rect x="0" y="142" width="420" height="14" fill="#cbd5e1"/>
+                <!-- Floating Apple -->
+                <g transform="translate(105, 50)">
+                  <circle cx="-4" cy="0" r="11" fill="#dc2626"/>
+                  <circle cx="4" cy="0" r="11" fill="#dc2626"/>
+                  <path d="M 0 -9 Q 2 -15 5 -16" stroke="#78350f" stroke-width="2" fill="none"/>
+                  <ellipse cx="6" cy="-13" rx="4.5" ry="2.2" transform="rotate(-20 6 -13)" fill="#22c55e"/>
+                  <text x="0" y="24" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">Apple (Floats)</text>
+                </g>
+                <!-- Floating Unpeeled Orange -->
+                <g transform="translate(210, 54)">
+                  <circle cx="0" cy="0" r="13" fill="#f97316" stroke="#c2410c" stroke-width="1"/>
+                  <circle cx="0" cy="-11" r="2" fill="#15803d"/>
+                  <text x="0" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">Unpeeled Orange</text>
+                </g>
+                <!-- Sinking Grape -->
+                <g transform="translate(320, 132)">
+                  <circle cx="0" cy="0" r="9" fill="#7e22ce" stroke="#4c1d95" stroke-width="1"/>
+                  <circle cx="-3" cy="-3" r="2.2" fill="rgba(255,255,255,0.4)"/>
+                  <text x="0" y="-14" text-anchor="middle" font-size="8.5" font-weight="700" fill="#ffffff">Grape (Sinks)</text>
+                </g>
+                <!-- Bubbles -->
+                <circle cx="314" cy="108" r="2.5" fill="rgba(255,255,255,0.3)" stroke="#ffffff" stroke-width="0.9"/>
+                <circle cx="326" cy="92" r="2" fill="rgba(255,255,255,0.3)" stroke="#ffffff" stroke-width="0.9"/>
+                <!-- Wave Surface -->
+                <path d="M 18 48 Q 50 44, 82 48 T 146 48 T 210 48 T 274 48 T 338 48 T 402 48" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.9"/>
+              </svg>
+            </div>
+            <!-- Clear Step-by-Step Instructions -->
+            <div class="col-span-5 bg-slate-50 p-3 flex flex-col justify-center gap-2 text-[11px] leading-snug">
+              <div class="flex items-start gap-2">
+                <span class="w-4 h-4 rounded-full bg-sky-600 text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <span><b>Select a fruit</b> and record its mass (g) and volume (cm³) in the table below.</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="w-4 h-4 rounded-full bg-sky-600 text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <span><b>Calculate density</b> using <b>ρ = m / V</b> (to 2 d.p.) and click <b>Check</b>.</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="w-4 h-4 rounded-full bg-sky-600 text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <span><b>Predict</b> whether it will float or sink by comparing with water (1.00 g cm⁻³).</span>
+              </div>
+              <div class="flex items-start gap-2">
+                <span class="w-4 h-4 rounded-full bg-emerald-600 text-white text-[9.5px] font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <span>Click <b>Drop in Pool!</b> and record the actual result in your table.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 1: Calculate, Predict & Plunge! (Balanced Fixed Row Height) -->
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white text-[10.5px] font-extrabold uppercase">Task 1</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Calculate, Predict &amp; Plunge! (Freshwater: 1.00 g cm⁻³)</h2>
+            </div>
+            <span class="text-[10px] text-sky-800 font-semibold bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">
+              Test 8 fruits in freshwater
+            </span>
+          </div>
+          <p class="text-[11.5px] text-slate-700 mb-2.5 leading-snug">
+            Use the simulation to test each fruit below. Record the mass and volume, show your working to calculate the density to <b>2 decimal places</b>, predict if it will float or sink, and then drop it into the pool to record the actual result.
+          </p>
+
+          <table class="w-full border-collapse text-[11px] table-fixed">
+            <thead>
+              <tr class="bg-sky-600 text-white text-left">
+                <th class="py-2 px-2.5 border border-sky-700 font-bold w-[21%]">Fruit</th>
+                <th class="py-2 px-1.5 border border-sky-700 font-bold text-center w-[11%]">Mass (g)</th>
+                <th class="py-2 px-1.5 border border-sky-700 font-bold text-center w-[12%]">Volume (cm³)</th>
+                <th class="py-2 px-1.5 border border-sky-700 font-bold text-center w-[28%]">Working &amp; Density (g cm⁻³)</th>
+                <th class="py-2 px-1.5 border border-sky-700 font-bold text-center w-[14%]">Prediction<br/><span class="font-normal text-[9.5px]">(Float / Sink)</span></th>
+                <th class="py-2 px-1.5 border border-sky-700 font-bold text-center w-[14%]">Actual Result</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">1. Apple</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">2. Unpeeled Orange</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">3. Peeled Orange</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">4. Lemon</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">5. Lime</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">6. Watermelon</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">7. Grape</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+              <tr class="h-[40px] odd:bg-white even:bg-sky-50/40">
+                <td class="px-2.5 border border-slate-300 font-bold text-slate-800 align-middle">8. Mango</td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+                <td class="px-2 border border-slate-300"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer class="text-[10px] text-slate-400 flex justify-between pt-2 border-t border-slate-100 mt-2">
+        <span>OCR Gateway GCSE Physics (J249) | Fruit Pool Plunge! Student Worksheet</span>
+        <span>Page 1 of 2</span>
+      </footer>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- WORKSHEET PAGE 2                           -->
+    <!-- ========================================== -->
+    <section class="a4-page" id="ws-page-2">
+      <div class="flex flex-col gap-3 flex-1">
+
+        <!-- Compact Page 2 Header -->
+        <header class="bg-sky-600 text-white rounded-xl px-4 py-2 flex items-center justify-between">
+          <div class="font-extrabold text-sm tracking-tight">Fruit Pool Plunge! | Forces, Mysteries &amp; Saltwater Extension</div>
+          <div class="text-[10px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">OCR Gateway GCSE Physics (J249)</div>
+        </header>
+
+        <!-- Task 2: The Orange Mystery -->
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-orange-500 text-white text-[10px] font-extrabold uppercase">Task 2</span>
+              <h2 class="text-xs font-extrabold text-slate-900">The Orange Mystery</h2>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">[3 marks]</span>
+          </div>
+          <p class="text-[11px] text-slate-700 leading-snug mb-2">
+            Compare your results for the <b>Unpeeled Orange</b> and the <b>Peeled Orange</b>. Explain how tiny air pockets in the pith and peel reduce the overall density of the unpeeled orange below 1.00 g cm⁻³, and why removing the peel causes it to sink.
+          </p>
+          <div class="space-y-1.5">
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+            <div class="write-line"></div>
+          </div>
+        </div>
+
+        <!-- Task 3: Forces in the Pool (Upthrust vs Weight) + Screenshot 2 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold uppercase">Task 3</span>
+              <h2 class="text-xs font-extrabold text-slate-900">Forces in the Pool (Upthrust vs Weight)</h2>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">[4 marks]</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3.5 items-start">
+            <!-- Framed Simulation Screenshot 2: Force Arrows Mode -->
+            <div class="col-span-5 bg-white rounded-xl border border-slate-300 overflow-hidden">
+              <div class="bg-slate-100 border-b border-slate-200 px-2 py-1 flex items-center justify-between text-[9px]">
+                <span class="font-bold text-slate-700">Force Arrows: ON</span>
+                <span class="bg-emerald-100 text-emerald-800 font-bold px-1.5 rounded">Upthrust vs Weight</span>
+              </div>
+              <svg viewBox="0 0 220 142" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="0" width="220" height="40" fill="#e0f2fe"/>
+                <rect x="0" y="40" width="220" height="102" fill="#38bdf8"/>
+                <path d="M 0 40 Q 28 36, 55 40 T 110 40 T 165 40 T 220 40" fill="none" stroke="#ffffff" stroke-width="2"/>
+                <!-- Floating Fruit (Balanced) -->
+                <g transform="translate(58, 42)">
+                  <circle cx="0" cy="0" r="12" fill="#dc2626"/>
+                  <line x1="0" y1="0" x2="0" y2="-30" stroke="#059669" stroke-width="3"/>
+                  <polygon points="-5,-26 5,-26 0,-34" fill="#059669"/>
+                  <rect x="6" y="-31" width="42" height="11" rx="3" fill="rgba(255,255,255,0.92)"/>
+                  <text x="27" y="-23" text-anchor="middle" font-size="7.5" font-weight="800" fill="#059669">Upthrust</text>
+                  <line x1="0" y1="0" x2="0" y2="30" stroke="#e11d48" stroke-width="3"/>
+                  <polygon points="-5,26 5,26 0,34" fill="#e11d48"/>
+                  <rect x="6" y="19" width="36" height="11" rx="3" fill="rgba(255,255,255,0.92)"/>
+                  <text x="24" y="27" text-anchor="middle" font-size="7.5" font-weight="800" fill="#e11d48">Weight</text>
+                  <text x="0" y="48" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">Floating Fruit</text>
+                </g>
+                <!-- Sinking Fruit (Unbalanced) -->
+                <g transform="translate(160, 82)">
+                  <circle cx="0" cy="0" r="10" fill="#7e22ce"/>
+                  <line x1="0" y1="0" x2="0" y2="-18" stroke="#059669" stroke-width="3"/>
+                  <polygon points="-4.5,-15 4.5,-15 0,-22" fill="#059669"/>
+                  <rect x="6" y="-21" width="42" height="11" rx="3" fill="rgba(255,255,255,0.92)"/>
+                  <text x="27" y="-13" text-anchor="middle" font-size="7.5" font-weight="800" fill="#059669">Upthrust</text>
+                  <line x1="0" y1="0" x2="0" y2="38" stroke="#e11d48" stroke-width="3"/>
+                  <polygon points="-5,34 5,34 0,42" fill="#e11d48"/>
+                  <rect x="6" y="25" width="36" height="11" rx="3" fill="rgba(255,255,255,0.92)"/>
+                  <text x="24" y="33" text-anchor="middle" font-size="7.5" font-weight="800" fill="#e11d48">Weight</text>
+                  <text x="0" y="52" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">Sinking Fruit</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Task 3 Questions -->
+            <div class="col-span-7 text-[11px] space-y-2">
+              <p class="text-slate-700 leading-snug">
+                Turn on <b>Force Arrows</b> in the simulation and observe the green (Upthrust) and red (Weight) arrows.
+              </p>
+              <div>
+                <div class="font-bold text-slate-800">a) Complete the sentence for a floating fruit:</div>
+                <p class="text-slate-700 mt-0.5 leading-relaxed">
+                  When a fruit floats at the surface, the upward upthrust is ___________________ to the downward weight, so the forces are ___________________ (resultant force = ______ N).
+                </p>
+              </div>
+              <div>
+                <div class="font-bold text-slate-800">b) Why does a sinking fruit accelerate downwards to the pool floor?</div>
+                <div class="write-line"></div>
+                <div class="write-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task 4: Saltwater Challenge (Extension) + Screenshot 3 -->
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-teal-600 text-white text-[10px] font-extrabold uppercase">Task 4</span>
+              <h2 class="text-xs font-extrabold text-slate-900">Saltwater Challenge (Extension: 1.24 g cm⁻³)</h2>
+            </div>
+            <span class="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">[3 marks]</span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-3.5 items-start">
+            <!-- Task 4 Questions -->
+            <div class="col-span-7 text-[11px] space-y-2">
+              <p class="text-slate-700 leading-snug">
+                Switch the pool to <b>Saltwater (1.24 g cm⁻³)</b> while your fruits are in the water and watch what happens!
+              </p>
+              <div>
+                <div class="font-bold text-slate-800">a) Which fruits float in saltwater that previously sank in freshwater?</div>
+                <div class="write-line"></div>
+              </div>
+              <div>
+                <div class="font-bold text-slate-800">b) Explain why this happens using density values:</div>
+                <div class="write-line"></div>
+                <div class="write-line"></div>
+              </div>
+            </div>
+
+            <!-- Framed Simulation Screenshot 3: Saltwater Mode -->
+            <div class="col-span-5 bg-white rounded-xl border border-slate-300 overflow-hidden">
+              <div class="bg-slate-100 border-b border-slate-200 px-2 py-1 flex items-center justify-between text-[9px]">
+                <span class="font-bold text-teal-800">Saltwater Toggle: ON</span>
+                <span class="bg-teal-600 text-white font-bold px-1.5 rounded">1.24 g cm⁻³</span>
+              </div>
+              <svg viewBox="0 0 220 132" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="wsSaltWater" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#5eead4"/>
+                    <stop offset="40%" stop-color="#14b8a6"/>
+                    <stop offset="100%" stop-color="#0f766e"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="220" height="38" fill="#f0fdfa"/>
+                <rect x="0" y="38" width="220" height="94" fill="url(#wsSaltWater)"/>
+                <path d="M 0 38 Q 28 34, 55 38 T 110 38 T 165 38 T 220 38" fill="none" stroke="#ffffff" stroke-width="2"/>
+                <!-- Peeled Orange rising -->
+                <g transform="translate(68, 50)">
+                  <circle cx="0" cy="0" r="12" fill="#fb923c" stroke="#ffedd5" stroke-width="1"/>
+                  <path d="M 0 32 L 0 16" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 2"/>
+                  <polygon points="-4,18 4,18 0,12" fill="#ffffff"/>
+                  <text x="0" y="44" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">Peeled Orange</text>
+                  <text x="0" y="53" text-anchor="middle" font-size="7.5" font-weight="600" fill="#ccfbf1">Rises &amp; Floats!</text>
+                </g>
+                <!-- Grape rising -->
+                <g transform="translate(152, 54)">
+                  <circle cx="0" cy="0" r="9" fill="#7e22ce" stroke="#ffffff" stroke-width="1"/>
+                  <path d="M 0 30 L 0 14" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 2"/>
+                  <polygon points="-4,16 4,16 0,10" fill="#ffffff"/>
+                  <text x="0" y="42" text-anchor="middle" font-size="8" font-weight="700" fill="#ffffff">Grape</text>
+                  <text x="0" y="51" text-anchor="middle" font-size="7.5" font-weight="600" fill="#ccfbf1">Rises &amp; Floats!</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- GCSE Exam-Style Challenge Question -->
+        <div class="pool-tile-bg rounded-xl border-2 border-sky-400 p-3.5 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-extrabold uppercase">GCSE Exam Challenge</span>
+                <h2 class="text-xs font-extrabold text-sky-950">Mystery Tropical Fruit</h2>
+              </div>
+              <span class="text-[10px] font-bold text-sky-900 bg-white border border-sky-200 px-2 py-0.5 rounded">[4 marks]</span>
+            </div>
+            <p class="text-[11px] text-slate-800 leading-snug mb-2">
+              A mystery fruit has a mass of <b>275 g</b> and a volume of <b>250 cm³</b>.
+              <br/><b>a)</b> Calculate the density of the fruit in g cm⁻³. Show your working clearly.
+              <br/><b>b)</b> Predict whether this fruit will float or sink in (i) <b>freshwater (1.00 g cm⁻³)</b> and (ii) <b>saltwater (1.24 g cm⁻³)</b>. Explain your answers.
+            </p>
+            <div class="bg-white/80 rounded-lg border border-sky-200 p-2.5 space-y-2">
+              <div class="write-line"></div>
+              <div class="write-line"></div>
+              <div class="write-line"></div>
+              <div class="write-line"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <footer class="text-[9.5px] text-slate-400 flex justify-between pt-2 border-t border-slate-100 mt-2">
+        <span>OCR Gateway GCSE Physics (J249) — Fruit Pool Plunge! Student Worksheet</span>
+        <span>Page 2 of 2</span>
+      </footer>
+    </section>
+
+  </div>
 
   <script>
     /**
-     * GCSE Physics (J249): Density, Floating & Sinking Simulation
-     * Interactive HTML5 Canvas physics engine + pedagogical workflow.
+     * OCR Gateway GCSE Physics (J249): Density, Floating & Sinking Simulation
+     * Self-contained HTML5 Canvas physics engine + 4-step workflow + embedded Student Worksheet toggle.
      */
     (function () {
       'use strict';
 
       // ==========================================
-      // 1. FRUIT CATALOGUE & INITIAL DATA
+      // 1. FRUIT CATALOGUE (10 FRUITS)
       // ==========================================
       const BASE_FRUITS = [
-        { id: 'apple',          name: 'Apple',           emoji: '🍎', baseMass: 180,  baseVol: 225,  radius: 22 },
-        { id: 'orange_unpeeled',name: 'Unpeeled Orange', emoji: '🍊', baseMass: 160,  baseVol: 186,  radius: 23 },
-        { id: 'orange_peeled',  name: 'Peeled Orange',   emoji: '🟠', baseMass: 130,  baseVol: 120,  radius: 20 },
-        { id: 'lemon',          name: 'Lemon',           emoji: '🍋', baseMass: 110,  baseVol: 120,  radius: 21 },
-        { id: 'lime',           name: 'Lime',            emoji: '🟢', baseMass: 72,   baseVol: 65,   radius: 18 },
-        { id: 'watermelon',     name: 'Watermelon',      emoji: '🍉', baseMass: 4200, baseVol: 4516, radius: 34 },
-        { id: 'banana',         name: 'Banana',          emoji: '🍌', baseMass: 120,  baseVol: 128,  radius: 24 },
-        { id: 'grape',          name: 'Grape',           emoji: '🍇', baseMass: 6.5,  baseVol: 5.5,  radius: 13 },
-        { id: 'mango',          name: 'Mango',           emoji: '🥭', baseMass: 340,  baseVol: 309,  radius: 25 },
-        { id: 'plum',           name: 'Plum',            emoji: '🟣', baseMass: 68,   baseVol: 60,   radius: 17 }
+        { id: 'apple',           name: 'Apple',           emoji: '🍎', baseMass: 180,  baseVol: 220,  radius: 22 }, // ~0.82
+        { id: 'orange_unpeeled', name: 'Unpeeled Orange', emoji: '🍊', baseMass: 168,  baseVol: 200,  radius: 23 }, // ~0.84
+        { id: 'orange_peeled',   name: 'Peeled Orange',   emoji: '🟠', baseMass: 138,  baseVol: 130,  radius: 20 }, // ~1.06
+        { id: 'lemon',           name: 'Lemon',           emoji: '🍋', baseMass: 114,  baseVol: 120,  radius: 21 }, // ~0.95
+        { id: 'lime',            name: 'Lime',            emoji: '🟢', baseMass: 73,   baseVol: 65,   radius: 18 }, // ~1.12
+        { id: 'watermelon',      name: 'Watermelon',      emoji: '🍉', baseMass: 4230, baseVol: 4500, radius: 34 }, // ~0.94
+        { id: 'banana',          name: 'Banana',          emoji: '🍌', baseMass: 118,  baseVol: 130,  radius: 24 }, // ~0.91
+        { id: 'grape',           name: 'Grape',           emoji: '🍇', baseMass: 6.5,  baseVol: 6.0,  radius: 13 }, // ~1.08
+        { id: 'mango',           name: 'Mango',           emoji: '🥭', baseMass: 336,  baseVol: 320,  radius: 25 }, // ~1.05
+        { id: 'plum',            name: 'Plum',            emoji: '🟣', baseMass: 68,   baseVol: 65,   radius: 17 }  // ~1.05
       ];
 
-      // Working copy of fruits (updated when 'Randomise Sizes' is clicked)
       let fruits = BASE_FRUITS.map(f => ({
         ...f,
         mass: f.baseMass,
@@ -357,13 +992,12 @@
         showForces: false,
         selectedFruitId: null,
         calcChecked: false,
-        calcCorrect: false,
         calcAttemptedForCurrent: false,
         prediction: null,         // 'float' or 'sink'
-        pendingFruit: null,       // Fruit hovering in drop zone
-        poolFruits: [],           // Fruits currently falling or in the pool
-        splashes: [],             // Water droplet particles
-        bubbles: [],              // Rising air bubbles
+        pendingFruit: null,
+        poolFruits: [],
+        splashes: [],
+        bubbles: [],
         waveTime: 0,
         scores: {
           calcCorrect: 0,
@@ -376,6 +1010,15 @@
       // ==========================================
       // 3. DOM REFERENCES
       // ==========================================
+      const simView = document.getElementById('sim-view');
+      const worksheetView = document.getElementById('worksheet-view');
+      const btnOpenWorksheet = document.getElementById('btnOpenWorksheet');
+      const btnBackToSim = document.getElementById('btnBackToSim');
+      const btnPrintWorksheet = document.getElementById('btnPrintWorksheet');
+      const btnJumpResults = document.getElementById('btnJumpResults');
+      const btnBackToPool = document.getElementById('btnBackToPool');
+      const resultsSection = document.getElementById('results-section');
+
       const canvas = document.getElementById('poolCanvas');
       const ctx = canvas.getContext('2d');
       const canvasContainer = document.getElementById('canvasContainer');
@@ -397,8 +1040,6 @@
       const step4Card = document.getElementById('step4Card');
 
       const waterDensityText = document.getElementById('waterDensityText');
-      const btnHint = document.getElementById('btnHint');
-      const formulaHint = document.getElementById('formulaHint');
       const densityInput = document.getElementById('densityInput');
       const btnCheckCalc = document.getElementById('btnCheckCalc');
       const btnRevealCalc = document.getElementById('btnRevealCalc');
@@ -419,7 +1060,35 @@
       const btnClearLog = document.getElementById('btnClearLog');
 
       // ==========================================
-      // 4. CANVAS SIZING & LAYOUT METRICS
+      // 4. VIEW SWITCHING (SIMULATION <-> WORKSHEET)
+      // ==========================================
+      btnOpenWorksheet.addEventListener('click', () => {
+        simView.classList.add('hidden');
+        worksheetView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+
+      btnBackToSim.addEventListener('click', () => {
+        worksheetView.classList.add('hidden');
+        simView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        resizeCanvas();
+      });
+
+      btnPrintWorksheet.addEventListener('click', () => {
+        window.print();
+      });
+
+      btnJumpResults.addEventListener('click', () => {
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      btnBackToPool.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // ==========================================
+      // 5. CANVAS SIZING & LAYOUT METRICS
       // ==========================================
       let cw = 800;
       let ch = 480;
@@ -427,7 +1096,7 @@
       function getPoolMetrics() {
         const wallWidth = Math.max(24, cw * 0.045);
         const floorHeight = Math.max(26, ch * 0.075);
-        const waterY = ch * 0.30; // Top 30% is air / drop zone
+        const waterY = ch * 0.30;
         const floorY = ch - floorHeight;
         const poolLeft = wallWidth;
         const poolRight = cw - wallWidth;
@@ -437,6 +1106,7 @@
 
       function resizeCanvas() {
         const rect = canvasContainer.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
         const dpr = window.devicePixelRatio || 1;
         cw = rect.width;
         ch = rect.height;
@@ -444,13 +1114,11 @@
         canvas.height = Math.round(ch * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Keep pending fruit centred in drop zone
         const m = getPoolMetrics();
         if (state.pendingFruit) {
           state.pendingFruit.x = cw / 2;
           state.pendingFruit.y = m.dropZoneY;
         }
-        // Keep pool fruits within bounds
         state.poolFruits.forEach(f => {
           f.x = Math.max(m.poolLeft + f.radius + 6, Math.min(m.poolRight - f.radius - 6, f.x));
           if (f.y + f.radius > m.floorY) {
@@ -460,20 +1128,34 @@
       }
 
       // ==========================================
-      // 5. UI RENDERING & WORKFLOW LOGIC
+      // 6. UI RENDERING & PEDAGOGICAL WORKFLOW
       // ==========================================
+      const SHORT_NAMES = {
+        apple: 'Apple',
+        orange_unpeeled: 'Orange',
+        orange_peeled: 'Peeled',
+        lemon: 'Lemon',
+        lime: 'Lime',
+        watermelon: 'Melon',
+        banana: 'Banana',
+        grape: 'Grape',
+        mango: 'Mango',
+        plum: 'Plum'
+      };
+
       function renderFruitButtons() {
         fruitGrid.innerHTML = '';
         fruits.forEach(fruit => {
           const isSelected = state.selectedFruitId === fruit.id;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `fruit-btn flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left text-xs sm:text-sm font-semibold ${
+          btn.title = fruit.name;
+          btn.className = `fruit-btn sim-fruit-btn flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 rounded-lg border text-center cursor-pointer ${
             isSelected
               ? 'bg-sky-50 border-sky-500 text-sky-900 ring-2 ring-sky-200'
               : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300'
           }`;
-          btn.innerHTML = `<span class="text-base leading-none">${fruit.emoji}</span><span class="truncate">${fruit.name}</span>`;
+          btn.innerHTML = `<span class="text-base leading-none">${fruit.emoji}</span><span class="text-[10px] font-semibold leading-tight truncate w-full">${SHORT_NAMES[fruit.id] || fruit.name}</span>`;
           btn.addEventListener('click', () => selectFruit(fruit.id));
           fruitGrid.appendChild(btn);
         });
@@ -490,14 +1172,12 @@
       function selectFruit(fruitId) {
         state.selectedFruitId = fruitId;
         state.calcChecked = false;
-        state.calcCorrect = false;
         state.calcAttemptedForCurrent = false;
         state.prediction = null;
 
         const fruit = getSelectedFruitData();
         if (!fruit) return;
 
-        // Place fruit in drop zone
         const m = getPoolMetrics();
         state.pendingFruit = {
           ...fruit,
@@ -511,22 +1191,32 @@
           settled: false
         };
 
-        // Update UI
         renderFruitButtons();
-        measurementBox.classList.remove('hidden');
         selectedFruitName.textContent = fruit.name;
         displayMass.textContent = `${formatNumber(fruit.mass)} g`;
         displayVolume.textContent = `${formatNumber(fruit.volume)} cm³`;
 
-        // Enable Step 2, reset Steps 3 & 4
         setCardEnabled(step2Card, true);
         setCardEnabled(step3Card, false);
         setCardEnabled(step4Card, false);
 
         densityInput.value = '';
-        calcFeedback.classList.add('hidden');
+        calcFeedback.className = 'rounded-lg px-2.5 py-1 text-[11px] font-medium bg-slate-50 text-slate-500 border border-slate-200 truncate';
+        calcFeedback.textContent = 'Enter density to 2 d.p. (±0.02 accepted) and click Check.';
         resetPredictionButtons();
-        resultBanner.classList.add('hidden');
+      }
+
+      function setCardEnabled(card, enabled) {
+        if (enabled) {
+          card.classList.remove('opacity-50', 'pointer-events-none');
+        } else {
+          card.classList.add('opacity-50', 'pointer-events-none');
+        }
+      }
+
+      function resetPredictionButtons() {
+        btnPredictFloat.className = 'py-2 px-3 rounded-lg border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer';
+        btnPredictSink.className = 'py-2 px-3 rounded-lg border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 text-xs sm:text-sm font-bold text-slate-700 transition flex items-center justify-center gap-1.5 cursor-pointer';
       }
 
       function setCardEnabled(card, enabled) {
@@ -544,13 +1234,11 @@
 
       function randomiseSizes() {
         fruits = BASE_FRUITS.map(f => {
-          // Scale factor between 0.85 and 1.15, with tiny ±1.5% natural density variation
-          const sizeFactor = 0.85 + Math.random() * 0.30;
-          const densityJitter = 0.985 + Math.random() * 0.03;
-          let newMass = f.baseMass * sizeFactor * densityJitter;
+          // Scale mass and volume by the same random factor so true physical density stays consistent
+          const sizeFactor = 0.80 + Math.random() * 0.40;
+          let newMass = f.baseMass * sizeFactor;
           let newVol = f.baseVol * sizeFactor;
 
-          // Round cleanly based on scale
           if (f.baseMass < 20) {
             newMass = Math.round(newMass * 10) / 10;
             newVol = Math.round(newVol * 10) / 10;
@@ -562,7 +1250,6 @@
           return { ...f, mass: newMass, volume: newVol };
         });
 
-        // If a fruit is currently selected, re-select it with the fresh numbers
         if (state.selectedFruitId) {
           selectFruit(state.selectedFruitId);
         }
@@ -594,7 +1281,6 @@
             updateScoreDisplay();
           }
           state.calcChecked = true;
-          state.calcCorrect = true;
           showCalcFeedback(
             `Spot on! ρ = ${formatNumber(fruit.mass)} / ${formatNumber(fruit.volume)} = ${exactDensity.toFixed(2)} g cm⁻³.`,
             'emerald'
@@ -637,11 +1323,7 @@
       }
 
       function showCalcFeedback(message, colour) {
-        calcFeedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200',
-          'bg-rose-50', 'text-rose-800', 'border-rose-200',
-          'bg-amber-50', 'text-amber-800', 'border-amber-200',
-          'bg-sky-50', 'text-sky-800', 'border-sky-200', 'border');
-        calcFeedback.classList.add('border', `bg-${colour}-50`, `text-${colour}-800`, `border-${colour}-200`);
+        calcFeedback.className = `rounded-lg px-2.5 py-1 text-[11px] font-medium border bg-${colour}-50 text-${colour}-800 border-${colour}-200 leading-snug`;
         calcFeedback.textContent = message;
       }
 
@@ -649,9 +1331,9 @@
         state.prediction = pred;
         resetPredictionButtons();
         if (pred === 'float') {
-          btnPredictFloat.className = 'py-2.5 px-3 rounded-xl border-2 border-sky-600 bg-sky-600 text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5';
+          btnPredictFloat.className = 'py-2 px-3 rounded-lg border-2 border-sky-600 bg-sky-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer';
         } else {
-          btnPredictSink.className = 'py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white text-sm font-bold shadow-xs transition flex items-center justify-center gap-1.5';
+          btnPredictSink.className = 'py-2 px-3 rounded-lg border-2 border-indigo-600 bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-2xs transition flex items-center justify-center gap-1.5 cursor-pointer';
         }
         setCardEnabled(step4Card, true);
       }
@@ -660,10 +1342,11 @@
         if (!state.pendingFruit || !state.prediction) return;
 
         const m = getPoolMetrics();
-        // Slight horizontal offset so multiple fruits spread nicely across the pool
         const spread = (Math.random() - 0.5) * Math.min(180, (m.poolRight - m.poolLeft) * 0.35);
-        const startX = Math.max(m.poolLeft + state.pendingFruit.radius + 15,
-                       Math.min(m.poolRight - state.pendingFruit.radius - 15, cw / 2 + spread));
+        const startX = Math.max(
+          m.poolLeft + state.pendingFruit.radius + 15,
+          Math.min(m.poolRight - state.pendingFruit.radius - 15, cw / 2 + spread)
+        );
 
         const dropped = {
           ...state.pendingFruit,
@@ -686,7 +1369,6 @@
         state.poolFruits.push(dropped);
         state.pendingFruit = null;
 
-        // Lock steps 2-4 until a new fruit is chosen
         setCardEnabled(step2Card, false);
         setCardEnabled(step3Card, false);
         setCardEnabled(step4Card, false);
@@ -705,34 +1387,32 @@
         if (isCorrect) state.scores.predCorrect++;
         updateScoreDisplay();
 
-        // Display GCSE physics explanation banner
         const dStr = fruit.density.toFixed(2);
         const wStr = fruit.waterDensityAtDrop.toFixed(2);
         const outcomeWord = actualOutcome === 'float' ? 'floated' : 'sank';
         const compWord = actualOutcome === 'float' ? 'less dense than' : 'denser than';
         const forceNote = actualOutcome === 'float'
-          ? 'At the surface, the upward upthrust balances its weight.'
-          : 'Its weight is greater than the maximum upthrust from the water, so it sinks to the pool floor.';
+          ? 'At the surface, upward upthrust balances its weight.'
+          : 'Weight exceeds maximum upthrust, so it sinks to the floor.';
 
-        resultBanner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
         if (isCorrect) {
-          resultBanner.classList.add('bg-emerald-50', 'border-emerald-200');
-          resultIcon.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg font-bold shrink-0';
+          resultBanner.className = 'shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 shadow-2xs min-h-[54px] flex items-center';
+          resultIcon.className = 'w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm font-bold shrink-0';
           resultIcon.textContent = '✓';
-          resultTitle.className = 'text-base font-bold text-emerald-900';
-          resultTitle.textContent = `Correct Prediction! The ${fruit.name} ${outcomeWord}.`;
-          resultText.className = 'text-sm mt-1 leading-relaxed text-emerald-800';
+          resultTitle.className = 'text-xs font-bold text-emerald-900 truncate';
+          resultTitle.textContent = `Correct! The ${fruit.name} ${outcomeWord}.`;
+          resultText.className = 'text-[11px] text-emerald-800 leading-snug line-clamp-2';
         } else {
-          resultBanner.classList.add('bg-rose-50', 'border-rose-200');
-          resultIcon.className = 'w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center text-lg font-bold shrink-0';
+          resultBanner.className = 'shrink-0 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 shadow-2xs min-h-[54px] flex items-center';
+          resultIcon.className = 'w-7 h-7 rounded-lg bg-rose-600 text-white flex items-center justify-center text-sm font-bold shrink-0';
           resultIcon.textContent = '✕';
-          resultTitle.className = 'text-base font-bold text-rose-900';
+          resultTitle.className = 'text-xs font-bold text-rose-900 truncate';
           resultTitle.textContent = `Not quite — the ${fruit.name} ${outcomeWord}.`;
-          resultText.className = 'text-sm mt-1 leading-relaxed text-rose-800';
+          resultText.className = 'text-[11px] text-rose-800 leading-snug line-clamp-2';
         }
-        resultText.textContent = `The ${fruit.name.toLowerCase()} has a density of ${dStr} g cm⁻³, which is ${compWord} the ${fruit.waterTypeAtDrop.toLowerCase()} (${wStr} g cm⁻³). ${forceNote}`;
+        resultText.textContent = `Density = ${dStr} g cm⁻³ (${compWord} ${fruit.waterTypeAtDrop.toLowerCase()} at ${wStr} g cm⁻³). ${forceNote}`;
 
-        // Append to Results Log Table
+        // Append to Experimental Results Log
         const emptyRow = document.getElementById('emptyLogRow');
         if (emptyRow) emptyRow.remove();
 
@@ -740,16 +1420,17 @@
         tr.className = 'hover:bg-slate-50 transition animate-fade-slide';
         tr.innerHTML = `
           <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${fruit.emoji} ${fruit.name}</td>
-          <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${fruit.waterTypeAtDrop} (${wStr})</td>
           <td class="py-2.5 px-3 text-slate-700">${formatNumber(fruit.mass)}</td>
           <td class="py-2.5 px-3 text-slate-700">${formatNumber(fruit.volume)}</td>
           <td class="py-2.5 px-3 font-bold text-slate-900">${dStr}</td>
+          <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${fruit.waterTypeAtDrop} (${wStr})</td>
           <td class="py-2.5 px-3 capitalize font-medium text-slate-700">${fruit.prediction}</td>
-          <td class="py-2.5 px-4 whitespace-nowrap">
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
+          <td class="py-2.5 px-3 font-semibold text-slate-800">${actualOutcome === 'float' ? 'Floated' : 'Sank'}</td>
+          <td class="py-2.5 px-4 text-center">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${
               isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
             }">
-              ${actualOutcome === 'float' ? 'Floated' : 'Sank'} ${isCorrect ? '✓' : '✕'}
+              ${isCorrect ? '✓' : '✗'}
             </span>
           </td>
         `;
@@ -761,28 +1442,27 @@
         state.waterDensity = type === 'fresh' ? 1.00 : 1.24;
 
         if (type === 'fresh') {
-          btnFreshwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-sky-600 text-white shadow-xs';
-          btnSaltwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
-          waterDensityText.textContent = '1.00 g cm⁻³ (1000 kg m⁻³)';
+          btnFreshwater.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition bg-sky-600 text-white shadow-2xs cursor-pointer';
+          btnSaltwater.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition text-slate-600 hover:bg-white cursor-pointer';
+          waterDensityText.textContent = '1.00 g cm⁻³';
         } else {
-          btnSaltwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-teal-600 text-white shadow-xs';
-          btnFreshwater.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:bg-slate-100';
-          waterDensityText.textContent = '1.24 g cm⁻³ (1240 kg m⁻³)';
+          btnSaltwater.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition bg-teal-600 text-white shadow-2xs cursor-pointer';
+          btnFreshwater.className = 'px-2 py-1 rounded-md text-[11px] font-semibold transition text-slate-600 hover:bg-white cursor-pointer';
+          waterDensityText.textContent = '1.24 g cm⁻³';
         }
 
-        // Wake up any settled fruits in the pool so they respond dynamically to the new water density!
+        // Wake up settled fruits so they float up or sink smoothly in response to the new water density
         state.poolFruits.forEach(f => {
           f.settled = false;
           f.settleTimer = 0;
-          // Give a tiny upward nudge if it was resting on the floor and can now float
           if (f.density < state.waterDensity) {
-            f.vy -= 12;
+            f.vy -= 14;
           }
         });
       }
 
       // ==========================================
-      // 6. PHYSICS ENGINE
+      // 7. PHYSICS ENGINE
       // ==========================================
       const GRAVITY = 420; // px / s²
 
@@ -800,7 +1480,6 @@
             life: 1.0
           });
         }
-        // Spawn rising bubbles
         const bCount = Math.min(10, Math.max(4, Math.round(intensity * 0.03)));
         for (let i = 0; i < bCount; i++) {
           state.bubbles.push({
@@ -818,12 +1497,10 @@
         const m = getPoolMetrics();
         state.waveTime += dt;
 
-        // Update fruits in pool
         for (let i = 0; i < state.poolFruits.length; i++) {
           const f = state.poolFruits[i];
           const r = f.radius;
 
-          // Calculate submerged fraction (linear height fraction for clear GCSE visual proportion)
           const submergedDepth = (f.y + r) - m.waterY;
           const submergedFrac = Math.max(0, Math.min(1, submergedDepth / (2 * r)));
           f.submergedFrac = submergedFrac;
@@ -834,13 +1511,11 @@
             spawnSplash(f.x, m.waterY, Math.abs(f.vy));
           }
 
-          // Forces: Gravity downwards, Buoyancy upwards
           const buoyAccel = GRAVITY * (state.waterDensity / f.density) * submergedFrac;
           const ay = GRAVITY - buoyAccel;
 
           f.vy += ay * dt;
 
-          // Water drag (damping)
           if (submergedFrac > 0) {
             const dragY = Math.exp(-3.4 * submergedFrac * dt);
             const dragX = Math.exp(-2.8 * submergedFrac * dt);
@@ -848,7 +1523,6 @@
             f.vx *= dragX;
             f.vAngle *= Math.exp(-3.5 * dt);
 
-            // Gentle surface wave bobbing when floating
             if (submergedFrac > 0.1 && submergedFrac < 0.98) {
               const waveSlope = Math.cos(f.x * 0.025 + state.waveTime * 2.2) * 0.04;
               f.angle += (waveSlope - f.angle) * 2 * dt;
@@ -859,7 +1533,6 @@
           f.y += f.vy * dt;
           f.angle += f.vAngle * dt;
 
-          // Pool wall collisions
           if (f.x - r < m.poolLeft + 4) {
             f.x = m.poolLeft + r + 4;
             f.vx = Math.abs(f.vx) * 0.4;
@@ -868,7 +1541,6 @@
             f.vx = -Math.abs(f.vx) * 0.4;
           }
 
-          // Pool floor collision
           if (f.y + r > m.floorY) {
             f.y = m.floorY - r;
             if (Math.abs(f.vy) > 15) {
@@ -880,7 +1552,6 @@
             f.vAngle *= 0.8;
           }
 
-          // Check if settled
           if (f.inWater && Math.abs(f.vy) < 6 && Math.abs(ay) < 25) {
             f.settleTimer += dt;
             if (f.settleTimer > 0.65 && !f.settled) {
@@ -898,7 +1569,7 @@
           }
         }
 
-        // Gentle horizontal separation between overlapping fruits
+        // Gentle separation between overlapping fruits
         for (let i = 0; i < state.poolFruits.length; i++) {
           for (let j = i + 1; j < state.poolFruits.length; j++) {
             const a = state.poolFruits[i];
@@ -913,14 +1584,13 @@
               const ny = dy / dist;
               a.x -= nx * overlap * 0.6;
               b.x += nx * overlap * 0.6;
-              // Slight vertical push only if not pinned to floor
               if (a.y + a.radius < m.floorY - 2) a.y -= ny * overlap * 0.2;
               if (b.y + b.radius < m.floorY - 2) b.y += ny * overlap * 0.2;
             }
           }
         }
 
-        // Update splash droplets
+        // Update splashes
         for (let i = state.splashes.length - 1; i >= 0; i--) {
           const p = state.splashes[i];
           p.vy += GRAVITY * 0.85 * dt;
@@ -932,7 +1602,7 @@
           }
         }
 
-        // Update rising bubbles
+        // Update bubbles
         for (let i = state.bubbles.length - 1; i >= 0; i--) {
           const b = state.bubbles[i];
           b.y += b.vy * dt;
@@ -945,17 +1615,16 @@
       }
 
       // ==========================================
-      // 7. CANVAS DRAWING (POOL, FRUITS, ARROWS)
+      // 8. CANVAS DRAWING (POOL, FRUITS, ARROWS)
       // ==========================================
       function drawPoolBackground(m) {
-        // Sky / Poolside Air
         const airGrad = ctx.createLinearGradient(0, 0, 0, m.waterY);
         airGrad.addColorStop(0, '#f0f9ff');
         airGrad.addColorStop(1, '#e0f2fe');
         ctx.fillStyle = airGrad;
         ctx.fillRect(0, 0, cw, m.waterY);
 
-        // Subtle Drop Zone indicator
+        // Drop Zone indicator
         ctx.save();
         ctx.strokeStyle = 'rgba(14, 165, 233, 0.35)';
         ctx.setLineDash([6, 6]);
@@ -972,7 +1641,6 @@
           ctx.fillText('DROP ZONE', cw / 2, m.dropZoneY + 4);
         }
 
-        // Pool Back Wall Tiles (underwater)
         const isSalt = state.waterType === 'salt';
         const waterGrad = ctx.createLinearGradient(0, m.waterY, 0, m.floorY);
         if (isSalt) {
@@ -987,7 +1655,7 @@
         ctx.fillStyle = waterGrad;
         ctx.fillRect(m.poolLeft, m.waterY, m.poolRight - m.poolLeft, m.floorY - m.waterY);
 
-        // Subtle tiled grid on back wall
+        // Tiled grid on back wall
         const tileSize = 28;
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
         ctx.lineWidth = 1;
@@ -1002,13 +1670,24 @@
         }
         ctx.stroke();
 
-        // Pool Side Walls & Tiled Floor
+        // Swimming pool lane markers near the floor
+        ctx.save();
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        ctx.lineWidth = 5;
+        ctx.setLineDash([28, 16]);
+        ctx.beginPath();
+        ctx.moveTo(m.poolLeft + 18, m.floorY - 12);
+        ctx.lineTo(m.poolRight - 18, m.floorY - 12);
+        ctx.stroke();
+        ctx.restore();
+
+        // Pool Side Walls & Floor
         ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(0, m.waterY - 12, m.poolLeft, ch - (m.waterY - 12));
         ctx.fillRect(m.poolRight, m.waterY - 12, m.wallWidth, ch - (m.waterY - 12));
         ctx.fillRect(0, m.floorY, cw, m.floorHeight);
 
-        // Pool Coping (top edge stones)
+        // Coping stones
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, m.waterY - 16, m.poolLeft + 4, 8);
         ctx.fillRect(m.poolRight - 4, m.waterY - 16, m.wallWidth + 4, 8);
@@ -1017,26 +1696,25 @@
         ctx.strokeRect(0, m.waterY - 16, m.poolLeft + 4, 8);
         ctx.strokeRect(m.poolRight - 4, m.waterY - 16, m.wallWidth + 4, 8);
 
-        // Tiled Floor Pattern
+        // Floor tiles
         ctx.strokeStyle = '#94a3b8';
         ctx.lineWidth = 1;
         for (let x = m.poolLeft; x < m.poolRight; x += 32) {
           ctx.strokeRect(x, m.floorY, 32, m.floorHeight);
         }
 
-        // Water Density Watermark inside pool
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        // Water Density Watermark
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.font = '700 13px Inter, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(
           `${isSalt ? 'Saltwater' : 'Freshwater'} • ρ = ${state.waterDensity.toFixed(2)} g cm⁻³`,
           m.poolRight - 12,
-          m.floorY - 10
+          m.floorY - 22
         );
       }
 
       function drawWaterSurface(m) {
-        // Animated wavy surface line
         ctx.save();
         ctx.beginPath();
         ctx.moveTo(m.poolLeft, m.waterY);
@@ -1049,7 +1727,6 @@
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        // Subtle surface sheen
         ctx.lineTo(m.poolRight, m.waterY + 14);
         ctx.lineTo(m.poolLeft, m.waterY + 14);
         ctx.closePath();
@@ -1066,7 +1743,6 @@
 
         switch (f.id) {
           case 'apple': {
-            // Red apple body
             const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
             grad.addColorStop(0, '#f87171');
             grad.addColorStop(0.65, '#dc2626');
@@ -1076,19 +1752,16 @@
             ctx.arc(-r * 0.22, 0, r * 0.82, 0, Math.PI * 2);
             ctx.arc(r * 0.22, 0, r * 0.82, 0, Math.PI * 2);
             ctx.fill();
-            // Stem
             ctx.strokeStyle = '#78350f';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.moveTo(0, -r * 0.65);
             ctx.quadraticCurveTo(2, -r * 1.1, 5, -r * 1.15);
             ctx.stroke();
-            // Leaf
             ctx.fillStyle = '#22c55e';
             ctx.beginPath();
             ctx.ellipse(7, -r * 0.9, 6, 3, -0.4, 0, Math.PI * 2);
             ctx.fill();
-            // Shine
             ctx.fillStyle = 'rgba(255,255,255,0.35)';
             ctx.beginPath();
             ctx.ellipse(-r * 0.35, -r * 0.25, r * 0.16, r * 0.3, -0.3, 0, Math.PI * 2);
@@ -1104,7 +1777,6 @@
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fill();
-            // Dimples
             ctx.fillStyle = 'rgba(154, 52, 18, 0.25)';
             for (let i = 0; i < 6; i++) {
               const a = i * 1.05;
@@ -1112,7 +1784,6 @@
               ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, 1.3, 0, Math.PI * 2);
               ctx.fill();
             }
-            // Calyx
             ctx.fillStyle = '#15803d';
             ctx.beginPath();
             ctx.arc(0, -r * 0.88, 3, 0, Math.PI * 2);
@@ -1120,7 +1791,6 @@
             break;
           }
           case 'orange_peeled': {
-            // Segmented peeled orange
             ctx.fillStyle = '#fb923c';
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
@@ -1149,7 +1819,6 @@
             ctx.beginPath();
             ctx.ellipse(0, 0, r * 1.15, r * 0.82, 0, 0, Math.PI * 2);
             ctx.fill();
-            // Pointed ends
             ctx.beginPath();
             ctx.arc(-r * 1.08, 0, r * 0.22, 0, Math.PI * 2);
             ctx.arc(r * 1.08, 0, r * 0.22, 0, Math.PI * 2);
@@ -1176,7 +1845,6 @@
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fill();
-            // Dark green stripes
             ctx.strokeStyle = 'rgba(20, 83, 45, 0.7)';
             ctx.lineWidth = 4;
             for (let s = -0.55; s <= 0.55; s += 0.36) {
@@ -1196,7 +1864,6 @@
             ctx.quadraticCurveTo(0, r * 0.25, -r * 1.05, -r * 0.35);
             ctx.fill();
             ctx.stroke();
-            // Brown tips
             ctx.fillStyle = '#713f12';
             ctx.fillRect(-r * 1.1, -r * 0.42, 4, 4);
             ctx.fillRect(r * 1.0, -r * 0.32, 4, 4);
@@ -1237,7 +1904,6 @@
             ctx.beginPath();
             ctx.arc(0, 0, r, 0, Math.PI * 2);
             ctx.fill();
-            // Crease
             ctx.strokeStyle = 'rgba(59, 7, 100, 0.45)';
             ctx.lineWidth = 1.5;
             ctx.beginPath();
@@ -1252,15 +1918,11 @@
       function drawForceArrows(f) {
         if (!state.showForces || !f.inWater) return;
 
-        // Visual arrow lengths proportional to Weight (constant reference) and Upthrust
         const weightLen = 42;
         const upthrustRatio = (state.waterDensity / f.density) * (f.submergedFrac || 0);
         const upthrustLen = Math.min(65, Math.max(8, weightLen * upthrustRatio));
 
-        // Weight Arrow (Downwards - Rose/Red)
         drawArrow(f.x, f.y, f.x, f.y + weightLen, '#e11d48', 'Weight');
-
-        // Upthrust Arrow (Upwards - Emerald/Green)
         drawArrow(f.x, f.y, f.x, f.y - upthrustLen, '#059669', 'Upthrust');
       }
 
@@ -1286,12 +1948,11 @@
         ctx.closePath();
         ctx.fill();
 
-        // Label pill
         ctx.font = '700 10px Inter, sans-serif';
         const textW = ctx.measureText(label).width;
         const lx = x2 + 8;
         const ly = y2 + (y2 > y1 ? 4 : -4);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
         ctx.beginPath();
         ctx.roundRect(lx - 3, ly - 9, textW + 6, 13, 4);
         ctx.fill();
@@ -1302,7 +1963,6 @@
       }
 
       function drawParticles() {
-        // Splashes
         state.splashes.forEach(p => {
           ctx.fillStyle = `rgba(224, 242, 254, ${Math.max(0, p.life)})`;
           ctx.beginPath();
@@ -1310,7 +1970,6 @@
           ctx.fill();
         });
 
-        // Bubbles
         state.bubbles.forEach(b => {
           ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, b.life * 0.75)})`;
           ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0, b.life * 0.25)})`;
@@ -1323,29 +1982,22 @@
       }
 
       function render() {
+        if (simView.classList.contains('hidden')) return;
         const m = getPoolMetrics();
         ctx.clearRect(0, 0, cw, ch);
 
         drawPoolBackground(m);
-
-        // Draw fruits in pool
         state.poolFruits.forEach(f => drawFruitVector(f));
-
-        // Draw pending fruit in drop zone
         if (state.pendingFruit) {
           drawFruitVector(state.pendingFruit);
         }
-
-        // Draw water surface & particles over submerged parts
         drawParticles();
         drawWaterSurface(m);
-
-        // Draw force arrows on top of everything for legibility
         state.poolFruits.forEach(f => drawForceArrows(f));
       }
 
       // ==========================================
-      // 8. ANIMATION LOOP
+      // 9. ANIMATION LOOP
       // ==========================================
       let lastTime = 0;
       function animate(timestamp) {
@@ -1353,13 +2005,15 @@
         const dt = Math.min(0.05, (timestamp - lastTime) / 1000);
         lastTime = timestamp;
 
-        updatePhysics(dt);
-        render();
+        if (!simView.classList.contains('hidden')) {
+          updatePhysics(dt);
+          render();
+        }
         requestAnimationFrame(animate);
       }
 
       // ==========================================
-      // 9. EVENT LISTENERS
+      // 10. EVENT LISTENERS
       // ==========================================
       btnFreshwater.addEventListener('click', () => setWaterType('fresh'));
       btnSaltwater.addEventListener('click', () => setWaterType('salt'));
@@ -1370,14 +2024,16 @@
         state.poolFruits = [];
         state.splashes = [];
         state.bubbles = [];
-        resultBanner.classList.add('hidden');
+        resultBanner.className = 'shrink-0 rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 shadow-2xs min-h-[54px] flex items-center';
+        resultIcon.className = 'w-7 h-7 rounded-lg bg-sky-600 text-white flex items-center justify-center text-sm font-bold shrink-0';
+        resultIcon.textContent = 'i';
+        resultTitle.className = 'text-xs font-bold text-sky-950 truncate';
+        resultTitle.textContent = 'Pool cleared — ready for the next fruit';
+        resultText.className = 'text-[11px] text-sky-800 leading-snug line-clamp-2';
+        resultText.textContent = 'Select a fruit on the right, calculate its density (ρ = m / V), predict float or sink, and drop it into the pool!';
       });
 
       btnRandomise.addEventListener('click', randomiseSizes);
-      btnHint.addEventListener('click', () => {
-        const hidden = formulaHint.classList.toggle('hidden');
-        btnHint.textContent = hidden ? 'Show Formula Hint' : 'Hide Formula Hint';
-      });
 
       btnCheckCalc.addEventListener('click', checkCalculation);
       densityInput.addEventListener('keydown', (e) => {
@@ -1392,7 +2048,7 @@
       btnClearLog.addEventListener('click', () => {
         resultsTableBody.innerHTML = `
           <tr id="emptyLogRow">
-            <td colspan="7" class="py-6 text-center text-slate-400 italic">
+            <td colspan="8" class="py-6 text-center text-slate-400 italic">
               No fruits dropped yet. Select a fruit above, calculate its density, and drop it into the pool!
             </td>
           </tr>
@@ -1403,7 +2059,11 @@
 
       window.addEventListener('resize', resizeCanvas);
 
-      // Start simulation on window load
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(canvasContainer);
+      }
+
       window.onload = function () {
         renderFruitButtons();
         resizeCanvas();
