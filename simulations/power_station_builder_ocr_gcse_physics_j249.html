@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P8.2">
+<meta name="sim-topic" content="Electricity">
+<meta name="description" content="Build and test coal, nuclear, wind, hydroelectric, and solar power stations by arranging generation components and National Grid transformers in sequence. Trace energy stores and transfer pathways while investigating how step-up and step-down transformers reduce heating losses and deliver a safe 230 V supply to UK homes.">
+<meta name="keywords" content="power stations, national grid, transformers, generating electricity, renewable energy, energy stores, step-up transformer, uk mains">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="14" y1="104" x2="226" y2="104" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 104 Q32 74 29 48 H53 Q50 74 58 104 Z" fill="#64748b" fill-opacity="0.2" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M35 38 Q39 30 45 32 Q50 26 55 31" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M40 24 Q45 18 52 21" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+    <rect x="54" y="68" width="32" height="36" rx="3" fill="#0ea5e9" fill-opacity="0.18" stroke="#0ea5e9" stroke-width="2.5"/>
+    <path d="M72 75 L64 87 H71 L68 97 L77 84 H70 L72 75 Z" fill="#f59e0b"/>
+    <path d="M86 70 Q100 76 114 48" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M150 48 Q165 74 180 70" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M132 24 L118 104 M132 24 L146 104" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="112" y1="44" x2="152" y2="44" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="116" y1="62" x2="148" y2="62" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M123 68 L141 86 M141 68 L123 86" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="114" cy="48" r="2.5" fill="#0ea5e9"/>
+    <circle cx="150" cy="48" r="2.5" fill="#0ea5e9"/>
+    <path d="M174 72 L196 52 L218 72" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="180" y="72" width="32" height="32" rx="2" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="2.5"/>
+    <rect x="190" y="81" width="12" height="12" rx="1.5" fill="#f59e0b"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Station Builder • OCR Gateway GCSE Physics (J249)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Live Physics & Architectural Animations */
+        @keyframes flame-flicker {
+            0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.95; }
+            50% { transform: scaleY(1.14) scaleX(0.94); opacity: 1; }
+        }
+        .anim-flame {
+            transform-box: fill-box;
+            transform-origin: bottom center;
+            animation: flame-flicker 0.42s ease-in-out infinite;
+        }
+
+        @keyframes reactor-pulse {
+            0%, 100% { opacity: 0.7; filter: drop-shadow(0 0 6px #22d3ee); }
+            50% { opacity: 1; filter: drop-shadow(0 0 14px #06b6d4); }
+        }
+        .anim-reactor {
+            animation: reactor-pulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes vapour-rise {
+            0% { transform: translateY(6px) scale(0.85); opacity: 0; }
+            35% { opacity: 0.65; }
+            100% { transform: translateY(-28px) scale(1.45); opacity: 0; }
+        }
+        .anim-vapour-1 { animation: vapour-rise 3.2s ease-out infinite; }
+        .anim-vapour-2 { animation: vapour-rise 3.2s ease-out 1.0s infinite; }
+        .anim-vapour-3 { animation: vapour-rise 3.2s ease-out 2.1s infinite; }
+
+        @keyframes steam-flow {
+            to { stroke-dashoffset: -28; }
+        }
+        .anim-steam-pipe {
+            stroke-dasharray: 7 7;
+            animation: steam-flow 0.7s linear infinite;
+        }
+
+        @keyframes water-rush {
+            to { stroke-dashoffset: -24; }
+        }
+        .anim-water-pipe {
+            stroke-dasharray: 8 4;
+            animation: water-rush 0.5s linear infinite;
+        }
+
+        @keyframes shaft-rotate {
+            to { stroke-dashoffset: -16; }
+        }
+        .anim-shaft {
+            stroke-dasharray: 4 4;
+            animation: shaft-rotate 0.35s linear infinite;
+        }
+
+        @keyframes current-pulse {
+            to { stroke-dashoffset: -36; }
+        }
+        .anim-current {
+            stroke-dasharray: 8 10;
+            animation: current-pulse 0.65s linear infinite;
+        }
+
+        @keyframes heat-shimmer {
+            0% { transform: translateY(4px); opacity: 0; }
+            50% { opacity: 0.9; }
+            100% { transform: translateY(-14px); opacity: 0; }
+        }
+        .anim-heat-wave {
+            animation: heat-shimmer 1.0s ease-in-out infinite;
+        }
+
+        @keyframes wind-streak {
+            0% { transform: translateX(-30px); opacity: 0; }
+            30% { opacity: 0.85; }
+            80% { opacity: 0.85; }
+            100% { transform: translateX(70px); opacity: 0; }
+        }
+        .anim-wind-1 { animation: wind-streak 2.1s linear infinite; }
+        .anim-wind-2 { animation: wind-streak 2.5s linear 0.7s infinite; }
+        .anim-wind-3 { animation: wind-streak 1.9s linear 1.2s infinite; }
+
+        @keyframes cloud-drift {
+            0% { transform: translateX(-20px); }
+            50% { transform: translateX(25px); }
+            100% { transform: translateX(-20px); }
+        }
+        .anim-cloud {
+            animation: cloud-drift 18s ease-in-out infinite;
+        }
+
+        @keyframes sun-shimmer {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(12deg) scale(1.06); }
+        }
+        .anim-sun {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: sun-shimmer 5s ease-in-out infinite;
+        }
+
+        @keyframes hazard-spark {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.25; transform: scale(1.18); }
+        }
+        .anim-spark {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: hazard-spark 0.32s ease-in-out infinite;
+        }
+
+        @keyframes window-flicker {
+            0%, 100% { opacity: 0.35; }
+            45% { opacity: 0.75; }
+            70% { opacity: 0.2; }
+        }
+        .anim-flicker {
+            animation: window-flicker 1.2s ease-in-out infinite;
+        }
+
+        /* Interactive Drop Zone Styling */
+        .scene-bay {
+            position: absolute;
+            transition: all 0.2s ease;
+            border-radius: 0.65rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            cursor: pointer;
+            user-select: none;
+            pointer-events: auto;
+        }
+        .scene-bay-empty {
+            border: 2px dashed rgba(226, 232, 240, 0.75);
+            background: rgba(15, 23, 42, 0.32);
+            backdrop-filter: blur(1px);
+        }
+        .scene-bay-empty:hover {
+            border-color: #38bdf8;
+            background: rgba(14, 165, 233, 0.22);
+        }
+        .scene-bay-filled {
+            border: 2px solid transparent;
+            background: transparent;
+        }
+        .scene-bay-dragover {
+            border: 2.5px dashed #38bdf8 !important;
+            background: rgba(56, 189, 248, 0.28) !important;
+            transform: scale(1.04);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+        }
+
+        .dock-selected {
+            border-color: #38bdf8 !important;
+            background-color: #1e3a5f !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* =============================================================== */
+        /* WORKSHEET TAB STYLES (Unchanged from A4 Printable Worksheet)    */
+        /* =============================================================== */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #0f172a;
+            margin: 18px auto;
+            padding: 14mm 15mm;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+            border-radius: 6px;
+            box-sizing: border-box;
+            position: relative;
+        }
+        .writing-line {
+            border-bottom: 1px dotted #94a3b8;
+            height: 30px;
+            width: 100%;
+        }
+        .drawing-canvas {
+            background-color: #ffffff;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #view-worksheet {
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+            .a4-page {
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                padding: 12mm 14mm !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                page-break-after: always;
+                break-after: page;
+                overflow: hidden;
+            }
+            .a4-page:last-of-type {
+                page-break-after: auto;
+                break-after: auto;
+            }
+        }
+
+        @media screen and (max-width: 820px) {
+            .a4-page {
+                width: 96%;
+                min-height: auto;
+                padding: 18px;
+                margin: 12px auto;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-950 text-slate-100">
+
+    <!-- TOP-LEVEL MODE TAB BAR (Simulation | A4 Worksheet) -->
+    <nav class="no-print bg-slate-950 border-b border-slate-800 px-3 sm:px-4 pt-1.5 flex items-center gap-1.5 z-40">
+        <button id="main-tab-sim" onclick="switchMainTab('sim')" class="px-4 py-1.5 rounded-t-lg text-xs font-extrabold bg-slate-900 text-sky-300 border-t border-x border-slate-700 cursor-pointer transition">
+            ⚡ Power Station Simulation
+        </button>
+        <button id="main-tab-worksheet" onclick="switchMainTab('worksheet')" class="px-4 py-1.5 rounded-t-lg text-xs font-bold text-slate-400 hover:text-white hover:bg-slate-900/60 border-t border-x border-transparent cursor-pointer transition">
+            📄 A4 Printable Worksheet (J249)
+        </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: POWER STATION SIMULATION VIEW                                -->
+    <!-- =================================================================== -->
+    <div id="view-simulation" class="no-print flex-grow flex flex-col justify-between">
+
+    <!-- 1. TOP CONTROL BAR -->
+    <header class="bg-slate-900/95 border-b border-slate-800 shadow-lg sticky top-0 z-30">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
+            <!-- Title -->
+            <div class="flex items-center gap-2.5">
+                <div class="bg-gradient-to-br from-amber-400 to-orange-500 p-1.5 rounded-lg shadow">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-none">Power Station Builder <span class="text-sky-400 font-semibold">&bull; OCR J249</span></h1>
+                    <p class="text-[11px] text-slate-400 mt-0.5 hidden sm:block">Drag components into the power station bays and National Grid pads</p>
+                </div>
+            </div>
+
+            <!-- 5 Energy Source Selector Buttons with Renewable/CO₂ Badges -->
+            <div class="flex flex-wrap items-center gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800" role="tablist">
+                <button onclick="selectSource('coal')" id="tab-coal" class="source-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span>Coal / Gas</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">CO₂</span>
+                </button>
+                <button onclick="selectSource('nuclear')" id="tab-nuclear" class="source-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span>Nuclear</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">0 CO₂</span>
+                </button>
+                <button onclick="selectSource('wind')" id="tab-wind" class="source-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span>Wind</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Renew</span>
+                </button>
+                <button onclick="selectSource('hydro')" id="tab-hydro" class="source-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span>Hydroelectric</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Renew</span>
+                </button>
+                <button onclick="selectSource('solar')" id="tab-solar" class="source-tab px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span>Solar</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">Renew</span>
+                </button>
+            </div>
+
+            <!-- Industrial Action Controls -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleStation()" id="btn-switch" class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm rounded-lg shadow-md border-b-2 border-emerald-700 transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span id="switch-dot" class="w-2.5 h-2.5 rounded-full bg-slate-900"></span>
+                    <span id="switch-label">Switch On / Test Station</span>
+                </button>
+                <button onclick="showHint()" class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-bold text-xs rounded-lg shadow border-b-2 border-amber-600 transition-all cursor-pointer">
+                    Hint
+                </button>
+                <button onclick="clearSite()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-semibold text-xs rounded-lg shadow border-b-2 border-slate-900 transition-all cursor-pointer">
+                    Clear Site
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-4 py-2.5 flex-grow flex flex-col gap-2.5">
+
+        <!-- COMPACT DIAGNOSTIC STATUS BANNER -->
+        <div id="status-banner" class="rounded-xl border px-3.5 py-2 flex items-center justify-between gap-3 bg-slate-900 border-slate-700 transition-all">
+            <div class="flex items-center gap-2.5">
+                <div id="status-icon" class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 flex items-center justify-center shrink-0 font-bold text-xs">i</div>
+                <div>
+                    <span id="status-title" class="text-xs sm:text-sm font-extrabold text-white mr-2">Ready to Build</span>
+                    <span id="status-text" class="text-xs text-slate-300">Drag components from the blueprint dock below into the Power Station Bays and National Grid Pads, then press <strong>Switch On / Test Station</strong>.</span>
+                </div>
+            </div>
+            <div id="selection-badge" class="hidden shrink-0 text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40 px-2.5 py-1 rounded-full">
+                Selected: <span id="selected-comp-name"></span> — click a bay or pad
+            </div>
+        </div>
+
+        <!-- 2. FULL-WIDTH ILLUSTRATED POWER STATION & NATIONAL GRID CUTAWAY SCENE -->
+        <section class="relative w-full rounded-2xl overflow-hidden border-2 border-slate-700 shadow-2xl bg-slate-900">
+            <!-- Aspect-ratio container matching viewBox="0 0 1200 420" -->
+            <div class="relative w-full" style="aspect-ratio: 1200 / 420; min-height: 290px;">
+
+                <!-- MAIN ARCHITECTURAL SVG SCENE -->
+                <svg id="scene-svg" viewBox="0 0 1200 420" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <!-- Sky Gradients for each Energy Source -->
+                        <linearGradient id="sky-coal" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="55%" stop-color="#64748b"/>
+                            <stop offset="100%" stop-color="#cbd5e1"/>
+                        </linearGradient>
+                        <linearGradient id="sky-nuclear" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1e3a5f"/>
+                            <stop offset="60%" stop-color="#475569"/>
+                            <stop offset="100%" stop-color="#cbd5e1"/>
+                        </linearGradient>
+                        <linearGradient id="sky-wind" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0284c7"/>
+                            <stop offset="60%" stop-color="#7dd3fc"/>
+                            <stop offset="100%" stop-color="#e0f2fe"/>
+                        </linearGradient>
+                        <linearGradient id="sky-hydro" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#334155"/>
+                            <stop offset="55%" stop-color="#7c93a8"/>
+                            <stop offset="100%" stop-color="#dbeafe"/>
+                        </linearGradient>
+                        <linearGradient id="sky-solar" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0369a1"/>
+                            <stop offset="55%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#fef3c7"/>
+                        </linearGradient>
+
+                        <!-- Concrete & Hill Gradients -->
+                        <linearGradient id="hill-back" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#4d7c0f"/>
+                            <stop offset="100%" stop-color="#365314"/>
+                        </linearGradient>
+                        <linearGradient id="hill-front" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#65a30d"/>
+                            <stop offset="100%" stop-color="#3f6212"/>
+                        </linearGradient>
+                        <linearGradient id="hall-wall" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1e293b"/>
+                            <stop offset="100%" stop-color="#0f172a"/>
+                        </linearGradient>
+                        <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#0284c7"/>
+                            <stop offset="100%" stop-color="#0c4a6e"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- LAYER 1: DYNAMIC SKY -->
+                    <rect id="sky-bg" x="0" y="0" width="1200" height="420" fill="url(#sky-coal)"/>
+
+                    <!-- LAYER 2: BACKGROUND LANDMARKS (Cooling Towers / Clouds / Highland Mountains / Sun) -->
+                    <g id="bg-landmarks"></g>
+
+                    <!-- LAYER 3: CONTINUOUS GROUND TERRAIN -->
+                    <!-- Distant Rolling British Hills -->
+                    <path d="M 480 315 Q 640 245 810 290 T 1200 285 L 1200 420 L 480 420 Z" fill="url(#hill-back)" opacity="0.85"/>
+                    <!-- Foreground Countryside Hills (National Grid Corridor) -->
+                    <path d="M 520 345 Q 670 295 830 330 Q 930 348 1000 342 L 1200 342 L 1200 420 L 520 420 Z" fill="url(#hill-front)"/>
+                    <!-- Industrial Concrete Site Foundation (Left) -->
+                    <rect id="site-foundation" x="0" y="342" width="560" height="78" fill="#475569"/>
+                    <rect id="site-foundation-lip" x="0" y="342" width="560" height="8" fill="#94a3b8"/>
+                    <!-- Residential Street Pavement (Right) -->
+                    <rect x="975" y="342" width="225" height="78" fill="#334155"/>
+                    <rect x="975" y="342" width="225" height="6" fill="#94a3b8"/>
+                    <!-- Road markings -->
+                    <line x1="990" y1="382" x2="1190" y2="382" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="14 10" opacity="0.5"/>
+
+                    <!-- LAYER 4: POWER STATION CUTAWAY HALL (Dynamically sized per energy source) -->
+                    <g id="station-hall-structure"></g>
+
+                    <!-- SUBSTATION CONCRETE PADS (Grid Pad 1 & Grid Pad 3) -->
+                    <g id="substation-pads">
+                        <!-- Grid Pad 1 (Station Yard) -->
+                        <rect x="568" y="338" width="110" height="14" rx="2" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="623" y="365" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Station Yard</text>
+                        <!-- Grid Pad 2 Label (Transmission Corridor) -->
+                        <text x="765" y="365" text-anchor="middle" font-size="10" font-weight="700" fill="#ecfccb">National Grid Corridor</text>
+                        <!-- Grid Pad 3 (Local Substation) -->
+                        <rect x="855" y="338" width="110" height="14" rx="2" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="910" y="365" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Local Substation</text>
+                    </g>
+
+                    <!-- LAYER 5: ADAPTIVE LEFT ENERGY SOURCE ARCHITECTURE -->
+                    <g id="source-architecture"></g>
+
+                    <!-- LAYER 6: DYNAMIC PHYSICAL CONNECTORS (Pipes, Drive Shafts, Busbars, Overhead Cables) -->
+                    <g id="dynamic-connectors"></g>
+
+                    <!-- LAYER 7: UK HOMES (3 British Brick Terraced / Semi-Detached Houses on Right) -->
+                    <g id="uk-homes-group" transform="translate(990, 215)">
+                        <!-- House 1 -->
+                        <g transform="translate(0, 12)">
+                            <rect x="44" y="-6" width="10" height="22" fill="#7c2d12"/>
+                            <polygon points="0,34 32,4 64,34" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                            <rect x="4" y="34" width="56" height="81" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+                            <rect class="uk-window" x="11" y="44" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect class="uk-window" x="37" y="44" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect class="uk-window" x="11" y="74" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect x="38" y="84" width="15" height="31" fill="#1e3a8a" stroke="#e2e8f0" stroke-width="1"/>
+                        </g>
+                        <!-- House 2 (Centre Terraced) -->
+                        <g transform="translate(62, 12)">
+                            <rect x="10" y="-6" width="10" height="22" fill="#7c2d12"/>
+                            <polygon points="0,34 32,4 64,34" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                            <rect x="4" y="34" width="56" height="81" fill="#9a3412" stroke="#7c2d12" stroke-width="1.5"/>
+                            <rect class="uk-window" x="11" y="44" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect class="uk-window" x="37" y="44" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect class="uk-window" x="37" y="74" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect x="12" y="84" width="15" height="31" fill="#065f46" stroke="#e2e8f0" stroke-width="1"/>
+                        </g>
+                        <!-- House 3 (Right Semi-Detached) -->
+                        <g transform="translate(124, 12)">
+                            <rect x="44" y="-6" width="10" height="22" fill="#7c2d12"/>
+                            <polygon points="0,34 32,4 64,34" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+                            <rect x="4" y="34" width="56" height="81" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+                            <rect class="uk-window" x="11" y="44" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect class="uk-window" x="37" y="44" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect class="uk-window" x="11" y="74" width="16" height="18" rx="1" fill="#1e293b" stroke="#e2e8f0" stroke-width="1.5"/>
+                            <rect x="38" y="84" width="15" height="31" fill="#7f1d1d" stroke="#e2e8f0" stroke-width="1"/>
+                        </g>
+
+                        <!-- Street Label -->
+                        <text x="96" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#e2e8f0">UK HOMES</text>
+
+                        <!-- High Voltage Hazard Sparks (Hidden by default) -->
+                        <g id="homes-hazard-arcs" class="hidden anim-spark">
+                            <polygon points="45,0 32,26 48,26 38,52 68,20 50,20 60,0" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>
+                            <polygon points="130,4 118,28 134,28 124,54 152,22 135,22 146,4" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- LAYER 8: FLOATING VOLTAGE & STATUS TAGS -->
+                    <g id="voltage-tags"></g>
+                </svg>
+
+                <!-- INTERACTIVE OVERLAY DROP ZONES (Positioned in % directly over the SVG bays & pads) -->
+                <div id="overlay-zones" class="absolute inset-0 pointer-events-none"></div>
+
+            </div>
+        </section>
+
+        <!-- 3. OCR ENERGY STORES & PATHWAYS TRACKER + ENVIRONMENTAL PROFILE -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
+            <!-- Energy Stores & Pathways Chain (8 cols) -->
+            <div class="lg:col-span-8 bg-slate-900 rounded-xl border border-slate-800 px-3.5 py-2.5 flex flex-col justify-center">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">OCR J249 Energy Stores &amp; Transfer Pathways</span>
+                    <span id="grid-eff-badge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Grid Efficiency: —</span>
+                </div>
+                <div id="energy-chain-bar" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                    <span class="italic">Switch on a working power station to trace the active energy stores and pathways.</span>
+                </div>
+            </div>
+
+            <!-- Environmental & Reliability Profile (4 cols) -->
+            <div class="lg:col-span-4 bg-slate-900 rounded-xl border border-slate-800 px-3.5 py-2.5 grid grid-cols-3 gap-2 items-center">
+                <div>
+                    <div class="text-[9px] uppercase font-bold text-slate-400">Resource</div>
+                    <div id="env-resource" class="text-xs font-extrabold text-amber-300 mt-0.5">Non-renewable</div>
+                </div>
+                <div>
+                    <div class="text-[9px] uppercase font-bold text-slate-400">CO₂ Emissions</div>
+                    <div id="env-co2" class="text-xs font-extrabold text-rose-400 mt-0.5">High CO₂</div>
+                </div>
+                <div>
+                    <div class="text-[9px] uppercase font-bold text-slate-400">Reliability</div>
+                    <div id="env-reliability" class="text-xs font-extrabold text-emerald-400 mt-0.5">Very Reliable</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. COMPONENT BLUEPRINT DOCK (BOTTOM) -->
+        <section class="bg-slate-900 rounded-2xl border border-slate-800 p-2.5 shadow-lg">
+            <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Component Blueprint Dock <span class="font-normal text-slate-400 normal-case">(Drag into bays/pads, or click to select &amp; place)</span></span>
+                <span class="text-[11px] text-slate-400 hidden sm:inline">Hover a placed component and click <strong>&times;</strong> to remove</span>
+            </div>
+            <div id="blueprint-dock" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2"></div>
+        </section>
+
+    </main>
+
+    <!-- HINT MODAL (No browser alert()) -->
+    <div id="hint-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-700 text-slate-100">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-base font-extrabold flex items-center gap-2 text-amber-300">
+                    <span class="w-6 h-6 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xs">?</span>
+                    GCSE Physics Hint (OCR J249)
+                </h3>
+                <button onclick="closeHint()" class="text-slate-400 hover:text-white font-bold text-xl leading-none cursor-pointer">&times;</button>
+            </div>
+            <p id="hint-body" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+            <div class="flex justify-end">
+                <button onclick="closeHint()" class="px-4 py-1.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs rounded-lg cursor-pointer">Got it</button>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- END TAB 1: SIMULATION VIEW -->
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: A4 PRINTABLE WORKSHEET VIEW (OCR J249)                       -->
+    <!-- =================================================================== -->
+    <div id="view-worksheet" class="hidden bg-slate-200 text-slate-900 pb-10 min-h-screen">
+        <!-- NON-PRINTING TEACHER / STUDENT TOOLBAR -->
+        <div class="no-print sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-700 shadow-lg">
+            <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-sky-500 text-slate-950 p-1.5 rounded-lg font-extrabold text-xs">J249</div>
+                    <div>
+                        <div class="text-sm font-bold leading-tight">A4 Printable Worksheet — Power Station Builder</div>
+                        <div class="text-[11px] text-slate-400">OCR Gateway GCSE Physics (P8.2 Powering Earth &amp; Energy Stores)</div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-extrabold shadow transition flex items-center gap-1.5 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+                        </svg>
+                        Print / Save as A4 PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 1: DRAW & LABEL DIAGRAM + BUILDING THE 5 POWER STATIONS -->
+        <article class="a4-page flex flex-col justify-between">
+            <div>
+                <!-- WORKSHEET HEADER -->
+                <header class="border-b-2 border-slate-900 pb-2.5 mb-3.5">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">OCR Gateway GCSE Physics (J249) &bull; Topic P8.2 Powering Earth</div>
+                            <h1 class="text-xl font-extrabold text-slate-900 tracking-tight mt-0.5">Generating Electricity &amp; The National Grid</h1>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="student-blank px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">Page 1 of 3</span>
+                        </div>
+                    </div>
+
+                    <!-- Student Details Strip -->
+                    <div class="grid grid-cols-12 gap-3 mt-2.5 text-xs">
+                        <div class="col-span-6 flex items-end gap-1.5">
+                            <span class="font-bold text-slate-700 shrink-0">Name:</span>
+                            <div class="border-b border-slate-400 flex-grow h-4"></div>
+                        </div>
+                        <div class="col-span-3 flex items-end gap-1.5">
+                            <span class="font-bold text-slate-700 shrink-0">Class:</span>
+                            <div class="border-b border-slate-400 flex-grow h-4"></div>
+                        </div>
+                        <div class="col-span-3 flex items-end gap-1.5">
+                            <span class="font-bold text-slate-700 shrink-0">Date:</span>
+                            <div class="border-b border-slate-400 flex-grow h-4"></div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- TASK 1: DRAW & LABEL A POWER STATION & THE NATIONAL GRID -->
+                <section class="mb-4">
+                    <div class="flex items-baseline justify-between mb-1">
+                        <h2 class="text-sm font-extrabold text-slate-900">Task 1: Draw &amp; Label a Power Station and the National Grid</h2>
+                        <span class="text-[10px] font-semibold text-slate-500">Use a pencil &amp; ruler</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 mb-2">
+                        Using the simulation as a guide, draw a clear scientific diagram of a <strong>Coal / Gas (or Nuclear) Power Station connected to the National Grid and UK Homes</strong>. Label every component and potential difference listed in the checklist below, and tick each box once labelled.
+                    </p>
+
+                    <!-- Required Labels Checklist -->
+                    <div class="bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 mb-2.5">
+                        <div class="grid grid-cols-4 gap-x-2 gap-y-1 text-[10px] font-semibold text-slate-800">
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Furnace / Reactor</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Boiler (Steam)</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Turbine</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Generator (25 kV)</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Step-up Transformer</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Grid Cables (400 kV)</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> Step-down Transformer</div>
+                            <div class="flex items-center gap-1.5"><span class="inline-block w-3 h-3 border border-slate-500 rounded-xs bg-white shrink-0"></span> UK Homes (230 V, 50 Hz)</div>
+                        </div>
+                    </div>
+
+                    <!-- Student Drawing Area -->
+                    <div class="student-blank drawing-canvas border-2 border-slate-400 rounded-lg relative" style="height: 86mm;">
+                        <div class="absolute top-1.5 left-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">Power Station</div>
+                        <div class="absolute top-1.5 left-1/2 -translate-x-1/2 text-[9px] font-bold uppercase tracking-wider text-slate-400">The National Grid</div>
+                        <div class="absolute top-1.5 right-2.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">UK Homes</div>
+                        <!-- Subtle ground baseline guide -->
+                        <div class="absolute bottom-7 left-3 right-3 border-b border-dashed border-slate-300"></div>
+                    </div>
+                </section>
+
+                <!-- TASK 2: BUILDING THE 5 POWER STATIONS -->
+                <section>
+                    <div class="flex items-baseline justify-between mb-1.5">
+                        <h2 class="text-sm font-extrabold text-slate-900">Task 2: Building the 5 Power Stations</h2>
+                        <span class="text-[10px] font-semibold text-slate-500">Use the Power Station Builder simulation</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 mb-2">
+                        Test each energy source in the simulation until <strong>UK Homes</strong> are powered safely. Complete the table below to record the generation components needed (in order from left to right) and each resource's environmental profile.
+                    </p>
+
+                    <table class="w-full border-collapse border border-slate-400 text-[11px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-900">
+                                <th class="border border-slate-400 px-2.5 py-1.5 text-left w-[18%]">Energy Source</th>
+                                <th class="border border-slate-400 px-2.5 py-1.5 text-left w-[52%]">Power Station Bays (in order)</th>
+                                <th class="border border-slate-400 px-2 py-1.5 text-center w-[15%]">Renewable?<br><span class="font-normal text-[9px]">(Yes / No)</span></th>
+                                <th class="border border-slate-400 px-2 py-1.5 text-center w-[15%]">CO₂ at Use?<br><span class="font-normal text-[9px]">(High / Zero)</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="h-11">
+                                <td class="border border-slate-400 px-2.5 py-1.5 font-bold bg-slate-50/50">Coal / Gas</td>
+                                <td class="border border-slate-400 px-2.5 py-1.5"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                            </tr>
+                            <tr class="h-11">
+                                <td class="border border-slate-400 px-2.5 py-1.5 font-bold bg-slate-50/50">Nuclear</td>
+                                <td class="border border-slate-400 px-2.5 py-1.5"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                            </tr>
+                            <tr class="h-11">
+                                <td class="border border-slate-400 px-2.5 py-1.5 font-bold bg-slate-50/50">Wind</td>
+                                <td class="border border-slate-400 px-2.5 py-1.5"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                            </tr>
+                            <tr class="h-11">
+                                <td class="border border-slate-400 px-2.5 py-1.5 font-bold bg-slate-50/50">Hydroelectric</td>
+                                <td class="border border-slate-400 px-2.5 py-1.5"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                            </tr>
+                            <tr class="h-11">
+                                <td class="border border-slate-400 px-2.5 py-1.5 font-bold bg-slate-50/50">Solar</td>
+                                <td class="border border-slate-400 px-2.5 py-1.5"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                                <td class="border border-slate-400 px-2 py-1.5 text-center"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+
+            <!-- PAGE 1 FOOTER -->
+            <footer class="border-t border-slate-300 pt-2 flex items-center justify-between text-[10px] text-slate-500">
+                <span>OCR Gateway GCSE Physics (J249) &bull; Power Station Builder Companion Worksheet</span>
+                <span>Page 1 of 3</span>
+            </footer>
+        </article>
+
+        <!-- PAGE 2: ENERGY STORES/PATHWAYS + NATIONAL GRID FAULT-FINDING LAB -->
+        <article class="a4-page flex flex-col justify-between">
+            <div>
+                <!-- PAGE 2 MINI-HEADER -->
+                <div class="flex items-center justify-between border-b-2 border-slate-900 pb-1.5 mb-3.5">
+                    <span class="text-xs font-extrabold text-slate-900">Generating Electricity &amp; The National Grid (continued)</span>
+                    <span class="student-blank text-[10px] font-bold text-slate-600">OCR Gateway GCSE Physics (J249) &bull; Page 2 of 3</span>
+                </div>
+
+                <!-- TASK 3: OCR ENERGY STORES & TRANSFER PATHWAYS -->
+                <section class="mb-5">
+                    <div class="flex items-baseline justify-between mb-1.5">
+                        <h2 class="text-sm font-extrabold text-slate-900">Task 3: OCR Energy Stores &amp; Transfer Pathways</h2>
+                        <span class="text-[10px] font-semibold text-slate-500">Boxes = Energy Stores / Component &bull; Arrows = Pathways</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 mb-2">
+                        When each station is switched on, use the tracker bar in the simulation to complete the missing <strong>boxes</strong> and <strong>transfer pathways</strong> (above the arrows).
+                    </p>
+
+                    <!-- Word Bank -->
+                    <div class="bg-sky-50 border border-sky-200 rounded-md px-2.5 py-1.5 mb-3 text-[10.5px] text-slate-800">
+                        <strong class="text-sky-900">Word Bank:</strong>
+                        Chemical store &bull; Thermal store &bull; Kinetic store &bull; Gravitational potential store &bull; Nuclear store &bull; Solar Cell (PV) &bull; Heating &bull; Mechanical work &bull; Electrical work &bull; Radiation (Light)
+                    </div>
+
+                    <!-- Chain 1: Coal / Gas -->
+                    <div class="mb-3.5 border border-slate-300 rounded-lg p-2.5 bg-white">
+                        <div class="text-[11px] font-extrabold text-slate-800 mb-2">A. Coal / Gas Power Station</div>
+                        <div class="flex items-center justify-between gap-1 text-[10px] text-center">
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[20%] bg-slate-50 font-bold">
+                                Chemical store<br><span class="font-normal text-[9px]">(Fuel)</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="student-blank border-b border-dotted border-slate-500 w-14 h-3.5"></span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[20%] min-h-[40px] flex items-center justify-center"></div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="text-[9px] font-semibold text-slate-600">Mechanical work</span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[20%] min-h-[40px] flex items-center justify-center"></div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="student-blank border-b border-dotted border-slate-500 w-14 h-3.5"></span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[14%] bg-slate-50 font-bold">
+                                UK Homes
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chain 2: Hydroelectric -->
+                    <div class="mb-3.5 border border-slate-300 rounded-lg p-2.5 bg-white">
+                        <div class="text-[11px] font-extrabold text-slate-800 mb-2">B. Hydroelectric Power Station</div>
+                        <div class="flex items-center justify-between gap-1 text-[10px] text-center">
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[26%] min-h-[40px] flex items-center justify-center"></div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="student-blank border-b border-dotted border-slate-500 w-20 h-3.5"></span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[24%] min-h-[40px] flex items-center justify-center"></div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="text-[9px] font-semibold text-slate-600">Electrical work</span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[18%] bg-slate-50 font-bold">
+                                UK Homes
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chain 3: Solar PV -->
+                    <div class="border border-slate-300 rounded-lg p-2.5 bg-white">
+                        <div class="text-[11px] font-extrabold text-slate-800 mb-2">C. Solar Power Station (Photovoltaic Cell)</div>
+                        <div class="flex items-center justify-between gap-1 text-[10px] text-center">
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[24%] bg-slate-50 font-bold">
+                                Nuclear store<br><span class="font-normal text-[9px]">(The Sun)</span>
+                            </div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="student-blank border-b border-dotted border-slate-500 w-24 h-3.5"></span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[22%] min-h-[40px] flex items-center justify-center"></div>
+                            <div class="flex-1 flex flex-col items-center">
+                                <span class="student-blank border-b border-dotted border-slate-500 w-24 h-3.5"></span>
+                                <span class="text-slate-600 font-bold leading-none">&rarr;</span>
+                            </div>
+                            <div class="border-2 border-slate-700 rounded px-1.5 py-1.5 w-[18%] bg-slate-50 font-bold">
+                                UK Homes
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TASK 4: NATIONAL GRID FAULT-FINDING LAB -->
+                <section>
+                    <div class="flex items-baseline justify-between mb-1">
+                        <h2 class="text-sm font-extrabold text-slate-900">Task 4: National Grid Fault-Finding Lab</h2>
+                        <span class="text-[10px] font-semibold text-slate-500">Use any working Power Station (e.g. Coal/Gas)</span>
+                    </div>
+                    <p class="text-[11px] text-slate-700 mb-2">
+                        Keep your Power Station Bays working, then deliberately test the three National Grid setups below. Record what you observe in the simulation and explain the physics.
+                    </p>
+
+                    <table class="w-full border-collapse border border-slate-400 text-[10.5px]">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-900">
+                                <th class="border border-slate-400 px-2 py-1.5 text-left w-[24%]">National Grid Setup</th>
+                                <th class="border border-slate-400 px-2 py-1.5 text-left w-[26%]">Observation &amp; Efficiency</th>
+                                <th class="border border-slate-400 px-2 py-1.5 text-left w-[50%]">GCSE Physics Explanation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="h-36 align-top">
+                                <td class="border border-slate-400 px-2.5 py-2 font-bold bg-slate-50/60">
+                                    1. Complete Grid<br>
+                                    <span class="font-normal text-[9.5px] text-slate-600">Step-up &rarr; Cables &rarr; Step-down</span>
+                                </td>
+                                <td class="border border-slate-400 px-2.5 py-2"></td>
+                                <td class="border border-slate-400 px-2.5 py-2"></td>
+                            </tr>
+                            <tr class="h-36 align-top">
+                                <td class="border border-slate-400 px-2.5 py-2 font-bold bg-slate-50/60">
+                                    2. No Step-up Transformer<br>
+                                    <span class="font-normal text-[9.5px] text-slate-600">Cables &rarr; Step-down only</span>
+                                </td>
+                                <td class="border border-slate-400 px-2.5 py-2"></td>
+                                <td class="border border-slate-400 px-2.5 py-2"></td>
+                            </tr>
+                            <tr class="h-36 align-top">
+                                <td class="border border-slate-400 px-2.5 py-2 font-bold bg-slate-50/60">
+                                    3. No Step-down Transformer<br>
+                                    <span class="font-normal text-[9.5px] text-slate-600">Step-up &rarr; Cables only</span>
+                                </td>
+                                <td class="border border-slate-400 px-2.5 py-2"></td>
+                                <td class="border border-slate-400 px-2.5 py-2"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+
+            <!-- PAGE 2 FOOTER -->
+            <footer class="border-t border-slate-300 pt-2 flex items-center justify-between text-[10px] text-slate-500">
+                <span>OCR Gateway GCSE Physics (J249) &bull; Power Station Builder Companion Worksheet</span>
+                <span>Page 2 of 3</span>
+            </footer>
+        </article>
+
+        <!-- PAGE 3: OCR J249 EXAM-STYLE QUESTIONS & STRETCH CHALLENGE -->
+        <article class="a4-page flex flex-col justify-between">
+            <div>
+                <!-- PAGE 3 MINI-HEADER -->
+                <div class="flex items-center justify-between border-b-2 border-slate-900 pb-1.5 mb-4">
+                    <span class="text-xs font-extrabold text-slate-900">Generating Electricity &amp; The National Grid (continued)</span>
+                    <span class="student-blank text-[10px] font-bold text-slate-600">OCR Gateway GCSE Physics (J249) &bull; Page 3 of 3</span>
+                </div>
+
+                <!-- TASK 5: OCR J249 EXAM-STYLE QUESTIONS -->
+                <section>
+                    <div class="flex items-baseline justify-between mb-4">
+                        <h2 class="text-sm font-extrabold text-slate-900">Task 5: OCR J249 Exam-Style Questions</h2>
+                        <span class="text-[10.5px] font-extrabold text-slate-700">Total: 12 Marks</span>
+                    </div>
+
+                    <!-- Q1 -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-900">
+                            <span><strong>1.</strong> State the potential difference and frequency of the UK domestic mains electricity supply.</span>
+                            <span class="font-bold text-slate-600 shrink-0 ml-2">[2 marks]</span>
+                        </div>
+                        <div class="student-blank mt-3 grid grid-cols-2 gap-6 text-[11px]">
+                            <div class="flex items-end gap-2">
+                                <span class="font-semibold text-slate-700 shrink-0">Potential difference:</span>
+                                <div class="border-b border-dotted border-slate-500 flex-grow h-5"></div>
+                                <span class="font-bold text-slate-700">V</span>
+                            </div>
+                            <div class="flex items-end gap-2">
+                                <span class="font-semibold text-slate-700 shrink-0">Frequency:</span>
+                                <div class="border-b border-dotted border-slate-500 flex-grow h-5"></div>
+                                <span class="font-bold text-slate-700">Hz</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Q2 -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-900">
+                            <span><strong>2.</strong> Explain why step-up transformers are used to increase the potential difference before electricity is transmitted through the National Grid cables.</span>
+                            <span class="font-bold text-slate-600 shrink-0 ml-2">[4 marks]</span>
+                        </div>
+                        <div class="student-blank mt-1.5">
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                        </div>
+                    </div>
+
+                    <!-- Q3 -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-900">
+                            <span><strong>3.</strong> Explain why a nuclear power station requires a boiler, whereas a hydroelectric power station does not.</span>
+                            <span class="font-bold text-slate-600 shrink-0 ml-2">[2 marks]</span>
+                        </div>
+                        <div class="student-blank mt-1.5">
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                        </div>
+                    </div>
+
+                    <!-- Q4 -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-900">
+                            <span><strong>4.</strong> Evaluate the use of <strong>wind turbines</strong> compared to <strong>gas-fired power stations</strong> for generating electricity in the UK. Include both advantages and disadvantages.</span>
+                            <span class="font-bold text-slate-600 shrink-0 ml-2">[4 marks]</span>
+                        </div>
+                        <div class="student-blank mt-1.5">
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                            <div class="writing-line"></div>
+                        </div>
+                    </div>
+
+                    <!-- STRETCH & CHALLENGE BOX -->
+                    <div class="bg-amber-50 border border-amber-300 rounded-lg px-4 py-3.5">
+                        <div class="text-[10.5px] font-extrabold text-amber-900">Stretch &amp; Challenge (Higher Tier — J249):</div>
+                        <p class="text-[10.5px] text-amber-950 mt-1">
+                            A step-up transformer has <strong>500 turns</strong> on its primary coil and steps up the potential difference from <strong>25 kV</strong> to <strong>400 kV</strong>. Use the transformer equation <em>V<sub>p</sub> / V<sub>s</sub> = N<sub>p</sub> / N<sub>s</sub></em> to calculate the number of turns on the secondary coil.
+                        </p>
+                        <div class="student-blank mt-2 space-y-2 text-[10.5px]">
+                            <div class="border-b border-dotted border-amber-600 w-full h-6"></div>
+                            <div class="flex items-end justify-between gap-4">
+                                <div class="border-b border-dotted border-amber-600 flex-grow h-6"></div>
+                                <span class="font-bold text-amber-900 shrink-0">N<sub>s</sub> = ______________ turns</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- PAGE 3 FOOTER -->
+            <footer class="border-t border-slate-300 pt-2 flex items-center justify-between text-[10px] text-slate-500">
+                <span>OCR Gateway GCSE Physics (J249) &bull; Power Station Builder Companion Worksheet</span>
+                <span>Page 3 of 3</span>
+            </footer>
+        </article>
+    </div><!-- END TAB 2: WORKSHEET VIEW -->
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        /**
+         * OCR GATEWAY GCSE PHYSICS (J249) DATA
+         */
+        const SOURCES = {
+            coal: {
+                id: 'coal',
+                name: 'Coal / Gas',
+                genBays: 3,
+                resource: 'Non-renewable',
+                co2: 'High CO₂',
+                co2Class: 'text-rose-400',
+                reliability: 'Very Reliable',
+                sky: 'url(#sky-coal)',
+                hint: 'Coal and gas power stations burn fuel in the furnace to heat water into high-pressure steam inside a Boiler (Bay 1). The steam spins a Turbine (Bay 2), which turns a Generator (Bay 3). Outside in the National Grid, use a Step-up Transformer (Grid Pad 1), National Grid Cables (Grid Pad 2), and a Step-down Transformer (Grid Pad 3).',
+                chain: [
+                    { t: 's', label: 'Chemical store (Fuel)' },
+                    { t: 'p', label: 'Heating' },
+                    { t: 's', label: 'Thermal store (Steam)' },
+                    { t: 'p', label: 'Mechanical work' },
+                    { t: 's', label: 'Kinetic store (Turbine)' },
+                    { t: 'p', label: 'Electrical work' },
+                    { t: 's', label: 'UK Homes' }
+                ]
+            },
+            nuclear: {
+                id: 'nuclear',
+                name: 'Nuclear',
+                genBays: 3,
+                resource: 'Non-renewable',
+                co2: 'Zero CO₂ (at use)',
+                co2Class: 'text-emerald-400',
+                reliability: 'Very Reliable',
+                sky: 'url(#sky-nuclear)',
+                hint: 'Nuclear fission releases energy from uranium in the reactor core to heat water into steam in a Boiler (Bay 1). Steam turns a Turbine (Bay 2) and Generator (Bay 3). Then transmit electricity via a Step-up Transformer, National Grid Cables, and a Step-down Transformer.',
+                chain: [
+                    { t: 's', label: 'Nuclear store (Uranium)' },
+                    { t: 'p', label: 'Heating' },
+                    { t: 's', label: 'Thermal store (Steam)' },
+                    { t: 'p', label: 'Mechanical work' },
+                    { t: 's', label: 'Kinetic store (Turbine)' },
+                    { t: 'p', label: 'Electrical work' },
+                    { t: 's', label: 'UK Homes' }
+                ]
+            },
+            wind: {
+                id: 'wind',
+                name: 'Wind',
+                genBays: 2,
+                resource: 'Renewable',
+                co2: 'Zero CO₂ (at use)',
+                co2Class: 'text-emerald-400',
+                reliability: 'Variable (Weather)',
+                sky: 'url(#sky-wind)',
+                hint: 'Moving air turns the Turbine blades directly — NO Boiler is needed! Place a Turbine (Bay 1) and a Generator (Bay 2) on the hillside, then connect them to the National Grid using a Step-up Transformer, National Grid Cables, and a Step-down Transformer.',
+                chain: [
+                    { t: 's', label: 'Kinetic store (Wind)' },
+                    { t: 'p', label: 'Mechanical work' },
+                    { t: 's', label: 'Kinetic store (Turbine)' },
+                    { t: 'p', label: 'Electrical work' },
+                    { t: 's', label: 'UK Homes' }
+                ]
+            },
+            hydro: {
+                id: 'hydro',
+                name: 'Hydroelectric',
+                genBays: 2,
+                resource: 'Renewable',
+                co2: 'Zero CO₂ (at use)',
+                co2Class: 'text-emerald-400',
+                reliability: 'Reliable (Fast start)',
+                sky: 'url(#sky-hydro)',
+                hint: 'Water stored behind the dam flows downhill through the penstock pipe to spin a Turbine directly — NO Boiler is needed! Place a Turbine (Bay 1) and Generator (Bay 2) in the turbine house, followed by Step-up Transformer, National Grid Cables, and Step-down Transformer on the Grid pads.',
+                chain: [
+                    { t: 's', label: 'Gravitational Potential store' },
+                    { t: 'p', label: 'Mechanical work' },
+                    { t: 's', label: 'Kinetic store (Turbine)' },
+                    { t: 'p', label: 'Electrical work' },
+                    { t: 's', label: 'UK Homes' }
+                ]
+            },
+            solar: {
+                id: 'solar',
+                name: 'Solar',
+                genBays: 1,
+                resource: 'Renewable',
+                co2: 'Zero CO₂ (at use)',
+                co2Class: 'text-emerald-400',
+                reliability: 'Daylight / Weather',
+                sky: 'url(#sky-solar)',
+                hint: 'Solar Cells (PV) transfer energy from sunlight directly into electricity with NO moving parts (no Boiler, Turbine, or Generator needed). Place a Solar Cell (PV) in Bay 1, then add Step-up Transformer, National Grid Cables, and Step-down Transformer on the Grid pads.',
+                chain: [
+                    { t: 's', label: 'Nuclear store (Sun)' },
+                    { t: 'p', label: 'Radiation (Light)' },
+                    { t: 'p', label: 'Electrical work (PV)' },
+                    { t: 's', label: 'UK Homes' }
+                ]
+            }
+        };
+
+        const COMPONENTS = {
+            boiler:    { id: 'boiler',    name: 'Boiler',                desc: 'Heats water to high-pressure steam', zone: 'gen' },
+            turbine:   { id: 'turbine',   name: 'Turbine',               desc: 'Spun by steam, wind, or water',      zone: 'gen' },
+            generator: { id: 'generator', name: 'Generator',             desc: 'Spins coil in magnetic field (a.c.)',zone: 'gen' },
+            solar_pv:  { id: 'solar_pv',  name: 'Solar Cell (PV)',       desc: 'Sunlight directly to electricity',   zone: 'gen' },
+            step_up:   { id: 'step_up',   name: 'Step-up Transformer',   desc: 'Raises p.d. to 400 kV, cuts current',zone: 'grid' },
+            grid:      { id: 'grid',      name: 'National Grid Cables',  desc: 'Overhead pylons & transmission',     zone: 'grid' },
+            step_down: { id: 'step_down', name: 'Step-down Transformer', desc: 'Lowers p.d. to safe 230 V for homes',zone: 'grid' }
+        };
+
+        /**
+         * DYNAMIC ARCHITECTURAL DROP ZONES (Percentage coordinates over the 1200x420 SVG)
+         * Generation bays adapt per energy source (3 for Coal/Nuclear, 2 for Wind/Hydro, 1 for Solar).
+         * Indices 3,4,5 are always the 3 National Grid Pads.
+         */
+        const ALL_ZONES = [
+            { id: 0, label: 'Bay 1',      type: 'gen',  left: 14.2, top: 47.0, width: 9.8,  height: 34.0 },
+            { id: 1, label: 'Bay 2',      type: 'gen',  left: 24.6, top: 47.0, width: 9.8,  height: 34.0 },
+            { id: 2, label: 'Bay 3',      type: 'gen',  left: 35.0, top: 47.0, width: 9.8,  height: 34.0 },
+            { id: 3, label: 'Grid Pad 1', type: 'grid', left: 47.5, top: 53.0, width: 9.2,  height: 29.0 },
+            { id: 4, label: 'Grid Pad 2', type: 'grid', left: 58.6, top: 42.0, width: 10.6, height: 39.0 },
+            { id: 5, label: 'Grid Pad 3', type: 'grid', left: 71.3, top: 53.0, width: 9.2,  height: 29.0 }
+        ];
+
+        function getActiveZones() {
+            const genCount = SOURCES[currentSource].genBays;
+            return ALL_ZONES.filter(z => z.type === 'grid' || z.id < genCount);
+        }
+
+        // Application State
+        let currentSource = 'coal';
+        let slots = [null, null, null, null, null, null]; // indices 0-2: gen bays, 3-5: grid pads
+        let isRunning = false;
+        let selectedCompId = null;
+        let dragPayload = null;
+        let lastEval = null;
+        let dockOrder = Object.keys(COMPONENTS);
+
+        /**
+         * Shuffle the component blueprint dock order (Fisher-Yates)
+         * so components are not presented in the left-to-right solution order.
+         */
+        function shuffleDockOrder() {
+            const defaultOrder = Object.keys(COMPONENTS);
+            const shuffled = [...defaultOrder];
+            do {
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+            } while (shuffled.every((id, idx) => id === defaultOrder[idx]));
+            dockOrder = shuffled;
+        }
+
+        /**
+         * CONTEXT-AWARE COMPONENT SVG ARTWORK
+         * All rotating rotors use exact-centre <g transform="translate(hubX, hubY)"> with (0,0)-centred rotation.
+         */
+        function getComponentSVG(compId, running, context = {}) {
+            const src = context.source || currentSource;
+            const overheat = !!context.overheat;
+
+            switch (compId) {
+                case 'boiler':
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Steel support legs -->
+                        <rect x="24" y="84" width="10" height="12" rx="1" fill="#475569"/>
+                        <rect x="66" y="84" width="10" height="12" rx="1" fill="#475569"/>
+                        <!-- Insulated Boiler Drum -->
+                        <rect x="18" y="20" width="64" height="66" rx="12" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+                        <!-- Cutaway Water & Steam Chamber -->
+                        <rect x="26" y="28" width="48" height="50" rx="6" fill="#0f172a"/>
+                        <!-- Heated Water -->
+                        <rect x="26" y="54" width="48" height="24" rx="4" fill="${running ? '#0284c7' : '#1e3a8a'}"/>
+                        <!-- Heating Coils -->
+                        <path d="M30 70 Q38 62 46 70 T62 70 T70 70" fill="none" stroke="${running ? '#f97316' : '#64748b'}" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Rising Steam & Bubbles when running -->
+                        ${running ? `
+                            <circle cx="38" cy="60" r="2.5" fill="#bae6fd" class="anim-vapour-1"/>
+                            <circle cx="52" cy="58" r="3" fill="#e0f2fe" class="anim-vapour-2"/>
+                            <circle cx="62" cy="62" r="2" fill="#bae6fd" class="anim-vapour-3"/>
+                            <path d="M36 46 Q42 36 38 30 M50 48 Q56 38 52 30 M64 46 Q68 38 64 31" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linecap="round" opacity="0.85" class="anim-vapour-1"/>
+                        ` : ''}
+                        <!-- Top Steam Outlet Pipe -->
+                        <path d="M44 20 L44 10 L78 10" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+                        <!-- Pressure Gauge -->
+                        <circle cx="50" cy="20" r="7" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                        <line x1="50" y1="20" x2="${running ? '54' : '46'}" y2="16" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+                    </svg>`;
+
+                case 'turbine':
+                    if (src === 'wind') {
+                        return `
+                        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                            <!-- Concrete Base -->
+                            <rect x="36" y="90" width="28" height="6" rx="2" fill="#64748b"/>
+                            <!-- Tapered White Tower -->
+                            <polygon points="45,38 55,38 58,90 42,90" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+                            <!-- Nacelle -->
+                            <rect x="44" y="30" width="18" height="10" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                            <!-- Exact-Centre Rotating 3-Blade Rotor at (50, 35) -->
+                            <g transform="translate(50, 35)">
+                                <g>
+                                    ${running ? `<animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="1.7s" repeatCount="indefinite"/>` : ''}
+                                    <path d="M-2.5,0 L-1,-31 Q0,-34 1.5,-31 L3,0 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+                                    <path d="M-2.5,0 L-1,-31 Q0,-34 1.5,-31 L3,0 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1" transform="rotate(120)"/>
+                                    <path d="M-2.5,0 L-1,-31 Q0,-34 1.5,-31 L3,0 Z" fill="#f8fafc" stroke="#64748b" stroke-width="1" transform="rotate(240)"/>
+                                </g>
+                                <!-- Hub Nose Cone -->
+                                <circle cx="0" cy="0" r="4.5" fill="#0284c7" stroke="#f8fafc" stroke-width="1.5"/>
+                            </g>
+                        </svg>`;
+                    }
+                    if (src === 'hydro') {
+                        return `
+                        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                            <!-- Hydro Turbine Housing -->
+                            <rect x="20" y="84" width="60" height="10" rx="2" fill="#475569"/>
+                            <circle cx="50" cy="54" r="32" fill="#0f172a" stroke="#64748b" stroke-width="3"/>
+                            <!-- Rushing Water Backdrop -->
+                            <path d="M22 54 A28 28 0 0 0 78 54 Z" fill="${running ? '#0284c7' : '#1e3a8a'}" opacity="0.55"/>
+                            <!-- Exact-Centre Rotating Water Wheel at (50, 54) -->
+                            <g transform="translate(50, 54)">
+                                <g>
+                                    ${running ? `<animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="1.3s" repeatCount="indefinite"/>` : ''}
+                                    <circle cx="0" cy="0" r="22" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                                    <line x1="0" y1="-25" x2="0" y2="25" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+                                    <line x1="-25" y1="0" x2="25" y2="0" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+                                    <line x1="-18" y1="-18" x2="18" y2="18" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+                                    <line x1="18" y1="-18" x2="-18" y2="18" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+                                    <circle cx="0" cy="-22" r="3.5" fill="#7dd3fc"/>
+                                    <circle cx="0" cy="22" r="3.5" fill="#7dd3fc"/>
+                                    <circle cx="-22" cy="0" r="3.5" fill="#7dd3fc"/>
+                                    <circle cx="22" cy="0" r="3.5" fill="#7dd3fc"/>
+                                </g>
+                                <circle cx="0" cy="0" r="7" fill="#334155" stroke="#e2e8f0" stroke-width="2"/>
+                            </g>
+                        </svg>`;
+                    }
+                    // Default: Steam Turbine (Coal / Nuclear / Dock preview)
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Base Pedestal -->
+                        <rect x="22" y="84" width="56" height="10" rx="2" fill="#475569"/>
+                        <!-- Cutaway Steel Casing -->
+                        <circle cx="50" cy="54" r="32" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+                        <circle cx="50" cy="54" r="26" fill="#0f172a"/>
+                        <!-- Exact-Centre Rotating Steam Turbine Blades at (50, 54) -->
+                        <g transform="translate(50, 54)">
+                            <g>
+                                ${running ? `<animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="0.9s" repeatCount="indefinite"/>` : ''}
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(45)"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(90)"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(135)"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(180)"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(225)"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(270)"/>
+                                <path d="M-3,0 L-5,-23 L3,-23 Z" fill="#38bdf8" transform="rotate(315)"/>
+                            </g>
+                            <circle cx="0" cy="0" r="7" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
+                        </g>
+                    </svg>`;
+
+                case 'generator':
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Pedestal -->
+                        <rect x="20" y="84" width="60" height="10" rx="2" fill="#475569"/>
+                        <!-- Outer Industrial Stator -->
+                        <rect x="16" y="24" width="68" height="60" rx="10" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+                        <!-- Copper Stator Windings -->
+                        <circle cx="50" cy="54" r="24" fill="#0f172a" stroke="#f59e0b" stroke-width="5" stroke-dasharray="6 3"/>
+                        <!-- Exact-Centre Rotating Magnet Rotor at (50, 54) -->
+                        <g transform="translate(50, 54)">
+                            <g>
+                                ${running ? `<animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="0.85s" repeatCount="indefinite"/>` : ''}
+                                <rect x="-15" y="-6" width="15" height="12" rx="2" fill="#ef4444"/>
+                                <rect x="0" y="-6" width="15" height="12" rx="2" fill="#3b82f6"/>
+                                <text x="-8" y="3" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">N</text>
+                                <text x="8" y="3" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">S</text>
+                            </g>
+                            <circle cx="0" cy="0" r="3" fill="#e2e8f0"/>
+                        </g>
+                        <!-- Output Terminal Box & AC Badge -->
+                        <rect x="34" y="12" width="32" height="14" rx="3" fill="${running ? '#eab308' : '#334155'}" stroke="#94a3b8" stroke-width="1.5"/>
+                        <text x="50" y="22" text-anchor="middle" font-size="9" font-weight="800" fill="${running ? '#0f172a' : '#e2e8f0'}">a.c.</text>
+                    </svg>`;
+
+                case 'solar_pv':
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Steel Support Stand -->
+                        <line x1="34" y1="88" x2="46" y2="62" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="66" y1="88" x2="56" y2="62" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="22" y="88" width="56" height="6" rx="2" fill="#475569"/>
+                        <!-- Tilted Photovoltaic Silicon Array -->
+                        <polygon points="14,56 32,26 88,36 72,68" fill="${running ? '#0369a1' : '#1e3a8a'}" stroke="#e2e8f0" stroke-width="2.5"/>
+                        <!-- Silicon Grid Lines -->
+                        <line x1="33" y1="59" x2="50" y2="29" stroke="#7dd3fc" stroke-width="1.2" opacity="0.8"/>
+                        <line x1="53" y1="63" x2="69" y2="33" stroke="#7dd3fc" stroke-width="1.2" opacity="0.8"/>
+                        <line x1="23" y1="41" x2="80" y2="52" stroke="#7dd3fc" stroke-width="1.2" opacity="0.8"/>
+                        <!-- Active Sunlight Glint -->
+                        ${running ? `<polygon points="24,52 38,31 46,33 32,54" fill="#fef08a" opacity="0.45"/>` : ''}
+                        <rect x="64" y="72" width="22" height="12" rx="2" fill="${running ? '#22c55e' : '#334155'}" stroke="#94a3b8" stroke-width="1"/>
+                        <text x="75" y="81" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">PV</text>
+                    </svg>`;
+
+                case 'step_up':
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Concrete Base -->
+                        <rect x="14" y="84" width="72" height="10" rx="2" fill="#475569"/>
+                        <!-- Ceramic HV Insulators -->
+                        <rect x="24" y="16" width="8" height="16" rx="2" fill="#cbd5e1"/>
+                        <rect x="68" y="10" width="10" height="22" rx="2" fill="#e2e8f0"/>
+                        <!-- Laminated Iron Core -->
+                        <rect x="20" y="30" width="60" height="54" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+                        <rect x="36" y="42" width="28" height="30" rx="2" fill="#0f172a"/>
+                        <!-- Primary Coil (Fewer turns - Left) -->
+                        <path d="M16 42 H38 M16 54 H38 M16 66 H38" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Secondary Coil (More turns - Right) -->
+                        <path d="M62 36 H84 M62 43 H84 M62 50 H84 M62 57 H84 M62 64 H84 M62 71 H84" stroke="${running ? '#38bdf8' : '#d97706'}" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Voltage Label -->
+                        <rect x="22" y="74" width="56" height="14" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
+                        <text x="50" y="84" text-anchor="middle" font-size="8" font-weight="800" fill="#38bdf8">STEP-UP</text>
+                    </svg>`;
+
+                case 'grid':
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Steel Lattice Pylon -->
+                        <polygon points="50,10 34,94 66,94" fill="none" stroke="#cbd5e1" stroke-width="3"/>
+                        <!-- Cross-arms -->
+                        <line x1="16" y1="28" x2="84" y2="28" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
+                        <line x1="22" y1="48" x2="78" y2="48" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Lattice Bracing -->
+                        <line x1="42" y1="50" x2="58" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+                        <line x1="58" y1="50" x2="42" y2="68" stroke="#94a3b8" stroke-width="1.8"/>
+                        <line x1="38" y1="70" x2="62" y2="90" stroke="#94a3b8" stroke-width="1.8"/>
+                        <line x1="62" y1="70" x2="38" y2="90" stroke="#94a3b8" stroke-width="1.8"/>
+                        <!-- Insulator Strings -->
+                        <circle cx="18" cy="32" r="3" fill="${overheat ? '#ef4444' : '#38bdf8'}"/>
+                        <circle cx="82" cy="32" r="3" fill="${overheat ? '#ef4444' : '#38bdf8'}"/>
+                        <circle cx="24" cy="52" r="3" fill="${overheat ? '#ef4444' : '#38bdf8'}"/>
+                        <circle cx="76" cy="52" r="3" fill="${overheat ? '#ef4444' : '#38bdf8'}"/>
+                        ${overheat ? `
+                            <path d="M22 20 Q26 12 22 6 M50 18 Q54 10 50 4 M78 20 Q82 12 78 6" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round" class="anim-heat-wave"/>
+                        ` : ''}
+                    </svg>`;
+
+                case 'step_down':
+                    return `
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <!-- Concrete Base -->
+                        <rect x="14" y="84" width="72" height="10" rx="2" fill="#475569"/>
+                        <!-- Ceramic Insulators -->
+                        <rect x="22" y="10" width="10" height="22" rx="2" fill="#e2e8f0"/>
+                        <rect x="68" y="18" width="8" height="14" rx="2" fill="#cbd5e1"/>
+                        <!-- Laminated Iron Core -->
+                        <rect x="20" y="30" width="60" height="54" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+                        <rect x="36" y="42" width="28" height="30" rx="2" fill="#0f172a"/>
+                        <!-- Primary Coil (More turns - Left) -->
+                        <path d="M16 36 H38 M16 43 H38 M16 50 H38 M16 57 H38 M16 64 H38 M16 71 H38" stroke="${running ? '#38bdf8' : '#d97706'}" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Secondary Coil (Fewer turns - Right) -->
+                        <path d="M62 42 H84 M62 54 H84 M62 66 H84" stroke="${running ? '#4ade80' : '#f59e0b'}" stroke-width="4" stroke-linecap="round"/>
+                        <!-- Voltage Label -->
+                        <rect x="18" y="74" width="64" height="14" rx="3" fill="#0f172a" stroke="#4ade80" stroke-width="1"/>
+                        <text x="50" y="84" text-anchor="middle" font-size="7.5" font-weight="800" fill="#4ade80">STEP-DOWN</text>
+                    </svg>`;
+
+                default:
+                    return '';
+            }
+        }
+
+        /**
+         * RENDER ADAPTIVE SCENE ARCHITECTURE (Sky, Landmarks, Hall, Source Structure)
+         */
+        function renderSceneArchitecture(running) {
+            const src = SOURCES[currentSource];
+            document.getElementById('sky-bg').setAttribute('fill', src.sky);
+
+            // 1. Background Landmarks
+            const landmarks = document.getElementById('bg-landmarks');
+            if (currentSource === 'coal' || currentSource === 'nuclear') {
+                landmarks.innerHTML = `
+                    <!-- Iconic British Hyperbolic Cooling Towers -->
+                    <g opacity="0.88">
+                        <path d="M 220 190 Q 238 125 232 82 L 288 82 Q 282 125 300 190 Z" fill="#64748b" stroke="#475569" stroke-width="2"/>
+                        <ellipse cx="260" cy="82" rx="28" ry="5" fill="#475569"/>
+                        <path d="M 330 190 Q 348 125 342 82 L 398 82 Q 392 125 410 190 Z" fill="#64748b" stroke="#475569" stroke-width="2"/>
+                        <ellipse cx="370" cy="82" rx="28" ry="5" fill="#475569"/>
+                        ${running ? `
+                            <!-- Gentle White Water Vapour Plumes -->
+                            <g fill="#f8fafc">
+                                <circle cx="255" cy="70" r="16" class="anim-vapour-1"/>
+                                <circle cx="270" cy="64" r="20" class="anim-vapour-2"/>
+                                <circle cx="250" cy="56" r="14" class="anim-vapour-3"/>
+                                <circle cx="365" cy="70" r="16" class="anim-vapour-2"/>
+                                <circle cx="380" cy="64" r="20" class="anim-vapour-3"/>
+                                <circle cx="360" cy="56" r="14" class="anim-vapour-1"/>
+                            </g>
+                        ` : ''}
+                    </g>`;
+            } else if (currentSource === 'wind') {
+                landmarks.innerHTML = `
+                    <!-- Drifting Clouds & Wind Streaks -->
+                    <g class="anim-cloud" fill="#f8fafc" opacity="0.85">
+                        <ellipse cx="210" cy="75" rx="46" ry="18"/>
+                        <ellipse cx="240" cy="68" rx="34" ry="16"/>
+                        <ellipse cx="520" cy="60" rx="52" ry="18"/>
+                        <ellipse cx="555" cy="55" rx="36" ry="15"/>
+                        <ellipse cx="880" cy="82" rx="44" ry="16"/>
+                    </g>
+                    <g stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="${running ? '0.9' : '0.45'}">
+                        <path d="M 40 165 Q 85 155 130 165" class="anim-wind-1"/>
+                        <path d="M 60 215 Q 115 205 165 215" class="anim-wind-2"/>
+                        <path d="M 30 260 Q 90 250 140 260" class="anim-wind-3"/>
+                    </g>`;
+            } else if (currentSource === 'hydro') {
+                landmarks.innerHTML = `
+                    <!-- Scottish/Welsh Highland Mountains -->
+                    <polygon points="0,250 95,95 210,210 310,120 440,260 0,260" fill="#475569" opacity="0.75"/>
+                    <polygon points="95,95 125,140 70,140" fill="#e2e8f0" opacity="0.65"/>
+                    <polygon points="310,120 338,160 282,160" fill="#e2e8f0" opacity="0.5"/>`;
+            } else if (currentSource === 'solar') {
+                landmarks.innerHTML = `
+                    <!-- Shimmering Sun & Warm Rays -->
+                    <g transform="translate(105, 82)" class="anim-sun">
+                        <circle cx="0" cy="0" r="34" fill="#fde047" opacity="0.35"/>
+                        <circle cx="0" cy="0" r="24" fill="#facc15" stroke="#fef08a" stroke-width="3"/>
+                        <g stroke="#fde047" stroke-width="3.5" stroke-linecap="round">
+                            <line x1="0" y1="-44" x2="0" y2="-32"/>
+                            <line x1="0" y1="32" x2="0" y2="44"/>
+                            <line x1="-44" y1="0" x2="-32" y2="0"/>
+                            <line x1="32" y1="0" x2="44" y2="0"/>
+                            <line x1="-31" y1="-31" x2="-22" y2="-22"/>
+                            <line x1="22" y1="22" x2="31" y2="31"/>
+                            <line x1="31" y1="-31" x2="22" y2="-22"/>
+                            <line x1="-22" y1="22" x2="-31" y2="31"/>
+                        </g>
+                    </g>`;
+            }
+
+            // 2. Power Station Cutaway Hall Structure (Dynamically sized per source)
+            const hall = document.getElementById('station-hall-structure');
+            if (currentSource === 'coal' || currentSource === 'nuclear') {
+                hall.innerHTML = `
+                    <!-- Full 3-Bay Power Station Cutaway Hall -->
+                    <polygon points="154,174 352,144 550,174" fill="#334155" stroke="#64748b" stroke-width="2"/>
+                    <rect x="160" y="174" width="384" height="168" fill="url(#hall-wall)" stroke="#64748b" stroke-width="2.5"/>
+                    <!-- Interior Steel Trusses -->
+                    <line x1="160" y1="194" x2="544" y2="194" stroke="#334155" stroke-width="2"/>
+                    <line x1="288" y1="174" x2="288" y2="342" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <line x1="416" y1="174" x2="416" y2="342" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <text x="352" y="167" text-anchor="middle" font-size="11" font-weight="800" fill="#cbd5e1" letter-spacing="1.2">POWER STATION HALL</text>`;
+            } else if (currentSource === 'hydro') {
+                hall.innerHTML = `
+                    <!-- Compact 2-Bay Hydro Turbine House -->
+                    <polygon points="158,184 292,158 426,184" fill="#334155" stroke="#64748b" stroke-width="2"/>
+                    <rect x="164" y="184" width="256" height="158" fill="url(#hall-wall)" stroke="#64748b" stroke-width="2.5"/>
+                    <line x1="292" y1="184" x2="292" y2="342" stroke="#334155" stroke-width="2" stroke-dasharray="4 4"/>
+                    <text x="292" y="177" text-anchor="middle" font-size="11" font-weight="800" fill="#cbd5e1" letter-spacing="1">HYDRO TURBINE HOUSE</text>`;
+            } else if (currentSource === 'wind') {
+                hall.innerHTML = `
+                    <!-- Open Hillside Wind Farm Pads (2 Bays) -->
+                    <rect x="166" y="336" width="122" height="10" rx="2" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                    <rect x="292" y="336" width="122" height="10" rx="2" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="290" y="365" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Wind Farm Generation Pads</text>`;
+            } else if (currentSource === 'solar') {
+                hall.innerHTML = `
+                    <!-- Open 1-Bay Solar Mounting Site -->
+                    <rect x="166" y="336" width="126" height="10" rx="2" fill="#64748b" stroke="#94a3b8" stroke-width="1.5"/>
+                    <text x="229" y="365" text-anchor="middle" font-size="10" font-weight="700" fill="#e2e8f0">Solar Array Pad</text>`;
+            }
+
+            // 3. Adaptive Left Energy Source Architecture
+            const sourceArch = document.getElementById('source-architecture');
+            if (currentSource === 'coal') {
+                sourceArch.innerHTML = `
+                    <!-- Coal / Gas Furnace House -->
+                    <rect x="18" y="198" width="132" height="144" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+                    <rect x="34" y="232" width="100" height="88" rx="6" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+                    <!-- Coal Pile -->
+                    <path d="M 38 318 Q 62 288 84 300 Q 108 286 130 318 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+                    <!-- Furnace Flames -->
+                    <g class="${running ? 'anim-flame' : ''}" opacity="${running ? '1' : '0.35'}">
+                        <path d="M 48 310 Q 58 258 72 308 Z" fill="#ea580c"/>
+                        <path d="M 68 310 Q 84 244 100 308 Z" fill="#f97316"/>
+                        <path d="M 94 310 Q 108 262 120 308 Z" fill="#ea580c"/>
+                        <path d="M 74 310 Q 84 268 94 310 Z" fill="#fde047"/>
+                    </g>
+                    <text x="84" y="220" text-anchor="middle" font-size="11" font-weight="800" fill="#fdba74">FURNACE (FUEL)</text>`;
+            } else if (currentSource === 'nuclear') {
+                sourceArch.innerHTML = `
+                    <!-- Reinforced Concrete Containment Dome -->
+                    <path d="M 22 342 L 22 232 A 62 56 0 0 1 146 232 L 146 342 Z" fill="#334155" stroke="#94a3b8" stroke-width="2.5"/>
+                    <!-- Reactor Core Vessel -->
+                    <rect x="48" y="242" width="72" height="84" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="2"/>
+                    <!-- Uranium Fuel Rods -->
+                    <g class="${running ? 'anim-reactor' : ''}">
+                        <rect x="60" y="258" width="8" height="54" rx="2" fill="#22d3ee"/>
+                        <rect x="80" y="258" width="8" height="54" rx="2" fill="#22d3ee"/>
+                        <rect x="100" y="258" width="8" height="54" rx="2" fill="#22d3ee"/>
+                    </g>
+                    <text x="84" y="226" text-anchor="middle" font-size="10.5" font-weight="800" fill="#67e8f9">REACTOR CORE</text>`;
+            } else if (currentSource === 'hydro') {
+                sourceArch.innerHTML = `
+                    <!-- High Reservoir behind Dam -->
+                    <rect x="0" y="182" width="118" height="160" fill="url(#water-grad)"/>
+                    <path d="M 0 186 Q 30 180 60 186 T 118 186" fill="none" stroke="#bae6fd" stroke-width="2.5"/>
+                    <!-- Sloped Concrete Dam Wall -->
+                    <polygon points="104,166 134,166 156,342 104,342" fill="#64748b" stroke="#94a3b8" stroke-width="2"/>
+                    <!-- Penstock Water Conduit -->
+                    <path d="M 106 238 L 166 286" stroke="#1e293b" stroke-width="14" stroke-linecap="round"/>
+                    <path d="M 106 238 L 166 286" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" class="${running ? 'anim-water-pipe' : ''}"/>
+                    <text x="56" y="224" text-anchor="middle" font-size="11" font-weight="800" fill="#e0f2fe">RESERVOIR</text>
+                    <text x="56" y="238" text-anchor="middle" font-size="9" font-weight="700" fill="#bae6fd">(GPE Store)</text>`;
+            } else if (currentSource === 'wind') {
+                sourceArch.innerHTML = `
+                    <!-- Wind Direction Signpost -->
+                    <g opacity="0.9">
+                        <path d="M 28 242 H 126" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round" class="${running ? 'anim-wind-1' : ''}"/>
+                        <polygon points="124,234 140,242 124,250" fill="#e0f2fe"/>
+                        <text x="76" y="228" text-anchor="middle" font-size="11" font-weight="800" fill="#f0f9ff">MOVING AIR</text>
+                        <text x="76" y="262" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e0f2fe">(Kinetic Store)</text>
+                    </g>`;
+            } else if (currentSource === 'solar') {
+                sourceArch.innerHTML = `
+                    <!-- Golden Sunbeams toward Bay 1 -->
+                    <g opacity="${running ? '0.85' : '0.45'}">
+                        <line x1="128" y1="118" x2="196" y2="230" stroke="#fde047" stroke-width="3" stroke-dasharray="8 6"/>
+                        <line x1="142" y1="108" x2="228" y2="225" stroke="#fde047" stroke-width="3" stroke-dasharray="8 6"/>
+                        <line x1="112" y1="126" x2="176" y2="245" stroke="#fde047" stroke-width="3" stroke-dasharray="8 6"/>
+                        <text x="86" y="205" text-anchor="middle" font-size="11" font-weight="800" fill="#fef08a">SUNLIGHT</text>
+                        <text x="86" y="220" text-anchor="middle" font-size="9" font-weight="700" fill="#fef9c3">(Light Radiation)</text>
+                    </g>`;
+            }
+        }
+
+        /**
+         * RENDER DYNAMIC CONNECTORS (Steam Pipes, Drive Shafts, Overhead Grid Cables)
+         */
+        function renderDynamicConnectors(evalResult) {
+            const conn = document.getElementById('dynamic-connectors');
+            const running = isRunning && evalResult && evalResult.genOk;
+            const overheat = isRunning && evalResult && evalResult.status === 'low_eff';
+            const hazard = isRunning && evalResult && evalResult.status === 'hazard';
+            const parts = [];
+
+            const genCount = SOURCES[currentSource].genBays;
+
+            // Helper: centre-X in SVG coordinates (0..1200) for a given zone id
+            const cx = (id) => (ALL_ZONES[id].left + ALL_ZONES[id].width / 2) * 12;
+
+            // 1. Source -> Bay 1 connector (Coal/Nuclear steam/heat pipe)
+            if ((currentSource === 'coal' || currentSource === 'nuclear') && slots[0]) {
+                parts.push(`
+                    <path d="M 146 278 H 184" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M 146 278 H 184" stroke="${running ? '#f97316' : '#94a3b8'}" stroke-width="4" stroke-linecap="round" class="${running ? 'anim-steam-pipe' : ''}"/>
+                `);
+            }
+
+            // 2. Bay 1 -> Bay 2 connector
+            if (genCount >= 2 && slots[0] && slots[1]) {
+                const isSteam = slots[0] === 'boiler';
+                parts.push(`
+                    <path d="M ${cx(0) + 40} 274 H ${cx(1) - 40}" stroke="#475569" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M ${cx(0) + 40} 274 H ${cx(1) - 40}" stroke="${running ? (isSteam ? '#e2e8f0' : '#38bdf8') : '#94a3b8'}" stroke-width="4" stroke-linecap="round" class="${running ? (isSteam ? 'anim-steam-pipe' : 'anim-shaft') : ''}"/>
+                `);
+            }
+
+            // 3. Bay 2 -> Bay 3 connector (Drive Shaft)
+            if (genCount === 3 && slots[1] && slots[2]) {
+                parts.push(`
+                    <path d="M ${cx(1) + 40} 274 H ${cx(2) - 40}" stroke="#334155" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M ${cx(1) + 40} 274 H ${cx(2) - 40}" stroke="${running ? '#38bdf8' : '#94a3b8'}" stroke-width="4" stroke-linecap="round" class="${running ? 'anim-shaft' : ''}"/>
+                `);
+            }
+
+            // 4. Last Generation Bay -> National Grid Chain -> UK Homes
+            const lastGenIdx = genCount - 1;
+            const gridNodes = [];
+            if (slots[lastGenIdx]) {
+                gridNodes.push({ x: cx(lastGenIdx) + 32, y: 242 });
+            }
+            for (let i = 3; i <= 5; i++) {
+                if (slots[i]) {
+                    gridNodes.push({ x: cx(i), y: i === 4 ? 222 : 244 });
+                }
+            }
+            // Connect to UK Homes if at least one grid component is placed
+            if (gridNodes.length >= 2) {
+                gridNodes.push({ x: 996, y: 256 });
+            }
+
+            const cableColor = overheat ? '#f97316' : (hazard ? '#ef4444' : (running ? '#fde047' : '#94a3b8'));
+            for (let i = 0; i < gridNodes.length - 1; i++) {
+                const a = gridNodes[i];
+                const b = gridNodes[i + 1];
+                const midX = (a.x + b.x) / 2;
+                const sagY = Math.max(a.y, b.y) + 22;
+                parts.push(`
+                    <path d="M ${a.x} ${a.y} Q ${midX} ${sagY} ${b.x} ${b.y}" fill="none" stroke="#1e293b" stroke-width="5.5" stroke-linecap="round"/>
+                    <path d="M ${a.x} ${a.y} Q ${midX} ${sagY} ${b.x} ${b.y}" fill="none" stroke="${cableColor}" stroke-width="2.8" stroke-linecap="round" class="${running ? 'anim-current' : ''}"/>
+                `);
+                if (overheat) {
+                    parts.push(`
+                        <path d="M ${midX - 18} ${sagY - 6} Q ${midX - 14} ${sagY - 16} ${midX - 18} ${sagY - 24} M ${midX + 14} ${sagY - 6} Q ${midX + 18} ${sagY - 16} ${midX + 14} ${sagY - 24}" fill="none" stroke="#fb923c" stroke-width="2.5" stroke-linecap="round" class="anim-heat-wave"/>
+                    `);
+                }
+            }
+
+            conn.innerHTML = parts.join('');
+        }
+
+        /**
+         * RENDER FLOATING VOLTAGE & STATUS TAGS IN THE SCENE
+         */
+        function renderVoltageTags(evalResult) {
+            const tags = document.getElementById('voltage-tags');
+            if (!isRunning || !evalResult || !evalResult.genOk) {
+                tags.innerHTML = '';
+                return;
+            }
+
+            const pill = (x, y, text, bg, border, color) => `
+                <g transform="translate(${x}, ${y})">
+                    <rect x="-56" y="-12" width="112" height="22" rx="11" fill="${bg}" stroke="${border}" stroke-width="1.5"/>
+                    <text x="0" y="3" text-anchor="middle" font-size="10" font-weight="800" fill="${color}">${text}</text>
+                </g>`;
+
+            const items = [];
+            const lastGenIdx = SOURCES[currentSource].genBays - 1;
+            const genX = (ALL_ZONES[lastGenIdx].left + ALL_ZONES[lastGenIdx].width / 2) * 12;
+            items.push(pill(genX, 186, '25 kV Output', '#0f172a', '#38bdf8', '#7dd3fc'));
+
+            if (evalResult.status === 'success') {
+                items.push(pill(765, 162, '400 kV Grid', '#0f172a', '#facc15', '#fde047'));
+                items.push(pill(1086, 194, '230 V AC • 50 Hz', '#064e3b', '#34d399', '#a7f3d0'));
+            } else if (evalResult.status === 'low_eff') {
+                items.push(pill(765, 162, '25 kV (High I!)', '#7c2d12', '#fb923c', '#fed7aa'));
+                items.push(pill(1086, 194, 'Dim Power (~25%)', '#78350f', '#fbbf24', '#fef3c7'));
+            } else if (evalResult.status === 'hazard') {
+                items.push(pill(765, 162, '400 kV Grid', '#0f172a', '#facc15', '#fde047'));
+                items.push(pill(1086, 194, '400 kV HAZARD!', '#7f1d1d', '#f87171', '#fecaca'));
+            }
+
+            tags.innerHTML = items.join('');
+        }
+
+        /**
+         * UPDATE UK HOMES LIGHTING & HAZARD ARCS
+         */
+        function renderHomes(evalResult) {
+            const windows = document.querySelectorAll('.uk-window');
+            const hazardArcs = document.getElementById('homes-hazard-arcs');
+
+            windows.forEach(w => {
+                w.classList.remove('anim-flicker');
+                if (isRunning && evalResult && evalResult.status === 'success') {
+                    w.setAttribute('fill', '#fde047');
+                } else if (isRunning && evalResult && evalResult.status === 'low_eff') {
+                    w.setAttribute('fill', '#f59e0b');
+                    w.classList.add('anim-flicker');
+                } else {
+                    w.setAttribute('fill', '#1e293b');
+                }
+            });
+
+            if (isRunning && evalResult && evalResult.status === 'hazard') {
+                hazardArcs.classList.remove('hidden');
+            } else {
+                hazardArcs.classList.add('hidden');
+            }
+        }
+
+        /**
+         * OCR GATEWAY GCSE PHYSICS (J249) STATION VALIDATION
+         */
+        function evaluateStation() {
+            const genCount = SOURCES[currentSource].genBays;
+            const genSlots = slots.slice(0, genCount);
+            const gridSlots = slots.slice(3, 6);
+
+            // 1. Validate Generation Stage
+            let expectedGen = [];
+            if (currentSource === 'coal' || currentSource === 'nuclear') {
+                expectedGen = ['boiler', 'turbine', 'generator'];
+            } else if (currentSource === 'wind' || currentSource === 'hydro') {
+                expectedGen = ['turbine', 'generator'];
+            } else if (currentSource === 'solar') {
+                expectedGen = ['solar_pv'];
+            }
+
+            if (genSlots.every(s => s === null)) {
+                return {
+                    genOk: false,
+                    status: 'error',
+                    title: 'No Generation Components Placed',
+                    text: `Add the required generation components to the ${genCount} Power Station Bay${genCount > 1 ? 's' : ''} first.`
+                };
+            }
+
+            // Specific GCSE misconceptions
+            if ((currentSource === 'wind' || currentSource === 'hydro') && genSlots.includes('boiler')) {
+                return {
+                    genOk: false,
+                    status: 'error',
+                    title: 'Boiler Not Needed!',
+                    text: `${SOURCES[currentSource].name} stations do not burn fuel or heat water into steam — moving ${currentSource === 'wind' ? 'air' : 'water'} spins the Turbine directly.`
+                };
+            }
+
+            if (currentSource === 'solar' && genSlots.some(s => s && s !== 'solar_pv')) {
+                return {
+                    genOk: false,
+                    status: 'error',
+                    title: 'No Moving Parts for Solar PV!',
+                    text: 'Solar Cells (PV) transfer light energy directly into electricity without a Boiler, Turbine, or Generator.'
+                };
+            }
+
+            if (currentSource !== 'solar' && genSlots.includes('solar_pv')) {
+                return {
+                    genOk: false,
+                    status: 'error',
+                    title: 'Wrong Component for This Energy Source',
+                    text: `A Solar Cell (PV) only works with sunlight. Use the correct components for a ${SOURCES[currentSource].name} station.`
+                };
+            }
+
+            const genMatches = expectedGen.every((req, idx) => genSlots[idx] === req);
+            if (!genMatches) {
+                if ((currentSource === 'coal' || currentSource === 'nuclear') && !genSlots.includes('boiler')) {
+                    return {
+                        genOk: false,
+                        status: 'error',
+                        title: 'Missing Boiler',
+                        text: `A ${SOURCES[currentSource].name} power station needs a Boiler in Bay 1 to heat water into high-pressure steam.`
+                    };
+                }
+                return {
+                    genOk: false,
+                    status: 'error',
+                    title: 'Check Power Station Bay Order',
+                    text: `Place the generation components in the correct energy-transfer order from left to right (${expectedGen.map(id => COMPONENTS[id].name).join(' → ')}).`
+                };
+            }
+
+            // 2. Validate National Grid Stage (Pads 3, 4, 5)
+            const placedGrid = gridSlots.filter(Boolean);
+            if (placedGrid.length === 0) {
+                return {
+                    genOk: true,
+                    status: 'error',
+                    title: 'Electricity Generated, Not Connected to Homes!',
+                    text: 'Your power station is generating 25 kV a.c., but you need National Grid components on the Grid Pads to transmit it safely to UK Homes.'
+                };
+            }
+
+            if (!placedGrid.includes('grid')) {
+                return {
+                    genOk: true,
+                    status: 'error',
+                    title: 'Missing National Grid Cables',
+                    text: 'You need National Grid Cables (pylons) to carry electricity across the country to UK Homes.'
+                };
+            }
+
+            const idxUp = gridSlots.indexOf('step_up');
+            const idxGrid = gridSlots.indexOf('grid');
+            const idxDown = gridSlots.indexOf('step_down');
+
+            // Case A: Perfect National Grid (Step-up -> Grid -> Step-down)
+            if (idxUp !== -1 && idxGrid !== -1 && idxDown !== -1 && idxUp < idxGrid && idxGrid < idxDown) {
+                return {
+                    genOk: true,
+                    status: 'success',
+                    efficiency: '~98% (High Efficiency)',
+                    title: 'UK Homes Powered Safely! (230 V AC, 50 Hz)',
+                    text: 'Excellent GCSE Physics! The Step-up Transformer raises p.d. to 400 kV, reducing current so very little energy is wasted as heat in the cables. The Step-down Transformer lowers it to a safe 230 V for homes.'
+                };
+            }
+
+            // Case B: Missing Step-up Transformer (Low Efficiency ~25%, cables overheat)
+            if (idxUp === -1 && idxGrid !== -1 && (idxDown === -1 || idxGrid < idxDown)) {
+                return {
+                    genOk: true,
+                    status: 'low_eff',
+                    efficiency: '~25% (High Heat Loss)',
+                    title: 'Low Efficiency — Cables Overheating!',
+                    text: 'Without a Step-up Transformer before the National Grid Cables, the current stays very high. High current heats the cables (P = I²R), wasting ~75% of the energy to the thermal store of the surroundings!'
+                };
+            }
+
+            // Case C: Step-up + Grid, but Missing Step-down Transformer (400 kV Hazard!)
+            if (idxUp !== -1 && idxGrid !== -1 && idxUp < idxGrid && idxDown === -1) {
+                return {
+                    genOk: true,
+                    status: 'hazard',
+                    efficiency: '~98% (UNSAFE!)',
+                    title: 'DANGER: 400 kV High Voltage Hazard at UK Homes!',
+                    text: 'You stepped the potential difference up to 400 kV for efficient transmission, but forgot the Step-down Transformer! 400,000 V is lethal and will destroy UK domestic appliances (which require 230 V).'
+                };
+            }
+
+            // Case D: Wrong Grid Order
+            return {
+                genOk: true,
+                status: 'error',
+                title: 'Check National Grid Pad Order',
+                text: 'Place the National Grid components in order from the station to UK Homes: Step-up Transformer (Grid Pad 1) → National Grid Cables (Grid Pad 2) → Step-down Transformer (Grid Pad 3).'
+            };
+        }
+
+        /**
+         * RENDER INTERACTIVE DROP ZONES OVER THE SVG
+         */
+        function renderOverlayZones(evalResult) {
+            const container = document.getElementById('overlay-zones');
+            const activeZones = getActiveZones();
+            const running = isRunning && evalResult && evalResult.genOk;
+            const overheat = isRunning && evalResult && evalResult.status === 'low_eff';
+
+            container.innerHTML = activeZones.map(z => {
+                const compId = slots[z.id];
+                const filledClass = compId ? 'scene-bay-filled group' : 'scene-bay-empty';
+                const comp = compId ? COMPONENTS[compId] : null;
+
+                return `
+                    <div
+                        data-zone-id="${z.id}"
+                        class="scene-bay ${filledClass}"
+                        style="left:${z.left}%; top:${z.top}%; width:${z.width}%; height:${z.height}%;"
+                        onclick="handleZoneClick(${z.id})"
+                        ondragover="handleDragOver(event)"
+                        ondragleave="handleDragLeave(event)"
+                        ondrop="handleDrop(event, ${z.id})"
+                        ${compId ? `draggable="true" ondragstart="handleDragStart(event, '${compId}', ${z.id})"` : ''}
+                        title="${comp ? comp.name + ' (drag to move or click × to remove)' : 'Drop or click to place into ' + z.label}"
+                    >
+                        ${compId ? `
+                            <button
+                                onclick="removeFromSlot(event, ${z.id})"
+                                class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center shadow opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity z-20 cursor-pointer"
+                                title="Remove ${comp.name}"
+                            >&times;</button>
+                            <div class="w-full h-full p-0.5 flex items-end justify-center">
+                                ${getComponentSVG(compId, running, { source: currentSource, overheat })}
+                            </div>
+                            <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-950/85 text-slate-100 border border-slate-700 pointer-events-none shadow">
+                                ${comp.name}
+                            </span>
+                        ` : `
+                            <div class="m-auto text-center px-1 pointer-events-none">
+                                <div class="text-[10px] sm:text-xs font-extrabold text-white drop-shadow">${z.label}</div>
+                                <div class="text-[9px] text-slate-200/80 hidden sm:block">${z.type === 'gen' ? 'Generation' : 'National Grid'}</div>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * RENDER BLUEPRINT DOCK (BOTTOM)
+         */
+        function renderDock() {
+            const dock = document.getElementById('blueprint-dock');
+            dock.innerHTML = dockOrder.map(compId => {
+                const comp = COMPONENTS[compId];
+                const isSelected = selectedCompId === comp.id;
+                const badgeColor = comp.zone === 'gen' ? 'bg-sky-500/20 text-sky-300 border-sky-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+
+                return `
+                    <div
+                        draggable="true"
+                        ondragstart="handleDragStart(event, '${comp.id}', null)"
+                        onclick="selectDockComponent('${comp.id}')"
+                        class="flex items-center sm:flex-col sm:text-center gap-2 sm:gap-1 p-2 rounded-xl bg-slate-950/80 hover:bg-slate-800/90 border border-slate-700 transition-all cursor-grab active:cursor-grabbing select-none ${isSelected ? 'dock-selected' : ''}"
+                    >
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 shrink-0">
+                            ${getComponentSVG(comp.id, false, { source: currentSource })}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-extrabold text-white leading-tight truncate">${comp.name}</div>
+                            <div class="text-[9.5px] text-slate-400 leading-tight mt-0.5 line-clamp-2">${comp.desc}</div>
+                            <span class="inline-block mt-1 text-[8.5px] font-bold px-1.5 py-0.5 rounded border ${badgeColor}">
+                                ${comp.zone === 'gen' ? 'Station Bay' : 'Grid Pad'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * DRAG-AND-DROP & CLICK-TO-PLACE HANDLERS
+         */
+        function handleDragStart(event, compId, fromSlot) {
+            dragPayload = { compId, fromSlot };
+            event.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+            event.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('scene-bay-dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.currentTarget.classList.remove('scene-bay-dragover');
+        }
+
+        function handleDrop(event, targetZoneId) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('scene-bay-dragover');
+            let payload = dragPayload;
+            try {
+                const raw = event.dataTransfer.getData('text/plain');
+                if (raw) payload = JSON.parse(raw);
+            } catch (e) {}
+
+            if (!payload || !payload.compId) return;
+
+            if (payload.fromSlot !== null && payload.fromSlot !== undefined) {
+                // Swap or move between bays/pads
+                const existing = slots[targetZoneId];
+                slots[targetZoneId] = payload.compId;
+                slots[payload.fromSlot] = existing;
+            } else {
+                slots[targetZoneId] = payload.compId;
+            }
+
+            dragPayload = null;
+            selectedCompId = null;
+            isRunning = false;
+            updateUI();
+        }
+
+        function selectDockComponent(compId) {
+            selectedCompId = (selectedCompId === compId) ? null : compId;
+            updateUI();
+        }
+
+        function handleZoneClick(zoneId) {
+            if (selectedCompId) {
+                slots[zoneId] = selectedCompId;
+                selectedCompId = null;
+                isRunning = false;
+                updateUI();
+            }
+        }
+
+        function removeFromSlot(event, zoneId) {
+            event.stopPropagation();
+            slots[zoneId] = null;
+            isRunning = false;
+            updateUI();
+        }
+
+        /**
+         * TOP CONTROLS & MODAL ACTIONS
+         */
+        function selectSource(sourceId) {
+            currentSource = sourceId;
+            // Automatically clear all bays and reset simulation when switching tabs
+            slots = [null, null, null, null, null, null];
+            isRunning = false;
+            selectedCompId = null;
+            shuffleDockOrder();
+            updateUI();
+        }
+
+        function toggleStation() {
+            if (isRunning) {
+                isRunning = false;
+                lastEval = null;
+            } else {
+                isRunning = true;
+                lastEval = evaluateStation();
+            }
+            updateUI();
+        }
+
+        function clearSite() {
+            slots = [null, null, null, null, null, null];
+            isRunning = false;
+            selectedCompId = null;
+            lastEval = null;
+            updateUI();
+        }
+
+        function showHint() {
+            document.getElementById('hint-body').textContent = SOURCES[currentSource].hint;
+            const modal = document.getElementById('hint-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeHint() {
+            const modal = document.getElementById('hint-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /**
+         * MASTER UI REFRESH
+         */
+        function updateUI() {
+            const src = SOURCES[currentSource];
+            const evalResult = isRunning ? evaluateStation() : null;
+            lastEval = evalResult;
+
+            // 1. Highlight active Energy Source tab
+            document.querySelectorAll('.source-tab').forEach(btn => {
+                const isActive = btn.id === `tab-${currentSource}`;
+                btn.classList.toggle('bg-sky-500/20', isActive);
+                btn.classList.toggle('text-white', isActive);
+                btn.classList.toggle('border', isActive);
+                btn.classList.toggle('border-sky-400/50', isActive);
+                btn.classList.toggle('text-slate-400', !isActive);
+                btn.classList.toggle('hover:text-white', !isActive);
+            });
+
+            // 2. Switch On / Off Button state
+            const btnSwitch = document.getElementById('btn-switch');
+            const switchDot = document.getElementById('switch-dot');
+            const switchLabel = document.getElementById('switch-label');
+            if (isRunning) {
+                btnSwitch.className = 'px-3.5 py-1.5 bg-rose-500 hover:bg-rose-400 active:scale-95 text-white font-extrabold text-xs sm:text-sm rounded-lg shadow-md border-b-2 border-rose-700 transition-all flex items-center gap-1.5 cursor-pointer';
+                switchDot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-pulse';
+                switchLabel.textContent = 'Switch Off Station';
+            } else {
+                btnSwitch.className = 'px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm rounded-lg shadow-md border-b-2 border-emerald-700 transition-all flex items-center gap-1.5 cursor-pointer';
+                switchDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-900';
+                switchLabel.textContent = 'Switch On / Test Station';
+            }
+
+            // 3. Selection Badge
+            const selBadge = document.getElementById('selection-badge');
+            if (selectedCompId) {
+                selBadge.classList.remove('hidden');
+                document.getElementById('selected-comp-name').textContent = COMPONENTS[selectedCompId].name;
+            } else {
+                selBadge.classList.add('hidden');
+            }
+
+            // 4. Status Banner
+            const banner = document.getElementById('status-banner');
+            const icon = document.getElementById('status-icon');
+            const title = document.getElementById('status-title');
+            const text = document.getElementById('status-text');
+
+            if (!isRunning) {
+                banner.className = 'rounded-xl border px-3.5 py-2 flex items-center justify-between gap-3 bg-slate-900 border-slate-700 transition-all';
+                icon.className = 'w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 flex items-center justify-center shrink-0 font-bold text-xs';
+                icon.textContent = 'i';
+                title.textContent = `Building: ${src.name} Power Station`;
+                text.innerHTML = `Drag components into the <strong>${src.genBays} Power Station Bay${src.genBays > 1 ? 's' : ''}</strong> and <strong>3 National Grid Pads</strong>, then press <strong>Switch On / Test Station</strong>.`;
+            } else if (evalResult.status === 'success') {
+                banner.className = 'rounded-xl border px-3.5 py-2 flex items-center justify-between gap-3 bg-emerald-950/60 border-emerald-500/50 transition-all';
+                icon.className = 'w-7 h-7 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 flex items-center justify-center shrink-0 font-bold text-xs';
+                icon.textContent = '✓';
+                title.textContent = evalResult.title;
+                text.textContent = evalResult.text;
+            } else if (evalResult.status === 'low_eff') {
+                banner.className = 'rounded-xl border px-3.5 py-2 flex items-center justify-between gap-3 bg-amber-950/60 border-amber-500/50 transition-all';
+                icon.className = 'w-7 h-7 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50 flex items-center justify-center shrink-0 font-bold text-xs';
+                icon.textContent = '!';
+                title.textContent = evalResult.title;
+                text.textContent = evalResult.text;
+            } else {
+                banner.className = 'rounded-xl border px-3.5 py-2 flex items-center justify-between gap-3 bg-rose-950/60 border-rose-500/50 transition-all';
+                icon.className = 'w-7 h-7 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/50 flex items-center justify-center shrink-0 font-bold text-xs';
+                icon.textContent = '✕';
+                title.textContent = evalResult.title;
+                text.textContent = evalResult.text;
+            }
+
+            // 5. Environmental Profile
+            document.getElementById('env-resource').textContent = src.resource;
+            document.getElementById('env-resource').className = `text-xs font-extrabold mt-0.5 ${src.resource === 'Renewable' ? 'text-sky-400' : 'text-amber-300'}`;
+            document.getElementById('env-co2').textContent = src.co2;
+            document.getElementById('env-co2').className = `text-xs font-extrabold mt-0.5 ${src.co2Class}`;
+            document.getElementById('env-reliability').textContent = src.reliability;
+
+            // 6. Energy Stores & Pathways Chain
+            const chainBar = document.getElementById('energy-chain-bar');
+            const effBadge = document.getElementById('grid-eff-badge');
+            if (isRunning && evalResult && (evalResult.status === 'success' || evalResult.status === 'low_eff')) {
+                effBadge.textContent = `Grid Efficiency: ${evalResult.efficiency}`;
+                effBadge.className = `text-[10px] font-bold px-2 py-0.5 rounded border ${evalResult.status === 'success' ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'}`;
+
+                chainBar.innerHTML = src.chain.map((step, i) => {
+                    const arrow = i > 0 ? `<span class="text-slate-500 font-bold">&rarr;</span>` : '';
+                    if (step.t === 's') {
+                        return `${arrow}<span class="px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-200 border border-sky-500/40 font-bold text-[11px]">${step.label}</span>`;
+                    }
+                    return `${arrow}<span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700 font-semibold text-[10px] italic">${step.label}</span>`;
+                }).join('');
+            } else {
+                effBadge.textContent = 'Grid Efficiency: —';
+                effBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700';
+                chainBar.innerHTML = `<span class="italic">Switch on a working power station to trace the active energy stores and pathways.</span>`;
+            }
+
+            // 7. Render SVG Layers, Drop Zones & Dock
+            const runningVisual = isRunning && evalResult && evalResult.genOk;
+            renderSceneArchitecture(runningVisual);
+            renderDynamicConnectors(evalResult);
+            renderVoltageTags(evalResult);
+            renderHomes(evalResult);
+            renderOverlayZones(evalResult);
+            renderDock();
+        }
+
+        /**
+         * TOP-LEVEL TAB SWITCHER (Simulation <-> A4 Worksheet)
+         */
+        function switchMainTab(tab) {
+            const simView = document.getElementById('view-simulation');
+            const wsView = document.getElementById('view-worksheet');
+            const simTab = document.getElementById('main-tab-sim');
+            const wsTab = document.getElementById('main-tab-worksheet');
+
+            const activeClasses = ['bg-slate-900', 'text-sky-300', 'font-extrabold', 'border-slate-700'];
+            const inactiveClasses = ['text-slate-400', 'hover:text-white', 'hover:bg-slate-900/60', 'font-bold', 'border-transparent'];
+
+            if (tab === 'worksheet') {
+                simView.classList.add('hidden');
+                wsView.classList.remove('hidden');
+                wsTab.classList.add(...activeClasses);
+                wsTab.classList.remove(...inactiveClasses);
+                simTab.classList.remove(...activeClasses);
+                simTab.classList.add(...inactiveClasses);
+            } else {
+                wsView.classList.add('hidden');
+                simView.classList.remove('hidden');
+                simTab.classList.add(...activeClasses);
+                simTab.classList.remove(...inactiveClasses);
+                wsTab.classList.remove(...activeClasses);
+                wsTab.classList.add(...inactiveClasses);
+            }
+        }
+
+        // Initialise on page load
+        window.onload = function () {
+            shuffleDockOrder();
+            updateUI();
+        };
+    </script>
+</body>
+</html>
