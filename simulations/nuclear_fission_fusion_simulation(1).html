@@ -1,0 +1,2832 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P6.2 / H556 6.4.4">
+<meta name="sim-topic" content="Nuclear Physics">
+<meta name="description" content="Explore nuclear fission, controlled chain reactions inside a reactor core, and deuterium-tritium fusion step by step. Toggle between OCR GCSE (J249) and A-Level (H556) modes to investigate control rods, moderators, plasma conditions, and live binding energy per nucleon curves.">
+<meta name="keywords" content="nuclear fission, nuclear fusion, chain reaction, control rods, moderator, uranium-235, binding energy, mass defect">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="10" y1="60" x2="22" y2="60" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="3 4"/>
+    <circle cx="32" cy="60" r="6" fill="#38BDF8"/>
+    <path d="M42 60H58M54 55L59 60L54 65" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="84" cy="60" r="23" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 4" opacity="0.55"/>
+    <circle cx="84" cy="60" r="18" fill="#F59E0B"/>
+    <circle cx="78" cy="54" r="4" fill="#FDE68A"/>
+    <circle cx="89" cy="55" r="4" fill="#D97706"/>
+    <circle cx="83" cy="65" r="4.5" fill="#FDE68A"/>
+    <circle cx="92" cy="64" r="3.5" fill="#FEF3C7"/>
+    <circle cx="75" cy="63" r="3.5" fill="#D97706"/>
+    <path d="M107 60C110 54 114 54 117 60C120 66 124 66 127 60" stroke="#FACC15" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M104 49L144 33" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M104 71L144 87" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <circle cx="162" cy="30" r="13" fill="#10B981"/>
+    <circle cx="158" cy="26" r="3.2" fill="#A7F3D0"/>
+    <circle cx="166" cy="32" r="3.5" fill="#047857"/>
+    <circle cx="159" cy="34" r="2.8" fill="#6EE7B7"/>
+    <circle cx="162" cy="90" r="11" fill="#8B5CF6"/>
+    <circle cx="158" cy="87" r="2.8" fill="#DDD6FE"/>
+    <circle cx="166" cy="92" r="3" fill="#6D28D9"/>
+    <path d="M180 34L210 24" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M134 60L212 60" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M180 86L210 96" stroke="#F43F5E" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="218" cy="22" r="5.5" fill="#F43F5E"/>
+    <circle cx="222" cy="60" r="5.5" fill="#F43F5E"/>
+    <circle cx="218" cy="98" r="5.5" fill="#F43F5E"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuclear Fission &amp; Fusion Simulation — OCR J249 &amp; H556</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & BASE THEME (Classroom Whiteboard High-Contrast Dark UI)
+       ========================================================================= */
+    :root {
+      --bg-app: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #152036;
+      --bg-canvas: #050911;
+      --border: #24334d;
+      --border-light: #33486b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --red: #ef4444;
+      --green: #10b981;
+      --purple: #a855f7;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Level visibility rules */
+    body.level-gcse .alevel-only { display: none !important; }
+    body.level-alevel .gcse-only { display: none !important; }
+
+    /* =========================================================================
+       HEADER & NAVIGATION BAR
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(180deg, #111c33 0%, #0b1222 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 35% 35%, #22d3ee, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* GCSE / A-Level Toggle Switch */
+    .level-toggle {
+      display: inline-flex;
+      background: #070d1a;
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .level-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .level-btn.active-gcse {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(6, 182, 212, 0.35);
+    }
+
+    .level-btn.active-alevel {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(168, 85, 247, 0.4);
+    }
+
+    /* Main Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 18px;
+      background: #0b1222;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--cyan);
+      color: #f8fafc;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1d4ed8, #0891b2);
+      color: #ffffff;
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);
+    }
+
+    .tab-btn.alevel-tab.active {
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      border-color: rgba(192, 132, 252, 0.7);
+      box-shadow: 0 4px 12px rgba(147, 51, 234, 0.35);
+    }
+
+    /* =========================================================================
+       MAIN WORKSPACE & RESPONSIVE GRIDS
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      padding: 12px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tab-panel.active {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 520px;
+    }
+
+    /* Reactor Same-Screen 55% / 45% Layout */
+    .reactor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(350px, 1fr);
+      gap: 14px;
+      flex: 1;
+      min-height: 540px;
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* =========================================================================
+       CARDS, CANVAS CONTAINERS, CONTROLS & TYPOGRAPHY
+       ========================================================================= */
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.grow {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+    }
+
+    .value-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #0b1325;
+      border: 1px solid var(--border-light);
+      color: var(--cyan);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 320px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .canvas-wrap canvas,
+    .be-mini-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-banner {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      color: #f8fafc;
+      pointer-events: none;
+    }
+
+    .canvas-banner.warn { border-left-color: var(--amber); }
+    .canvas-banner.danger { border-left-color: var(--red); background: rgba(69, 10, 10, 0.9); }
+    .canvas-banner.success { border-left-color: var(--green); }
+
+    /* Live Mini Binding Energy Canvas Container */
+    .be-mini-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 155px;
+      background: var(--bg-canvas);
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      overflow: hidden;
+    }
+
+    /* Stepper Bar */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .step-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .step-item.active {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .step-item.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    /* Buttons & Segmented Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--bg-card);
+      color: #f1f5f9;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      border-color: #f87171;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #070d1a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn.active-cyan {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .seg-btn.active-orange {
+      background: #ea580c;
+      color: #ffffff;
+    }
+
+    .seg-btn.active-purple {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    /* Equation & Info Boxes */
+    .eq-box {
+      background: #070d1a;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .eq-main {
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #fde047;
+      text-align: center;
+    }
+
+    .conservation-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cons-cell {
+      background: #0f1a2e;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .cons-cell strong {
+      display: block;
+      color: var(--cyan);
+      font-size: 0.7rem;
+      margin-bottom: 2px;
+    }
+
+    .cons-cell b { color: #f8fafc; }
+
+    .info-box {
+      background: rgba(30, 58, 138, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      color: #dbeafe;
+      line-height: 1.45;
+    }
+
+    .info-box strong { color: #7dd3fc; }
+
+    .info-box.alevel-box {
+      background: rgba(88, 28, 135, 0.2);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #f3e8ff;
+    }
+
+    .info-box.alevel-box strong { color: #d8b4fe; }
+
+    /* =========================================================================
+       TAB 2: REACTOR TELEMETRY DASHBOARD
+       ========================================================================= */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-tile {
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .state-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .state-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .state-subcritical { background: rgba(59, 130, 246, 0.18); color: #60a5fa; border: 1px solid #3b82f6; }
+    .state-critical { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid #10b981; }
+    .state-supercritical { background: rgba(239, 68, 68, 0.22); color: #f87171; border: 1px solid #ef4444; }
+
+    .spark-wrap {
+      width: 100%;
+      height: 54px;
+      background: #050911;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .spark-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .temp-turbine-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .temp-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 4px 0;
+    }
+
+    .temp-bar-fill {
+      height: 100%;
+      width: 8%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #f59e0b 55%, #ef4444 100%);
+      transition: width 0.2s ease;
+    }
+
+    .pill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pill-tab {
+      background: #080f1e;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-tab.active {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       TAB 3 & 4 SPECIFIC STYLES
+       ========================================================================= */
+    .submode-bar {
+      display: inline-flex;
+      background: #0b1222;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 4px;
+      align-self: flex-start;
+    }
+
+    .submode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .submode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .mass-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: #080f1e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.76rem;
+    }
+
+    .mass-bar {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #1e293b;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .comp-table th, .comp-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .comp-table th {
+      background: #0b1325;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .comp-table td {
+      background: #080e1c;
+      color: #e2e8f0;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .split-layout,
+      .reactor-layout {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap {
+        min-height: 300px;
+      }
+    }
+  </style>
+</head>
+<body class="level-gcse">
+
+  <!-- =========================================================================
+       HEADER BAR
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
+          <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(150 12 12)"/>
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(90 12 12)"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Nuclear Fission &amp; Fusion Simulation</h1>
+        <div id="spec-subtitle" class="brand-sub">OCR Gateway GCSE Physics A (J249) — Interactive Classroom Model</div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="level-toggle" role="group" aria-label="Specification Level">
+        <button id="lvl-gcse-btn" class="level-btn active-gcse" type="button">GCSE (J249)</button>
+        <button id="lvl-alevel-btn" class="level-btn" type="button">A-Level (H556)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       TAB NAVIGATION
+       ========================================================================= -->
+  <nav class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="tab1" type="button">1. Single Fission (Step-by-Step)</button>
+    <button class="tab-btn" data-tab="tab2" type="button">2. Chain Reaction &amp; Reactor Core</button>
+    <button class="tab-btn" data-tab="tab3" type="button">3. Nuclear Fusion (Single &amp; Stars)</button>
+    <button class="tab-btn alevel-tab alevel-only" data-tab="tab4" type="button">4. Binding Energy &amp; &Delta;E = &Delta;mc&sup2;</button>
+  </nav>
+
+  <!-- =========================================================================
+       MAIN CONTENT AREA
+       ========================================================================= -->
+  <main class="main-container">
+
+    <!-- =======================================================================
+         TAB 1: SINGLE FISSION (STEP-BY-STEP)
+         ======================================================================= -->
+    <section id="tab1" class="tab-panel active">
+      <div class="split-layout">
+        <!-- Left: Simulation Canvas -->
+        <div class="card grow">
+          <div class="card-header">
+            <h2 class="card-title">Uranium-235 Induced Fission</h2>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span id="t1-energy-pill" class="value-pill alevel-only" style="color:#d8b4fe;">KE: ~0.025 eV</span>
+              <span id="t1-stage-pill" class="value-pill">Step 0: Ready</span>
+            </div>
+          </div>
+
+          <div class="stepper">
+            <div class="step-item active" data-t1step="0">0. Ready</div>
+            <div class="step-item" data-t1step="1">1. Absorption</div>
+            <div class="step-item" data-t1step="2">2. Splitting</div>
+            <div class="step-item" data-t1step="3">3. Products</div>
+          </div>
+
+          <div class="canvas-wrap" id="t1-canvas-wrap">
+            <canvas id="t1-canvas"></canvas>
+            <div id="t1-banner" class="canvas-banner">
+              <strong>Slow / Thermal Neutron:</strong> Easily absorbed by ²³⁵₉₂U to trigger nuclear fission.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls, Equation & Live Binding Energy Curve -->
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Neutron Speed &amp; Controls</h3>
+            </div>
+            <div class="segmented">
+              <button id="t1-speed-slow" class="seg-btn active-cyan" type="button">Slow / Thermal</button>
+              <button id="t1-speed-fast" class="seg-btn" type="button">Fast Neutron</button>
+            </div>
+            <div class="btn-row">
+              <button id="t1-fire-btn" class="btn btn-primary" type="button">&#9654; Fire Neutron</button>
+              <button id="t1-step-btn" class="btn" type="button">&#9197; Step Forward</button>
+              <button id="t1-reset-btn" class="btn btn-sm" type="button">&#8634; Reset</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Balanced Nuclear Equation</h3>
+            <div class="eq-box">
+              <div class="eq-main">²³⁵₉₂U + ¹₀n &rarr; ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 ¹₀n + Energy</div>
+              <div class="conservation-row">
+                <div class="cons-cell">
+                  <strong>Nucleon Number (Top)</strong>
+                  235 + 1 = <b>236</b> | 141 + 92 + 3 = <b>236</b>
+                </div>
+                <div class="cons-cell">
+                  <strong>Proton Number (Bottom)</strong>
+                  92 + 0 = <b>92</b> | 56 + 36 + 0 = <b>92</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-box gcse-only">
+              <strong>OCR GCSE J249 Key Points:</strong><br>
+              &bull; A Uranium-235 nucleus absorbs a <strong>slow (thermal) neutron</strong> to become unstable ²³⁶₉₂U.<br>
+              &bull; It splits into two smaller radioactive daughter nuclei, 2 or 3 fast neutrons, and energy (kinetic energy + gamma radiation).<br>
+              &bull; Fast neutrons are not easily absorbed, so a <strong>moderator</strong> is needed in a reactor to slow them down.
+            </div>
+
+            <div class="info-box alevel-box alevel-only">
+              <strong>OCR A-Level H556:</strong> Thermal neutron (~0.025 eV) absorbed &rarr; unstable ²³⁶₉₂U elongates until electrostatic repulsion overcomes the strong nuclear force.
+              <span style="font-family:var(--font-mono); font-size:0.74rem; color:#fde047; display:block; margin-top:3px;">
+                &Delta;m = 0.186 u &rarr; &Delta;E = &Delta;m c&sup2; &approx; 173 MeV
+              </span>
+            </div>
+          </div>
+
+          <!-- Live Binding Energy Curve (A-Level H556) -->
+          <div class="card grow alevel-only">
+            <div class="card-header">
+              <h3 class="card-title">Live Binding Energy Curve</h3>
+              <span id="t1-be-pill" class="value-pill" style="color:#d8b4fe;">²³⁵U: 7.59 MeV/nuc</span>
+            </div>
+            <div class="be-mini-wrap" id="t1-be-wrap">
+              <canvas id="t1-be-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: CHAIN REACTION & REACTOR CORE (SAME-SCREEN DASHBOARD)
+         ======================================================================= -->
+    <section id="tab2" class="tab-panel">
+      <div class="reactor-layout">
+        <!-- Left: Dense 6-Rod Reactor Core Canvas -->
+        <div class="card grow">
+          <div class="card-header">
+            <h2 class="card-title">Nuclear Reactor Core (66 &times; ²³⁵₉₂U Fuel Grid)</h2>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span id="t2-k-badge" class="value-pill alevel-only" style="color:#d8b4fe;">k &approx; <span id="t2-k-val">0.00</span></span>
+              <span id="t2-state-badge" class="state-badge state-subcritical">
+                <span class="state-dot"></span>
+                <span id="t2-state-text">Subcritical</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="t2-canvas-wrap">
+            <canvas id="t2-canvas"></canvas>
+            <div id="t2-banner" class="canvas-banner">
+              <strong>Ready:</strong> Choose a preset or click <em>Fire Neutron</em> to start a chain reaction.
+            </div>
+          </div>
+
+          <!-- Quick Presets & Core Actions -->
+          <div class="btn-row" style="justify-content:space-between; align-items:center;">
+            <div class="btn-row">
+              <button id="t2-fire-btn" class="btn btn-primary btn-sm" type="button">&#9654; Fire Neutron</button>
+              <button id="t2-pause-btn" class="btn btn-sm" type="button">&#10074;&#10074; Pause</button>
+              <button id="t2-reset-btn" class="btn btn-sm" type="button">&#8634; Reset Core</button>
+            </div>
+            <div class="btn-row">
+              <button id="t2-preset-controlled" class="btn btn-success btn-sm" type="button">Controlled (Steady)</button>
+              <button id="t2-preset-uncontrolled" class="btn btn-sm" style="border-color:#f97316; color:#fdba74;" type="button">Uncontrolled</button>
+              <button id="t2-preset-shutdown" class="btn btn-sm" type="button">Shutdown</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Telemetry, Controls & Reactor Key -->
+        <div class="col-stack">
+          <!-- Reactor Controls -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Reactor Controls</h3>
+              <button id="t2-scram-btn" class="btn btn-danger btn-sm" type="button">&#9888; SCRAM (Emergency)</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Boron Control Rods Insertion</span>
+                <span id="t2-rod-val" class="value-pill">55%</span>
+              </div>
+              <input id="t2-rod-slider" type="range" min="0" max="100" value="55" />
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
+              <span style="font-size:0.82rem; font-weight:600;">Moderator (Graphite / Water)</span>
+              <div class="segmented" style="width:170px;">
+                <button id="t2-mod-on" class="seg-btn active-cyan" type="button">ON</button>
+                <button id="t2-mod-off" class="seg-btn" type="button">OFF</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Reactor Telemetry -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Live Reactor Telemetry</h3>
+              <span class="value-pill" style="color:#34d399;"><span id="t2-mw-val">0</span> MW</span>
+            </div>
+
+            <div class="telemetry-grid">
+              <div class="stat-tile">
+                <span class="stat-label">Fissions / s</span>
+                <span id="t2-rate-val" class="stat-val" style="color:#22d3ee;">0.0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Slow Neutrons</span>
+                <span id="t2-ntherm-val" class="stat-val" style="color:#60a5fa;">0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Fast Neutrons</span>
+                <span id="t2-nfast-val" class="stat-val" style="color:#fb923c;">0</span>
+              </div>
+            </div>
+
+            <div class="spark-wrap">
+              <canvas id="t2-spark-canvas"></canvas>
+            </div>
+
+            <!-- Temperature Gauge & Steam Turbine -->
+            <div class="temp-turbine-row">
+              <svg width="42" height="42" viewBox="0 0 40 40" style="flex-shrink:0;">
+                <circle cx="20" cy="20" r="18" fill="#0f172a" stroke="#33486b" stroke-width="2"/>
+                <g id="t2-turbine-blades">
+                  <path d="M20 5 L23 18 L17 18 Z" fill="#22d3ee"/>
+                  <path d="M20 35 L23 22 L17 22 Z" fill="#22d3ee"/>
+                  <path d="M5 20 L18 17 L18 23 Z" fill="#38bdf8"/>
+                  <path d="M35 20 L22 17 L22 23 Z" fill="#38bdf8"/>
+                </g>
+                <circle cx="20" cy="20" r="3.5" fill="#f8fafc"/>
+              </svg>
+              <div style="flex:1;">
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem; font-weight:700;">
+                  <span>Core Temperature</span>
+                  <span id="t2-temp-val" style="font-family:var(--font-mono); color:#fde047;">25 °C</span>
+                </div>
+                <div class="temp-bar-bg">
+                  <div id="t2-temp-bar" class="temp-bar-fill"></div>
+                </div>
+                <div id="t2-temp-status" style="font-size:0.72rem; color:var(--text-muted);">Turbine stationary / low heat</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Reactor Components Key -->
+          <div class="card grow">
+            <h3 class="card-title">Reactor Components Key</h3>
+            <div class="pill-tabs" id="t2-key-tabs">
+              <button class="pill-tab active" data-key="control" type="button">Control Rods</button>
+              <button class="pill-tab" data-key="moderator" type="button">Moderator</button>
+              <button class="pill-tab" data-key="fuel" type="button">Fuel Rods</button>
+              <button class="pill-tab" data-key="shield" type="button">Coolant &amp; Shield</button>
+            </div>
+            <div id="t2-key-text" class="info-box" style="margin-top:2px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: NUCLEAR FUSION (SINGLE FUSION & PLASMA CHAMBER)
+         ======================================================================= -->
+    <section id="tab3" class="tab-panel">
+      <div class="submode-bar">
+        <button id="t3-mode-single" class="submode-btn active" type="button">Single Fusion (Step-by-Step)</button>
+        <button id="t3-mode-plasma" class="submode-btn" type="button">Plasma Chamber (Stars &amp; Earth)</button>
+      </div>
+
+      <!-- SUB-MODE A: SINGLE FUSION -->
+      <div id="t3-single-view" class="split-layout">
+        <div class="card grow">
+          <div class="card-header">
+            <h2 class="card-title">Deuterium-Tritium Fusion Walkthrough</h2>
+            <span id="t3s-stage-pill" class="value-pill">Stage 0: Approach</span>
+          </div>
+
+          <div class="stepper">
+            <div class="step-item active" data-t3step="0">0. Approach</div>
+            <div class="step-item" data-t3step="1">1. Repulsion</div>
+            <div class="step-item" data-t3step="2">2. Fusion</div>
+            <div class="step-item" data-t3step="3">3. Products</div>
+          </div>
+
+          <div class="canvas-wrap" id="t3s-canvas-wrap">
+            <canvas id="t3s-canvas"></canvas>
+            <div id="t3s-banner" class="canvas-banner">
+              <strong>High Kinetic Energy (High Temp):</strong> Nuclei move fast enough to overcome electrostatic repulsion and fuse.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <h3 class="card-title">Kinetic Energy &amp; Controls</h3>
+            <div class="segmented">
+              <button id="t3s-ke-low" class="seg-btn" type="button">Low KE (Cool)</button>
+              <button id="t3s-ke-high" class="seg-btn active-orange" type="button">High KE (150M °C)</button>
+            </div>
+            <div class="btn-row">
+              <button id="t3s-launch-btn" class="btn btn-primary" type="button">&#9654; Launch Nuclei</button>
+              <button id="t3s-step-btn" class="btn" type="button">&#9197; Step Forward</button>
+              <button id="t3s-reset-btn" class="btn btn-sm" type="button">&#8634; Reset</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Balanced Fusion Equation</h3>
+            <div class="eq-box">
+              <div class="eq-main">²₁H + ³₁H &rarr; ⁴₂He + ¹₀n + Energy</div>
+              <div class="conservation-row">
+                <div class="cons-cell">
+                  <strong>Nucleon Number (Top)</strong>
+                  2 + 3 = <b>5</b> | 4 + 1 = <b>5</b>
+                </div>
+                <div class="cons-cell">
+                  <strong>Proton Number (Bottom)</strong>
+                  1 + 1 = <b>2</b> | 2 + 0 = <b>2</b>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-box gcse-only">
+              <strong>OCR GCSE J249 Key Points:</strong><br>
+              &bull; Two light hydrogen nuclei (²₁H and ³₁H) are both positively charged, so they repel each other.<br>
+              &bull; Very <strong>high temperature</strong> gives them enough kinetic energy to overcome repulsion and join (fuse) into a heavier Helium-4 nucleus.<br>
+              &bull; A small amount of mass is converted directly into radiation energy.
+            </div>
+
+            <div class="info-box alevel-box alevel-only">
+              <strong>OCR A-Level H556:</strong> High KE overcomes Coulomb repulsion to within <strong>~10⁻¹⁵ m</strong> so the strong nuclear force binds the nucleons.
+              <span style="font-family:var(--font-mono); font-size:0.74rem; color:#fde047; display:block; margin-top:3px;">
+                &Delta;m = 0.0189 u &rarr; &Delta;E = &Delta;m c&sup2; &approx; 17.6 MeV
+              </span>
+            </div>
+          </div>
+
+          <!-- Live Binding Energy Curve (A-Level H556) -->
+          <div class="card grow alevel-only">
+            <div class="card-header">
+              <h3 class="card-title">Live Binding Energy Curve (Low A)</h3>
+              <span id="t3s-be-pill" class="value-pill" style="color:#d8b4fe;">²H, ³H &rarr; ⁴He</span>
+            </div>
+            <div class="be-mini-wrap" id="t3s-be-wrap">
+              <canvas id="t3s-be-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODE B: PLASMA CHAMBER (STARS & EARTH) -->
+      <div id="t3-plasma-view" class="split-layout" style="display:none;">
+        <div class="card grow">
+          <div class="card-header">
+            <h2 class="card-title">Fusion Plasma Chamber (D-T Fuel)</h2>
+            <span id="t3p-temp-badge" class="value-pill">15 Million °C (Too Cool)</span>
+          </div>
+          <div class="canvas-wrap" id="t3p-canvas-wrap">
+            <canvas id="t3p-canvas"></canvas>
+            <div id="t3p-banner" class="canvas-banner warn">
+              <strong>Electrostatic Repulsion:</strong> Increase temperature above 80 Million °C so nuclei collide fast enough to fuse.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <h3 class="card-title">Plasma Conditions</h3>
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Plasma Temperature</span>
+                <span id="t3p-temp-val" class="value-pill">15 M°C</span>
+              </div>
+              <input id="t3p-temp-slider" type="range" min="10" max="200" value="15" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Pressure / Density</span>
+                <span id="t3p-press-val" class="value-pill">40%</span>
+              </div>
+              <input id="t3p-press-slider" type="range" min="15" max="100" value="40" />
+            </div>
+
+            <div class="telemetry-grid" style="grid-template-columns:1fr 1fr; margin-top:4px;">
+              <div class="stat-tile">
+                <span class="stat-label">Fusion Events</span>
+                <span id="t3p-count-val" class="stat-val" style="color:#fde047;">0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Energy Released</span>
+                <span class="stat-val" style="color:#34d399;"><span id="t3p-energy-val">0.0</span> MeV</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card grow">
+            <h3 class="card-title">Mass-Energy &amp; Context</h3>
+            <div class="mass-bar-wrap">
+              <div style="display:flex; justify-content:space-between;">
+                <span>Before: ²₁H + ³₁H (5.0301 u)</span>
+                <span style="color:#fde047;">&Delta;m &rarr; Energy</span>
+              </div>
+              <div class="mass-bar">
+                <div style="width:94%; background:#3b82f6;"></div>
+                <div style="width:6%; background:#fde047;"></div>
+              </div>
+              <div style="color:var(--text-muted); font-size:0.71rem;">After: ⁴₂He + ¹₀n (5.0112 u) + 0.0189 u converted to energy</div>
+            </div>
+
+            <div class="info-box gcse-only">
+              <strong>Stars vs Earth (GCSE):</strong> In stars, huge gravity creates the extreme temperatures and pressures needed for fusion. On Earth, it is very hard to sustain 100+ million °C plasma without it melting container walls.
+            </div>
+            <div class="info-box alevel-box alevel-only">
+              <strong>Stars vs Earth (A-Level):</strong> Stellar cores achieve fusion via gravitational confinement (~15M °C + quantum tunnelling). Tokamaks require ~150M °C and magnetic confinement.
+            </div>
+
+            <div class="be-mini-wrap alevel-only" id="t3p-be-wrap" style="min-height:130px;">
+              <canvas id="t3p-be-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: BINDING ENERGY & ΔE = Δmc² (A-LEVEL H556 ONLY)
+         ======================================================================= -->
+    <section id="tab4" class="tab-panel">
+      <div class="split-layout">
+        <div class="card grow">
+          <div class="card-header">
+            <h2 class="card-title">Binding Energy per Nucleon vs Nucleon Number (A)</h2>
+            <div class="btn-row">
+              <button id="t4-show-fusion" class="btn btn-sm active" style="border-color:#22d3ee;" type="button">Highlight Fusion</button>
+              <button id="t4-show-fission" class="btn btn-sm active" style="border-color:#a855f7;" type="button">Highlight Fission</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="t4-canvas-wrap">
+            <canvas id="t4-canvas"></canvas>
+            <div id="t4-banner" class="canvas-banner">
+              <strong>Interactive Curve:</strong> Hover or click any plotted isotope to inspect its Binding Energy per nucleon and nuclear stability.
+            </div>
+          </div>
+        </div>
+
+        <div class="col-stack">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Selected Isotope Inspector</h3>
+              <span id="t4-iso-badge" class="value-pill" style="color:#fde047;">⁵⁶₂₆Fe (Iron-56)</span>
+            </div>
+            <div class="telemetry-grid" style="grid-template-columns:1fr 1fr;">
+              <div class="stat-tile">
+                <span class="stat-label">BE / Nucleon</span>
+                <span id="t4-be-nuc" class="stat-val" style="color:#d8b4fe;">8.79 MeV</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Total Binding Energy</span>
+                <span id="t4-be-tot" class="stat-val" style="color:#22d3ee;">492.2 MeV</span>
+              </div>
+            </div>
+            <div id="t4-iso-note" class="info-box alevel-box">
+              <strong>Peak Stability:</strong> Iron-56 lies at the peak of the binding energy curve (~8.79 MeV/nucleon), making it one of the most tightly bound, stable nuclei.
+            </div>
+          </div>
+
+          <div class="card grow">
+            <h3 class="card-title">Fission vs Fusion (H556 Summary)</h3>
+            <div class="info-box alevel-box" style="margin-bottom:4px;">
+              <strong>Why both release energy:</strong> Any nuclear reaction that moves nuclei <strong>upwards</strong> towards the ⁵⁶Fe peak increases the average binding energy per nucleon, reducing total mass (&Delta;m) and releasing &Delta;E = &Delta;mc&sup2;.
+            </div>
+            <table class="comp-table">
+              <thead>
+                <tr>
+                  <th>Property</th>
+                  <th>Fission (²³⁵U)</th>
+                  <th>Fusion (²H + ³H)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>&Delta;E per reaction</strong></td>
+                  <td>~173–200 MeV</td>
+                  <td>17.6 MeV</td>
+                </tr>
+                <tr>
+                  <td><strong>&Delta;E per nucleon</strong></td>
+                  <td>~0.85 MeV/nuc</td>
+                  <td><strong>~3.52 MeV/nuc</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Curve gradient</strong></td>
+                  <td>Shallow (right of Fe)</td>
+                  <td><strong>Very steep (left of Fe)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Radioactive waste</strong></td>
+                  <td>Long-lived daughters</td>
+                  <td>Short-lived / minimal</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       GLOBAL APP STATE, LEVEL TOGGLE & TAB NAVIGATION
+       ========================================================================= */
+    let currentLevel = 'gcse'; // 'gcse' | 'alevel'
+    let activeTab = 'tab1';
+
+    const lvlGcseBtn = document.getElementById('lvl-gcse-btn');
+    const lvlAlevelBtn = document.getElementById('lvl-alevel-btn');
+    const specSubtitle = document.getElementById('spec-subtitle');
+
+    function setLevel(level) {
+      currentLevel = level;
+      document.body.classList.toggle('level-gcse', level === 'gcse');
+      document.body.classList.toggle('level-alevel', level === 'alevel');
+      lvlGcseBtn.className = 'level-btn' + (level === 'gcse' ? ' active-gcse' : '');
+      lvlAlevelBtn.className = 'level-btn' + (level === 'alevel' ? ' active-alevel' : '');
+      specSubtitle.textContent = level === 'gcse'
+        ? 'OCR Gateway GCSE Physics A (J249) — Interactive Classroom Model'
+        : 'OCR A-Level Physics A (H556) — Nuclear Physics & Binding Energy';
+
+      if (level === 'gcse' && activeTab === 'tab4') {
+        switchTab('tab1');
+      }
+      T2.updateKeyText();
+    }
+
+    lvlGcseBtn.addEventListener('click', () => setLevel('gcse'));
+    lvlAlevelBtn.addEventListener('click', () => setLevel('alevel'));
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    function switchTab(id) {
+      activeTab = id;
+      tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      tabPanels.forEach(p => p.classList.toggle('active', p.id === id));
+    }
+
+    tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    /* =========================================================================
+       SHARED CANVAS & DRAWING UTILITIES
+       ========================================================================= */
+    function setupHiDPICanvas(canvas, wrap) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = wrap.getBoundingClientRect();
+      const width = Math.max(220, Math.floor(rect.width));
+      const height = Math.max(110, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width, height };
+    }
+
+    function drawNucleus(ctx, x, y, r, fill, stroke, label, sublabel = '') {
+      ctx.save();
+      const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.15, x, y, r);
+      grad.addColorStop(0, stroke);
+      grad.addColorStop(1, fill);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.max(10, Math.round(r * 0.56))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x, y);
+
+      if (sublabel) {
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 11px sans-serif';
+        ctx.fillText(sublabel, x, y + r + 14);
+      }
+      ctx.restore();
+    }
+
+    function drawNeutron(ctx, x, y, isFast, r = 6) {
+      ctx.save();
+      ctx.shadowColor = isFast ? '#f97316' : '#22d3ee';
+      ctx.shadowBlur = isFast ? 10 : 8;
+      ctx.fillStyle = isFast ? '#fb923c' : '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawForceArrow(ctx, x1, y1, x2, y2, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - 9 * Math.cos(ang - 0.45), y2 - 9 * Math.sin(ang - 0.45));
+      ctx.lineTo(x2 - 9 * Math.cos(ang + 0.45), y2 - 9 * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /* =========================================================================
+       LIVE MINI BINDING ENERGY CURVE RENDERER (FOR FISSION & FUSION TABS)
+       ========================================================================= */
+    const BE_CURVE_POINTS = [
+      { A: 1, be: 0.00 }, { A: 2, be: 1.11 }, { A: 3, be: 2.83 }, { A: 4, be: 7.07 },
+      { A: 7, be: 5.61 }, { A: 12, be: 7.68 }, { A: 16, be: 7.98 }, { A: 28, be: 8.45 },
+      { A: 40, be: 8.55 }, { A: 56, be: 8.79 }, { A: 92, be: 8.51 }, { A: 118, be: 8.48 },
+      { A: 141, be: 8.33 }, { A: 180, be: 8.03 }, { A: 208, be: 7.87 }, { A: 235, be: 7.59 }
+    ];
+
+    function drawLiveBECurve(canvas, wrap, mode, stage, progress, extraState) {
+      if (currentLevel !== 'alevel') return;
+      const { ctx, width, height } = setupHiDPICanvas(canvas, wrap);
+      ctx.fillStyle = '#050911';
+      ctx.fillRect(0, 0, width, height);
+
+      const padL = 34, padR = 14, padT = 18, padB = 24;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+      const maxA = mode === 'fission' ? 245 : 62;
+
+      const toXY = (A, be) => ({
+        x: padL + (Math.min(A, maxA) / maxA) * plotW,
+        y: height - padB - (be / 9.6) * plotH
+      });
+
+      // Subtle gridlines
+      ctx.strokeStyle = 'rgba(36, 51, 77, 0.45)';
+      ctx.lineWidth = 1;
+      [0, 3, 6, 9].forEach(val => {
+        const p = toXY(0, val);
+        ctx.beginPath(); ctx.moveTo(padL, p.y); ctx.lineTo(width - padR, p.y); ctx.stroke();
+        ctx.fillStyle = '#64748b'; ctx.font = '9px monospace'; ctx.textAlign = 'right';
+        ctx.fillText(val.toString(), padL - 5, p.y + 3);
+      });
+
+      // Axes
+      ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, height - padB); ctx.lineTo(width - padR, height - padB);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('Nucleon Number (A)', padL + plotW / 2, height - 6);
+      ctx.save();
+      ctx.translate(10, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('BE/A (MeV)', 0, 0);
+      ctx.restore();
+
+      // Curve line
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.8)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let started = false;
+      BE_CURVE_POINTS.forEach(pt => {
+        if (pt.A > maxA) return;
+        const p = toXY(pt.A, pt.be);
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      // Iron-56 Peak reference
+      const fe = toXY(56, 8.79);
+      ctx.fillStyle = '#64748b';
+      ctx.beginPath(); ctx.arc(fe.x, fe.y, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '600 9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⁵⁶Fe peak', fe.x - (mode === 'fusion' ? 16 : 0), fe.y - 6);
+
+      const drawDot = (x, y, col, r, lbl, align = 'left', oy = -7) => {
+        ctx.save();
+        ctx.shadowColor = col; ctx.shadowBlur = 10;
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#050911'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.shadowBlur = 0;
+        if (lbl) {
+          ctx.fillStyle = '#f8fafc'; ctx.font = '700 10px sans-serif'; ctx.textAlign = align;
+          ctx.fillText(lbl, x + (align === 'left' ? 7 : align === 'right' ? -7 : 0), y + oy);
+        }
+        ctx.restore();
+      };
+
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.22;
+
+      if (mode === 'fission') {
+        const uPt = toXY(235, 7.59);
+        const baPt = toXY(141, 8.33);
+        const krPt = toXY(92, 8.51);
+
+        if (stage === 0) {
+          drawDot(uPt.x, uPt.y, '#3b82f6', 5.5 * pulse, '²³⁵U', 'right', 14);
+        } else if (stage === 1) {
+          drawDot(uPt.x, uPt.y, '#f59e0b', 6.5 * pulse, '²³⁶U* (unstable)', 'right', 14);
+        } else if (stage === 2) {
+          const t = Math.min(1, Math.max(0.15, progress));
+          const xBa = lerp(uPt.x, baPt.x, t), yBa = lerp(uPt.y, baPt.y, t);
+          const xKr = lerp(uPt.x, krPt.x, t), yKr = lerp(uPt.y, krPt.y, t);
+          drawDot(uPt.x, uPt.y, 'rgba(245,158,11,0.35)', 4, '');
+          drawForceArrow(ctx, uPt.x, uPt.y, xBa, yBa, '#10b981');
+          drawForceArrow(ctx, uPt.x, uPt.y, xKr, yKr, '#a855f7');
+          drawDot(xBa, yBa, '#10b981', 5.5, '¹⁴¹Ba', 'center', -9);
+          drawDot(xKr, yKr, '#a855f7', 5.5, '⁹²Kr', 'center', -9);
+        } else if (stage === 3) {
+          drawDot(uPt.x, uPt.y, 'rgba(59,130,246,0.4)', 4, '²³⁵U', 'right', 13);
+          ctx.save();
+          ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(253,224,71,0.75)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(uPt.x, uPt.y); ctx.lineTo(baPt.x, baPt.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(uPt.x, uPt.y); ctx.lineTo(krPt.x, krPt.y); ctx.stroke();
+          ctx.restore();
+          drawDot(baPt.x, baPt.y, '#10b981', 5.8, '¹⁴¹Ba', 'left', -7);
+          drawDot(krPt.x, krPt.y, '#a855f7', 5.8, '⁹²Kr', 'left', -8);
+          ctx.fillStyle = '#fde047'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('↑ Higher BE/A → ~173 MeV released', (uPt.x + krPt.x) / 2, uPt.y + 22);
+        }
+      } else {
+        // Fusion (low-A zoomed curve)
+        const h2 = toXY(2, 1.11);
+        const h3 = toXY(3, 2.83);
+        const he = toXY(4, 7.07);
+
+        if (stage === 0) {
+          drawDot(h2.x, h2.y, '#38bdf8', 5 * pulse, '²H', 'left', 4);
+          drawDot(h3.x, h3.y, '#c084fc', 5 * pulse, '³H', 'left', 4);
+        } else if (stage === 1) {
+          const jitter = Math.sin(performance.now() * 0.03) * 2;
+          drawDot(h2.x + jitter, h2.y, '#38bdf8', 5.5, '²H', 'left', 4);
+          drawDot(h3.x - jitter, h3.y, '#c084fc', 5.5, '³H', 'left', 4);
+          ctx.fillStyle = extraState === 'low' ? '#f87171' : '#fbbf24';
+          ctx.font = '700 10px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(
+            extraState === 'low' ? 'Repelled: cannot climb curve' : 'High KE: overcoming Coulomb barrier...',
+            h3.x + 28, (h3.y + he.y) / 2
+          );
+        } else if (stage === 2) {
+          const t = Math.min(1, Math.max(0.2, progress));
+          const x1 = lerp(h2.x, he.x, t), y1 = lerp(h2.y, he.y, t);
+          const x2 = lerp(h3.x, he.x, t), y2 = lerp(h3.y, he.y, t);
+          drawForceArrow(ctx, h2.x, h2.y, x1, y1, '#38bdf8');
+          drawForceArrow(ctx, h3.x, h3.y, x2, y2, '#c084fc');
+          drawDot(x1, y1, '#fde047', 6 * pulse, '⁵He* → ⁴He', 'left', 4);
+        } else if (stage === 3) {
+          drawDot(h2.x, h2.y, 'rgba(56,189,248,0.45)', 3.8, '²H', 'left', 4);
+          drawDot(h3.x, h3.y, 'rgba(192,132,252,0.45)', 3.8, '³H', 'left', 4);
+          drawForceArrow(ctx, h3.x + 3, h3.y - 3, he.x + 3, he.y + 7, '#22d3ee');
+          drawDot(he.x, he.y, '#fde047', 6.5 * (extraState === 'flash' ? pulse : 1), '⁴He (7.07)', 'left', 3);
+          ctx.fillStyle = '#fde047'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText('↑ Steep jump → 17.6 MeV!', he.x + 14, he.y + 20);
+        }
+      }
+    }
+
+    /* =========================================================================
+       TAB 1: SINGLE FISSION (STEP-BY-STEP)
+       ========================================================================= */
+    const T1 = {
+      canvas: document.getElementById('t1-canvas'),
+      wrap: document.getElementById('t1-canvas-wrap'),
+      beCanvas: document.getElementById('t1-be-canvas'),
+      beWrap: document.getElementById('t1-be-wrap'),
+      bePill: document.getElementById('t1-be-pill'),
+      banner: document.getElementById('t1-banner'),
+      stagePill: document.getElementById('t1-stage-pill'),
+      energyPill: document.getElementById('t1-energy-pill'),
+      btnSlow: document.getElementById('t1-speed-slow'),
+      btnFast: document.getElementById('t1-speed-fast'),
+      stepItems: document.querySelectorAll('[data-t1step]'),
+
+      speedMode: 'slow',
+      step: 0, // 0: Ready, 1: Absorption/Bounce, 2: Splitting, 3: Products
+      autoPlay: false,
+      timer: 0,
+      neutron: null,
+      daughters: [],
+      outNeutrons: [],
+      gammaRings: [],
+      width: 600,
+      height: 360,
+
+      init() {
+        this.btnSlow.addEventListener('click', () => this.setSpeed('slow'));
+        this.btnFast.addEventListener('click', () => this.setSpeed('fast'));
+        document.getElementById('t1-fire-btn').addEventListener('click', () => this.fire(true));
+        document.getElementById('t1-step-btn').addEventListener('click', () => this.stepForward());
+        document.getElementById('t1-reset-btn').addEventListener('click', () => this.reset());
+        this.reset();
+      },
+
+      setSpeed(mode) {
+        this.speedMode = mode;
+        this.btnSlow.className = 'seg-btn' + (mode === 'slow' ? ' active-cyan' : '');
+        this.btnFast.className = 'seg-btn' + (mode === 'fast' ? ' active-orange' : '');
+        this.energyPill.textContent = mode === 'slow' ? 'KE: ~0.025 eV' : 'KE: ~2 MeV';
+        if (this.step === 0) {
+          this.setBanner(
+            mode === 'slow'
+              ? '<strong>Slow / Thermal Neutron:</strong> Easily absorbed by ²³⁵₉₂U to trigger nuclear fission.'
+              : '<strong>Fast Neutron:</strong> Moves too quickly and bounces/passes through ²³⁵₉₂U without fission.',
+            ''
+          );
+        }
+      },
+
+      updateStepUI(s) {
+        const names = ['Step 0: Ready', 'Step 1: Absorption', 'Step 2: Splitting', 'Step 3: Products'];
+        const beNames = ['²³⁵U: 7.59 MeV/nuc', '²³⁶U*: Unstable', 'Climbing BE Curve...', '¹⁴¹Ba (8.33), ⁹²Kr (8.51)'];
+        this.stagePill.textContent = names[s];
+        if (this.bePill) this.bePill.textContent = beNames[s];
+        this.stepItems.forEach((el, idx) => {
+          el.classList.toggle('active', idx === s);
+          el.classList.toggle('done', idx < s);
+        });
+      },
+
+      setBanner(html, type) {
+        this.banner.innerHTML = html;
+        this.banner.className = 'canvas-banner' + (type ? ' ' + type : '');
+      },
+
+      reset() {
+        this.step = 0;
+        this.autoPlay = false;
+        this.timer = 0;
+        this.neutron = { x: 64, y: this.height * 0.5, vx: 0, vy: 0, isFast: this.speedMode === 'fast', deflected: false };
+        this.daughters = [];
+        this.outNeutrons = [];
+        this.gammaRings = [];
+        this.updateStepUI(0);
+        this.setSpeed(this.speedMode);
+      },
+
+      fire(auto = true) {
+        this.reset();
+        this.autoPlay = auto;
+        const speed = this.speedMode === 'slow' ? 165 : 370;
+        this.neutron = { x: 64, y: this.height * 0.5, vx: speed, vy: 0, isFast: this.speedMode === 'fast', deflected: false };
+      },
+
+      stepForward() {
+        this.autoPlay = false;
+        if (this.step === 0) {
+          if (this.speedMode === 'fast') {
+            this.fire(true);
+            return;
+          }
+          this.step = 1;
+          this.neutron = null;
+          this.timer = 0;
+          this.updateStepUI(1);
+          this.setBanner('<strong>Step 1 — Absorption:</strong> The slow neutron is absorbed, forming unstable ²³⁶₉₂U.', 'warn');
+        } else if (this.step === 1) {
+          this.step = 2;
+          this.timer = 0;
+          this.updateStepUI(2);
+          this.setBanner('<strong>Step 2 — Splitting:</strong> The unstable ²³⁶₉₂U nucleus stretches and splits apart.', 'warn');
+        } else if (this.step === 2) {
+          this.enterStep3();
+        } else {
+          this.reset();
+        }
+      },
+
+      enterStep3() {
+        this.step = 3;
+        this.timer = 0;
+        const cx = this.width * 0.54, cy = this.height * 0.5;
+        this.daughters = [
+          { x: cx - 18, y: cy - 18, vx: 68, vy: -52, r: 30, fill: '#059669', stroke: '#6ee7b7', label: '¹⁴¹₅₆Ba', sub: 'Barium-141' },
+          { x: cx - 18, y: cy + 18, vx: 78, vy: 58, r: 25, fill: '#7c3aed', stroke: '#d8b4fe', label: '⁹²₃₆Kr', sub: 'Krypton-92' }
+        ];
+        this.outNeutrons = [
+          { x: cx + 10, y: cy - 8, vx: 155, vy: -80 },
+          { x: cx + 14, y: cy, vx: 185, vy: 5 },
+          { x: cx + 10, y: cy + 8, vx: 150, vy: 82 }
+        ];
+        this.gammaRings = [{ x: cx, y: cy, r: 16, alpha: 1 }, { x: cx, y: cy, r: 4, alpha: 0.9 }];
+        this.updateStepUI(3);
+        this.setBanner('<strong>Step 3 — Products:</strong> ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3 fast neutrons + gamma radiation &amp; kinetic energy!', 'success');
+      },
+
+      update(dt) {
+        const cx = this.width * 0.54, cy = this.height * 0.5;
+        if (this.step === 0 && this.neutron && (this.neutron.vx !== 0 || this.neutron.vy !== 0)) {
+          this.neutron.x += this.neutron.vx * dt;
+          this.neutron.y += this.neutron.vy * dt;
+          const dist = Math.hypot(this.neutron.x - cx, this.neutron.y - cy);
+          if (dist < 42 && !this.neutron.deflected) {
+            if (this.speedMode === 'fast') {
+              this.neutron.deflected = true;
+              this.neutron.vx = 230;
+              this.neutron.vy = -140;
+              this.setBanner('<strong>No Fission!</strong> The fast neutron bounced off ²³⁵₉₂U. A moderator is required to slow neutrons down.', 'danger');
+            } else {
+              this.step = 1;
+              this.neutron = null;
+              this.timer = 0;
+              this.updateStepUI(1);
+              this.setBanner('<strong>Step 1 — Absorption:</strong> Slow neutron absorbed &rarr; unstable ²³⁶₉₂U nucleus.', 'warn');
+            }
+          }
+          if (this.neutron && (this.neutron.x > this.width + 20 || this.neutron.y < -20)) {
+            this.neutron = null;
+          }
+        } else if (this.step === 1 && this.autoPlay) {
+          this.timer += dt;
+          if (this.timer > 1.0) {
+            this.step = 2;
+            this.timer = 0;
+            this.updateStepUI(2);
+            this.setBanner('<strong>Step 2 — Splitting:</strong> Unstable ²³⁶₉₂U elongates and splits.', 'warn');
+          }
+        } else if (this.step === 2 && this.autoPlay) {
+          this.timer += dt;
+          if (this.timer > 0.95) this.enterStep3();
+        } else if (this.step === 3) {
+          this.timer += dt;
+          this.daughters.forEach(d => {
+            if (this.timer < 1.35) { d.x += d.vx * dt; d.y += d.vy * dt; }
+          });
+          this.outNeutrons.forEach(n => {
+            if (this.timer < 1.55) { n.x += n.vx * dt; n.y += n.vy * dt; }
+          });
+          this.gammaRings.forEach(g => {
+            g.r += 115 * dt;
+            g.alpha = Math.max(0, 1 - g.r / 170);
+          });
+        }
+      },
+
+      draw() {
+        const { ctx, width, height } = setupHiDPICanvas(this.canvas, this.wrap);
+        this.width = width; this.height = height;
+        ctx.fillStyle = '#050911';
+        ctx.fillRect(0, 0, width, height);
+
+        const cx = width * 0.54, cy = height * 0.5;
+
+        if (this.step === 0) {
+          drawNucleus(ctx, cx, cy, 42, '#1d4ed8', '#93c5fd', '²³⁵₉₂U', 'Uranium-235');
+          if (this.neutron && this.neutron.vx === 0) {
+            this.neutron.y = cy;
+          }
+        } else if (this.step === 1) {
+          const wob = Math.sin(performance.now() * 0.025) * 4;
+          drawNucleus(ctx, cx + wob, cy, 45, '#b45309', '#fde047', '²³⁶₉₂U*', 'Unstable Nucleus');
+        } else if (this.step === 2) {
+          const t = this.autoPlay ? Math.min(1, this.timer / 0.95) : 0.6;
+          const sep = 14 + t * 24;
+          ctx.save();
+          ctx.fillStyle = '#d97706';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 44 + sep, 26 - t * 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          drawNucleus(ctx, cx - sep, cy, 29, '#059669', '#6ee7b7', '¹⁴¹Ba');
+          drawNucleus(ctx, cx + sep, cy, 25, '#7c3aed', '#d8b4fe', '⁹²Kr');
+        } else if (this.step === 3) {
+          this.gammaRings.forEach(g => {
+            if (g.alpha <= 0) return;
+            ctx.save();
+            ctx.strokeStyle = `rgba(253, 224, 71, ${g.alpha})`;
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          });
+          this.daughters.forEach(d => drawNucleus(ctx, d.x, d.y, d.r, d.fill, d.stroke, d.label, d.sub));
+          this.outNeutrons.forEach(n => {
+            drawNeutron(ctx, n.x, n.y, true, 6.5);
+            ctx.fillStyle = '#fdba74';
+            ctx.font = '600 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Fast ¹₀n', n.x, n.y - 12);
+          });
+        }
+
+        if (this.neutron) {
+          drawNeutron(ctx, this.neutron.x, this.neutron.y, this.neutron.isFast, 7.5);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '600 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('¹₀n', this.neutron.x, this.neutron.y - 14);
+        }
+
+        // Live Binding Energy Mini-Curve (A-Level mode)
+        const prog = this.step === 2 ? Math.min(1, this.autoPlay ? this.timer / 0.95 : 0.65) : 1;
+        drawLiveBECurve(this.beCanvas, this.beWrap, 'fission', this.step, prog);
+      }
+    };
+
+    /* =========================================================================
+       TAB 2: REACTOR & CHAIN REACTION (6-ROD DENSE CORE + LIVE TELEMETRY)
+       ========================================================================= */
+    const T2 = {
+      canvas: document.getElementById('t2-canvas'),
+      wrap: document.getElementById('t2-canvas-wrap'),
+      sparkCanvas: document.getElementById('t2-spark-canvas'),
+      banner: document.getElementById('t2-banner'),
+      rodSlider: document.getElementById('t2-rod-slider'),
+      rodVal: document.getElementById('t2-rod-val'),
+      modOnBtn: document.getElementById('t2-mod-on'),
+      modOffBtn: document.getElementById('t2-mod-off'),
+      pauseBtn: document.getElementById('t2-pause-btn'),
+      rateVal: document.getElementById('t2-rate-val'),
+      nThermVal: document.getElementById('t2-ntherm-val'),
+      nFastVal: document.getElementById('t2-nfast-val'),
+      kVal: document.getElementById('t2-k-val'),
+      mwVal: document.getElementById('t2-mw-val'),
+      tempVal: document.getElementById('t2-temp-val'),
+      tempBar: document.getElementById('t2-temp-bar'),
+      tempStatus: document.getElementById('t2-temp-status'),
+      turbineBlades: document.getElementById('t2-turbine-blades'),
+      stateBadge: document.getElementById('t2-state-badge'),
+      stateText: document.getElementById('t2-state-text'),
+      keyTabs: document.querySelectorAll('#t2-key-tabs .pill-tab'),
+      keyText: document.getElementById('t2-key-text'),
+
+      width: 600,
+      height: 400,
+      rodInsertion: 55,
+      rodCurrent: 55,
+      moderatorOn: true,
+      paused: false,
+      activeKey: 'control',
+      nuclei: [],
+      neutrons: [],
+      sparks: [],
+      fissionTimestamps: [],
+      rateHistory: new Array(36).fill(0),
+      historyTimer: 0,
+      temperature: 25,
+      turbineAngle: 0,
+      coolantOffset: 0,
+
+      init() {
+        this.rodSlider.addEventListener('input', () => {
+          this.rodInsertion = Number(this.rodSlider.value);
+          this.rodVal.textContent = `${this.rodInsertion}%`;
+        });
+        this.modOnBtn.addEventListener('click', () => this.setModerator(true));
+        this.modOffBtn.addEventListener('click', () => this.setModerator(false));
+
+        document.getElementById('t2-fire-btn').addEventListener('click', () => {
+          this.fireInitialNeutron();
+          this.showBanner('', '');
+        });
+        this.pauseBtn.addEventListener('click', () => {
+          this.paused = !this.paused;
+          this.pauseBtn.innerHTML = this.paused ? '&#9654; Resume' : '&#10074;&#10074; Pause';
+        });
+        document.getElementById('t2-reset-btn').addEventListener('click', () => {
+          this.resetCore();
+          this.showBanner('<strong>Core Reset:</strong> All 66 Uranium-235 nuclei replenished.', '');
+        });
+        document.getElementById('t2-scram-btn').addEventListener('click', () => {
+          this.rodInsertion = 100;
+          this.rodSlider.value = 100;
+          this.rodVal.textContent = '100%';
+          this.showBanner('<strong>SCRAM Activated!</strong> Boron control rods slammed to 100% insertion to absorb neutrons immediately.', 'danger');
+        });
+
+        document.getElementById('t2-preset-controlled').addEventListener('click', () => {
+          this.setModerator(true);
+          this.rodInsertion = 58; this.rodSlider.value = 58; this.rodVal.textContent = '58%';
+          this.resetCore();
+          for (let i = 0; i < 4; i++) this.fireInitialNeutron();
+          this.showBanner('<strong>Controlled Chain Reaction:</strong> Control rods absorb excess neutrons so ~1 neutron per fission causes another fission.', 'success');
+        });
+
+        document.getElementById('t2-preset-uncontrolled').addEventListener('click', () => {
+          this.setModerator(true);
+          this.rodInsertion = 0; this.rodSlider.value = 0; this.rodVal.textContent = '0%';
+          this.resetCore();
+          for (let i = 0; i < 5; i++) this.fireInitialNeutron();
+          this.showBanner('<strong>Uncontrolled Chain Reaction!</strong> Control rods withdrawn (0%). Reaction rate escalates rapidly!', 'danger');
+        });
+
+        document.getElementById('t2-preset-shutdown').addEventListener('click', () => {
+          this.rodInsertion = 100; this.rodSlider.value = 100; this.rodVal.textContent = '100%';
+          this.showBanner('<strong>Shutdown:</strong> Control rods fully inserted. Neutrons are absorbed and the core cools.', '');
+        });
+
+        this.keyTabs.forEach(tab => {
+          tab.addEventListener('click', () => {
+            this.activeKey = tab.dataset.key;
+            this.keyTabs.forEach(t => t.classList.toggle('active', t === tab));
+            this.updateKeyText();
+          });
+        });
+
+        this.updateKeyText();
+        this.resetCore();
+      },
+
+      setModerator(on) {
+        this.moderatorOn = on;
+        this.modOnBtn.className = 'seg-btn' + (on ? ' active-cyan' : '');
+        this.modOffBtn.className = 'seg-btn' + (!on ? ' active-orange' : '');
+        if (!on) {
+          this.showBanner('<strong>Moderator OFF:</strong> Fast neutrons cannot slow down, so they are rarely absorbed by ²³⁵₉₂U.', 'warn');
+        }
+      },
+
+      updateKeyText() {
+        const gcse = {
+          control: '<strong>Control Rods (Boron):</strong> Lowered into the core to absorb excess neutrons and control the rate of fission (or shut down the reactor completely).',
+          moderator: '<strong>Moderator (Graphite / Water):</strong> Slows down fast neutrons released during fission so they can be absorbed by Uranium-235 nuclei.',
+          fuel: '<strong>Fuel Rods (Uranium-235):</strong> Contain fissile ²³⁵₉₂U nuclei. Each fission releases thermal energy and 2–3 fast neutrons.',
+          shield: '<strong>Coolant &amp; Concrete Shield:</strong> Coolant transfers heat to boil water and spin a steam turbine. Thick concrete shielding absorbs ionising radiation.'
+        };
+        const alevel = {
+          control: '<strong>Control Rods (Boron-10 / Cadmium):</strong> Have a high neutron-capture cross-section. Adjusted to maintain multiplication factor <em>k = 1</em> (criticality).',
+          moderator: '<strong>Moderator:</strong> Slows fast neutrons (~2 MeV) to thermal energies (~0.025 eV) via repeated <em>elastic collisions</em> with light nuclei.',
+          fuel: '<strong>Enriched Uranium Fuel:</strong> Typically 2–5% ²³⁵₉₂U in ²³⁸₉₂U. Slow thermal neutrons induce fission reliably.',
+          shield: '<strong>Steel Pressure Vessel &amp; Biological Shield:</strong> High-pressure coolant drives heat exchangers; ~2 m thick concrete absorbs gamma rays and escaping neutrons.'
+        };
+        this.keyText.className = 'info-box' + (currentLevel === 'alevel' ? ' alevel-box' : '');
+        this.keyText.innerHTML = (currentLevel === 'alevel' ? alevel : gcse)[this.activeKey];
+      },
+
+      showBanner(html, type) {
+        this.banner.innerHTML = html;
+        this.banner.className = 'canvas-banner' + (type ? ' ' + type : '');
+        this.banner.style.display = html ? 'block' : 'none';
+      },
+
+      getFuelXs() {
+        const cols = 6;
+        const startX = this.width * 0.13;
+        const endX = this.width * 0.87;
+        const stepX = (endX - startX) / (cols - 1);
+        const xs = [];
+        for (let c = 0; c < cols; c++) xs.push(startX + c * stepX);
+        return xs;
+      },
+
+      buildFuelGrid() {
+        this.nuclei = [];
+        const xs = this.getFuelXs();
+        const rows = 11;
+        const padY = 40;
+        const stepY = (this.height - padY * 2) / (rows - 1);
+        for (let c = 0; c < xs.length; c++) {
+          for (let r = 0; r < rows; r++) {
+            this.nuclei.push({ x: xs[c], y: padY + r * stepY, state: 'u235', regen: 0 });
+          }
+        }
+      },
+
+      resetCore() {
+        this.neutrons = [];
+        this.sparks = [];
+        this.fissionTimestamps = [];
+        this.rateHistory = new Array(36).fill(0);
+        this.temperature = 25;
+        this.buildFuelGrid();
+        this.drawSparkline();
+      },
+
+      fireInitialNeutron() {
+        this.neutrons.push({
+          x: 34,
+          y: this.height * (0.2 + Math.random() * 0.6),
+          vx: 130,
+          vy: (Math.random() - 0.5) * 40,
+          isFast: false,
+          dist: 0
+        });
+      },
+
+      getControlRods() {
+        const xs = this.getFuelXs();
+        const stepX = xs[1] - xs[0];
+        const rodW = Math.max(8, Math.min(12, stepX * 0.14));
+        const maxH = this.height - 52;
+        const curH = (this.rodCurrent / 100) * maxH;
+        const rods = [];
+        for (let i = 0; i < xs.length - 1; i++) {
+          const midX = (xs[i] + xs[i + 1]) / 2;
+          rods.push({ x: midX - rodW / 2, y: 26, w: rodW, h: curH });
+        }
+        return rods;
+      },
+
+      drawSparkline() {
+        const ctx = this.sparkCanvas.getContext('2d');
+        const w = this.sparkCanvas.width = this.sparkCanvas.clientWidth || 240;
+        const h = this.sparkCanvas.height = this.sparkCanvas.clientHeight || 54;
+        ctx.clearRect(0, 0, w, h);
+        const maxVal = Math.max(12, ...this.rateHistory);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        this.rateHistory.forEach((v, idx) => {
+          const x = (idx / (this.rateHistory.length - 1)) * w;
+          const y = h - 4 - (v / maxVal) * (h - 8);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      },
+
+      update(dt) {
+        if (this.paused) return;
+        this.coolantOffset = (this.coolantOffset + dt * 36) % 48;
+        this.rodCurrent += (this.rodInsertion - this.rodCurrent) * Math.min(1, dt * 8);
+        const rods = this.getControlRods();
+        const now = performance.now();
+
+        for (let i = 0; i < this.nuclei.length; i++) {
+          const nuc = this.nuclei[i];
+          if (nuc.state === 'spent') {
+            nuc.regen += dt;
+            if (nuc.regen > 2.8) { nuc.state = 'u235'; nuc.regen = 0; }
+          }
+        }
+
+        const spawned = [];
+        for (let i = this.neutrons.length - 1; i >= 0; i--) {
+          const n = this.neutrons[i];
+          const dx = n.vx * dt;
+          const dy = n.vy * dt;
+          n.x += dx; n.y += dy;
+          n.dist += Math.hypot(dx, dy);
+
+          if (n.isFast && this.moderatorOn && n.dist > 34) {
+            n.isFast = false;
+            const spd = Math.hypot(n.vx, n.vy) || 1;
+            n.vx = (n.vx / spd) * 125;
+            n.vy = (n.vy / spd) * 125;
+          }
+
+          if (n.x < 24 || n.x > this.width - 24 || n.y < 24 || n.y > this.height - 24) {
+            this.neutrons.splice(i, 1);
+            continue;
+          }
+
+          let absorbed = false;
+          for (let r = 0; r < rods.length; r++) {
+            const rod = rods[r];
+            if (n.x >= rod.x - 4 && n.x <= rod.x + rod.w + 4 && n.y >= rod.y && n.y <= rod.y + rod.h) {
+              absorbed = true;
+              this.sparks.push({ x: n.x, y: n.y, r: 2, maxR: 12, col: '#94a3b8', alpha: 1 });
+              break;
+            }
+          }
+          if (absorbed) {
+            this.neutrons.splice(i, 1);
+            continue;
+          }
+
+          if (!n.isFast) {
+            for (let k = 0; k < this.nuclei.length; k++) {
+              const nuc = this.nuclei[k];
+              if (nuc.state !== 'u235') continue;
+              if ((n.x - nuc.x) ** 2 + (n.y - nuc.y) ** 2 < 21 * 21) {
+                nuc.state = 'spent';
+                nuc.regen = 0;
+                this.fissionTimestamps.push(now);
+                this.sparks.push({ x: nuc.x, y: nuc.y, r: 4, maxR: 28, col: '#fde047', alpha: 1 });
+                if (this.neutrons.length + spawned.length < 220) {
+                  const cnt = Math.random() < 0.65 ? 3 : 2;
+                  for (let m = 0; m < cnt; m++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 250 + Math.random() * 45;
+                    spawned.push({ x: nuc.x, y: nuc.y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, isFast: true, dist: 0 });
+                  }
+                }
+                this.neutrons.splice(i, 1);
+                break;
+              }
+            }
+          }
+        }
+        if (spawned.length) this.neutrons.push(...spawned);
+
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const s = this.sparks[i];
+          s.r += 75 * dt;
+          s.alpha = Math.max(0, 1 - s.r / s.maxR);
+          if (s.alpha <= 0) this.sparks.splice(i, 1);
+        }
+
+        const cutoff = now - 1500;
+        while (this.fissionTimestamps.length && this.fissionTimestamps[0] < cutoff) this.fissionTimestamps.shift();
+        const rate = this.fissionTimestamps.length / 1.5;
+
+        const targetTemp = Math.min(1100, 25 + rate * 34);
+        this.temperature += (targetTemp - this.temperature) * Math.min(1, dt * 1.5);
+        this.turbineAngle = (this.turbineAngle + Math.max(0, (this.temperature - 35) * 1.2) * dt) % 360;
+        this.turbineBlades.setAttribute('transform', `rotate(${this.turbineAngle.toFixed(1)} 20 20)`);
+
+        this.historyTimer += dt;
+        if (this.historyTimer >= 0.2) {
+          this.historyTimer = 0;
+          this.rateHistory.push(rate);
+          if (this.rateHistory.length > 36) this.rateHistory.shift();
+          this.drawSparkline();
+        }
+
+        let therm = 0, fast = 0;
+        this.neutrons.forEach(n => n.isFast ? fast++ : therm++);
+        this.rateVal.textContent = rate.toFixed(1);
+        this.nThermVal.textContent = therm;
+        this.nFastVal.textContent = fast;
+
+        const estK = !this.moderatorOn ? 0.15 : Math.max(0, (1.85 - (this.rodCurrent / 100) * 1.45));
+        this.kVal.textContent = this.neutrons.length > 0 ? estK.toFixed(2) : '0.00';
+
+        const mw = Math.max(0, Math.round((this.temperature - 80) * 1.45));
+        this.mwVal.textContent = mw;
+
+        this.tempVal.textContent = `${Math.round(this.temperature)} °C`;
+        this.tempBar.style.width = `${Math.max(4, Math.min(100, (this.temperature / 1000) * 100))}%`;
+        if (this.temperature > 750) {
+          this.tempStatus.innerHTML = '<strong style="color:#f87171;">OVERHEAT! Insert control rods!</strong>';
+        } else if (this.temperature > 150) {
+          this.tempStatus.textContent = 'Generating electrical power';
+        } else {
+          this.tempStatus.textContent = 'Turbine stationary / low heat';
+        }
+
+        if (rate > 17 || this.neutrons.length > 45) {
+          this.stateBadge.className = 'state-badge state-supercritical';
+          this.stateText.textContent = 'Supercritical!';
+        } else if (rate >= 2.0 && this.neutrons.length > 0) {
+          this.stateBadge.className = 'state-badge state-critical';
+          this.stateText.textContent = 'Critical (Steady)';
+        } else {
+          this.stateBadge.className = 'state-badge state-subcritical';
+          this.stateText.textContent = 'Subcritical';
+        }
+      },
+
+      draw() {
+        const { ctx, width, height } = setupHiDPICanvas(this.canvas, this.wrap);
+        if (Math.abs(width - this.width) > 4 || Math.abs(height - this.height) > 4) {
+          this.width = width; this.height = height;
+          this.buildFuelGrid();
+        }
+
+        // Concrete Biological Shield
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, width, height);
+
+        // Steel Pressure Vessel
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(14, 14, width - 28, height - 28);
+
+        // Reactor Core (Moderator tint when ON)
+        ctx.fillStyle = this.moderatorOn ? '#081e33' : '#080c14';
+        ctx.fillRect(24, 24, width - 48, height - 48);
+
+        // Subtle upward coolant arrows
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 1.5;
+        for (let y = height - 34 - this.coolantOffset; y > 34; y -= 48) {
+          ctx.beginPath(); ctx.moveTo(32, y); ctx.lineTo(32, y - 14); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(width - 32, y); ctx.lineTo(width - 32, y - 14); ctx.stroke();
+        }
+
+        // 6 Dense Uranium Fuel Rod Housings
+        const fuelXs = this.getFuelXs();
+        const rodHalfW = Math.max(10, Math.min(14, (fuelXs[1] - fuelXs[0]) * 0.2));
+        fuelXs.forEach(fx => {
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
+          ctx.strokeStyle = 'rgba(96, 165, 250, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(fx - rodHalfW, 30, rodHalfW * 2, height - 60);
+          ctx.strokeRect(fx - rodHalfW, 30, rodHalfW * 2, height - 60);
+        });
+
+        // 66 U-235 & spent nuclei
+        for (let i = 0; i < this.nuclei.length; i++) {
+          const nuc = this.nuclei[i];
+          ctx.beginPath();
+          ctx.arc(nuc.x, nuc.y, 7.8, 0, Math.PI * 2);
+          ctx.fillStyle = nuc.state === 'u235' ? '#2563eb' : '#334155';
+          ctx.fill();
+          ctx.strokeStyle = nuc.state === 'u235' ? '#93c5fd' : '#64748b';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // 5 Boron Control Rods
+        const rods = this.getControlRods();
+        rods.forEach(rod => {
+          if (rod.h <= 1) return;
+          ctx.fillStyle = '#64748b';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(rod.x, rod.y, rod.w, rod.h);
+          ctx.strokeRect(rod.x, rod.y, rod.w, rod.h);
+        });
+
+        // Fission & absorption sparks
+        this.sparks.forEach(s => {
+          ctx.save();
+          ctx.strokeStyle = s.col;
+          ctx.globalAlpha = s.alpha;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Neutrons
+        this.neutrons.forEach(n => drawNeutron(ctx, n.x, n.y, n.isFast, 4.6));
+
+        // Core labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 10px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('CONCRETE SHIELD & STEEL VESSEL', 26, 11);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = this.moderatorOn ? '#38bdf8' : '#f87171';
+        ctx.fillText(this.moderatorOn ? 'MODERATOR: ON' : 'MODERATOR: OFF', width - 26, 11);
+      }
+    };
+
+    /* =========================================================================
+       TAB 3: NUCLEAR FUSION (SINGLE STEP-BY-STEP + PLASMA CHAMBER)
+       ========================================================================= */
+    let t3SubMode = 'single';
+    const t3SingleBtn = document.getElementById('t3-mode-single');
+    const t3PlasmaBtn = document.getElementById('t3-mode-plasma');
+    const t3SingleView = document.getElementById('t3-single-view');
+    const t3PlasmaView = document.getElementById('t3-plasma-view');
+
+    function setT3SubMode(mode) {
+      t3SubMode = mode;
+      t3SingleBtn.classList.toggle('active', mode === 'single');
+      t3PlasmaBtn.classList.toggle('active', mode === 'plasma');
+      t3SingleView.style.display = mode === 'single' ? 'grid' : 'none';
+      t3PlasmaView.style.display = mode === 'plasma' ? 'grid' : 'none';
+    }
+    t3SingleBtn.addEventListener('click', () => setT3SubMode('single'));
+    t3PlasmaBtn.addEventListener('click', () => setT3SubMode('plasma'));
+
+    // Sub-Mode A: Single Fusion Step-by-Step
+    const T3S = {
+      canvas: document.getElementById('t3s-canvas'),
+      wrap: document.getElementById('t3s-canvas-wrap'),
+      beCanvas: document.getElementById('t3s-be-canvas'),
+      beWrap: document.getElementById('t3s-be-wrap'),
+      bePill: document.getElementById('t3s-be-pill'),
+      banner: document.getElementById('t3s-banner'),
+      stagePill: document.getElementById('t3s-stage-pill'),
+      btnLow: document.getElementById('t3s-ke-low'),
+      btnHigh: document.getElementById('t3s-ke-high'),
+      stepItems: document.querySelectorAll('[data-t3step]'),
+
+      keMode: 'high',
+      stage: 0, // 0: Approach, 1: Repulsion, 2: Fusion, 3: Products
+      autoPlay: false,
+      timer: 0,
+      width: 600,
+      height: 360,
+      dPos: { x: 110, y: 180, vx: 0 },
+      tPos: { x: 490, y: 180, vx: 0 },
+      hePos: null,
+      nPos: null,
+      rings: [],
+
+      init() {
+        this.btnLow.addEventListener('click', () => this.setKE('low'));
+        this.btnHigh.addEventListener('click', () => this.setKE('high'));
+        document.getElementById('t3s-launch-btn').addEventListener('click', () => this.launch(true));
+        document.getElementById('t3s-step-btn').addEventListener('click', () => this.stepForward());
+        document.getElementById('t3s-reset-btn').addEventListener('click', () => this.reset());
+        this.reset();
+      },
+
+      setKE(mode) {
+        this.keMode = mode;
+        this.btnLow.className = 'seg-btn' + (mode === 'low' ? ' active-cyan' : '');
+        this.btnHigh.className = 'seg-btn' + (mode === 'high' ? ' active-orange' : '');
+        if (this.stage === 0) {
+          this.setBanner(
+            mode === 'high'
+              ? '<strong>High Kinetic Energy (150M °C):</strong> Nuclei overcome electrostatic repulsion and fuse.'
+              : '<strong>Low Kinetic Energy (Cool):</strong> Positive charges repel before nuclei get close enough to fuse.',
+            mode === 'high' ? '' : 'warn'
+          );
+        }
+      },
+
+      setBanner(html, type) {
+        this.banner.innerHTML = html;
+        this.banner.className = 'canvas-banner' + (type ? ' ' + type : '');
+      },
+
+      updateStageUI(s) {
+        const names = ['Stage 0: Approach', 'Stage 1: Electrostatic Repulsion', 'Stage 2: Fusion (⁵₂He*)', 'Stage 3: Products'];
+        const beNames = ['²H (1.11), ³H (2.83)', 'Coulomb Barrier', 'Climbing to ⁴He...', '⁴He: 7.07 MeV/nuc'];
+        this.stagePill.textContent = names[s];
+        if (this.bePill) this.bePill.textContent = beNames[s];
+        this.stepItems.forEach((el, idx) => {
+          el.classList.toggle('active', idx === s);
+          el.classList.toggle('done', idx < s);
+        });
+      },
+
+      reset() {
+        this.stage = 0;
+        this.autoPlay = false;
+        this.timer = 0;
+        const cy = this.height * 0.5;
+        this.dPos = { x: this.width * 0.18, y: cy, vx: 0 };
+        this.tPos = { x: this.width * 0.82, y: cy, vx: 0 };
+        this.hePos = null;
+        this.nPos = null;
+        this.rings = [];
+        this.updateStageUI(0);
+        this.setKE(this.keMode);
+      },
+
+      launch(auto = true) {
+        this.reset();
+        this.autoPlay = auto;
+        const spd = this.keMode === 'high' ? 175 : 105;
+        this.dPos.vx = spd;
+        this.tPos.vx = -spd;
+      },
+
+      stepForward() {
+        this.autoPlay = false;
+        const cx = this.width * 0.5, cy = this.height * 0.5;
+        if (this.stage === 0) {
+          this.stage = 1;
+          this.dPos = { x: cx - 54, y: cy, vx: 0 };
+          this.tPos = { x: cx + 54, y: cy, vx: 0 };
+          this.updateStageUI(1);
+          this.setBanner(
+            this.keMode === 'low'
+              ? '<strong>Stage 1 — Repulsion Wins:</strong> Both nuclei are positively charged (+1), so they repel and bounce apart!'
+              : '<strong>Stage 1 — Overcoming Repulsion:</strong> High KE pushes the positive nuclei close enough for the strong nuclear force (~10⁻¹⁵ m).',
+            this.keMode === 'low' ? 'danger' : 'warn'
+          );
+        } else if (this.stage === 1) {
+          if (this.keMode === 'low') {
+            this.reset();
+            return;
+          }
+          this.stage = 2;
+          this.timer = 0;
+          this.updateStageUI(2);
+          this.setBanner('<strong>Stage 2 — Nuclear Fusion:</strong> ²₁H and ³₁H join briefly into unstable ⁵₂He*.', 'warn');
+        } else if (this.stage === 2) {
+          this.enterStage3();
+        } else {
+          this.reset();
+        }
+      },
+
+      enterStage3() {
+        this.stage = 3;
+        this.timer = 0;
+        const cx = this.width * 0.5, cy = this.height * 0.5;
+        this.hePos = { x: cx - 10, y: cy, vx: -62, vy: -18 };
+        this.nPos = { x: cx + 14, y: cy, vx: 190, vy: 22 };
+        this.rings = [{ x: cx, y: cy, r: 10, alpha: 1 }, { x: cx, y: cy, r: 2, alpha: 0.9 }];
+        this.updateStageUI(3);
+        this.setBanner('<strong>Stage 3 — Products &amp; Energy:</strong> Stable ⁴₂He + high-energy neutron (¹₀n) + 17.6 MeV released!', 'success');
+      },
+
+      update(dt) {
+        const cx = this.width * 0.5;
+        if (this.stage === 0 && this.dPos.vx !== 0) {
+          this.dPos.x += this.dPos.vx * dt;
+          this.tPos.x += this.tPos.vx * dt;
+          if (this.tPos.x - this.dPos.x <= 115) {
+            this.stage = 1;
+            this.timer = 0;
+            this.updateStageUI(1);
+            if (this.keMode === 'low') {
+              this.dPos.vx = -125; this.tPos.vx = 125;
+              this.setBanner('<strong>Repelled!</strong> Not enough kinetic energy to overcome electrostatic repulsion.', 'danger');
+            } else {
+              this.setBanner('<strong>Overcoming Repulsion!</strong> High speed drives nuclei within strong nuclear force range.', 'warn');
+            }
+          }
+        } else if (this.stage === 1 && this.autoPlay) {
+          this.timer += dt;
+          if (this.keMode === 'low') {
+            this.dPos.x += this.dPos.vx * dt;
+            this.tPos.x += this.tPos.vx * dt;
+            if (this.dPos.x < 50) { this.dPos.vx = 0; this.tPos.vx = 0; }
+          } else {
+            this.dPos.x += 55 * dt;
+            this.tPos.x -= 55 * dt;
+            if (this.tPos.x - this.dPos.x <= 26) {
+              this.stage = 2;
+              this.timer = 0;
+              this.updateStageUI(2);
+              this.setBanner('<strong>Stage 2 — Fusion!</strong> Nucleons bind tightly together into ⁵₂He*.', 'warn');
+            }
+          }
+        } else if (this.stage === 2 && this.autoPlay) {
+          this.timer += dt;
+          if (this.timer > 0.85) this.enterStage3();
+        } else if (this.stage === 3) {
+          this.timer += dt;
+          if (this.timer < 1.35) {
+            this.hePos.x += this.hePos.vx * dt; this.hePos.y += this.hePos.vy * dt;
+            this.nPos.x += this.nPos.vx * dt; this.nPos.y += this.nPos.vy * dt;
+          }
+          this.rings.forEach(r => {
+            r.r += 130 * dt;
+            r.alpha = Math.max(0, 1 - r.r / 170);
+          });
+        }
+      },
+
+      draw() {
+        const { ctx, width, height } = setupHiDPICanvas(this.canvas, this.wrap);
+        this.width = width; this.height = height;
+        ctx.fillStyle = '#050911';
+        ctx.fillRect(0, 0, width, height);
+
+        const cx = width * 0.5, cy = height * 0.5;
+        if (this.stage === 0 && this.dPos.vx === 0) {
+          this.dPos.x = width * 0.18; this.dPos.y = cy;
+          this.tPos.x = width * 0.82; this.tPos.y = cy;
+        }
+
+        if (this.stage === 0 || this.stage === 1) {
+          drawNucleus(ctx, this.dPos.x, this.dPos.y, 24, '#0284c7', '#7dd3fc', '²₁H', 'Deuterium (+)');
+          drawNucleus(ctx, this.tPos.x, this.tPos.y, 27, '#7e22ce', '#d8b4fe', '³₁H', 'Tritium (+)');
+          if (this.stage === 1) {
+            drawForceArrow(ctx, this.dPos.x - 10, cy - 38, this.dPos.x - 48, cy - 38, '#f87171');
+            drawForceArrow(ctx, this.tPos.x + 10, cy - 38, this.tPos.x + 48, cy - 38, '#f87171');
+            ctx.fillStyle = '#fca5a5'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Electrostatic Repulsion (+ / +)', cx, cy - 52);
+          }
+        } else if (this.stage === 2) {
+          const pulse = 36 + Math.sin(performance.now() * 0.03) * 4;
+          drawNucleus(ctx, cx, cy, pulse, '#ea580c', '#fde047', '⁵₂He*', 'Fusing Nucleus');
+        } else if (this.stage === 3) {
+          this.rings.forEach(r => {
+            if (r.alpha <= 0) return;
+            ctx.save();
+            ctx.strokeStyle = `rgba(253, 224, 71, ${r.alpha})`;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+          });
+          if (this.hePos) drawNucleus(ctx, this.hePos.x, this.hePos.y, 30, '#d97706', '#fef08a', '⁴₂He', 'Helium-4');
+          if (this.nPos) {
+            drawNeutron(ctx, this.nPos.x, this.nPos.y, true, 7.5);
+            ctx.fillStyle = '#fdba74'; ctx.font = '600 11px sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('¹₀n (14.1 MeV)', this.nPos.x, this.nPos.y - 14);
+          }
+        }
+
+        // Live Binding Energy Mini-Curve (A-Level mode)
+        const prog = this.stage === 2 ? Math.min(1, this.autoPlay ? this.timer / 0.85 : 0.65) : 1;
+        drawLiveBECurve(this.beCanvas, this.beWrap, 'fusion', this.stage, prog, this.keMode);
+      }
+    };
+
+    // Sub-Mode B: Fusion Plasma (Stars & Earth)
+    const T3P = {
+      canvas: document.getElementById('t3p-canvas'),
+      wrap: document.getElementById('t3p-canvas-wrap'),
+      beCanvas: document.getElementById('t3p-be-canvas'),
+      beWrap: document.getElementById('t3p-be-wrap'),
+      banner: document.getElementById('t3p-banner'),
+      tempSlider: document.getElementById('t3p-temp-slider'),
+      tempVal: document.getElementById('t3p-temp-val'),
+      tempBadge: document.getElementById('t3p-temp-badge'),
+      pressSlider: document.getElementById('t3p-press-slider'),
+      pressVal: document.getElementById('t3p-press-val'),
+      countVal: document.getElementById('t3p-count-val'),
+      energyVal: document.getElementById('t3p-energy-val'),
+
+      width: 600, height: 360,
+      temperature: 15, pressure: 40,
+      particles: [], flashes: [],
+      fusionCount: 0, energyMeV: 0,
+      recentFusionTimer: 0,
+
+      init() {
+        this.tempSlider.addEventListener('input', () => {
+          this.temperature = Number(this.tempSlider.value);
+          this.tempVal.textContent = `${this.temperature} M°C`;
+          this.updateStatus();
+        });
+        this.pressSlider.addEventListener('input', () => {
+          this.pressure = Number(this.pressSlider.value);
+          this.pressVal.textContent = `${this.pressure}%`;
+          this.syncCount();
+        });
+        this.syncCount();
+        this.updateStatus();
+      },
+
+      updateStatus() {
+        if (this.temperature >= 80) {
+          this.tempBadge.textContent = `${this.temperature} Million °C (Fusion Active!)`;
+          this.tempBadge.style.color = '#fde047';
+          this.banner.innerHTML = '<strong>Fusion Active!</strong> High temperature gives ²₁H and ³₁H enough KE to overcome repulsion and fuse into ⁴₂He + ¹₀n.';
+          this.banner.className = 'canvas-banner success';
+        } else {
+          this.tempBadge.textContent = `${this.temperature} Million °C (Too Cool)`;
+          this.tempBadge.style.color = '#38bdf8';
+          this.banner.innerHTML = '<strong>Electrostatic Repulsion:</strong> Increase temperature above 80 Million °C so nuclei collide fast enough to fuse.';
+          this.banner.className = 'canvas-banner warn';
+        }
+      },
+
+      getBounds() {
+        const margin = 20 + (100 - this.pressure) * 0.55;
+        return { l: margin, r: this.width - margin, t: margin * 0.7, b: this.height - margin * 0.7 - 34 };
+      },
+
+      syncCount() {
+        const target = Math.round(12 + (this.pressure / 100) * 26);
+        const b = this.getBounds();
+        while (this.particles.filter(p => p.type === 'D' || p.type === 'T').length < target) {
+          const type = Math.random() < 0.5 ? 'D' : 'T';
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + this.temperature * 1.4;
+          this.particles.push({
+            x: b.l + 20 + Math.random() * Math.max(40, b.r - b.l - 40),
+            y: b.t + 20 + Math.random() * Math.max(40, b.b - b.t - 40),
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+            type, r: type === 'D' ? 11 : 12.5, age: 0
+          });
+        }
+      },
+
+      update(dt) {
+        const b = this.getBounds();
+        const speedTarget = 35 + this.temperature * 1.65;
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          if (p.type === 'D' || p.type === 'T') {
+            const spd = Math.hypot(p.vx, p.vy) || 1;
+            const ns = spd + (speedTarget - spd) * Math.min(1, dt * 3);
+            p.vx = (p.vx / spd) * ns; p.vy = (p.vy / spd) * ns;
+          } else {
+            p.age += dt;
+            if (p.age > 2.2) { this.particles.splice(i, 1); continue; }
+          }
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.x < b.l + p.r) { p.x = b.l + p.r; p.vx = Math.abs(p.vx); }
+          if (p.x > b.r - p.r) { p.x = b.r - p.r; p.vx = -Math.abs(p.vx); }
+          if (p.y < b.t + p.r) { p.y = b.t + p.r; p.vy = Math.abs(p.vy); }
+          if (p.y > b.b - p.r) { p.y = b.b - p.r; p.vy = -Math.abs(p.vy); }
+        }
+
+        // Collisions between D and T
+        for (let i = 0; i < this.particles.length; i++) {
+          const a = this.particles[i];
+          if (a.type !== 'D' && a.type !== 'T') continue;
+          for (let j = i + 1; j < this.particles.length; j++) {
+            const c = this.particles[j];
+            if (!((a.type === 'D' && c.type === 'T') || (a.type === 'T' && c.type === 'D'))) continue;
+            const dx = c.x - a.x, dy = c.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < a.r + c.r + 6 && dist > 0.1) {
+              if (this.temperature >= 80 && Math.random() < (this.temperature - 65) / 145) {
+                const mx = (a.x + c.x) / 2, my = (a.y + c.y) / 2;
+                this.particles.splice(j, 1); this.particles.splice(i, 1);
+                this.flashes.push({ x: mx, y: my, r: 8, maxR: 46, alpha: 1 });
+                const ang = Math.random() * Math.PI * 2;
+                this.particles.push({ x: mx, y: my, vx: Math.cos(ang) * 90, vy: Math.sin(ang) * 90, type: 'He', r: 14, age: 0 });
+                this.particles.push({ x: mx, y: my, vx: -Math.cos(ang) * 280, vy: -Math.sin(ang) * 280, type: 'n', r: 5, age: 0 });
+                this.fusionCount++; this.energyMeV += 17.6;
+                this.recentFusionTimer = 1.0;
+                this.countVal.textContent = this.fusionCount;
+                this.energyVal.textContent = this.energyMeV.toFixed(1);
+                this.syncCount();
+                i--; break;
+              } else {
+                const nx = dx / dist, ny = dy / dist;
+                a.vx -= nx * 120 * dt * 8; a.vy -= ny * 120 * dt * 8;
+                c.vx += nx * 120 * dt * 8; c.vy += ny * 120 * dt * 8;
+              }
+            }
+          }
+        }
+
+        if (this.recentFusionTimer > 0) this.recentFusionTimer = Math.max(0, this.recentFusionTimer - dt);
+        for (let i = this.flashes.length - 1; i >= 0; i--) {
+          this.flashes[i].r += 120 * dt;
+          this.flashes[i].alpha = Math.max(0, 1 - this.flashes[i].r / this.flashes[i].maxR);
+          if (this.flashes[i].alpha <= 0) this.flashes.splice(i, 1);
+        }
+      },
+
+      draw() {
+        const { ctx, width, height } = setupHiDPICanvas(this.canvas, this.wrap);
+        this.width = width; this.height = height;
+        ctx.fillStyle = '#050911'; ctx.fillRect(0, 0, width, height);
+        const b = this.getBounds();
+        ctx.strokeStyle = this.temperature >= 80 ? 'rgba(251,191,36,0.55)' : 'rgba(56,189,248,0.4)';
+        ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+        ctx.strokeRect(b.l, b.t, b.r - b.l, b.b - b.t); ctx.setLineDash([]);
+
+        this.flashes.forEach(f => {
+          const g = ctx.createRadialGradient(f.x, f.y, 2, f.x, f.y, f.r);
+          g.addColorStop(0, `rgba(254,240,138,${f.alpha})`); g.addColorStop(1, 'rgba(249,115,22,0)');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+        });
+        this.particles.forEach(p => {
+          if (p.type === 'D') drawNucleus(ctx, p.x, p.y, p.r, '#0284c7', '#7dd3fc', '²₁H');
+          else if (p.type === 'T') drawNucleus(ctx, p.x, p.y, p.r, '#7e22ce', '#d8b4fe', '³₁H');
+          else if (p.type === 'He') drawNucleus(ctx, p.x, p.y, p.r, '#d97706', '#fef08a', '⁴₂He');
+          else drawNeutron(ctx, p.x, p.y, true, p.r);
+        });
+
+        // Live Binding Energy Mini-Curve (A-Level mode)
+        const stage = this.temperature < 80 ? 1 : (this.recentFusionTimer > 0.6 ? 2 : (this.fusionCount > 0 ? 3 : 0));
+        const prog = this.recentFusionTimer > 0.6 ? 1 - (this.recentFusionTimer - 0.6) / 0.4 : 1;
+        drawLiveBECurve(this.beCanvas, this.beWrap, 'fusion', stage, prog, this.temperature < 80 ? 'low' : 'flash');
+      }
+    };
+
+    /* =========================================================================
+       TAB 4: FULL INTERACTIVE BINDING ENERGY CURVE (A-LEVEL H556)
+       ========================================================================= */
+    const T4 = {
+      canvas: document.getElementById('t4-canvas'),
+      wrap: document.getElementById('t4-canvas-wrap'),
+      isoBadge: document.getElementById('t4-iso-badge'),
+      beNucEl: document.getElementById('t4-be-nuc'),
+      beTotEl: document.getElementById('t4-be-tot'),
+      isoNoteEl: document.getElementById('t4-iso-note'),
+      showFusion: true,
+      showFission: true,
+      selectedIdx: 6, // Fe-56
+
+      isotopes: [
+        { A: 1, sym: '¹₁H', name: 'Hydrogen-1', be: 0.00, note: 'Single proton: zero binding energy as there are no other nucleons to bind.' },
+        { A: 2, sym: '²₁H', name: 'Deuterium', be: 1.11, note: 'Very low BE/nucleon; fusing ²H with ³H jumps steeply up the curve.' },
+        { A: 3, sym: '³₁H', name: 'Tritium', be: 2.83, note: 'Fusion fuel isotope; climbs sharply to Helium-4 during D-T fusion.' },
+        { A: 4, sym: '⁴₂He', name: 'Helium-4', be: 7.07, note: 'Exceptionally stable local peak! Explains why D-T fusion releases 17.6 MeV.' },
+        { A: 12, sym: '¹²₆C', name: 'Carbon-12', be: 7.68, note: 'Formed by triple-alpha fusion inside red giant stars.' },
+        { A: 16, sym: '¹⁶₈O', name: 'Oxygen-16', be: 7.98, note: 'Tightly bound light nucleus produced in stellar nucleosynthesis.' },
+        { A: 56, sym: '⁵⁶₂₆Fe', name: 'Iron-56', be: 8.79, note: 'Peak of the binding energy curve (~8.79 MeV/nucleon) — maximum nuclear stability.' },
+        { A: 92, sym: '⁹²₃₆Kr', name: 'Krypton-92', be: 8.51, note: 'Fission daughter nucleus with higher BE/nucleon than Uranium-235.' },
+        { A: 141, sym: '¹⁴¹₅₆Ba', name: 'Barium-141', be: 8.33, note: 'Fission daughter nucleus with higher BE/nucleon than Uranium-235.' },
+        { A: 235, sym: '²³⁵₉₂U', name: 'Uranium-235', be: 7.59, note: 'Heavy nucleus to the right of Fe-56; splitting it increases BE/nucleon and releases ~173 MeV.' }
+      ],
+
+      init() {
+        const fBtn = document.getElementById('t4-show-fusion');
+        const fiBtn = document.getElementById('t4-show-fission');
+        fBtn.addEventListener('click', () => {
+          this.showFusion = !this.showFusion;
+          fBtn.style.opacity = this.showFusion ? '1' : '0.45';
+        });
+        fiBtn.addEventListener('click', () => {
+          this.showFission = !this.showFission;
+          fiBtn.style.opacity = this.showFission ? '1' : '0.45';
+        });
+
+        const handlePointer = (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          let bestIdx = -1, bestD = 26;
+          this.isotopes.forEach((iso, idx) => {
+            if (!iso._px) return;
+            const d = Math.hypot(mx - iso._px, my - iso._py);
+            if (d < bestD) { bestD = d; bestIdx = idx; }
+          });
+          if (bestIdx >= 0) {
+            this.selectedIdx = bestIdx;
+            this.updateInspector();
+          }
+        };
+        this.canvas.addEventListener('mousemove', handlePointer);
+        this.canvas.addEventListener('click', handlePointer);
+        this.updateInspector();
+      },
+
+      updateInspector() {
+        const iso = this.isotopes[this.selectedIdx];
+        this.isoBadge.textContent = `${iso.sym} (${iso.name})`;
+        this.beNucEl.textContent = `${iso.be.toFixed(2)} MeV`;
+        this.beTotEl.textContent = `${(iso.be * iso.A).toFixed(1)} MeV`;
+        this.isoNoteEl.innerHTML = `<strong>${iso.name} (A = ${iso.A}):</strong> ${iso.note}`;
+      },
+
+      draw() {
+        const { ctx, width, height } = setupHiDPICanvas(this.canvas, this.wrap);
+        ctx.fillStyle = '#050911';
+        ctx.fillRect(0, 0, width, height);
+
+        const padL = 56, padR = 28, padT = 28, padB = 56;
+        const plotW = width - padL - padR;
+        const plotH = height - padT - padB;
+        const toXY = (A, be) => ({
+          x: padL + (A / 245) * plotW,
+          y: height - padB - (be / 9.6) * plotH
+        });
+
+        // Grid
+        ctx.strokeStyle = 'rgba(36, 51, 77, 0.55)';
+        ctx.lineWidth = 1;
+        for (let b = 0; b <= 9; b += 1) {
+          const p = toXY(0, b);
+          ctx.beginPath(); ctx.moveTo(padL, p.y); ctx.lineTo(width - padR, p.y); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+          ctx.fillText(b.toString(), padL - 8, p.y + 4);
+        }
+        [0, 50, 100, 150, 200, 240].forEach(a => {
+          const p = toXY(a, 0);
+          ctx.beginPath(); ctx.moveTo(p.x, padT); ctx.lineTo(p.x, height - padB); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(a.toString(), p.x, height - padB + 16);
+        });
+
+        // Axes
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT); ctx.lineTo(padL, height - padB); ctx.lineTo(width - padR, height - padB);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Nucleon Number (A)', padL + plotW / 2, height - 20);
+        ctx.save();
+        ctx.translate(16, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Binding Energy per Nucleon (MeV)', 0, 0);
+        ctx.restore();
+
+        // Curve
+        ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 3;
+        ctx.beginPath();
+        BE_CURVE_POINTS.forEach((pt, idx) => {
+          const p = toXY(pt.A, pt.be);
+          if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+
+        // Highlight Fusion
+        if (this.showFusion) {
+          const h2 = toXY(2, 1.11), he = toXY(4, 7.07);
+          drawForceArrow(ctx, h2.x + 6, h2.y - 6, he.x + 6, he.y + 10, '#22d3ee');
+          ctx.fillStyle = '#22d3ee'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText('FUSION (↑ Steep energy gain)', he.x + 14, he.y + 24);
+        }
+
+        // Highlight Fission
+        if (this.showFission) {
+          const u = toXY(235, 7.59), ba = toXY(141, 8.33), kr = toXY(92, 8.51);
+          drawForceArrow(ctx, u.x, u.y - 6, ba.x + 8, ba.y + 2, '#f59e0b');
+          drawForceArrow(ctx, u.x, u.y - 6, kr.x + 10, kr.y + 2, '#f59e0b');
+          ctx.fillStyle = '#fbbf24'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('FISSION (²³⁵U → ¹⁴¹Ba + ⁹²Kr)', (u.x + kr.x) / 2, u.y + 26);
+        }
+
+        // Plotted Isotopes
+        this.isotopes.forEach((iso, idx) => {
+          const p = toXY(iso.A, iso.be);
+          iso._px = p.x; iso._py = p.y;
+          const isSel = idx === this.selectedIdx;
+          ctx.save();
+          ctx.fillStyle = isSel ? '#fde047' : '#38bdf8';
+          ctx.shadowColor = isSel ? '#fde047' : '#38bdf8';
+          ctx.shadowBlur = isSel ? 12 : 4;
+          ctx.beginPath(); ctx.arc(p.x, p.y, isSel ? 7 : 4.8, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#050911'; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = isSel ? '#fde047' : '#e2e8f0';
+          ctx.font = isSel ? '700 11px sans-serif' : '600 10px sans-serif';
+          ctx.textAlign = iso.A > 200 ? 'right' : 'left';
+          ctx.fillText(iso.sym, p.x + (iso.A > 200 ? -9 : 8), p.y - 6);
+          ctx.restore();
+        });
+      }
+    };
+
+    /* =========================================================================
+       MASTER ANIMATION LOOP
+       ========================================================================= */
+    let lastTime = 0;
+    function animate(ts) {
+      const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+      lastTime = ts;
+
+      if (activeTab === 'tab1') {
+        T1.update(dt);
+        T1.draw();
+      } else if (activeTab === 'tab2') {
+        T2.update(dt);
+        T2.draw();
+      } else if (activeTab === 'tab3') {
+        if (t3SubMode === 'single') {
+          T3S.update(dt);
+          T3S.draw();
+        } else {
+          T3P.update(dt);
+          T3P.draw();
+        }
+      } else if (activeTab === 'tab4') {
+        T4.draw();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      T1.init();
+      T2.init();
+      T3S.init();
+      T3P.init();
+      T4.init();
+      setLevel('gcse');
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
