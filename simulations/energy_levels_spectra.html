@@ -2250,18 +2250,17 @@
       ledPaused: false,
       ledPhotons: [],
       ledSpawnAccum: 0,
-      ledLastTs: 0,
       phosphorCycle: {
         active: false,
         phase: 0, // 0=idle, 1=absorbing blue, 2=heat loss, 3=emitting orange
         t: 0,
         emitLambda: 600,
         emitEv: 2.07,
-        targetLevel: 2 // 2 -> E2 (600nm orange), 3 -> E3 (570nm yellow)
+        targetLevel: 2
       },
 
       // Tab 5: Doppler Shift & Redshift state
-      dopplerVkm: 30000,            // Default +30,000 km s^-1 (+0.10c)
+      dopplerVkm: 30000,
       dopplerElement: "H",
       dopplerSelectedLineId: "H-α",
       dopplerPaused: false,
@@ -2271,29 +2270,24 @@
     };
 
     /* =========================================================================
-       CANVAS & SVG UTILITIES
+       CANVAS DPR SIZING HELPER
        ========================================================================= */
-    function fitCanvas(canvas) {
+    function prepCanvas(canvas) {
       if (!canvas) return null;
-      const parent = canvas.parentElement;
-      if (!parent) return null;
-      const rect = parent.getBoundingClientRect();
-      const w = Math.max(10, Math.floor(rect.width));
-      const h = Math.max(10, Math.floor(rect.height));
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(10, Math.round(rect.width));
+      const h = Math.max(10, Math.round(rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
       }
       const ctx = canvas.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { ctx, w, h };
     }
 
-    /**
-     * Draws an animated sinusoidal photon wave-packet along a vector.
-     */
-    function drawWavePacket(ctx, x, y, angle, length, amp, wavelengthPx, colour, isDashed, phase) {
+    function drawSinusoidalPhoton(ctx, x, y, angle, length, amp, freqCycles, colour, isDashed) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angle);
@@ -2301,196 +2295,236 @@
       ctx.lineWidth = 2.4;
       ctx.shadowColor = colour;
       ctx.shadowBlur = 8;
-      if (isDashed) ctx.setLineDash([4, 3]);
+      if (isDashed) ctx.setLineDash([5, 4]);
 
       ctx.beginPath();
       const steps = 28;
       for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const px = (t - 0.5) * length;
-        const envelope = Math.sin(Math.PI * t);
-        const py = Math.sin((px / wavelengthPx) * Math.PI * 2 - phase) * amp * envelope;
+        const u = i / steps;
+        const px = -length + u * length;
+        const env = Math.sin(u * Math.PI);
+        const py = Math.sin(u * freqCycles * Math.PI * 2) * amp * (0.35 + 0.65 * env);
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
-
-      // Arrowhead at leading tip
       ctx.setLineDash([]);
+
+      // Arrowhead at leading edge
       ctx.fillStyle = colour;
       ctx.beginPath();
-      ctx.moveTo(length / 2 + 5, 0);
-      ctx.lineTo(length / 2 - 3, -4);
-      ctx.lineTo(length / 2 - 3, 4);
+      ctx.moveTo(4, 0);
+      ctx.lineTo(-5, -4);
+      ctx.lineTo(-5, 4);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
 
-    function computeLevelYs(levels, height, scaleMode) {
-      const topPad = 42;
-      const botPad = 30;
-      const usable = height - topPad - botPad;
-      const minE = levels[0].energy; // Most negative (ground state)
+    /* =========================================================================
+       SHARED ENERGY LEVEL SVG BUILDER (TABS 1, 2, 3)
+       ========================================================================= */
+    function renderEnergyLevelSVG(containerId, options) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const el = ELEMENTS[state.element];
+      const levels = el.levels;
+      const scaleMode = options.scaleMode || "spaced";
+      const interactive = !!options.interactive;
+      const arrows = options.arrows || [];
+      const showElectron = !!options.showElectron;
 
-      if (scaleMode === "true") {
-        // Linear mapping from minE (bottom) to 0 eV (top)
-        return levels.map(lv => {
-          const frac = (lv.energy - minE) / (0 - minE);
-          return (height - botPad) - frac * usable;
+      const W = 380;
+      const H = options.compact ? 340 : 440;
+      const topY = 44;
+      const botY = H - 36;
+      const xLeft = 64;
+      const xRight = W - 118;
+      const minE = levels[0].energy; // Most negative
+
+      function yForEnergy(e, idx) {
+        if (scaleMode === "true") {
+          const frac = (0 - e) / (0 - minE);
+          return topY + frac * (botY - topY);
+        } else {
+          // Spaced view: topY = n=∞, evenly spaced below
+          const total = levels.length;
+          const step = (botY - topY - 26) / (total - 1);
+          return botY - idx * step;
+        }
+      }
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+      svg += `<defs>
+        <linearGradient id="ionZone-${containerId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#a855f7" stop-opacity="0.02"/>
+        </linearGradient>
+      </defs>`;
+
+      // Ionisation continuum zone
+      svg += `<rect x="${xLeft}" y="8" width="${xRight - xLeft}" height="${topY - 8}" fill="url(#ionZone-${containerId})" rx="4"/>`;
+      svg += `<line x1="${xLeft}" y1="${topY}" x2="${xRight}" y2="${topY}" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="6,4"/>`;
+      svg += `<text x="${xLeft - 8}" y="${topY + 4}" fill="#d8b4fe" font-size="11" font-family="JetBrains Mono, monospace" text-anchor="end">n = ∞</text>`;
+      svg += `<text x="${xRight + 8}" y="${topY + 4}" fill="#d8b4fe" font-size="11" font-family="JetBrains Mono, monospace">0.00 ${state.unit === "J" ? "×10⁻¹⁹ J" : "eV"}</text>`;
+      svg += `<text x="${(xLeft + xRight) / 2}" y="24" fill="#e9d5ff" font-size="10.5" font-weight="700" text-anchor="middle">IONISATION CONTINUUM (Free Electron)</text>`;
+
+      // Energy axis arrow on far left
+      svg += `<line x1="16" y1="${botY}" x2="16" y2="24" stroke="#475569" stroke-width="1.5"/>`;
+      svg += `<polygon points="16,18 12,26 20,26" fill="#475569"/>`;
+      svg += `<text x="12" y="${(topY + botY) / 2}" fill="#64748b" font-size="10" font-weight="700" transform="rotate(-90 12 ${(topY + botY) / 2})" text-anchor="middle">ENERGY</text>`;
+
+      // Draw levels
+      levels.forEach((lv, idx) => {
+        const y = yForEnergy(lv.energy, idx);
+        const isCurrent = showElectron && !state.isIonised && state.currentLevelIdx === idx;
+        const strokeCol = isCurrent ? "#38bdf8" : "#64748b";
+        const strokeW = isCurrent ? 3 : 2;
+        const eStr = formatEnergy(lv.energy, state.unit);
+
+        if (interactive) {
+          svg += `<g class="level-hit" data-level-idx="${idx}">`;
+          svg += `<rect x="${xLeft}" y="${y - 10}" width="${xRight - xLeft}" height="20" fill="transparent"/>`;
+        }
+        svg += `<line class="level-line-vis" x1="${xLeft}" y1="${y}" x2="${xRight}" y2="${y}" stroke="${strokeCol}" stroke-width="${strokeW}" stroke-linecap="round"/>`;
+        svg += `<text x="${xLeft - 8}" y="${y + 4}" fill="${isCurrent ? "#38bdf8" : "#cbd5e1"}" font-size="11" font-family="JetBrains Mono, monospace" font-weight="${isCurrent ? "700" : "500"}" text-anchor="end">${lv.label}</text>`;
+        svg += `<text x="${xRight + 8}" y="${y + 4}" fill="${isCurrent ? "#38bdf8" : "#94a3b8"}" font-size="10.5" font-family="JetBrains Mono, monospace" font-weight="${isCurrent ? "700" : "500"}">${eStr}</text>`;
+        if (interactive) {
+          svg += `</g>`;
+        }
+      });
+
+      // Draw transition arrows
+      arrows.forEach((arr, i) => {
+        const yFrom = arr.fromIon ? topY - 14 : yForEnergy(levels[arr.fromIdx].energy, arr.fromIdx);
+        const yTo = arr.toIon ? topY - 14 : yForEnergy(levels[arr.toIdx].energy, arr.toIdx);
+        const spread = arrows.length > 1 ? ((i + 1) / (arrows.length + 1)) : 0.5;
+        const ax = xLeft + 24 + spread * (xRight - xLeft - 48);
+        const col = arr.colour || "#38bdf8";
+        const opacity = arr.dim ? 0.25 : 1.0;
+        const sw = arr.highlight ? 3.2 : (arr.dim ? 1.4 : 2.4);
+        const dash = arr.dashed ? `stroke-dasharray="4,3"` : "";
+        const dir = yTo < yFrom ? -1 : 1;
+
+        svg += `<g opacity="${opacity}">`;
+        svg += `<line x1="${ax}" y1="${yFrom}" x2="${ax}" y2="${yTo - dir * 5}" stroke="${col}" stroke-width="${sw}" ${dash}/>`;
+        svg += `<polygon points="${ax},${yTo} ${ax - 4.5},${yTo - dir * 8} ${ax + 4.5},${yTo - dir * 8}" fill="${col}"/>`;
+        if (arr.label && !arr.dim) {
+          svg += `<text x="${ax + 7}" y="${(yFrom + yTo) / 2 + 4}" fill="${col}" font-size="10" font-family="JetBrains Mono, monospace" font-weight="700">${arr.label}</text>`;
+        }
+        svg += `</g>`;
+      });
+
+      // Electron dot on Tab 1
+      if (showElectron) {
+        const ex = xLeft + 22;
+        const ey = state.isIonised ? topY - 14 : yForEnergy(levels[state.currentLevelIdx].energy, state.currentLevelIdx);
+        svg += `<circle cx="${ex}" cy="${ey}" r="6.5" fill="${state.isIonised ? "#c084fc" : "#38bdf8"}" stroke="#ffffff" stroke-width="1.8"/>`;
+        svg += `<text x="${ex}" y="${ey + 3.5}" fill="#090e1a" font-size="9" font-weight="800" text-anchor="middle">e⁻</text>`;
+      }
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+
+      if (interactive) {
+        container.querySelectorAll(".level-hit").forEach(g => {
+          g.addEventListener("click", () => {
+            const targetIdx = parseInt(g.getAttribute("data-level-idx"), 10);
+            handleEnergyLevelClick(targetIdx);
+          });
         });
       }
-      // Spaced View: clear visual spacing with realistic narrowing near ionisation
-      const n = levels.length;
-      return levels.map((_, idx) => {
-        const t = idx / n;
-        const eased = Math.pow(t, 0.78);
-        return (height - botPad) - eased * usable;
-      });
     }
 
     /* =========================================================================
        TAB 1: ENERGY LEVELS & PHOTON LAB
        ========================================================================= */
-    function setCalcCard(prefix, data) {
-      const elTrans = document.getElementById(`calc${prefix}-transition`);
-      const elReg = document.getElementById(`calc${prefix}-region`);
-      const elEv = document.getElementById(`calc${prefix}-de-ev`);
-      const elJ = document.getElementById(`calc${prefix}-de-j`);
-      const elF = document.getElementById(`calc${prefix}-freq`);
-      const elL = document.getElementById(`calc${prefix}-lambda`);
-      const ekRow = document.getElementById(`calc${prefix}-ek-row`);
-      const elEk = document.getElementById(`calc${prefix}-ek`);
-
-      if (!data) {
-        if (elTrans) elTrans.textContent = "Ready";
-        if (elReg) { elReg.textContent = "—"; elReg.style.background = "#1e293b"; elReg.style.color = "#94a3b8"; }
-        if (elEv) elEv.textContent = "—";
-        if (elJ) elJ.textContent = "—";
-        if (elF) elF.textContent = "—";
-        if (elL) elL.textContent = "—";
-        if (ekRow) ekRow.style.display = "none";
-        return;
-      }
-
-      if (elTrans) elTrans.textContent = data.title;
-      if (elReg) {
-        elReg.textContent = data.region.name;
-        elReg.style.background = data.region.badgeBg;
-        elReg.style.color = data.region.badgeColor;
-      }
-      if (elEv) elEv.textContent = `${data.dE.toFixed(2)} eV`;
-      if (elJ) elJ.textContent = `${formatSci(data.dEJ, 2)} J`;
-      if (elF) elF.textContent = `${formatSci(data.freq, 2)} Hz`;
-      if (elL) elL.textContent = data.lambda >= 1000
-        ? `${data.lambda.toFixed(0)} nm (${(data.lambda * 1e-9).toExponential(2)} m)`
-        : `${data.lambda.toFixed(1)} nm`;
-
-      if (ekRow && elEk) {
-        if (typeof data.ekEv === "number") {
-          ekRow.style.display = "flex";
-          elEk.textContent = `${data.ekEv.toFixed(2)} eV (${formatSci(energyEvToJoules(data.ekEv), 2)} J)`;
-        } else {
-          ekRow.style.display = "none";
-        }
-      }
-    }
-
-    function updatePhotonGunReadout(syncInput = true) {
+    function updateGunUI(syncSlider = true, syncInput = true) {
       const el = ELEMENTS[state.element];
-      const maxEv = el.sliderMaxEv;
-      const minEv = 0.10;
-      state.gunEnergyEv = Math.max(minEv, Math.min(maxEv, state.gunEnergyEv));
+      const minDisp = evToDisplayNum(0.10, state.unit);
+      const maxDisp = evToDisplayNum(el.sliderMaxEv, state.unit);
+      const valDisp = evToDisplayNum(state.gunEnergyEv, state.unit);
 
       const slider = document.getElementById("photon-energy-slider");
-      const numInput = document.getElementById("photon-energy-input");
-      const unitLabel = document.getElementById("input-unit-label");
-
-      const minDisp = evToDisplayNum(minEv, state.unit);
-      const maxDisp = evToDisplayNum(maxEv, state.unit);
-      const valDisp = evToDisplayNum(state.gunEnergyEv, state.unit);
+      const input = document.getElementById("photon-energy-input");
+      const unitLbl = document.getElementById("input-unit-label");
 
       slider.min = minDisp.toFixed(2);
       slider.max = maxDisp.toFixed(2);
-      slider.value = valDisp.toFixed(2);
+      input.min = minDisp.toFixed(2);
+      input.max = maxDisp.toFixed(2);
+      unitLbl.textContent = state.unit === "J" ? "× 10⁻¹⁹ J" : "eV";
 
-      numInput.min = minDisp.toFixed(2);
-      numInput.max = maxDisp.toFixed(2);
-      if (syncInput) {
-        numInput.value = valDisp.toFixed(2);
-      }
-      unitLabel.textContent = state.unit === "J" ? "× 10⁻¹⁹ J" : "eV";
+      if (syncSlider) slider.value = valDisp.toFixed(2);
+      if (syncInput) input.value = valDisp.toFixed(2);
 
-      const lambda = energyEvToLambdaNm(state.gunEnergyEv);
+      const lam = energyEvToLambdaNm(state.gunEnergyEv);
       const freq = energyEvToFreq(state.gunEnergyEv);
-      const reg = getEMRegion(lambda);
-      const rgb = wavelengthToRGB(lambda);
+      const region = getEMRegion(lam);
+      const rgb = wavelengthToRGB(lam);
 
       const dot = document.getElementById("gun-colour-dot");
       dot.style.background = rgb.css;
       dot.style.color = rgb.css;
 
-      document.getElementById("gun-wavelength-readout").textContent =
-        lambda >= 1000 ? `λ = ${lambda.toFixed(0)} nm` : `λ = ${lambda.toFixed(1)} nm`;
+      document.getElementById("gun-wavelength-readout").textContent = `λ = ${lam >= 1000 ? lam.toFixed(0) : lam.toFixed(1)} nm`;
       document.getElementById("gun-freq-readout").textContent = `f = ${formatSci(freq, 2)} Hz`;
 
-      const regEl = document.getElementById("gun-region-readout");
-      regEl.textContent = reg.short;
-      regEl.style.background = reg.badgeBg;
-      regEl.style.color = reg.badgeColor;
+      const regPill = document.getElementById("gun-region-readout");
+      regPill.textContent = region.short;
+      regPill.style.background = region.badgeBg;
+      regPill.style.color = region.badgeColor;
     }
 
     function renderSnapButtons() {
-      const container = document.getElementById("snap-buttons-container");
-      container.innerHTML = "";
+      const wrap = document.getElementById("snap-buttons-container");
+      wrap.innerHTML = "";
       const el = ELEMENTS[state.element];
-
       if (state.isIonised) {
-        const msg = document.createElement("div");
-        msg.style.cssText = "font-size:0.78rem; color:#d8b4fe;";
-        msg.textContent = "Atom is ionised. Click 'Reset Electron' to recombine.";
-        container.appendChild(msg);
+        wrap.innerHTML = `<span style="font-size:0.75rem; color:#d8b4fe;">Atom is ionised. Click <strong>Reset Electron</strong> to recombine.</span>`;
         return;
       }
 
       const cur = el.levels[state.currentLevelIdx];
       for (let j = state.currentLevelIdx + 1; j < el.levels.length; j++) {
         const target = el.levels[j];
-        const dE = +(target.energy - cur.energy).toFixed(2);
+        const dE = +(target.energy - cur.energy).toFixed(4);
         const btn = document.createElement("button");
         btn.className = "snap-btn";
         btn.textContent = `n=${cur.n}→${target.n} (${formatEnergy(dE, state.unit)})`;
         btn.addEventListener("click", () => {
           state.gunEnergyEv = dE;
-          updatePhotonGunReadout(true);
+          updateGunUI(true, true);
         });
-        container.appendChild(btn);
+        wrap.appendChild(btn);
       }
 
-      // Ionisation threshold button
-      const ionE = +Math.abs(cur.energy).toFixed(2);
+      // Ionisation snap button
+      const ionE = +Math.abs(cur.energy).toFixed(4);
       const ionBtn = document.createElement("button");
       ionBtn.className = "snap-btn ionise-snap";
       ionBtn.textContent = `Ionise ≥ ${formatEnergy(ionE, state.unit)}`;
       ionBtn.addEventListener("click", () => {
-        state.gunEnergyEv = +(ionE + 0.80).toFixed(2);
-        updatePhotonGunReadout(true);
+        state.gunEnergyEv = +(ionE + 0.50).toFixed(2);
+        updateGunUI(true, true);
       });
-      container.appendChild(ionBtn);
+      wrap.appendChild(ionBtn);
     }
 
-    function updateTab1ControlsState() {
+    function updateTab1StateUI() {
       const el = ELEMENTS[state.element];
       const pill = document.getElementById("bohr-state-pill");
-      const recombineBtn = document.getElementById("btn-recombine");
+      const recombBtn = document.getElementById("btn-recombine");
+      const fireBtn = document.getElementById("btn-fire-photon");
       const directBtn = document.getElementById("btn-direct-deexcite");
       const cascadeBtn = document.getElementById("btn-cascade-deexcite");
 
       if (state.isIonised) {
-        pill.textContent = "State: IONISED (Free e⁻)";
+        pill.textContent = "State: Ionised (Free Electron)";
         pill.style.borderColor = "rgba(168,85,247,0.6)";
         pill.style.color = "#e9d5ff";
-        recombineBtn.style.display = "inline-block";
+        recombBtn.style.display = "inline-block";
+        fireBtn.disabled = true;
         directBtn.disabled = true;
         cascadeBtn.disabled = true;
       } else {
@@ -2498,64 +2532,92 @@
         pill.textContent = `State: ${lv.label}${lv.n === 1 ? " (Ground)" : " (Excited)"}`;
         pill.style.borderColor = "rgba(56,189,248,0.35)";
         pill.style.color = "#e0f2fe";
-        recombineBtn.style.display = "none";
+        recombBtn.style.display = "none";
+        fireBtn.disabled = false;
         directBtn.disabled = state.currentLevelIdx === 0;
         cascadeBtn.disabled = state.currentLevelIdx === 0;
       }
 
       renderSnapButtons();
-      renderEnergyDiagramTab1();
+      renderEnergyLevelSVG("tab1-energy-svg-wrap", {
+        scaleMode: state.scaleTab1,
+        interactive: true,
+        showElectron: true,
+        arrows: state.lastArrowTab1 ? [state.lastArrowTab1] : []
+      });
     }
 
-    function setPhotonStatus(text, kind) {
+    function updateCalcCard1(title, dEEv, ekEv = null) {
+      const lam = energyEvToLambdaNm(dEEv);
+      const freq = energyEvToFreq(dEEv);
+      const dEJ = energyEvToJoules(dEEv);
+      const region = getEMRegion(lam);
+
+      document.getElementById("calc1-transition").textContent = title;
+      const regEl = document.getElementById("calc1-region");
+      regEl.textContent = region.name;
+      regEl.style.background = region.badgeBg;
+      regEl.style.color = region.badgeColor;
+
+      document.getElementById("calc1-de-ev").textContent = `${dEEv.toFixed(2)} eV`;
+      document.getElementById("calc1-de-j").textContent = `${formatSci(dEJ, 2)} J`;
+      document.getElementById("calc1-freq").textContent = `${formatSci(freq, 2)} Hz`;
+      document.getElementById("calc1-lambda").textContent = `${lam >= 1000 ? lam.toFixed(0) : lam.toFixed(1)} nm`;
+
+      const ekRow = document.getElementById("calc1-ek-row");
+      if (ekEv !== null) {
+        ekRow.style.display = "flex";
+        document.getElementById("calc1-ek").textContent = `${ekEv.toFixed(2)} eV (${formatSci(energyEvToJoules(ekEv), 2)} J)`;
+      } else {
+        ekRow.style.display = "none";
+      }
+    }
+
+    function setStatusBanner(type, html) {
       const badge = document.getElementById("photon-status-badge");
-      badge.className = "status-badge" + (kind ? ` ${kind}` : "");
-      badge.innerHTML = text;
+      badge.className = `status-badge ${type}`;
+      badge.innerHTML = html;
     }
 
-    function clearPendingDeexcite() {
-      if (state.deexciteTimer) { clearTimeout(state.deexciteTimer); state.deexciteTimer = null; }
-      if (state.cascadeTimer) { clearTimeout(state.cascadeTimer); state.cascadeTimer = null; }
-    }
+    function firePhoton(energyEvOverride = null) {
+      if (state.isIonised) return;
+      clearTimers();
 
-    function scheduleAutoDeexcite() {
-      clearPendingDeexcite();
-      if (!state.autoDeexcite || state.isIonised || state.currentLevelIdx === 0) return;
-      state.deexciteTimer = setTimeout(() => {
-        if (!state.isIonised && state.currentLevelIdx > 0) {
-          performDeexcitation("direct");
-        }
-      }, 1500);
-    }
-
-    function firePhotonFromGun() {
-      clearPendingDeexcite();
+      const E = energyEvOverride !== null ? energyEvOverride : state.gunEnergyEv;
       const el = ELEMENTS[state.element];
-      const photonEv = state.gunEnergyEv;
-      const lambda = energyEvToLambdaNm(photonEv);
-      const rgb = wavelengthToRGB(lambda);
+      const cur = el.levels[state.currentLevelIdx];
+      const ionEnergy = Math.abs(cur.energy);
+      const lam = energyEvToLambdaNm(E);
+      const rgb = wavelengthToRGB(lam);
 
-      if (state.isIonised) {
-        setPhotonStatus("<strong>Atom is already ionised.</strong> Click <em>Reset Electron</em> or <em>Reset to Ground State</em> first.", "ionised");
+      // Check ionisation
+      if (E >= ionEnergy - 1e-6) {
+        const ek = Math.max(0, E - ionEnergy);
+        spawnBohrPhoton("in", rgb, lam, () => {
+          state.isIonised = true;
+          state.ionisedEkEv = ek;
+          state.freeElectron = { x: 0, y: 0, vx: 110 + ek * 25, vy: -75 - ek * 15, active: true };
+          state.lastArrowTab1 = { fromIdx: state.currentLevelIdx, toIon: true, colour: "#c084fc", label: `Ionised` };
+          setStatusBanner("ionised", `<strong>Ionisation!</strong> Photon (${formatEnergy(E, state.unit)}) ≥ |E<sub>${cur.n}</sub>| (${formatEnergy(ionEnergy, state.unit)}). Electron ejected with E<sub>k</sub> = <strong>${formatEnergy(ek, state.unit)}</strong>.`);
+          updateCalcCard1(`Ionisation from ${cur.label}`, E, ek);
+          updateTab1StateUI();
+        });
         return;
       }
 
-      const cur = el.levels[state.currentLevelIdx];
-      const ionThreshold = Math.abs(cur.energy);
-
-      // Check for exact match within ±0.015 eV
+      // Check strict quantisation match (±0.015 eV)
       let matchedIdx = -1;
       let nearestDiff = Infinity;
-      let nearestTarget = null;
-      let nearestDelta = 0;
+      let nearestLabel = "";
+      let nearestDE = 0;
 
       for (let j = state.currentLevelIdx + 1; j < el.levels.length; j++) {
         const dE = el.levels[j].energy - cur.energy;
-        const diff = Math.abs(photonEv - dE);
+        const diff = Math.abs(E - dE);
         if (diff < nearestDiff) {
           nearestDiff = diff;
-          nearestTarget = el.levels[j];
-          nearestDelta = dE;
+          nearestLabel = `n = ${cur.n} → n = ${el.levels[j].n}`;
+          nearestDE = dE;
         }
         if (diff <= STRICT_TOLERANCE_EV) {
           matchedIdx = j;
@@ -2563,273 +2625,140 @@
         }
       }
 
-      const outcome = photonEv >= ionThreshold - 0.005
-        ? "ionise"
-        : (matchedIdx !== -1 ? "absorb" : "transmit");
+      if (matchedIdx !== -1) {
+        const target = el.levels[matchedIdx];
+        const exactDE = +(target.energy - cur.energy).toFixed(4);
+        spawnBohrPhoton("in", rgb, lam, () => {
+          const prevIdx = state.currentLevelIdx;
+          state.currentLevelIdx = matchedIdx;
+          state.lastArrowTab1 = { fromIdx: prevIdx, toIdx: matchedIdx, colour: rgb.css, label: `Absorbed` };
+          setStatusBanner("absorbed", `<strong>Photon Absorbed!</strong> Electron excited from <strong>${cur.label}</strong> to <strong>${target.label}</strong> (ΔE = ${formatEnergy(exactDE, state.unit)}).`);
+          updateCalcCard1(`Absorption: ${cur.label} → ${target.label}`, exactDE);
+          updateTab1StateUI();
 
-      state.photons.push({
-        kind: "incoming",
-        xFrac: 0.04,
-        yFrac: 0.5,
-        speed: 0.55,
-        ev: photonEv,
-        lambda,
-        rgb,
-        outcome,
-        targetIdx: matchedIdx,
-        nearestTarget,
-        nearestDelta,
-        ionThreshold,
-        phase: 0,
-        resolved: false
-      });
-    }
-
-    function resolveIncomingPhoton(p) {
-      const el = ELEMENTS[state.element];
-      const cur = el.levels[state.currentLevelIdx];
-
-      if (p.outcome === "absorb" && p.targetIdx !== -1) {
-        const target = el.levels[p.targetIdx];
-        const dE = +(target.energy - cur.energy).toFixed(4);
-        const lambda = energyEvToLambdaNm(dE);
-        const freq = energyEvToFreq(dE);
-        const region = getEMRegion(lambda);
-
-        state.lastArrowTab1 = { fromIdx: state.currentLevelIdx, toIdx: p.targetIdx, type: "absorb", colour: p.rgb.css };
-        state.currentLevelIdx = p.targetIdx;
-
-        setPhotonStatus(
-          `<strong>Photon Absorbed!</strong> Electron excited from <strong>${cur.label} → ${target.label}</strong> (ΔE = ${formatEnergy(dE, state.unit)}).`,
-          "absorbed"
-        );
-        setCalcCard(1, {
-          title: `Absorption: ${cur.label} → ${target.label}`,
-          dE, dEJ: energyEvToJoules(dE), freq, lambda, region
+          if (state.autoDeexcite) {
+            state.deexciteTimer = setTimeout(() => deexciteDirect(), 1200);
+          }
         });
-        updateTab1ControlsState();
-        scheduleAutoDeexcite();
-      } else if (p.outcome === "ionise") {
-        const ekEv = Math.max(0, +(p.ev - p.ionThreshold).toFixed(2));
-        const lambda = energyEvToLambdaNm(p.ev);
-        const freq = energyEvToFreq(p.ev);
-        const region = getEMRegion(lambda);
-
-        state.lastArrowTab1 = { fromIdx: state.currentLevelIdx, toIdx: "ionise", type: "ionise", colour: "#c084fc" };
-        state.isIonised = true;
-        state.ionisedEkEv = ekEv;
-        state.freeElectron = { xFrac: 0.52, yFrac: 0.48, vx: 0.28 + Math.min(0.35, ekEv * 0.04), vy: -0.18 };
-
-        setPhotonStatus(
-          `<strong>Atom Ionised!</strong> Photon energy (${formatEnergy(p.ev, state.unit)}) ≥ |${cur.label}| (${formatEnergy(p.ionThreshold, state.unit)}). Ejected electron kinetic energy: <strong>Eₖ = ${formatEnergy(ekEv, state.unit)}</strong>.`,
-          "ionised"
-        );
-        setCalcCard(1, {
-          title: `Ionisation from ${cur.label}`,
-          dE: p.ev, dEJ: energyEvToJoules(p.ev), freq, lambda, region, ekEv
-        });
-        updateTab1ControlsState();
       } else {
-        const nearestHint = p.nearestTarget
-          ? `Nearest allowed transition is <strong>${cur.label} → ${p.nearestTarget.label}</strong> (${formatEnergy(p.nearestDelta, state.unit)}).`
-          : `Ionisation requires ≥ <strong>${formatEnergy(p.ionThreshold, state.unit)}</strong>.`;
-        setPhotonStatus(
-          `<strong>No Excitation: Photon passed through.</strong> ${formatEnergy(p.ev, state.unit)} does not match any allowed ΔE from ${cur.label}. ${nearestHint}`,
-          "transmitted"
-        );
+        // Strict quantisation: pass straight through!
+        spawnBohrPhoton("through", rgb, lam, () => {
+          const nearStr = nearestLabel
+            ? ` Nearest allowed transition is <strong>${nearestLabel}</strong> (${formatEnergy(nearestDE, state.unit)}).`
+            : ` No higher bound levels available; ionisation requires ≥ ${formatEnergy(ionEnergy, state.unit)}.`;
+          setStatusBanner("transmitted", `<strong>No Excitation: Photon passed through.</strong> ${formatEnergy(E, state.unit)} does not match any allowed ΔE.${nearStr}`);
+        });
       }
     }
 
-    function triggerManualLevelClick(targetIdx) {
-      clearPendingDeexcite();
+    function handleEnergyLevelClick(targetIdx) {
+      if (state.isIonised) return;
+      clearTimers();
       const el = ELEMENTS[state.element];
-      if (state.isIonised) {
-        resetToGroundState();
-        return;
-      }
       if (targetIdx === state.currentLevelIdx) return;
 
       const cur = el.levels[state.currentLevelIdx];
       const target = el.levels[targetIdx];
-      const dE = +Math.abs(target.energy - cur.energy).toFixed(4);
-      const lambda = energyEvToLambdaNm(dE);
-      const freq = energyEvToFreq(dE);
-      const region = getEMRegion(lambda);
-      const rgb = wavelengthToRGB(lambda);
+      const dE = Math.abs(target.energy - cur.energy);
 
       if (targetIdx > state.currentLevelIdx) {
-        // Excite by firing an exact-energy photon
         state.gunEnergyEv = +dE.toFixed(2);
-        updatePhotonGunReadout(true);
-        firePhotonFromGun();
+        updateGunUI(true, true);
+        firePhoton(dE);
       } else {
-        // Emit photon downward
-        emitTransition(state.currentLevelIdx, targetIdx);
+        // Downward emission
+        const lam = energyEvToLambdaNm(dE);
+        const rgb = wavelengthToRGB(lam);
+        const prevIdx = state.currentLevelIdx;
+        state.currentLevelIdx = targetIdx;
+        state.lastArrowTab1 = { fromIdx: prevIdx, toIdx: targetIdx, colour: rgb.css, label: `Emitted` };
+        spawnBohrPhoton("out", rgb, lam);
+        setStatusBanner("emitted", `<strong>Photon Emitted!</strong> Electron de-excited from <strong>${cur.label}</strong> → <strong>${target.label}</strong> (λ = ${lam >= 1000 ? lam.toFixed(0) : lam.toFixed(1)} nm).`);
+        updateCalcCard1(`Emission: ${cur.label} → ${target.label}`, dE);
+        updateTab1StateUI();
       }
     }
 
-    function emitTransition(fromIdx, toIdx) {
-      const el = ELEMENTS[state.element];
-      const upper = el.levels[fromIdx];
-      const lower = el.levels[toIdx];
-      const dE = +(upper.energy - lower.energy).toFixed(4);
-      const lambda = energyEvToLambdaNm(dE);
-      const freq = energyEvToFreq(dE);
-      const region = getEMRegion(lambda);
-      const rgb = wavelengthToRGB(lambda);
-
-      state.lastArrowTab1 = { fromIdx, toIdx, type: "emit", colour: rgb.css };
-      state.currentLevelIdx = toIdx;
-
-      const angle = (Math.random() * 0.7 - 0.35);
-      state.photons.push({
-        kind: "outgoing",
-        xFrac: 0.52,
-        yFrac: 0.5,
-        angle,
-        speed: 0.52,
-        ev: dE,
-        lambda,
-        rgb,
-        phase: 0
-      });
-
-      setPhotonStatus(
-        `<strong>Photon Emitted!</strong> Electron de-excited <strong>${upper.label} → ${lower.label}</strong>, emitting a <strong>${lambda.toFixed(1)} nm</strong> (${region.short}) photon.`,
-        "emitted"
-      );
-      setCalcCard(1, {
-        title: `Emission: ${upper.label} → ${lower.label}`,
-        dE, dEJ: energyEvToJoules(dE), freq, lambda, region
-      });
-      updateTab1ControlsState();
-    }
-
-    function performDeexcitation(mode) {
-      clearPendingDeexcite();
+    function deexciteDirect() {
       if (state.isIonised || state.currentLevelIdx === 0) return;
-
-      if (mode === "direct") {
-        emitTransition(state.currentLevelIdx, 0);
-      } else {
-        // Cascade one level at a time down to n = 1
-        const stepDown = () => {
-          if (state.isIonised || state.currentLevelIdx <= 0) return;
-          emitTransition(state.currentLevelIdx, state.currentLevelIdx - 1);
-          if (state.currentLevelIdx > 0) {
-            state.cascadeTimer = setTimeout(stepDown, 750);
-          }
-        };
-        stepDown();
-      }
+      handleEnergyLevelClick(0);
     }
 
-    function resetToGroundState() {
-      clearPendingDeexcite();
-      state.currentLevelIdx = 0;
+    function deexciteCascade() {
+      if (state.isIonised || state.currentLevelIdx === 0) return;
+      clearTimers();
+      function stepDown() {
+        if (state.currentLevelIdx <= 0 || state.isIonised) return;
+        handleEnergyLevelClick(state.currentLevelIdx - 1);
+        if (state.currentLevelIdx > 0) {
+          state.cascadeTimer = setTimeout(stepDown, 750);
+        }
+      }
+      stepDown();
+    }
+
+    function resetToGround() {
+      clearTimers();
       state.isIonised = false;
-      state.ionisedEkEv = 0;
+      state.currentLevelIdx = 0;
       state.freeElectron = null;
       state.lastArrowTab1 = null;
-      setPhotonStatus("Electron reset to <strong>ground state (n = 1)</strong>. Fire a photon or click an energy level.", "");
-      updateTab1ControlsState();
+      state.photons = [];
+      setStatusBanner("", `Atom reset to <strong>ground state (n = 1)</strong>. Type an energy or click a snap button to fire a photon.`);
+      updateTab1StateUI();
     }
 
-    function renderEnergyDiagramTab1() {
-      const wrap = document.getElementById("tab1-energy-svg-wrap");
+    function clearTimers() {
+      if (state.deexciteTimer) { clearTimeout(state.deexciteTimer); state.deexciteTimer = null; }
+      if (state.cascadeTimer) { clearTimeout(state.cascadeTimer); state.cascadeTimer = null; }
+    }
+
+    function spawnBohrPhoton(mode, rgb, lam, onArrive) {
+      state.photons.push({
+        mode, // "in" | "through" | "out"
+        rgb,
+        isDashed: rgb.isUV || rgb.isIR,
+        progress: 0,
+        angle: mode === "out" ? (-0.35 + Math.random() * 0.7) : 0,
+        onArrive,
+        triggered: false
+      });
+    }
+
+    function renderBohrCanvas(dt) {
+      const info = prepCanvas(document.getElementById("bohrCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
       const el = ELEMENTS[state.element];
-      const W = 380;
-      const H = 470;
-      const ys = computeLevelYs(el.levels, H, state.scaleTab1);
-      const xLeft = 84;
-      const xRight = 258;
+      const maxR = Math.min(w, h) * 0.42;
+      const minR = Math.min(w, h) * 0.11;
 
-      let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
-      // Ionisation continuum band at top
-      svg += `<rect x="${xLeft}" y="8" width="${xRight - xLeft}" height="24" rx="4" fill="rgba(168,85,247,0.14)" stroke="rgba(168,85,247,0.45)" stroke-dasharray="4 3"/>`;
-      svg += `<text x="${(xLeft + xRight) / 2}" y="24" text-anchor="middle" fill="#e9d5ff" font-size="11" font-weight="700">n = ∞  (Ionisation: 0.00 ${state.unit === "J" ? "× 10⁻¹⁹ J" : "eV"})</text>`;
-
-      // Energy axis arrow
-      svg += `<line x1="22" y1="${H - 22}" x2="22" y2="24" stroke="#475569" stroke-width="1.5"/>`;
-      svg += `<polygon points="22,16 18,26 26,26" fill="#475569"/>`;
-      svg += `<text x="14" y="${H / 2}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600" transform="rotate(-90 14 ${H / 2})">Energy</text>`;
-
-      // Draw levels
-      el.levels.forEach((lv, idx) => {
-        const y = ys[idx];
-        const isCurrent = !state.isIonised && idx === state.currentLevelIdx;
-        const stroke = isCurrent ? "#38bdf8" : "#64748b";
-        const sw = isCurrent ? 3 : 2;
-
-        svg += `<g class="level-hit" data-level-idx="${idx}">`;
-        svg += `<rect x="${xLeft - 10}" y="${y - 12}" width="${xRight - xLeft + 120}" height="24" fill="transparent"/>`;
-        svg += `<line class="level-line-vis" x1="${xLeft}" y1="${y}" x2="${xRight}" y2="${y}" stroke="${stroke}" stroke-width="${sw}"/>`;
-        svg += `<text x="${xLeft - 10}" y="${y + 4}" text-anchor="end" fill="${isCurrent ? "#ffffff" : "#cbd5e1"}" font-size="12" font-weight="${isCurrent ? "700" : "600"}">${lv.label}</text>`;
-        svg += `<text x="${xRight + 10}" y="${y + 4}" text-anchor="start" fill="${isCurrent ? "#38bdf8" : "#94a3b8"}" font-family="JetBrains Mono, monospace" font-size="11">${formatEnergy(lv.energy, state.unit)}</text>`;
-
-        if (isCurrent) {
-          svg += `<circle cx="${xLeft + 26}" cy="${y}" r="6.5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.8"/>`;
-          svg += `<text x="${xLeft + 26}" y="${y + 3.5}" text-anchor="middle" fill="#090e1a" font-size="9" font-weight="800">e⁻</text>`;
-        }
-        svg += `</g>`;
-      });
-
-      // Draw latest transition arrow
-      if (state.lastArrowTab1) {
-        const a = state.lastArrowTab1;
-        const xA = (xLeft + xRight) / 2 + 18;
-        const y1 = ys[a.fromIdx];
-        const y2 = a.toIdx === "ionise" ? 20 : ys[a.toIdx];
-        const dir = y2 < y1 ? -1 : 1;
-        svg += `<line x1="${xA}" y1="${y1}" x2="${xA}" y2="${y2 - dir * 8}" stroke="${a.colour}" stroke-width="3"/>`;
-        svg += `<polygon points="${xA},${y2} ${xA - 5},${y2 - dir * 10} ${xA + 5},${y2 - dir * 10}" fill="${a.colour}"/>`;
-      }
-
-      svg += `</svg>`;
-      wrap.innerHTML = svg;
-
-      wrap.querySelectorAll(".level-hit").forEach(g => {
-        g.addEventListener("click", () => {
-          triggerManualLevelClick(parseInt(g.getAttribute("data-level-idx"), 10));
-        });
-      });
-    }
-
-    function renderBohrAtom(dt) {
-      const fitted = fitCanvas(document.getElementById("bohrCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
       ctx.clearRect(0, 0, w, h);
 
-      const el = ELEMENTS[state.element];
-      const cx = w * 0.54;
-      const cy = h * 0.5;
-      const maxR = Math.min(w * 0.4, h * 0.43);
-      const minR = maxR * 0.22;
-      const nLevels = el.levels.length;
-      const radii = el.levels.map((_, i) => minR + (i / (nLevels - 1)) * (maxR - minR));
+      // Orbit rings
+      const nCount = el.levels.length;
+      const radii = el.levels.map((_, i) => minR + (i / (nCount - 1)) * (maxR - minR));
 
-      // Draw orbits
-      radii.forEach((r, idx) => {
-        const isCurrent = !state.isIonised && idx === state.currentLevelIdx;
+      radii.forEach((r, i) => {
+        const isActive = !state.isIonised && i === state.currentLevelIdx;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = isCurrent ? "rgba(56, 189, 248, 0.75)" : "rgba(148, 163, 184, 0.22)";
-        ctx.lineWidth = isCurrent ? 2 : 1.1;
-        ctx.setLineDash(isCurrent ? [] : [4, 4]);
+        ctx.strokeStyle = isActive ? "rgba(56, 189, 248, 0.75)" : "rgba(148, 163, 184, 0.22)";
+        ctx.lineWidth = isActive ? 2 : 1;
         ctx.stroke();
-        ctx.setLineDash([]);
 
-        ctx.fillStyle = isCurrent ? "#38bdf8" : "#64748b";
+        ctx.fillStyle = isActive ? "#38bdf8" : "#64748b";
         ctx.font = "600 10px JetBrains Mono, monospace";
         ctx.textAlign = "center";
-        ctx.fillText(`n=${idx + 1}`, cx, cy - r - 4);
+        ctx.fillText(`n=${el.levels[i].n}`, cx, cy - r - 4);
       });
 
-      // Draw nucleus
+      // Nucleus
       const nucGrad = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 14);
       nucGrad.addColorStop(0, "#fef08a");
-      nucGrad.addColorStop(0.55, "#f97316");
+      nucGrad.addColorStop(0.5, "#f97316");
       nucGrad.addColorStop(1, "#dc2626");
       ctx.beginPath();
       ctx.arc(cx, cy, 13, 0, Math.PI * 2);
@@ -2840,19 +2769,17 @@
       ctx.shadowBlur = 0;
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 10px Inter, sans-serif";
+      ctx.font = "700 10px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(el.symbol, cx, cy);
-      ctx.textBaseline = "alphabetic";
+      ctx.fillText(el.symbol, cx, cy + 3.5);
 
-      // Draw bound or free electron
+      // Orbiting electron
       if (!state.isIonised) {
         const targetR = radii[state.currentLevelIdx];
         if (state.electronVisualR === 0) state.electronVisualR = targetR;
         state.electronVisualR += (targetR - state.electronVisualR) * Math.min(1, dt * 10);
-        const omega = 2.4 / Math.sqrt(state.currentLevelIdx + 1);
-        state.electronAngle += omega * dt;
+        const speed = 2.4 / (1 + state.currentLevelIdx * 0.45);
+        state.electronAngle += dt * speed;
 
         const ex = cx + Math.cos(state.electronAngle) * state.electronVisualR;
         const ey = cy + Math.sin(state.electronAngle) * state.electronVisualR;
@@ -2864,73 +2791,51 @@
         ctx.shadowBlur = 12;
         ctx.fill();
         ctx.shadowBlur = 0;
-
-        ctx.fillStyle = "#090e1a";
-        ctx.font = "800 9px Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("e⁻", ex, ey);
-        ctx.textBaseline = "alphabetic";
-      } else if (state.freeElectron) {
-        state.freeElectron.xFrac += state.freeElectron.vx * dt;
-        state.freeElectron.yFrac += state.freeElectron.vy * dt;
-        const ex = state.freeElectron.xFrac * w;
-        const ey = state.freeElectron.yFrac * h;
-        if (ex > -20 && ex < w + 20 && ey > -20 && ey < h + 20) {
-          ctx.beginPath();
-          ctx.arc(ex, ey, 7, 0, Math.PI * 2);
-          ctx.fillStyle = "#d8b4fe";
-          ctx.shadowColor = "#c084fc";
-          ctx.shadowBlur = 14;
-          ctx.fill();
-          ctx.shadowBlur = 0;
-          ctx.fillStyle = "#090e1a";
-          ctx.font = "800 9px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("e⁻", ex, ey);
-          ctx.textBaseline = "alphabetic";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else if (state.freeElectron && state.freeElectron.active) {
+        state.freeElectron.x += state.freeElectron.vx * dt;
+        state.freeElectron.y += state.freeElectron.vy * dt;
+        const ex = cx + state.freeElectron.x;
+        const ey = cy + state.freeElectron.y;
+        ctx.beginPath();
+        ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+        ctx.fillStyle = "#c084fc";
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        if (ex < -30 || ex > w + 30 || ey < -30 || ey > h + 30) {
+          state.freeElectron.active = false;
         }
       }
 
-      // Photon gun emitter nozzle on left
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1.4;
-      ctx.fillRect(6, cy - 14, 24, 28);
-      ctx.strokeRect(6, cy - 14, 24, 28);
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 9px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("Photon", 6, cy - 20);
-      ctx.fillText("Gun", 6, cy + 26);
-
-      // Update & draw photons
+      // Photons
       for (let i = state.photons.length - 1; i >= 0; i--) {
         const p = state.photons[i];
-        p.phase += dt * 18;
-        const wavePx = Math.max(8, Math.min(20, p.lambda / 42));
-        const isDashed = p.rgb.isUV || p.rgb.isIR;
-
-        if (p.kind === "incoming") {
-          p.xFrac += p.speed * dt;
-          if (!p.resolved && p.xFrac >= 0.50) {
-            p.resolved = true;
-            resolveIncomingPhoton(p);
-            if (p.outcome === "absorb" || p.outcome === "ionise") {
-              state.photons.splice(i, 1);
-              continue;
-            }
-          }
-          drawWavePacket(ctx, p.xFrac * w, p.yFrac * h, 0, 56, 7, wavePx, p.rgb.css, isDashed, p.phase);
-          if (p.xFrac > 1.08) state.photons.splice(i, 1);
-        } else {
-          p.xFrac += Math.cos(p.angle) * p.speed * dt;
-          p.yFrac += Math.sin(p.angle) * p.speed * dt;
-          drawWavePacket(ctx, p.xFrac * w, p.yFrac * h, p.angle, 56, 7, wavePx, p.rgb.css, isDashed, p.phase);
-          if (p.xFrac < -0.1 || p.xFrac > 1.1 || p.yFrac < -0.1 || p.yFrac > 1.1) {
+        p.progress += dt * 1.45;
+        if (p.mode === "in") {
+          const px = 20 + p.progress * (cx - 20);
+          drawSinusoidalPhoton(ctx, px, cy, 0, 56, 7, 4.5, p.rgb.css, p.isDashed);
+          if (p.progress >= 1) {
+            if (!p.triggered && p.onArrive) { p.triggered = true; p.onArrive(); }
             state.photons.splice(i, 1);
           }
+        } else if (p.mode === "through") {
+          const px = 20 + p.progress * (w - 10);
+          drawSinusoidalPhoton(ctx, px, cy, 0, 56, 7, 4.5, p.rgb.css, p.isDashed);
+          if (!p.triggered && px >= cx) {
+            p.triggered = true;
+            if (p.onArrive) p.onArrive();
+          }
+          if (px > w + 65) state.photons.splice(i, 1);
+        } else if (p.mode === "out") {
+          const dist = p.progress * (w * 0.58);
+          const px = cx + Math.cos(p.angle) * dist;
+          const py = cy + Math.sin(p.angle) * dist;
+          drawSinusoidalPhoton(ctx, px, py, p.angle, 56, 7, 4.5, p.rgb.css, p.isDashed);
+          if (dist > Math.max(w, h) * 0.7) state.photons.splice(i, 1);
         }
       }
     }
@@ -2938,1262 +2843,1140 @@
     /* =========================================================================
        TAB 2: EMISSION SPECTRUM
        ========================================================================= */
-    function getTab2RangeBounds() {
-      return state.rangeTab2 === "visible"
-        ? { minNm: 380, maxNm: 750, isLog: false }
-        : { minNm: 60, maxNm: 2200, isLog: true };
-    }
-
-    function lambdaToFracTab2(nm) {
-      const { minNm, maxNm, isLog } = getTab2RangeBounds();
-      if (isLog) {
-        return (Math.log10(nm) - Math.log10(minNm)) / (Math.log10(maxNm) - Math.log10(minNm));
+    function getTab2Lines() {
+      const all = getAllTransitions(state.element);
+      if (state.rangeTab2 === "visible") {
+        return all.filter(t => t.lambda >= 380 && t.lambda <= 750);
       }
-      return (nm - minNm) / (maxNm - minNm);
+      return all;
     }
 
-    function renderTab2All() {
+    function tab2LambdaToX(lam, w) {
+      if (state.rangeTab2 === "visible") {
+        return ((lam - 380) / (750 - 380)) * w;
+      }
+      // Full EM: log-like piecewise mapping (UV 80-380 -> 0..32%, Vis 380-750 -> 32..70%, IR 750-2500 -> 70..100%)
+      if (lam < 380) {
+        const u = Math.max(0, (lam - 80) / (380 - 80));
+        return u * (w * 0.32);
+      } else if (lam <= 750) {
+        const u = (lam - 380) / (750 - 380);
+        return w * 0.32 + u * (w * 0.38);
+      } else {
+        const u = Math.min(1, (lam - 750) / (2200 - 750));
+        return w * 0.70 + u * (w * 0.30);
+      }
+    }
+
+    function updateTab2All() {
       const el = ELEMENTS[state.element];
       document.getElementById("tab2-gas-label").textContent = `Low-Pressure ${el.name} Discharge Tube`;
-      document.getElementById("tab2-table-e-head").textContent = state.unit === "J" ? "ΔE (× 10⁻¹⁹ J)" : "ΔE (eV)";
+      document.getElementById("tab2-table-e-head").textContent = state.unit === "J" ? "ΔE (×10⁻¹⁹ J)" : "ΔE (eV)";
 
-      const transitions = getAllTransitions(state.element);
-      const { minNm, maxNm } = getTab2RangeBounds();
-      const visibleList = transitions.filter(t => t.lambda >= minNm && t.lambda <= maxNm);
-
-      if (!state.selectedLineTab2 || !transitions.some(t => t.id === state.selectedLineTab2.id)) {
-        state.selectedLineTab2 = visibleList[0] || transitions[0];
+      const lines = getTab2Lines();
+      if (!state.selectedLineTab2 || !lines.some(l => l.id === state.selectedLineTab2.id)) {
+        state.selectedLineTab2 = lines.find(l => l.lambda >= 400 && l.lambda <= 700) || lines[0] || null;
       }
 
-      // Render spectrum canvas
-      const fitted = fitCanvas(document.getElementById("emissionSpectrumCanvas"));
-      if (fitted) {
-        const { ctx, w, h } = fitted;
-        ctx.fillStyle = "#04070f";
-        ctx.fillRect(0, 0, w, h);
+      renderEmissionSpectrumCanvas();
+      renderEmissionRuler();
+      renderTab2Table(lines);
+      renderTab2EnergyDiagram(lines);
+      updateCalcCard2(state.hoveredLineTab2 || state.selectedLineTab2);
+    }
 
-        if (state.rangeTab2 === "full") {
-          const x380 = lambdaToFracTab2(380) * w;
-          const x750 = lambdaToFracTab2(750) * w;
-          ctx.fillStyle = "rgba(168,85,247,0.08)";
-          ctx.fillRect(0, 0, x380, h);
-          ctx.fillStyle = "rgba(239,68,68,0.08)";
-          ctx.fillRect(x750, 0, w - x750, h);
-          ctx.fillStyle = "rgba(148,163,184,0.45)";
-          ctx.font = "700 10px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("UV", x380 / 2, 14);
-          ctx.fillText("VISIBLE", (x380 + x750) / 2, 14);
-          ctx.fillText("IR", (x750 + w) / 2, 14);
-        }
+    function renderEmissionSpectrumCanvas() {
+      const info = prepCanvas(document.getElementById("emissionSpectrumCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const lines = getTab2Lines();
 
-        visibleList.forEach(tr => {
-          const x = lambdaToFracTab2(tr.lambda) * w;
-          const isSel = state.selectedLineTab2 && state.selectedLineTab2.id === tr.id;
-          const isHov = state.hoveredLineTab2 && state.hoveredLineTab2.id === tr.id;
-          ctx.save();
-          ctx.strokeStyle = tr.rgb.css;
-          ctx.lineWidth = isSel ? 4.5 : (isHov ? 3.5 : 2.3);
-          ctx.shadowColor = tr.rgb.css;
-          ctx.shadowBlur = isSel ? 14 : 6;
-          if (tr.rgb.isUV || tr.rgb.isIR) ctx.setLineDash([5, 3]);
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, h);
-          ctx.stroke();
-          ctx.restore();
-        });
+      ctx.fillStyle = "#04060d";
+      ctx.fillRect(0, 0, w, h);
+
+      if (state.rangeTab2 === "full") {
+        ctx.fillStyle = "rgba(168,85,247,0.08)";
+        ctx.fillRect(0, 0, w * 0.32, h);
+        ctx.fillStyle = "rgba(239,68,68,0.08)";
+        ctx.fillRect(w * 0.70, 0, w * 0.30, h);
+        ctx.font = "700 10px Inter, sans-serif";
+        ctx.fillStyle = "#c084fc";
+        ctx.fillText("UV (Lyman)", 8, 14);
+        ctx.fillStyle = "#94a3b8";
+        ctx.fillText("VISIBLE", w * 0.32 + 8, 14);
+        ctx.fillStyle = "#fca5a5";
+        ctx.fillText("IR (Paschen)", w * 0.70 + 8, 14);
       }
 
-      // Ruler
+      const active = state.hoveredLineTab2 || state.selectedLineTab2;
+      lines.forEach(line => {
+        const x = tab2LambdaToX(line.lambda, w);
+        const isAct = active && active.id === line.id;
+        ctx.save();
+        ctx.strokeStyle = line.rgb.css;
+        ctx.lineWidth = isAct ? 4.5 : 2.5;
+        ctx.shadowColor = line.rgb.css;
+        ctx.shadowBlur = isAct ? 14 : 6;
+        if (line.rgb.isUV || line.rgb.isIR) ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function renderEmissionRuler() {
       const ruler = document.getElementById("emission-ruler");
       ruler.innerHTML = "";
       const ticks = state.rangeTab2 === "visible"
         ? [400, 450, 500, 550, 600, 650, 700, 750]
-        : [80, 120, 200, 380, 550, 750, 1200, 1800];
+        : [100, 200, 380, 500, 650, 750, 1200, 1800];
+      const w = 100;
       ticks.forEach(nm => {
-        const frac = lambdaToFracTab2(nm);
-        if (frac < 0.02 || frac > 0.98) return;
+        const pct = tab2LambdaToX(nm, w);
         const div = document.createElement("div");
         div.className = "ruler-tick";
-        div.style.left = `${(frac * 100).toFixed(2)}%`;
+        div.style.left = `${pct}%`;
         div.textContent = `${nm} nm`;
         ruler.appendChild(div);
       });
+    }
 
-      // Table
+    function renderTab2Table(lines) {
       const tbody = document.getElementById("tab2-lines-tbody");
       tbody.innerHTML = "";
-      visibleList.forEach(tr => {
-        const row = document.createElement("tr");
-        if (state.selectedLineTab2 && state.selectedLineTab2.id === tr.id) row.classList.add("selected-row");
-        row.innerHTML = `
-          <td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${tr.rgb.css};vertical-align:middle;"></span></td>
-          <td>n=${tr.upperN} → n=${tr.lowerN}${tr.series ? ` (${tr.series})` : ""}</td>
-          <td>${evToDisplayNum(tr.dE, state.unit).toFixed(2)}</td>
-          <td>${tr.lambda.toFixed(1)}</td>
-          <td>${tr.region.short}</td>
+      lines.forEach(line => {
+        const tr = document.createElement("tr");
+        if (state.selectedLineTab2 && state.selectedLineTab2.id === line.id) {
+          tr.classList.add("selected-row");
+        }
+        const eDisp = state.unit === "J" ? (line.dE * EV_TO_J19).toFixed(2) : line.dE.toFixed(2);
+        tr.innerHTML = `
+          <td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${line.rgb.css};vertical-align:middle;"></span></td>
+          <td>n=${line.upperN} → n=${line.lowerN}${line.series ? ` (${line.series})` : ""}</td>
+          <td>${eDisp}</td>
+          <td>${line.lambda >= 1000 ? line.lambda.toFixed(0) : line.lambda.toFixed(1)}</td>
+          <td>${line.region.short}</td>
         `;
-        row.addEventListener("click", () => {
-          state.selectedLineTab2 = tr;
-          renderTab2All();
+        tr.addEventListener("click", () => {
+          state.selectedLineTab2 = line;
+          updateTab2All();
         });
-        tbody.appendChild(row);
+        tbody.appendChild(tr);
       });
+    }
 
-      // Calc card
-      if (state.selectedLineTab2) {
-        const t = state.selectedLineTab2;
-        setCalcCard(2, {
-          title: `Emission: n=${t.upperN} → n=${t.lowerN}${t.series ? ` (${t.series} Series)` : ""}`,
-          dE: t.dE, dEJ: t.dEJ, freq: t.freq, lambda: t.lambda, region: t.region
+    function renderTab2EnergyDiagram(lines) {
+      const active = state.hoveredLineTab2 || state.selectedLineTab2;
+      const arrows = [];
+      if (state.showAllArrowsTab2) {
+        lines.forEach(l => {
+          const isAct = active && active.id === l.id;
+          arrows.push({
+            fromIdx: l.upperIdx,
+            toIdx: l.lowerIdx,
+            colour: l.rgb.css,
+            dashed: l.rgb.isUV || l.rgb.isIR,
+            dim: !isAct,
+            highlight: isAct,
+            label: isAct ? `${l.lambda.toFixed(0)} nm` : ""
+          });
+        });
+      } else if (active) {
+        arrows.push({
+          fromIdx: active.upperIdx,
+          toIdx: active.lowerIdx,
+          colour: active.rgb.css,
+          dashed: active.rgb.isUV || active.rgb.isIR,
+          highlight: true,
+          label: `${active.lambda.toFixed(0)} nm`
         });
       }
 
-      renderEnergyDiagramTab2(visibleList);
+      renderEnergyLevelSVG("tab2-energy-svg-wrap", {
+        scaleMode: state.scaleTab2,
+        interactive: false,
+        compact: true,
+        arrows
+      });
     }
 
-    function renderEnergyDiagramTab2(visibleList) {
-      const wrap = document.getElementById("tab2-energy-svg-wrap");
+    function updateCalcCard2(line) {
+      if (!line) return;
+      document.getElementById("calc2-transition").textContent = `Transition: n = ${line.upperN} → n = ${line.lowerN}${line.series ? ` (${line.series} series)` : ""}`;
+      const reg = document.getElementById("calc2-region");
+      reg.textContent = line.region.name;
+      reg.style.background = line.region.badgeBg;
+      reg.style.color = line.region.badgeColor;
+      document.getElementById("calc2-de-ev").textContent = `${line.dE.toFixed(2)} eV`;
+      document.getElementById("calc2-de-j").textContent = `${formatSci(line.dEJ, 2)} J`;
+      document.getElementById("calc2-freq").textContent = `${formatSci(line.freq, 2)} Hz`;
+      document.getElementById("calc2-lambda").textContent = `${line.lambda >= 1000 ? line.lambda.toFixed(0) : line.lambda.toFixed(1)} nm`;
+    }
+
+    function renderEmissionBench(t) {
+      const info = prepCanvas(document.getElementById("emissionBenchCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
       const el = ELEMENTS[state.element];
-      const W = 400;
-      const H = 360;
-      const ys = computeLevelYs(el.levels, H, state.scaleTab2);
-      const xLeft = 68;
-      const xRight = 285;
-
-      let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
-      el.levels.forEach((lv, idx) => {
-        const y = ys[idx];
-        svg += `<line x1="${xLeft}" y1="${y}" x2="${xRight}" y2="${y}" stroke="#64748b" stroke-width="1.8"/>`;
-        svg += `<text x="${xLeft - 8}" y="${y + 4}" text-anchor="end" fill="#cbd5e1" font-size="11" font-weight="600">${lv.label}</text>`;
-        svg += `<text x="${xRight + 8}" y="${y + 4}" text-anchor="start" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10.5">${formatEnergy(lv.energy, state.unit)}</text>`;
-      });
-
-      const listToDraw = state.showAllArrowsTab2
-        ? visibleList
-        : (state.selectedLineTab2 ? [state.selectedLineTab2] : []);
-
-      listToDraw.forEach((tr, i) => {
-        const isSel = state.selectedLineTab2 && state.selectedLineTab2.id === tr.id;
-        const frac = listToDraw.length > 1 ? i / (listToDraw.length - 1) : 0.5;
-        const x = xLeft + 24 + frac * (xRight - xLeft - 48);
-        const y1 = ys[tr.upperIdx];
-        const y2 = ys[tr.lowerIdx];
-        const op = isSel ? 1 : 0.42;
-        const sw = isSel ? 3 : 1.6;
-        svg += `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2 - 7}" stroke="${tr.rgb.css}" stroke-width="${sw}" opacity="${op}"/>`;
-        svg += `<polygon points="${x},${y2} ${x - 4},${y2 - 8} ${x + 4},${y2 - 8}" fill="${tr.rgb.css}" opacity="${op}"/>`;
-      });
-
-      svg += `</svg>`;
-      wrap.innerHTML = svg;
-    }
-
-    function renderEmissionBench(timeSec) {
-      const fitted = fitCanvas(document.getElementById("emissionBenchCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
       ctx.clearRect(0, 0, w, h);
 
-      const el = ELEMENTS[state.element];
-      const cy = h * 0.5;
-      const tubeX = w * 0.08;
-      const slitX = w * 0.34;
-      const gratX = w * 0.54;
-      const screenX = w * 0.88;
-
-      // Discharge tube
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(tubeX - 18, cy - 58, 36, 116);
+      const cy = h * 0.52;
+      // 1. Discharge tube
+      const tubeX = w * 0.06, tubeW = w * 0.16, tubeH = 44;
       ctx.fillStyle = el.dischargeColour;
       ctx.shadowColor = el.dischargeCore;
-      ctx.shadowBlur = 22;
-      ctx.fillRect(tubeX - 10, cy - 48, 20, 96);
+      ctx.shadowBlur = 18;
+      ctx.fillRect(tubeX, cy - tubeH / 2, tubeW, tubeH);
       ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(tubeX, cy - tubeH / 2, tubeW, tubeH);
 
-      // Beam from tube to slit to grating
-      ctx.strokeStyle = el.dischargeCore;
-      ctx.lineWidth = 6;
-      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Hot ${el.name} Gas`, tubeX + tubeW / 2, cy - tubeH / 2 - 12);
+
+      // 2. Slit
+      const slitX = w * 0.34;
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(slitX - 4, 24, 8, cy - 34);
+      ctx.fillRect(slitX - 4, cy + 10, 8, h - cy - 34);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("Slit", slitX, h - 10);
+
+      // 3. Diffraction Grating
+      const gratX = w * 0.56;
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.moveTo(tubeX + 14, cy);
+      ctx.moveTo(gratX, 34);
+      ctx.lineTo(gratX, h - 34);
+      ctx.stroke();
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillText("Diffraction Grating", gratX, h - 10);
+
+      // 4. Viewing Screen
+      const scrX = w * 0.88;
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(scrX, 24, 16, h - 48);
+      ctx.strokeStyle = "#64748b";
+      ctx.strokeRect(scrX, 24, 16, h - 48);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("Screen", scrX + 8, h - 10);
+
+      // Beam from tube to grating
+      ctx.strokeStyle = el.dischargeCore;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(tubeX + tubeW, cy);
       ctx.lineTo(gratX, cy);
       ctx.stroke();
-      ctx.globalAlpha = 1;
 
-      // Collimator slit
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(slitX - 4, cy - 62, 8, 52);
-      ctx.fillRect(slitX - 4, cy + 10, 8, 52);
-
-      // Diffraction grating
-      ctx.fillStyle = "#0ea5e9";
-      ctx.fillRect(gratX - 4, cy - 52, 8, 104);
-      ctx.strokeStyle = "#e0f2fe";
-      ctx.lineWidth = 1;
-      for (let y = cy - 48; y <= cy + 48; y += 6) {
+      // Dispersed spectral rays from grating to screen
+      const visLines = getAllTransitions(state.element).filter(l => l.lambda >= 380 && l.lambda <= 750);
+      visLines.forEach(line => {
+        const frac = (line.lambda - 380) / (750 - 380);
+        const sy = 36 + frac * (h - 72);
+        ctx.strokeStyle = line.rgb.css;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.78;
         ctx.beginPath();
-        ctx.moveTo(gratX - 4, y);
-        ctx.lineTo(gratX + 4, y);
+        ctx.moveTo(gratX, cy);
+        ctx.lineTo(scrX, sy);
         ctx.stroke();
-      }
 
-      // Dispersed visible rays
-      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
-      visLines.forEach(tr => {
-        const frac = (tr.lambda - 380) / (750 - 380);
-        const yTarget = cy - 68 + frac * 136;
-        const isSel = state.selectedLineTab2 && state.selectedLineTab2.id === tr.id;
-
-        ctx.strokeStyle = tr.rgb.css;
-        ctx.lineWidth = isSel ? 3.2 : 1.6;
-        ctx.globalAlpha = isSel ? 0.95 : 0.65;
-        ctx.beginPath();
-        ctx.moveTo(gratX + 4, cy);
-        ctx.lineTo(screenX - 4, yTarget);
-        ctx.stroke();
         ctx.globalAlpha = 1;
-
-        // Bright dot on viewing screen
-        ctx.fillStyle = tr.rgb.css;
-        ctx.fillRect(screenX - 2, yTarget - 3, 10, 6);
+        ctx.fillStyle = line.rgb.css;
+        ctx.fillRect(scrX + 2, sy - 2, 12, 4);
       });
-
-      // Viewing screen
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(screenX - 3, cy - 78, 12, 156);
-
-      // Animated travelling photon pulse
-      const pulse = (timeSec * 0.55) % 1;
-      const px = tubeX + 16 + pulse * (gratX - tubeX - 20);
-      ctx.beginPath();
-      ctx.arc(px, cy, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
-      ctx.fill();
-
-      // Labels
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`Hot ${el.name} Gas`, tubeX, h - 14);
-      ctx.fillText("Slit", slitX, h - 14);
-      ctx.fillText("Diffraction Grating", gratX, h - 14);
-      ctx.fillText("Screen", screenX + 3, h - 14);
     }
 
     /* =========================================================================
-       TAB 3: ABSORPTION SPECTRUM & COMPARISON
+       TAB 3: ABSORPTION SPECTRUM & ALIGNED COMPARISON
        ========================================================================= */
-    function renderTab3Spectra() {
+    function updateTab3All() {
       const el = ELEMENTS[state.element];
-      document.querySelectorAll(".el-name-inline").forEach(sp => { sp.textContent = el.name; });
+      document.querySelectorAll(".el-name-inline").forEach(span => { span.textContent = el.name; });
 
-      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+      renderComparisonSpectra();
+      renderCompRuler();
+      updateCrosshairReadout();
+    }
 
-      function drawRainbow(ctx, w, h) {
-        const grad = ctx.createLinearGradient(0, 0, w, 0);
-        for (let i = 0; i <= 32; i++) {
-          const f = i / 32;
-          grad.addColorStop(f, wavelengthToRGB(380 + f * 370).css);
-        }
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, w, h);
+    function drawContinuousStrip(ctx, w, h) {
+      const grad = ctx.createLinearGradient(0, 0, w, 0);
+      const stops = 32;
+      for (let i = 0; i <= stops; i++) {
+        const f = i / stops;
+        grad.addColorStop(f, wavelengthToRGB(380 + f * (750 - 380)).css);
       }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
 
-      const c1 = fitCanvas(document.getElementById("compContinuousCanvas"));
-      if (c1) drawRainbow(c1.ctx, c1.w, c1.h);
+    function renderComparisonSpectra() {
+      const visLines = getAllTransitions(state.element).filter(l => l.lambda >= 380 && l.lambda <= 750);
 
-      const c2 = fitCanvas(document.getElementById("compAbsorptionCanvas"));
+      // 1. Continuous
+      const c1 = prepCanvas(document.getElementById("compContinuousCanvas"));
+      if (c1) drawContinuousStrip(c1.ctx, c1.w, c1.h);
+
+      // 2. Absorption
+      const c2 = prepCanvas(document.getElementById("compAbsorptionCanvas"));
       if (c2) {
-        drawRainbow(c2.ctx, c2.w, c2.h);
-        visLines.forEach(tr => {
-          const x = ((tr.lambda - 380) / 370) * c2.w;
-          c2.ctx.fillStyle = "rgba(4, 6, 12, 0.94)";
+        drawContinuousStrip(c2.ctx, c2.w, c2.h);
+        c2.ctx.fillStyle = "rgba(4, 6, 12, 0.96)";
+        visLines.forEach(line => {
+          const x = ((line.lambda - 380) / (750 - 380)) * c2.w;
           c2.ctx.fillRect(x - 1.8, 0, 3.6, c2.h);
         });
       }
 
-      const c3 = fitCanvas(document.getElementById("compEmissionCanvas"));
+      // 3. Emission
+      const c3 = prepCanvas(document.getElementById("compEmissionCanvas"));
       if (c3) {
-        c3.ctx.fillStyle = "#04070f";
+        c3.ctx.fillStyle = "#04060d";
         c3.ctx.fillRect(0, 0, c3.w, c3.h);
-        visLines.forEach(tr => {
-          const x = ((tr.lambda - 380) / 370) * c3.w;
-          c3.ctx.strokeStyle = tr.rgb.css;
+        visLines.forEach(line => {
+          const x = ((line.lambda - 380) / (750 - 380)) * c3.w;
+          c3.ctx.save();
+          c3.ctx.strokeStyle = line.rgb.css;
           c3.ctx.lineWidth = 3;
-          c3.ctx.shadowColor = tr.rgb.css;
+          c3.ctx.shadowColor = line.rgb.css;
           c3.ctx.shadowBlur = 8;
           c3.ctx.beginPath();
           c3.ctx.moveTo(x, 0);
           c3.ctx.lineTo(x, c3.h);
           c3.ctx.stroke();
+          c3.ctx.restore();
         });
-        c3.ctx.shadowBlur = 0;
       }
+    }
 
-      // Ruler
+    function renderCompRuler() {
       const ruler = document.getElementById("comp-ruler");
       ruler.innerHTML = "";
       [400, 450, 500, 550, 600, 650, 700, 750].forEach(nm => {
+        const pct = ((nm - 380) / (750 - 380)) * 100;
         const div = document.createElement("div");
         div.className = "ruler-tick";
-        div.style.left = `${(((nm - 380) / 370) * 100).toFixed(2)}%`;
+        div.style.left = `${pct}%`;
         div.textContent = `${nm} nm`;
         ruler.appendChild(div);
       });
-
-      updateCrosshairReadout();
     }
 
     function updateCrosshairReadout() {
-      const nm = Math.max(380, Math.min(750, state.crosshairLambda));
-      const pct = ((nm - 380) / 370) * 100;
+      const lam = state.crosshairLambda;
+      const pct = ((lam - 380) / (750 - 380)) * 100;
       ["ch-line-1", "ch-line-2", "ch-line-3"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.style.left = `${pct.toFixed(2)}%`;
+        if (el) el.style.left = `${pct}%`;
       });
 
-      const ev = lambdaNmToEnergyEv(nm);
+      const ev = lambdaNmToEnergyEv(lam);
       const j = energyEvToJoules(ev);
-      const f = energyEvToFreq(ev);
-      document.getElementById("ch-lambda").textContent = `${nm.toFixed(1)} nm`;
+      const freq = energyEvToFreq(ev);
+
+      document.getElementById("ch-lambda").textContent = `${lam.toFixed(1)} nm`;
       document.getElementById("ch-energy-ev").textContent = `${ev.toFixed(2)} eV`;
       document.getElementById("ch-energy-j").textContent = `${formatSci(j, 2)} J`;
-      document.getElementById("ch-freq").textContent = `${formatSci(f, 2)} Hz`;
+      document.getElementById("ch-freq").textContent = `${formatSci(freq, 2)} Hz`;
 
-      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
-      let match = null;
-      let bestDist = 9;
-      visLines.forEach(tr => {
-        const d = Math.abs(tr.lambda - nm);
-        if (d < bestDist) { bestDist = d; match = tr; }
+      // Match nearest visible spectral line within 7 nm
+      const visLines = getAllTransitions(state.element).filter(l => l.lambda >= 380 && l.lambda <= 750);
+      let best = null, bestDist = 7;
+      visLines.forEach(l => {
+        const d = Math.abs(l.lambda - lam);
+        if (d < bestDist) { bestDist = d; best = l; }
       });
 
-      state.matchedLineTab3 = match;
+      state.matchedLineTab3 = best;
       const badge = document.getElementById("ch-match-badge");
-      if (match) {
-        badge.textContent = `Match: n=${match.upperN} ↔ n=${match.lowerN} (${match.lambda.toFixed(1)} nm)`;
-        badge.style.background = "rgba(34,197,94,0.16)";
+      if (best) {
+        badge.textContent = `Matched: n=${best.lowerN} ↔ n=${best.upperN} (${best.lambda.toFixed(1)} nm)`;
+        badge.style.background = "rgba(34,197,94,0.18)";
         badge.style.borderColor = "rgba(34,197,94,0.55)";
         badge.style.color = "#bbf7d0";
-        setCalcCard(3, {
-          title: `Matched Line: n=${match.upperN} ↔ n=${match.lowerN}`,
-          dE: match.dE, dEJ: match.dEJ, freq: match.freq, lambda: match.lambda, region: match.region
+
+        document.getElementById("calc3-transition").textContent = `Transition: n = ${best.lowerN} ↔ n = ${best.upperN}`;
+        const reg = document.getElementById("calc3-region");
+        reg.textContent = best.region.name;
+        reg.style.background = best.region.badgeBg;
+        reg.style.color = best.region.badgeColor;
+        document.getElementById("calc3-de-ev").textContent = `${best.dE.toFixed(2)} eV`;
+        document.getElementById("calc3-de-j").textContent = `${formatSci(best.dEJ, 2)} J`;
+        document.getElementById("calc3-freq").textContent = `${formatSci(best.freq, 2)} Hz`;
+        document.getElementById("calc3-lambda").textContent = `${best.lambda.toFixed(1)} nm`;
+
+        renderEnergyLevelSVG("tab3-energy-svg-wrap", {
+          scaleMode: state.scaleTab3,
+          interactive: false,
+          compact: true,
+          arrows: [
+            { fromIdx: best.lowerIdx, toIdx: best.upperIdx, colour: best.rgb.css, highlight: true, label: "Absorb" },
+            { fromIdx: best.upperIdx, toIdx: best.lowerIdx, colour: best.rgb.css, highlight: true, label: "Emit" }
+          ]
         });
       } else {
         badge.textContent = "Move cursor over a spectral line to identify transition";
         badge.style.background = "rgba(148,163,184,0.12)";
         badge.style.borderColor = "#475569";
         badge.style.color = "#cbd5e1";
+        renderEnergyLevelSVG("tab3-energy-svg-wrap", {
+          scaleMode: state.scaleTab3,
+          interactive: false,
+          compact: true,
+          arrows: []
+        });
       }
-
-      renderEnergyDiagramTab3();
     }
 
-    function renderEnergyDiagramTab3() {
-      const wrap = document.getElementById("tab3-energy-svg-wrap");
+    function renderAbsorptionBench(t) {
+      const info = prepCanvas(document.getElementById("absorptionBenchCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
       const el = ELEMENTS[state.element];
-      const W = 400;
-      const H = 360;
-      const ys = computeLevelYs(el.levels, H, state.scaleTab3);
-      const xLeft = 68;
-      const xRight = 285;
-
-      let svg = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
-      el.levels.forEach((lv, idx) => {
-        const y = ys[idx];
-        svg += `<line x1="${xLeft}" y1="${y}" x2="${xRight}" y2="${y}" stroke="#64748b" stroke-width="1.8"/>`;
-        svg += `<text x="${xLeft - 8}" y="${y + 4}" text-anchor="end" fill="#cbd5e1" font-size="11" font-weight="600">${lv.label}</text>`;
-        svg += `<text x="${xRight + 8}" y="${y + 4}" text-anchor="start" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="10.5">${formatEnergy(lv.energy, state.unit)}</text>`;
-      });
-
-      if (state.matchedLineTab3) {
-        const tr = state.matchedLineTab3;
-        const yUp = ys[tr.upperIdx];
-        const yLo = ys[tr.lowerIdx];
-        const x1 = xLeft + 65;
-        const x2 = xRight - 65;
-
-        // Upward absorption arrow
-        svg += `<line x1="${x1}" y1="${yLo}" x2="${x1}" y2="${yUp + 8}" stroke="${tr.rgb.css}" stroke-width="3"/>`;
-        svg += `<polygon points="${x1},${yUp} ${x1 - 5},${yUp + 9} ${x1 + 5},${yUp + 9}" fill="${tr.rgb.css}"/>`;
-        svg += `<text x="${x1}" y="${(yUp + yLo) / 2}" dx="-12" text-anchor="end" fill="#e2e8f0" font-size="10" font-weight="700">Absorb</text>`;
-
-        // Downward emission arrow
-        svg += `<line x1="${x2}" y1="${yUp}" x2="${x2}" y2="${yLo - 8}" stroke="${tr.rgb.css}" stroke-width="3"/>`;
-        svg += `<polygon points="${x2},${yLo} ${x2 - 5},${yLo - 9} ${x2 + 5},${yLo - 9}" fill="${tr.rgb.css}"/>`;
-        svg += `<text x="${x2}" y="${(yUp + yLo) / 2}" dx="12" text-anchor="start" fill="#e2e8f0" font-size="10" font-weight="700">Emit</text>`;
-      }
-
-      svg += `</svg>`;
-      wrap.innerHTML = svg;
-    }
-
-    function renderAbsorptionBench(timeSec) {
-      const fitted = fitCanvas(document.getElementById("absorptionBenchCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
       ctx.clearRect(0, 0, w, h);
 
-      const el = ELEMENTS[state.element];
-      const cy = h * 0.5;
-      const lampX = w * 0.08;
-      const cloudX = w * 0.36;
-      const slitX = w * 0.58;
-      const gratX = w * 0.72;
-      const screenX = w * 0.92;
-
-      // White light source
-      const lampGrad = ctx.createRadialGradient(lampX, cy, 4, lampX, cy, 28);
-      lampGrad.addColorStop(0, "#ffffff");
-      lampGrad.addColorStop(0.6, "#fef08a");
-      lampGrad.addColorStop(1, "rgba(254,240,138,0)");
-      ctx.fillStyle = lampGrad;
+      const cy = h * 0.52;
+      // 1. White light bulb
+      const srcX = w * 0.1;
+      const bulbGrad = ctx.createRadialGradient(srcX, cy, 4, srcX, cy, 34);
+      bulbGrad.addColorStop(0, "#ffffff");
+      bulbGrad.addColorStop(0.5, "#fef08a");
+      bulbGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+      ctx.fillStyle = bulbGrad;
       ctx.beginPath();
-      ctx.arc(lampX, cy, 28, 0, Math.PI * 2);
+      ctx.arc(srcX, cy, 34, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("White Light Source", srcX, cy + 52);
 
-      // Continuous white beam
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.moveTo(lampX + 14, cy);
-      ctx.lineTo(gratX, cy);
-      ctx.stroke();
-
-      // Cool gas cloud
-      const cloudR = 46;
-      const cloudGrad = ctx.createRadialGradient(cloudX, cy, 8, cloudX, cy, cloudR);
-      cloudGrad.addColorStop(0, "rgba(56, 189, 248, 0.25)");
-      cloudGrad.addColorStop(1, "rgba(56, 189, 248, 0.04)");
-      ctx.fillStyle = cloudGrad;
+      // 2. Cool gas cloud
+      const cloudX = w * 0.48;
+      const cloudR = 54;
+      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
       ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(cloudX, cy, cloudR, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillText(`Cool ${el.name} Gas Cloud`, cloudX, cy - cloudR - 10);
 
-      // 360-degree re-emitted photons from cloud
-      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
-      const count = 8;
-      for (let i = 0; i < count; i++) {
-        const ang = (i / count) * Math.PI * 2 + 0.35;
-        const prog = (timeSec * 0.55 + i * 0.17) % 1;
-        const dist = 12 + prog * 72;
-        const px = cloudX + Math.cos(ang) * dist;
-        const py = cy + Math.sin(ang) * dist;
-        const tr = visLines[i % Math.max(1, visLines.length)];
-        const col = tr ? tr.rgb.css : "#38bdf8";
-        ctx.globalAlpha = 1 - prog;
-        drawWavePacket(ctx, px, py, ang, 24, 3.5, 9, col, false, timeSec * 12);
-        ctx.globalAlpha = 1;
-      }
-
-      // Slit & Grating
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(slitX - 3, cy - 55, 6, 46);
-      ctx.fillRect(slitX - 3, cy + 9, 6, 46);
-      ctx.fillStyle = "#0ea5e9";
-      ctx.fillRect(gratX - 4, cy - 48, 8, 96);
-
-      // Continuous fan to screen with dark absorption gaps
-      const fanTop = cy - 68;
-      const fanBot = cy + 68;
-      const grad = ctx.createLinearGradient(0, fanTop, 0, fanBot);
-      for (let i = 0; i <= 20; i++) {
-        const f = i / 20;
-        grad.addColorStop(f, wavelengthToRGB(380 + f * 370).css);
-      }
-      ctx.fillStyle = grad;
-      ctx.globalAlpha = 0.55;
+      // White beam into cloud
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(gratX + 4, cy);
-      ctx.lineTo(screenX - 3, fanTop);
-      ctx.lineTo(screenX - 3, fanBot);
-      ctx.closePath();
-      ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.moveTo(srcX + 20, cy);
+      ctx.lineTo(cloudX - cloudR, cy);
+      ctx.stroke();
 
-      // Screen rainbow + dark lines
-      ctx.fillStyle = grad;
-      ctx.fillRect(screenX - 3, fanTop, 10, fanBot - fanTop);
-      visLines.forEach(tr => {
-        const f = (tr.lambda - 380) / 370;
-        const y = fanTop + f * (fanBot - fanTop);
-        ctx.fillStyle = "#020617";
-        ctx.fillRect(screenX - 3, y - 1.6, 10, 3.2);
-      });
+      // Forward transmitted beam (missing resonant wavelengths)
+      const gratX = w * 0.78;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(cloudX + cloudR, cy);
+      ctx.lineTo(gratX, cy);
+      ctx.stroke();
 
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("White Light", lampX, h - 14);
-      ctx.fillText(`Cool ${el.name} Gas (360° Re-emission)`, cloudX, h - 14);
-      ctx.fillText("Slit", slitX, h - 14);
-      ctx.fillText("Grating", gratX, h - 14);
-      ctx.fillText("Screen", screenX, h - 14);
+      // 360-degree scattered re-emitted photons from cloud
+      const visLines = getAllTransitions(state.element).filter(l => l.lambda >= 380 && l.lambda <= 750);
+      for (let i = 0; i < 8; i++) {
+        const line = visLines[i % Math.max(1, visLines.length)];
+        const col = line ? line.rgb.css : "#38bdf8";
+        const ang = (i / 8) * Math.PI * 2 + 0.3;
+        const rDist = 20 + ((t * 55 + i * 27) % 85);
+        const px = cloudX + Math.cos(ang) * rDist;
+        const py = cy + Math.sin(ang) * rDist;
+        drawSinusoidalPhoton(ctx, px, py, ang, 24, 3.5, 3, col, false);
+      }
+
+      // Spectrometer on right
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.fillRect(gratX, cy - 34, w * 0.14, 68);
+      ctx.strokeRect(gratX, cy - 34, w * 0.14, 68);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText("Spectrometer", gratX + w * 0.07, cy + 4);
     }
 
     /* =========================================================================
-       TAB 4: LED STREETLIGHTS (WHY SOME TURN BLUE)
+       TAB 4: LED STREETLIGHTS (WHY SOME TURN BLUE) — DOWNWARD CUTAWAY
        ========================================================================= */
-    function getLedOutputColour(wear) {
-      const t = wear / 100;
-      // Blend from warm amber-white (255, 198, 105) -> cool white -> vivid purple-blue (82, 118, 255)
-      let r, g, b;
-      if (t < 0.5) {
-        const k = t / 0.5;
-        r = Math.round(255 - k * 50);
-        g = Math.round(196 - k * 14);
-        b = Math.round(102 + k * 120);
-      } else {
-        const k = (t - 0.5) / 0.5;
-        r = Math.round(205 - k * 125);
-        g = Math.round(182 - k * 84);
-        b = Math.round(222 + k * 33);
-      }
+    function getLedBlendedRGB(wearPct) {
+      const f = wearPct / 100; // 0 = warm amber-white, 1 = vivid blue-violet
+      const r = Math.round(255 * (1 - f) + 92 * f);
+      const g = Math.round(196 * (1 - f) + 106 * f);
+      const b = Math.round(115 * (1 - f) + 255 * f);
       return { r, g, b, css: `rgb(${r}, ${g}, ${b})` };
     }
 
     function updateLedUI() {
       const wear = state.ledWear;
-      const slider = document.getElementById("led-wear-slider");
-      if (slider) slider.value = wear;
-
+      document.getElementById("led-wear-slider").value = wear;
       const badge = document.getElementById("led-wear-badge");
-      const spdLabel = document.getElementById("spd-output-label");
-      let desc = "Warm Amber-White";
-      let borderCol = "rgba(245,158,11,0.55)";
-      let textCol = "#fde68a";
+      const spdLbl = document.getElementById("spd-output-label");
 
-      if (wear >= 75) {
-        desc = "Vivid Purple-Blue (Failed Phosphor)";
-        borderCol = "rgba(99,102,241,0.7)";
-        textCol = "#c7d2fe";
-      } else if (wear >= 30) {
-        desc = "Pale Cool White / Blue-Tinted";
-        borderCol = "rgba(56,189,248,0.6)";
-        textCol = "#bae6fd";
-      }
-
-      if (badge) {
-        badge.textContent = `${wear}% Worn — ${desc}`;
-        badge.style.borderColor = borderCol;
-        badge.style.color = textCol;
-      }
-      if (spdLabel) {
-        spdLabel.textContent = wear >= 75
-          ? "Raw 450 nm Blue Peak → Purple-Blue Light"
-          : (wear >= 30 ? "Weakened Phosphor Hump → Cool/Blue Tint" : "Strong Phosphor Output → Warm Amber-White");
+      if (wear < 25) {
+        badge.textContent = `${wear}% Worn — Warm Amber-White`;
+        badge.style.borderColor = "rgba(245,158,11,0.55)";
+        badge.style.color = "#fde68a";
+        spdLbl.textContent = "Strong Phosphor Output → Warm Amber-White";
+      } else if (wear < 75) {
+        badge.textContent = `${wear}% Worn — Cooling / Shifting Blue`;
+        badge.style.borderColor = "rgba(168,85,247,0.55)";
+        badge.style.color = "#e9d5ff";
+        spdLbl.textContent = "Thinning Phosphor → Mixed Blue & Orange";
+      } else {
+        badge.textContent = `${wear}% Worn — Bare Blue LED`;
+        badge.style.borderColor = "rgba(59,130,246,0.7)";
+        badge.style.color = "#bfdbfe";
+        spdLbl.textContent = "Failed Phosphor → Raw 450 nm Blue Light";
       }
 
       document.querySelectorAll("[data-led-preset]").forEach(btn => {
         btn.classList.toggle("active", parseInt(btn.getAttribute("data-led-preset"), 10) === wear);
       });
-
-      renderLedSpdGraph();
     }
 
-    function spawnLedBluePhoton(forceHit = false) {
-      const wear = state.ledWear;
-      // Probability of passing straight through gap increases with wear
-      const passProb = wear / 100;
-      const passesThrough = forceHit ? (wear >= 95) : (Math.random() < passProb);
-      const xOffset = (Math.random() - 0.5) * 0.24;
-
+    function spawnLedBluePhoton(forceConvert = false) {
+      const xFrac = 0.16 + Math.random() * 0.36; // Under top LED chip (left half of cutaway canvas)
+      const wearFrac = state.ledWear / 100;
+      const converts = forceConvert ? (wearFrac < 0.99) : (Math.random() > wearFrac);
       state.ledPhotons.push({
-        type: "blue",
-        xFrac: 0.30 + xOffset,
-        yFrac: 0.22,
-        vx: (Math.random() - 0.5) * 0.05,
-        vy: 0.34,
-        passesThrough,
+        xFrac,
+        yFrac: 0.24,
+        vy: 0.36,
+        vx: (Math.random() - 0.5) * 0.04,
+        isBlue: true,
+        converts,
         converted: false,
         colour: "#3b82f6",
-        phase: Math.random() * 6
+        emitLambda: 575 + Math.random() * 48
       });
     }
 
-    function triggerPhosphorCycle() {
-      const isYellow = Math.random() < 0.45;
+    function triggerPhosphorCycle(emitLambda) {
       state.phosphorCycle = {
         active: true,
         phase: 1,
         t: 0,
-        emitLambda: isYellow ? 575 : 605,
-        emitEv: isYellow ? 2.16 : 2.05,
-        targetLevel: isYellow ? 3 : 2
+        emitLambda,
+        emitEv: +(HC_OVER_E_NM / emitLambda).toFixed(2),
+        targetLevel: emitLambda < 590 ? 3 : 2
       };
     }
 
-    function renderLedCutaway(dt) {
-      const fitted = fitCanvas(document.getElementById("ledCutawayCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
-      ctx.clearRect(0, 0, w, h);
+    function updateLedSimulation(dt) {
+      if (state.ledPaused) return;
+      const simDt = state.ledSlowMo ? dt * 0.32 : dt;
 
-      const wear = state.ledWear;
-      const wearFrac = wear / 100;
-      const outCol = getLedOutputColour(wear);
-      const speedMul = state.ledPaused ? 0 : (state.ledSlowMo ? 0.28 : 1.0);
-      const effDt = dt * speedMul;
-
-      // Divider between left cutaway (60%) and right streetlight preview (40%)
-      const splitX = w * 0.60;
-      ctx.strokeStyle = "rgba(71, 85, 105, 0.4)";
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(splitX, 12);
-      ctx.lineTo(splitX, h - 12);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // ---- LEFT: DOWNWARD-FACING MICROSCOPIC LED CUTAWAY ----
-      const cx = splitX * 0.5;
-      const cupW = splitX * 0.72;
-      const topY = 24;
-
-      // Heatsink housing at top
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(cx - cupW * 0.46, topY, cupW * 0.92, 24);
-      for (let fx = cx - cupW * 0.40; fx <= cx + cupW * 0.40; fx += 14) {
-        ctx.fillStyle = "#475569";
-        ctx.fillRect(fx - 3, topY - 10, 6, 10);
-      }
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "600 10px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Heatsink & Housing", cx, topY + 15);
-
-      // Downward-opening reflector cup
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - cupW * 0.36, topY + 24);
-      ctx.lineTo(cx - cupW * 0.48, h - 64);
-      ctx.moveTo(cx + cupW * 0.36, topY + 24);
-      ctx.lineTo(cx + cupW * 0.48, h - 64);
-      ctx.stroke();
-
-      // Blue InGaN LED chip facing downward
-      const chipY = topY + 28;
-      ctx.fillStyle = "#2563eb";
-      ctx.shadowColor = "#3b82f6";
-      ctx.shadowBlur = 16;
-      ctx.fillRect(cx - 46, chipY, 92, 22);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 10px Inter, sans-serif";
-      ctx.fillText("Blue LED Chip (450 nm)", cx, chipY + 14);
-
-      // Ce3+:YAG Phosphor coating underneath chip
-      const phosY = h * 0.44;
-      const phosBaseH = Math.max(4, 34 * (1 - wearFrac * 0.72));
-      const phosW = cupW * 0.80;
-      const phosLeft = cx - phosW / 2;
-
-      // Draw segmented phosphor layer with cracks/gaps as wear increases
-      const segs = 10;
-      const segW = phosW / segs;
-      for (let s = 0; s < segs; s++) {
-        // Deterministic wear threshold per segment so cracks open cleanly from centre outward
-        const distFromMid = Math.abs(s - (segs - 1) / 2) / ((segs - 1) / 2);
-        const failAt = 15 + distFromMid * 80;
-        if (wear < failAt) {
-          const droop = Math.max(0, (wear - failAt + 25) * 0.35);
-          ctx.fillStyle = "rgba(250, 204, 21, 0.85)";
-          ctx.strokeStyle = "#d97706";
-          ctx.lineWidth = 1;
-          ctx.fillRect(phosLeft + s * segW + 1, phosY + droop, segW - 2, phosBaseH);
-          ctx.strokeRect(phosLeft + s * segW + 1, phosY + droop, segW - 2, phosBaseH);
-        }
+      // Spawn continuous blue photons
+      state.ledSpawnAccum += simDt;
+      if (state.ledSpawnAccum > 0.28) {
+        state.ledSpawnAccum = 0;
+        spawnLedBluePhoton(false);
       }
 
-      ctx.fillStyle = "#fde68a";
-      ctx.font = "600 10px Inter, sans-serif";
-      ctx.textAlign = "right";
-      ctx.fillText(wear >= 95 ? "Phosphor Delaminated" : "Ce³⁺:YAG Phosphor", phosLeft + phosW, phosY - 6);
-
-      // Output diffuser lens curve at bottom
-      ctx.strokeStyle = outCol.css;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(cx - cupW * 0.48, h - 64);
-      ctx.quadraticCurveTo(cx, h - 34, cx + cupW * 0.48, h - 64);
-      ctx.stroke();
-
-      // Downward light glow cone
-      const coneGrad = ctx.createLinearGradient(cx, h - 56, cx, h);
-      coneGrad.addColorStop(0, `rgba(${outCol.r}, ${outCol.g}, ${outCol.b}, 0.36)`);
-      coneGrad.addColorStop(1, `rgba(${outCol.r}, ${outCol.g}, ${outCol.b}, 0.02)`);
-      ctx.fillStyle = coneGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx - cupW * 0.44, h - 56);
-      ctx.lineTo(cx + cupW * 0.44, h - 56);
-      ctx.lineTo(cx + cupW * 0.56, h - 4);
-      ctx.lineTo(cx - cupW * 0.56, h - 4);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = outCol.css;
-      ctx.font = "700 10.5px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("↓ Light emitted downward to street ↓", cx, h - 14);
-
-      // Spawn & animate downward photons
-      if (!state.ledPaused) {
-        state.ledSpawnAccum += effDt;
-        if (state.ledSpawnAccum >= 0.28) {
-          state.ledSpawnAccum = 0;
-          spawnLedBluePhoton(false);
-        }
-      }
-
+      // Move photons downward
       for (let i = state.ledPhotons.length - 1; i >= 0; i--) {
         const p = state.ledPhotons[i];
-        p.xFrac += p.vx * effDt;
-        p.yFrac += p.vy * effDt;
-        p.phase += effDt * 18;
+        p.xFrac += p.vx * simDt;
+        p.yFrac += p.vy * simDt;
 
-        const px = p.xFrac * w;
-        const py = p.yFrac * h;
-
-        if (p.type === "blue" && !p.converted && !p.passesThrough && py >= phosY + 4) {
+        // Phosphor layer band around yFrac = 0.44
+        if (p.isBlue && p.converts && !p.converted && p.yFrac >= 0.43) {
           p.converted = true;
-          p.type = "phosphor";
-          const isYellow = Math.random() < 0.42;
-          p.colour = isYellow ? "#facc15" : "#f97316";
-          p.vx = (Math.random() - 0.5) * 0.22;
-          p.vy = 0.26 + Math.random() * 0.08;
-          triggerPhosphorCycle();
+          p.isBlue = false;
+          p.colour = wavelengthToRGB(p.emitLambda).css;
+          p.vx = (Math.random() - 0.5) * 0.22; // Cone re-emission downward
+          p.vy = 0.28 + Math.random() * 0.10;
+          if (!state.phosphorCycle.active) {
+            triggerPhosphorCycle(p.emitLambda);
+          }
         }
 
-        const ang = Math.atan2(p.vy, p.vx);
-        const wavePx = p.type === "blue" ? 8 : 13;
-        drawWavePacket(ctx, px, py, ang, 30, 4.5, wavePx, p.colour, false, p.phase);
-
-        if (py > h - 18 || px < 8 || px > splitX - 8) {
+        if (p.yFrac > 0.94 || p.xFrac < 0.05 || p.xFrac > 0.62) {
           state.ledPhotons.splice(i, 1);
         }
       }
 
-      // ---- RIGHT: NIGHT-TIME STREETLIGHT PREVIEW ----
-      const rx = splitX + (w - splitX) * 0.5;
-      const roadY = h - 38;
-
-      // Night sky background tint
-      ctx.fillStyle = "#060b16";
-      ctx.fillRect(splitX + 4, 8, w - splitX - 12, h - 16);
-
-      // Ground / road
-      ctx.fillStyle = "#1e293b";
-      ctx.fillRect(splitX + 4, roadY, w - splitX - 12, 30);
-
-      // Lamppost pole & arm
-      const poleX = w - 34;
-      const headX = rx - 14;
-      const headY = 66;
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(poleX, roadY);
-      ctx.lineTo(poleX, headY + 10);
-      ctx.quadraticCurveTo(poleX, headY - 6, headX + 18, headY - 6);
-      ctx.stroke();
-
-      // Lamp head
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(headX - 18, headY - 12, 40, 12);
-
-      // Streetlight beam cone
-      const beamGrad = ctx.createRadialGradient(headX + 2, headY + 2, 4, headX + 2, roadY, roadY - headY + 40);
-      beamGrad.addColorStop(0, `rgba(${outCol.r}, ${outCol.g}, ${outCol.b}, 0.92)`);
-      beamGrad.addColorStop(0.55, `rgba(${outCol.r}, ${outCol.g}, ${outCol.b}, 0.34)`);
-      beamGrad.addColorStop(1, `rgba(${outCol.r}, ${outCol.g}, ${outCol.b}, 0.04)`);
-      ctx.fillStyle = beamGrad;
-      ctx.beginPath();
-      ctx.moveTo(headX - 14, headY);
-      ctx.lineTo(headX + 18, headY);
-      ctx.lineTo(rx + (w - splitX) * 0.38, roadY);
-      ctx.lineTo(splitX + 14, roadY);
-      ctx.closePath();
-      ctx.fill();
-
-      // Lit road pool
-      ctx.fillStyle = `rgba(${outCol.r}, ${outCol.g}, ${outCol.b}, 0.42)`;
-      ctx.beginPath();
-      ctx.ellipse(headX + 2, roadY + 6, (w - splitX) * 0.34, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Glowing bulb underside
-      ctx.fillStyle = outCol.css;
-      ctx.shadowColor = outCol.css;
-      ctx.shadowBlur = 18;
-      ctx.fillRect(headX - 14, headY - 1, 32, 5);
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "700 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Live Streetlight Output", rx, 26);
-    }
-
-    function renderPhosphorDiagram(dt) {
-      const fitted = fitCanvas(document.getElementById("phosphorDiagramCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
-      ctx.clearRect(0, 0, w, h);
-
-      const speedMul = state.ledPaused ? 0 : (state.ledSlowMo ? 0.35 : 1.0);
-      const cyc = state.phosphorCycle;
-      if (cyc.active) {
-        cyc.t += dt * speedMul;
-        if (cyc.phase === 1 && cyc.t >= 0.45) { cyc.phase = 2; cyc.t = 0; }
-        else if (cyc.phase === 2 && cyc.t >= 0.45) { cyc.phase = 3; cyc.t = 0; }
-        else if (cyc.phase === 3 && cyc.t >= 0.55) { cyc.active = false; cyc.phase = 0; cyc.t = 0; }
+      // Update Stokes-shift phosphor energy cycle
+      const pc = state.phosphorCycle;
+      if (pc.active) {
+        pc.t += simDt * 1.4;
+        if (pc.t < 0.7) pc.phase = 1;
+        else if (pc.t < 1.35) pc.phase = 2;
+        else if (pc.t < 2.15) pc.phase = 3;
+        else { pc.active = false; pc.phase = 0; }
       }
 
-      // Highlight step pills
       const s1 = document.getElementById("led-step-1");
       const s2 = document.getElementById("led-step-2");
       const s3 = document.getElementById("led-step-3");
-      if (s1) s1.className = "step-pill" + (cyc.phase === 1 ? " active-blue" : "");
-      if (s2) s2.className = "step-pill" + (cyc.phase === 2 ? " active-heat" : "");
-      if (s3) s3.className = "step-pill" + (cyc.phase === 3 ? " active-orange" : "");
+      if (s1 && s2 && s3) {
+        s1.className = `step-pill ${pc.phase === 1 ? "active-blue" : ""}`;
+        s2.className = `step-pill ${pc.phase === 2 ? "active-heat" : ""}`;
+        s3.className = `step-pill ${pc.phase === 3 ? "active-orange" : ""}`;
+      }
+    }
+
+    function renderLedCutawayCanvas() {
+      const info = prepCanvas(document.getElementById("ledCutawayCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const wearFrac = state.ledWear / 100;
+      const blend = getLedBlendedRGB(state.ledWear);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Divider between cutaway (left 64%) and live streetlight preview (right 36%)
+      const splitX = w * 0.64;
+
+      /* --- LEFT: DOWNWARD-FACING MICROSCOPIC LED CUTAWAY --- */
+      const cupCx = splitX * 0.52;
+      const cupTop = h * 0.14;
+      const cupBot = h * 0.56;
+
+      // Top heatsink / mounting housing
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(cupCx - 96, h * 0.04, 192, h * 0.10);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cupCx - 96, h * 0.04, 192, h * 0.10);
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "700 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("HEATSINK & STREETLIGHT HOUSING", cupCx, h * 0.10);
+
+      // Downward-opening reflector cup
+      ctx.beginPath();
+      ctx.moveTo(cupCx - 76, cupTop);
+      ctx.lineTo(cupCx + 76, cupTop);
+      ctx.lineTo(cupCx + 114, cupBot);
+      ctx.lineTo(cupCx - 114, cupBot);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.fill();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Blue InGaN LED chip at top of cup (facing downward)
+      ctx.fillStyle = "#2563eb";
+      ctx.shadowColor = "#3b82f6";
+      ctx.shadowBlur = 16;
+      ctx.fillRect(cupCx - 48, cupTop + 4, 96, 22);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 10px Inter, sans-serif";
+      ctx.fillText("InGaN Blue LED (450 nm)", cupCx, cupTop + 19);
+
+      // Phosphor coating underneath (thins, cracks & delaminates downward with wear)
+      const phosY = h * 0.40;
+      const phosH = Math.max(4, 30 * (1 - wearFrac * 0.78));
+      const segments = 8;
+      const segW = 186 / segments;
+      const startX = cupCx - 93;
+
+      for (let i = 0; i < segments; i++) {
+        // Deterministic delamination pattern as wear rises
+        const threshold = ((i * 37 + 13) % 100) / 100;
+        if (wearFrac > threshold + 0.12) continue; // Missing/peeled chunk
+        const droop = Math.max(0, (wearFrac - threshold * 0.5) * 18);
+        ctx.fillStyle = `rgba(245, 158, 11, ${Math.max(0.25, 0.88 - wearFrac * 0.55)})`;
+        ctx.fillRect(startX + i * segW + 1, phosY + droop, segW - 2, phosH);
+      }
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "600 10px Inter, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Ce³⁺:YAG Phosphor", cupCx + 98, phosY + 14);
+
+      // Curved bottom diffuser lens
+      ctx.beginPath();
+      ctx.moveTo(cupCx - 114, cupBot);
+      ctx.quadraticCurveTo(cupCx, cupBot + 34, cupCx + 114, cupBot);
+      ctx.strokeStyle = `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.85)`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Downward blended light cone below lens
+      const coneGrad = ctx.createLinearGradient(cupCx, cupBot, cupCx, h * 0.92);
+      coneGrad.addColorStop(0, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.34)`);
+      coneGrad.addColorStop(1, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.02)`);
+      ctx.beginPath();
+      ctx.moveTo(cupCx - 108, cupBot + 6);
+      ctx.lineTo(cupCx + 108, cupBot + 6);
+      ctx.lineTo(cupCx + 146, h * 0.92);
+      ctx.lineTo(cupCx - 146, h * 0.92);
+      ctx.closePath();
+      ctx.fillStyle = coneGrad;
+      ctx.fill();
+
+      // Animated downward photons
+      state.ledPhotons.forEach(p => {
+        const px = p.xFrac * w;
+        const py = p.yFrac * h;
+        const ang = Math.atan2(p.vy, p.vx);
+        drawSinusoidalPhoton(ctx, px, py, ang, 30, 4.2, p.isBlue ? 4.5 : 3.0, p.colour, false);
+      });
+
+      // Bottom downward beam label
+      ctx.fillStyle = blend.css;
+      ctx.font = "700 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("↓ Light emitted downward to street ↓", cupCx, h - 14);
+
+      /* --- RIGHT: LIVE NIGHT-TIME STREETLIGHT PREVIEW --- */
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(splitX, 12);
+      ctx.lineTo(splitX, h - 12);
+      ctx.stroke();
+
+      const sceneX = splitX + 12;
+      const sceneW = w - splitX - 24;
+      // Night sky & road
+      ctx.fillStyle = "#060b16";
+      ctx.fillRect(sceneX, 14, sceneW, h - 28);
+      ctx.fillStyle = "#111827";
+      ctx.fillRect(sceneX, h * 0.78, sceneW, h * 0.22 - 14);
+
+      // Lamppost pole & arm
+      const poleX = sceneX + sceneW * 0.76;
+      const lampX = sceneX + sceneW * 0.42;
+      const lampY = h * 0.24;
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(poleX, h * 0.84);
+      ctx.lineTo(poleX, lampY);
+      ctx.lineTo(lampX, lampY);
+      ctx.stroke();
+
+      // Light cone onto road
+      const beamGrad = ctx.createRadialGradient(lampX, lampY + 8, 6, lampX, h * 0.78, sceneW * 0.62);
+      beamGrad.addColorStop(0, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.9)`);
+      beamGrad.addColorStop(0.55, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.34)`);
+      beamGrad.addColorStop(1, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0)`);
+
+      ctx.beginPath();
+      ctx.moveTo(lampX - 10, lampY + 6);
+      ctx.lineTo(lampX + 10, lampY + 6);
+      ctx.lineTo(sceneX + sceneW - 8, h * 0.86);
+      ctx.lineTo(sceneX + 8, h * 0.86);
+      ctx.closePath();
+      ctx.fillStyle = beamGrad;
+      ctx.fill();
+
+      // Lamp head
+      ctx.fillStyle = blend.css;
+      ctx.shadowColor = blend.css;
+      ctx.shadowBlur = 18;
+      ctx.fillRect(lampX - 16, lampY - 2, 32, 8);
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "700 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Live Streetlight Preview", sceneX + sceneW / 2, 32);
+    }
+
+    function renderPhosphorDiagramCanvas() {
+      const info = prepCanvas(document.getElementById("phosphorDiagramCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const pc = state.phosphorCycle;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const xL = 58, xR = w - 74;
+      const yE1 = h * 0.84;
+      const yE2 = h * 0.36;
+      const yE3 = h * 0.27;
+      const yE4 = h * 0.14;
 
       const levels = [
-        { label: "E₁ (Ground)", y: h * 0.84, e: "0.00 eV" },
-        { label: "E₂ (Orange)", y: h * 0.38, e: "+2.07 eV" },
-        { label: "E₃ (Yellow)", y: h * 0.27, e: "+2.20 eV" },
-        { label: "E₄ (Excited)", y: h * 0.14, e: "+2.76 eV" }
+        { y: yE1, name: "E₁ (Ground)", e: "0.00 eV", col: "#94a3b8" },
+        { y: yE2, name: "E₂ (Orange)", e: "2.07 eV", col: "#fb923c" },
+        { y: yE3, name: "E₃ (Yellow)", e: "2.18 eV", col: "#facc15" },
+        { y: yE4, name: "E₄ (Excited)", e: "2.76 eV", col: "#60a5fa" }
       ];
 
-      const xL = w * 0.22;
-      const xR = w * 0.78;
-
       levels.forEach(lv => {
-        ctx.strokeStyle = "#64748b";
+        ctx.strokeStyle = lv.col;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(xL, lv.y);
         ctx.lineTo(xR, lv.y);
         ctx.stroke();
 
-        ctx.fillStyle = "#cbd5e1";
-        ctx.font = "600 10.5px Inter, sans-serif";
+        ctx.fillStyle = lv.col;
+        ctx.font = "600 10.5px JetBrains Mono, monospace";
         ctx.textAlign = "right";
-        ctx.fillText(lv.label, xL - 8, lv.y + 4);
-
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "600 10px JetBrains Mono, monospace";
+        ctx.fillText(lv.name, xL - 8, lv.y + 4);
         ctx.textAlign = "left";
         ctx.fillText(lv.e, xR + 8, lv.y + 4);
       });
 
+      const ax1 = xL + (xR - xL) * 0.22;
+      const ax2 = xL + (xR - xL) * 0.52;
+      const ax3 = xL + (xR - xL) * 0.78;
+      const yMid = pc.targetLevel === 3 ? yE3 : yE2;
+
       // 1. Blue Absorption Arrow (E1 -> E4)
-      const xBlue = xL + (xR - xL) * 0.22;
-      ctx.strokeStyle = cyc.phase === 1 ? "#60a5fa" : "rgba(59,130,246,0.55)";
-      ctx.lineWidth = cyc.phase === 1 ? 3.5 : 2;
+      ctx.save();
+      ctx.strokeStyle = "#3b82f6";
+      ctx.fillStyle = "#3b82f6";
+      ctx.lineWidth = pc.phase === 1 ? 3.5 : 2;
+      ctx.globalAlpha = pc.phase === 1 ? 1 : 0.45;
       ctx.beginPath();
-      ctx.moveTo(xBlue, levels[0].y);
-      ctx.lineTo(xBlue, levels[3].y + 8);
+      ctx.moveTo(ax1, yE1);
+      ctx.lineTo(ax1, yE4 + 8);
       ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
-      ctx.moveTo(xBlue, levels[3].y);
-      ctx.lineTo(xBlue - 5, levels[3].y + 9);
-      ctx.lineTo(xBlue + 5, levels[3].y + 9);
+      ctx.moveTo(ax1, yE4);
+      ctx.lineTo(ax1 - 5, yE4 + 10);
+      ctx.lineTo(ax1 + 5, yE4 + 10);
       ctx.closePath();
       ctx.fill();
-      ctx.font = "700 9.5px Inter, sans-serif";
+      ctx.font = "700 10px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Absorb 450 nm", xBlue, h * 0.62);
-      ctx.fillText("(2.76 eV)", xBlue, h * 0.67);
+      ctx.fillText("450 nm", ax1, (yE1 + yE4) / 2);
+      ctx.restore();
 
-      // 2. Non-radiative Heat Loss Wavy Arrow (E4 -> E2)
-      const xHeat = xL + (xR - xL) * 0.54;
-      ctx.strokeStyle = cyc.phase === 2 ? "#f87171" : "rgba(239,68,68,0.55)";
-      ctx.lineWidth = cyc.phase === 2 ? 3 : 1.8;
+      // 2. Non-radiative heat loss (wavy red E4 -> E2/E3)
+      ctx.save();
+      ctx.strokeStyle = "#f87171";
+      ctx.lineWidth = pc.phase === 2 ? 3 : 1.8;
+      ctx.globalAlpha = pc.phase === 2 ? 1 : 0.45;
+      ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      const yTop = levels[3].y;
-      const yMid = levels[1].y;
-      for (let i = 0; i <= 20; i++) {
-        const f = i / 20;
-        const yy = yTop + f * (yMid - yTop - 6);
-        const xx = xHeat + Math.sin(f * Math.PI * 5) * 5;
-        if (i === 0) ctx.moveTo(xx, yy);
-        else ctx.lineTo(xx, yy);
-      }
+      ctx.moveTo(ax2, yE4);
+      ctx.lineTo(ax2, yMid);
       ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.fillText("Heat", xHeat, (yTop + yMid) / 2 - 14);
-      ctx.fillText("(0.69 eV)", xHeat + 26, (yTop + yMid) / 2 + 2);
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fca5a5";
+      ctx.font = "700 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Heat (0.69 eV)", ax2, (yE4 + yMid) / 2 - 4);
+      ctx.restore();
 
-      // 3. Orange/Yellow Emission Arrow (E2 -> E1)
-      const xEmit = xL + (xR - xL) * 0.78;
-      ctx.strokeStyle = cyc.phase === 3 ? "#fbbf24" : "rgba(245,158,11,0.6)";
-      ctx.lineWidth = cyc.phase === 3 ? 3.5 : 2;
+      // 3. Orange/Yellow Emission Arrow (E2/E3 -> E1)
+      const emitCol = wavelengthToRGB(pc.emitLambda).css;
+      ctx.save();
+      ctx.strokeStyle = emitCol;
+      ctx.fillStyle = emitCol;
+      ctx.lineWidth = pc.phase === 3 ? 3.5 : 2;
+      ctx.globalAlpha = pc.phase === 3 ? 1 : 0.45;
       ctx.beginPath();
-      ctx.moveTo(xEmit, levels[1].y);
-      ctx.lineTo(xEmit, levels[0].y - 8);
+      ctx.moveTo(ax3, yMid);
+      ctx.lineTo(ax3, yE1 - 8);
       ctx.stroke();
-      ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
-      ctx.moveTo(xEmit, levels[0].y);
-      ctx.lineTo(xEmit - 5, levels[0].y - 9);
-      ctx.lineTo(xEmit + 5, levels[0].y - 9);
+      ctx.moveTo(ax3, yE1);
+      ctx.lineTo(ax3 - 5, yE1 - 10);
+      ctx.lineTo(ax3 + 5, yE1 - 10);
       ctx.closePath();
       ctx.fill();
-      ctx.fillText("Emit ~600 nm", xEmit, h * 0.62);
-      ctx.fillText("(2.07 eV)", xEmit, h * 0.67);
+      ctx.font = "700 10px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${Math.round(pc.emitLambda)} nm`, ax3, (yMid + yE1) / 2);
+      ctx.restore();
 
       // Animated electron dot
-      let eY = levels[0].y;
-      let eX = xBlue;
-      if (cyc.phase === 1) {
-        const k = Math.min(1, cyc.t / 0.45);
-        eY = levels[0].y + (levels[3].y - levels[0].y) * k;
-        eX = xBlue;
-      } else if (cyc.phase === 2) {
-        const k = Math.min(1, cyc.t / 0.45);
-        eY = levels[3].y + (levels[1].y - levels[3].y) * k;
-        eX = xHeat;
-      } else if (cyc.phase === 3) {
-        const k = Math.min(1, cyc.t / 0.55);
-        eY = levels[1].y + (levels[0].y - levels[1].y) * k;
-        eX = xEmit;
-      }
-
+      let ey = yE1, ex = ax1;
+      if (pc.phase === 1) { ey = yE4; ex = ax1; }
+      else if (pc.phase === 2) { ey = yMid; ex = ax2; }
+      else if (pc.phase === 3) { ey = yE1; ex = ax3; }
       ctx.beginPath();
-      ctx.arc(eX, eY, 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#38bdf8";
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 1.6;
+      ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
       ctx.fill();
-      ctx.stroke();
     }
 
-    function renderLedSpdGraph() {
-      const fitted = fitCanvas(document.getElementById("ledSpdCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
+    function renderLedSpdCanvas() {
+      const info = prepCanvas(document.getElementById("ledSpdCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const wearFrac = state.ledWear / 100;
+
       ctx.clearRect(0, 0, w, h);
 
-      const wearFrac = state.ledWear / 100;
-      const padL = 42, padR = 16, padT = 18, padB = 34;
+      const padL = 42, padR = 16, padT = 22, padB = 34;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
 
-      // Grid & axes
-      ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1;
+      // Spectrum bar along bottom axis
+      const grad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+      for (let i = 0; i <= 24; i++) {
+        const f = i / 24;
+        grad.addColorStop(f, wavelengthToRGB(380 + f * (700 - 380)).css);
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(padL, padT + plotH, plotW, 6);
+
+      // Axes
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(padL, padT);
       ctx.lineTo(padL, padT + plotH);
       ctx.lineTo(padL + plotW, padT + plotH);
       ctx.stroke();
 
-      // Compute SPD curve (380 - 700 nm)
-      const bluePeak = 0.28 + 0.72 * wearFrac;
-      const phosPeak = 0.92 * (1 - wearFrac);
-
-      function spdValue(nm) {
-        const blue = bluePeak * Math.exp(-0.5 * Math.pow((nm - 450) / 11, 2));
-        const phos = phosPeak * Math.exp(-0.5 * Math.pow((nm - 595) / 52, 2));
-        return Math.min(1, blue + phos);
-      }
-
-      // Rainbow-filled area under SPD curve
-      const grad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
-      for (let i = 0; i <= 24; i++) {
-        const f = i / 24;
-        grad.addColorStop(f, wavelengthToRGB(380 + f * 320).css);
-      }
+      // SPD curve: narrow 450 nm blue peak + broad 595 nm phosphor hump
+      const blueAmp = 0.24 + wearFrac * 0.74;
+      const phosAmp = 0.88 * (1 - wearFrac * 0.96);
 
       ctx.beginPath();
       ctx.moveTo(padL, padT + plotH);
-      const steps = 140;
-      for (let i = 0; i <= steps; i++) {
-        const f = i / steps;
-        const nm = 380 + f * 320;
-        const val = spdValue(nm);
-        const x = padL + f * plotW;
-        const y = padT + plotH - val * plotH;
-        ctx.lineTo(x, y);
+      for (let px = 0; px <= plotW; px += 2) {
+        const lam = 380 + (px / plotW) * (700 - 380);
+        const blue = blueAmp * Math.exp(-Math.pow((lam - 450) / 14, 2));
+        const phos = phosAmp * Math.exp(-Math.pow((lam - 595) / 56, 2));
+        const val = Math.min(1, blue + phos);
+        const y = padT + plotH - val * (plotH - 8);
+        ctx.lineTo(padL + px, y);
       }
       ctx.lineTo(padL + plotW, padT + plotH);
       ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.globalAlpha = 0.55;
-      ctx.fill();
-      ctx.globalAlpha = 1;
 
-      // Bright outline
-      ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        const f = i / steps;
-        const nm = 380 + f * 320;
-        const x = padL + f * plotW;
-        const y = padT + plotH - spdValue(nm) * plotH;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
+      const fillGrad = ctx.createLinearGradient(padL, 0, padL + plotW, 0);
+      fillGrad.addColorStop(0.22, "rgba(59, 130, 246, 0.55)");
+      fillGrad.addColorStop(0.66, "rgba(245, 158, 11, 0.55)");
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+
       ctx.strokeStyle = "#f8fafc";
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      // Axis ticks
+      // Wavelength ticks
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 10px JetBrains Mono, monospace";
       ctx.textAlign = "center";
       [400, 450, 500, 550, 600, 650, 700].forEach(nm => {
-        const x = padL + ((nm - 380) / 320) * plotW;
-        ctx.fillText(`${nm}`, x, padT + plotH + 16);
+        const x = padL + ((nm - 380) / (700 - 380)) * plotW;
+        ctx.fillText(`${nm}`, x, padT + plotH + 22);
       });
-      ctx.fillText("Wavelength (nm)", padL + plotW / 2, h - 4);
-
-      ctx.save();
-      ctx.translate(14, padT + plotH / 2);
-      ctx.rotate(-Math.PI / 2);
-      ctx.fillText("Relative Intensity", 0, 0);
-      ctx.restore();
     }
 
     /* =========================================================================
-       TAB 5: DOPPLER SHIFT & REDSHIFT
+       TAB 5: DOPPLER SHIFT & REDSHIFT (STREAMLINED SINGLE-SCREEN VERSION)
        ========================================================================= */
     function getSelectedDopplerLine() {
       const el = DOPPLER_ELEMENTS[state.dopplerElement] || DOPPLER_ELEMENTS.H;
-      let found = el.lines.find(l => l.id === state.dopplerSelectedLineId);
-      if (!found) {
-        found = el.lines[el.lines.length - 1];
-        state.dopplerSelectedLineId = found.id;
-      }
-      return found;
+      return el.lines.find(l => l.id === state.dopplerSelectedLineId) || el.lines[el.lines.length - 1];
     }
 
-    function updateDopplerUI(syncInput = true) {
-      state.dopplerVkm = Math.max(-45000, Math.min(120000, state.dopplerVkm));
-      const vFrac = state.dopplerVkm / C_LIGHT_KMS;
+    function updateDopplerUI(syncSlider = true, syncInput = true) {
+      const v = state.dopplerVkm;
+      const vFrac = v / C_LIGHT_KMS;
 
       const slider = document.getElementById("doppler-vel-slider");
-      const numInput = document.getElementById("doppler-vel-input");
-      if (slider) slider.value = state.dopplerVkm;
-      if (numInput && syncInput) numInput.value = state.dopplerVkm;
+      const input = document.getElementById("doppler-vel-input");
+      if (syncSlider && slider) slider.value = v;
+      if (syncInput && input) input.value = v;
 
-      const fracBadge = document.getElementById("doppler-frac-c-badge");
-      const motionPill = document.getElementById("doppler-motion-pill");
+      const badge = document.getElementById("doppler-frac-c-badge");
+      const pill = document.getElementById("doppler-motion-pill");
       const sign = vFrac > 0 ? "+" : "";
 
-      if (vFrac > 0.001) {
-        if (fracBadge) {
-          fracBadge.textContent = `${sign}${vFrac.toFixed(3)}c (Redshift)`;
-          fracBadge.style.borderColor = "rgba(239,68,68,0.55)";
-          fracBadge.style.color = "#fecaca";
-        }
-        if (motionPill) {
-          motionPill.textContent = "REDSHIFT: Moving Away";
-          motionPill.style.borderColor = "rgba(239,68,68,0.55)";
-          motionPill.style.color = "#fecaca";
-        }
-      } else if (vFrac < -0.001) {
-        if (fracBadge) {
-          fracBadge.textContent = `${vFrac.toFixed(3)}c (Blueshift)`;
-          fracBadge.style.borderColor = "rgba(59,130,246,0.6)";
-          fracBadge.style.color = "#bfdbfe";
-        }
-        if (motionPill) {
-          motionPill.textContent = "BLUESHIFT: Moving Closer";
-          motionPill.style.borderColor = "rgba(59,130,246,0.6)";
-          motionPill.style.color = "#bfdbfe";
-        }
+      if (v > 250) {
+        badge.textContent = `${sign}${vFrac.toFixed(3)}c (Redshift)`;
+        badge.style.borderColor = "rgba(239,68,68,0.55)";
+        badge.style.color = "#fecaca";
+        pill.textContent = "REDSHIFT: Moving Away";
+        pill.style.borderColor = "rgba(239,68,68,0.55)";
+        pill.style.color = "#fecaca";
+      } else if (v < -250) {
+        badge.textContent = `${vFrac.toFixed(3)}c (Blueshift)`;
+        badge.style.borderColor = "rgba(59,130,246,0.6)";
+        badge.style.color = "#bfdbfe";
+        pill.textContent = "BLUESHIFT: Moving Towards";
+        pill.style.borderColor = "rgba(59,130,246,0.6)";
+        pill.style.color = "#bfdbfe";
       } else {
-        if (fracBadge) {
-          fracBadge.textContent = "0.000c (Stationary Lab)";
-          fracBadge.style.borderColor = "rgba(148,163,184,0.5)";
-          fracBadge.style.color = "#e2e8f0";
-        }
-        if (motionPill) {
-          motionPill.textContent = "STATIONARY: No Shift";
-          motionPill.style.borderColor = "rgba(148,163,184,0.5)";
-          motionPill.style.color = "#e2e8f0";
-        }
+        badge.textContent = "0.000c (Stationary)";
+        badge.style.borderColor = "rgba(148,163,184,0.45)";
+        badge.style.color = "#e2e8f0";
+        pill.textContent = "STATIONARY: No Shift";
+        pill.style.borderColor = "rgba(148,163,184,0.45)";
+        pill.style.color = "#e2e8f0";
       }
 
       document.querySelectorAll("[data-doppler-preset]").forEach(btn => {
-        btn.classList.toggle("active", parseInt(btn.getAttribute("data-doppler-preset"), 10) === state.dopplerVkm);
+        btn.classList.toggle("active", parseInt(btn.getAttribute("data-doppler-preset"), 10) === v);
       });
 
       renderDopplerSpectra();
     }
 
-    function renderDopplerWavefronts(dt) {
-      const fitted = fitCanvas(document.getElementById("dopplerWaveCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
+    function updateDopplerWavefronts(dt) {
+      if (state.dopplerPaused) return;
+      const vFrac = state.dopplerVkm / C_LIGHT_KMS;
+      const waveSpeed = 95; // px/s
+      const starSpeed = vFrac * waveSpeed * 1.15;
+
+      state.dopplerWaveAccum += dt;
+      if (state.dopplerWaveAccum >= 0.36) {
+        state.dopplerWaveAccum = 0;
+        state.dopplerWavefronts.push({
+          cxFrac: state.dopplerStarXFrac,
+          r: 6
+        });
+      }
+
+      // Gently drift star and wrap cleanly
+      state.dopplerStarXFrac += (starSpeed * dt) / 520;
+      if (state.dopplerStarXFrac > 0.86) state.dopplerStarXFrac = 0.44;
+      if (state.dopplerStarXFrac < 0.36) state.dopplerStarXFrac = 0.78;
+
+      for (let i = state.dopplerWavefronts.length - 1; i >= 0; i--) {
+        state.dopplerWavefronts[i].r += waveSpeed * dt;
+        if (state.dopplerWavefronts[i].r > 460) {
+          state.dopplerWavefronts.splice(i, 1);
+        }
+      }
+    }
+
+    function renderDopplerWaveCanvas() {
+      const info = prepCanvas(document.getElementById("dopplerWaveCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
+      const vFrac = state.dopplerVkm / C_LIGHT_KMS;
+
       ctx.clearRect(0, 0, w, h);
 
-      const vFrac = state.dopplerVkm / C_LIGHT_KMS;
-      const effDt = state.dopplerPaused ? 0 : dt;
-      const waveSpeed = 105; // px/s representing speed of light c
-      const starSpeed = vFrac * waveSpeed;
-      const cy = h * 0.44;
-
-      // Update star position (wraps smoothly so animation continues)
-      state.dopplerStarXFrac += (starSpeed * effDt) / w;
-      if (state.dopplerStarXFrac > 0.88) {
-        state.dopplerStarXFrac = 0.44;
-        state.dopplerWavefronts = [];
-      } else if (state.dopplerStarXFrac < 0.30) {
-        state.dopplerStarXFrac = 0.76;
-        state.dopplerWavefronts = [];
-      }
-
+      const cy = h * 0.43;
+      const earthX = 44;
       const starX = state.dopplerStarXFrac * w;
 
-      // Emit wavefronts at constant source frequency
-      if (!state.dopplerPaused) {
-        state.dopplerWaveAccum += effDt;
-        if (state.dopplerWaveAccum >= 0.30) {
-          state.dopplerWaveAccum = 0;
-          state.dopplerWavefronts.push({ x: starX, y: cy, r: 4 });
-        }
-      }
-
-      // Draw expanding wavefronts
-      const wfCol = vFrac > 0.001 ? "248, 113, 113" : (vFrac < -0.001 ? "96, 165, 250" : "226, 232, 240");
-      for (let i = state.dopplerWavefronts.length - 1; i >= 0; i--) {
-        const wf = state.dopplerWavefronts[i];
-        wf.r += waveSpeed * effDt;
-        const alpha = Math.max(0, 1 - wf.r / (w * 0.9));
-        if (alpha <= 0.02) {
-          state.dopplerWavefronts.splice(i, 1);
-          continue;
-        }
-        ctx.strokeStyle = `rgba(${wfCol}, ${(alpha * 0.85).toFixed(2)})`;
-        ctx.lineWidth = 1.8;
+      // Wavefronts
+      const wfCol = vFrac > 0.002 ? "rgba(248, 113, 113, 0.55)" : (vFrac < -0.002 ? "rgba(96, 165, 250, 0.55)" : "rgba(226, 232, 240, 0.45)");
+      state.dopplerWavefronts.forEach(wf => {
+        const alpha = Math.max(0.05, 1 - wf.r / 420);
+        ctx.strokeStyle = wfCol;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(wf.x, wf.y, wf.r, 0, Math.PI * 2);
+        ctx.arc(wf.cxFrac * w, cy, wf.r, 0, Math.PI * 2);
         ctx.stroke();
-      }
+      });
+      ctx.globalAlpha = 1;
 
       // Earth observer on left
-      const earthX = 36;
-      const earthGrad = ctx.createRadialGradient(earthX - 3, cy - 3, 2, earthX, cy, 16);
-      earthGrad.addColorStop(0, "#38bdf8");
-      earthGrad.addColorStop(0.65, "#1d4ed8");
-      earthGrad.addColorStop(1, "#0f172a");
-      ctx.fillStyle = earthGrad;
       ctx.beginPath();
-      ctx.arc(earthX, cy, 15, 0, Math.PI * 2);
+      ctx.arc(earthX, cy, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#2563eb";
       ctx.fill();
-      ctx.strokeStyle = "#7dd3fc";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 2;
       ctx.stroke();
-
-      ctx.fillStyle = "#cbd5e1";
+      ctx.fillStyle = "#e2e8f0";
       ctx.font = "700 10px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Earth", earthX, cy + 28);
-      ctx.fillText("(Observer)", earthX, cy + 40);
+      ctx.fillText("Earth", earthX, cy + 27);
 
       // Moving Star
       const starGrad = ctx.createRadialGradient(starX, cy, 2, starX, cy, 18);
       starGrad.addColorStop(0, "#ffffff");
-      starGrad.addColorStop(0.5, "#fef08a");
-      starGrad.addColorStop(1, "rgba(250, 204, 21, 0)");
+      starGrad.addColorStop(0.5, vFrac > 0 ? "#fca5a5" : (vFrac < 0 ? "#93c5fd" : "#fef08a"));
+      starGrad.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = starGrad;
       ctx.beginPath();
       ctx.arc(starX, cy, 18, 0, Math.PI * 2);
       ctx.fill();
 
-      // Velocity arrow on star
+      // Velocity vector arrow on star
       if (Math.abs(vFrac) > 0.005) {
         const dir = vFrac > 0 ? 1 : -1;
-        const len = Math.min(48, Math.abs(vFrac) * 140 + 14);
-        const arrowCol = dir > 0 ? "#f87171" : "#60a5fa";
-        ctx.strokeStyle = arrowCol;
-        ctx.fillStyle = arrowCol;
-        ctx.lineWidth = 2.4;
+        const len = Math.min(58, 18 + Math.abs(vFrac) * 110);
+        const col = dir > 0 ? "#f87171" : "#60a5fa";
+        ctx.strokeStyle = col;
+        ctx.fillStyle = col;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.moveTo(starX + dir * 14, cy);
         ctx.lineTo(starX + dir * (14 + len), cy);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(starX + dir * (18 + len), cy);
-        ctx.lineTo(starX + dir * (10 + len), cy - 4.5);
-        ctx.lineTo(starX + dir * (10 + len), cy + 4.5);
+        ctx.moveTo(starX + dir * (14 + len), cy);
+        ctx.lineTo(starX + dir * (8 + len), cy - 4.5);
+        ctx.lineTo(starX + dir * (8 + len), cy + 4.5);
         ctx.closePath();
         ctx.fill();
       }
 
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "700 10px Inter, sans-serif";
-      ctx.fillText("Distant Star", starX, cy - 22);
-
-      // Bottom sine-wave comparison bar (λ0 vs observed λ)
-      const barTop = h - 58;
-      ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
-      ctx.fillRect(10, barTop, w - 20, 48);
+      // Bottom sine-wave comparison bar (λ0 vs λ)
+      const barTop = h * 0.74;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+      ctx.fillRect(10, barTop, w - 20, h - barTop - 8);
       ctx.strokeStyle = "#334155";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(10, barTop, w - 20, 48);
+      ctx.strokeRect(10, barTop, w - 20, h - barTop - 8);
 
-      const waveStartX = 112;
-      const waveEndX = w - 22;
-      const baseLamPx = 28;
-      const obsLamPx = Math.max(14, baseLamPx * (1 + vFrac));
+      const waveY1 = barTop + (h - barTop - 8) * 0.34;
+      const waveY2 = barTop + (h - barTop - 8) * 0.72;
+      const wxL = 92, wxR = w - 22;
 
-      // Rest wave λ0
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 9.5px JetBrains Mono, monospace";
+      ctx.font = "700 10px JetBrains Mono, monospace";
       ctx.textAlign = "left";
-      ctx.fillText("Rest wave (λ₀):", 18, barTop + 17);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("Rest λ₀", 18, waveY1 + 3);
+      ctx.fillStyle = vFrac > 0 ? "#fca5a5" : (vFrac < 0 ? "#93c5fd" : "#e2e8f0");
+      ctx.fillText("Observed λ", 18, waveY2 + 3);
+
+      // Draw rest wave
       ctx.strokeStyle = "#94a3b8";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      for (let x = waveStartX; x <= waveEndX; x += 2) {
-        const y = barTop + 14 + Math.sin(((x - waveStartX) / baseLamPx) * Math.PI * 2) * 5;
-        if (x === waveStartX) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      for (let x = wxL; x <= wxR; x += 2) {
+        const y = waveY1 + Math.sin(((x - wxL) / 26) * Math.PI * 2) * 6;
+        if (x === wxL) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
 
-      // Observed wave λ
-      const obsCol = vFrac > 0.001 ? "#f87171" : (vFrac < -0.001 ? "#60a5fa" : "#e2e8f0");
-      ctx.fillStyle = obsCol;
-      ctx.fillText("Observed (λ):", 18, barTop + 38);
-      ctx.strokeStyle = obsCol;
+      // Draw shifted wave
+      const shiftedPeriod = Math.max(12, 26 * (1 + vFrac));
+      ctx.strokeStyle = vFrac > 0 ? "#f87171" : (vFrac < 0 ? "#60a5fa" : "#e2e8f0");
       ctx.lineWidth = 2;
       ctx.beginPath();
-      for (let x = waveStartX; x <= waveEndX; x += 2) {
-        const y = barTop + 35 + Math.sin(((x - waveStartX) / obsLamPx) * Math.PI * 2) * 5.5;
-        if (x === waveStartX) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      for (let x = wxL; x <= wxR; x += 2) {
+        const y = waveY2 + Math.sin(((x - wxL) / shiftedPeriod) * Math.PI * 2) * 6;
+        if (x === wxL) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
     function renderDopplerSpectra() {
-      const fitted = fitCanvas(document.getElementById("dopplerSpecCanvas"));
-      if (!fitted) return;
-      const { ctx, w, h } = fitted;
-      ctx.clearRect(0, 0, w, h);
-
-      const minLam = 350;
-      const maxLam = 920;
-      const padL = 18;
-      const padR = 18;
-      const plotW = w - padL - padR;
-      const xForLam = nm => padL + ((nm - minLam) / (maxLam - minLam)) * plotW;
-
+      const info = prepCanvas(document.getElementById("dopplerSpecCanvas"));
+      if (!info) return;
+      const { ctx, w, h } = info;
       const H = h;
-      const topY = Math.round(H * 0.17);
-      const stripH = Math.round(H * 0.21);
-      const botY = Math.round(H * 0.59);
+
+      ctx.clearRect(0, 0, w, H);
+
+      const minLam = 350, maxLam = 920;
+      const padL = 16, padR = 16;
+      const plotW = w - padL - padR;
+      const xForLam = lam => padL + ((lam - minLam) / (maxLam - minLam)) * plotW;
+
+      const topY = Math.round(H * 0.16);
+      const stripH = Math.round(H * 0.19);
+      const botY = Math.round(H * 0.58);
       const vFrac = state.dopplerVkm / C_LIGHT_KMS;
       const el = DOPPLER_ELEMENTS[state.dopplerElement] || DOPPLER_ELEMENTS.H;
       const selLine = getSelectedDopplerLine();
@@ -4215,7 +3998,7 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Region labels (single clean layer)
+      // Region labels (single crisp layer)
       ctx.font = "700 9.5px Inter, sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = "#d8b4fe";
@@ -4235,8 +4018,7 @@
           const stops = 32;
           for (let s = 0; s <= stops; s++) {
             const frac = s / stops;
-            const nm = 380 + frac * (700 - 380);
-            grad.addColorStop(frac, wavelengthToRGB(nm).css);
+            grad.addColorStop(frac, wavelengthToRGB(380 + frac * (700 - 380)).css);
           }
           ctx.fillStyle = grad;
           ctx.fillRect(x380, y, visW, stripH);
@@ -4247,7 +4029,7 @@
         ctx.strokeRect(padL, y, plotW, stripH);
       }
 
-      // 1. Top Strip: Laboratory Reference (Emission Spectrum — Stationary)
+      // 1. Top Strip: Laboratory Reference (Emission Spectrum)
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "700 11px Inter, sans-serif";
       ctx.textAlign = "left";
@@ -4271,7 +4053,7 @@
         ctx.restore();
       });
 
-      // 2. Bottom Strip: Observed Starlight (Absorption Spectrum — Doppler Shifted)
+      // 2. Bottom Strip: Observed Starlight (Absorption Spectrum)
       const shiftStatus = vFrac > 0.001
         ? `Redshifted (z = +${vFrac.toFixed(3)})`
         : (vFrac < -0.001 ? `Blueshifted (z = ${vFrac.toFixed(3)})` : "Unshifted (v = 0)");
@@ -4326,7 +4108,7 @@
 
           ctx.font = "700 10px JetBrains Mono, monospace";
           ctx.textAlign = "center";
-          const labelX = Math.max(padL + 84, Math.min(padL + plotW - 84, (x0 + clampedXObs) / 2));
+          const labelX = Math.max(padL + 68, Math.min(padL + plotW - 68, (x0 + clampedXObs) / 2));
           ctx.fillText(
             `${line.id}: Δλ = ${deltaLam >= 0 ? "+" : ""}${deltaLam.toFixed(1)} nm (${lamObs.toFixed(1)} nm)`,
             labelX,
@@ -4364,131 +4146,115 @@
       });
 
       // Bottom wavelength axis
-      const axisY = botY + stripH + 10;
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(padL, axisY);
-      ctx.lineTo(padL + plotW, axisY);
-      ctx.stroke();
-
+      const axisY = botY + stripH + 22;
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 9.5px JetBrains Mono, monospace";
       ctx.textAlign = "center";
-      const stepNm = plotW < 430 ? 100 : 50;
-      for (let nm = 400; nm <= 900; nm += stepNm) {
+      [400, 500, 600, 700, 800, 900].forEach(nm => {
         const x = xForLam(nm);
-        ctx.beginPath();
-        ctx.moveTo(x, axisY);
-        ctx.lineTo(x, axisY + 4);
-        ctx.stroke();
-        ctx.fillText(`${nm}`, x, axisY + 15);
-      }
+        ctx.fillText(`${nm} nm`, x, axisY);
+      });
     }
 
     /* =========================================================================
-       EVENT BINDING & GLOBAL INITIALISATION
+       EVENT BINDINGS & MAIN ANIMATION LOOP
        ========================================================================= */
     function switchElement(elKey) {
-      if (!ELEMENTS[elKey]) return;
       state.element = elKey;
       state.dopplerElement = elKey;
-      state.selectedLineTab2 = null;
-      state.dopplerSelectedLineId = null;
+      const dLines = DOPPLER_ELEMENTS[elKey].lines;
+      state.dopplerSelectedLineId = dLines[dLines.length - 1].id;
 
       document.querySelectorAll("[data-element]").forEach(btn => {
         btn.classList.toggle("active", btn.getAttribute("data-element") === elKey);
       });
 
-      // Set sensible default photon energy (first transition from ground state)
+      // Default photon energy to first excitation of chosen element
       const el = ELEMENTS[elKey];
       state.gunEnergyEv = +(el.levels[1].energy - el.levels[0].energy).toFixed(2);
-      resetToGroundState();
-      updatePhotonGunReadout(true);
-      renderTab2All();
-      renderTab3Spectra();
-      updateDopplerUI(true);
+      resetToGround();
+      updateGunUI(true, true);
+      updateTab2All();
+      updateTab3All();
+      updateDopplerUI(false, false);
     }
 
-    function switchUnit(unitKey) {
-      state.unit = unitKey;
+    function switchUnit(unit) {
+      state.unit = unit;
       document.querySelectorAll("[data-unit]").forEach(btn => {
-        btn.classList.toggle("active", btn.getAttribute("data-unit") === unitKey);
+        btn.classList.toggle("active", btn.getAttribute("data-unit") === unit);
       });
-      updatePhotonGunReadout(true);
-      updateTab1ControlsState();
-      renderTab2All();
-      renderEnergyDiagramTab3();
-    }
-
-    function switchTab(tabId) {
-      state.activeTab = tabId;
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        const isAct = btn.getAttribute("data-tab") === tabId;
-        btn.classList.toggle("active", isAct);
-        btn.setAttribute("aria-selected", isAct ? "true" : "false");
-      });
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.toggle("active", panel.id === tabId);
-      });
-
-      // Trigger layout-dependent redraws
-      if (tabId === "tab1") renderEnergyDiagramTab1();
-      if (tabId === "tab2") renderTab2All();
-      if (tabId === "tab3") renderTab3Spectra();
-      if (tabId === "tab4") updateLedUI();
-      if (tabId === "tab5") updateDopplerUI(true);
+      updateGunUI(true, true);
+      updateTab1StateUI();
+      updateTab2All();
+      updateTab3All();
     }
 
     function bindEvents() {
-      // Header controls
+      // Header Element & Unit toggles
       document.querySelectorAll("[data-element]").forEach(btn => {
         btn.addEventListener("click", () => switchElement(btn.getAttribute("data-element")));
       });
       document.querySelectorAll("[data-unit]").forEach(btn => {
         btn.addEventListener("click", () => switchUnit(btn.getAttribute("data-unit")));
       });
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
-      });
 
-      // Tab 1 controls
-      document.querySelectorAll("#tab1-scale-toggle button").forEach(btn => {
+      // Main Tab switching
+      document.querySelectorAll("[data-tab]").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.scaleTab1 = btn.getAttribute("data-scale");
-          document.querySelectorAll("#tab1-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
-          renderEnergyDiagramTab1();
+          const tabId = btn.getAttribute("data-tab");
+          state.activeTab = tabId;
+          document.querySelectorAll("[data-tab]").forEach(b => {
+            const act = b.getAttribute("data-tab") === tabId;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-selected", act ? "true" : "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => {
+            p.classList.toggle("active", p.id === tabId);
+          });
+          // Trigger layout redraws for newly visible canvases
+          setTimeout(() => {
+            if (tabId === "tab2") updateTab2All();
+            if (tabId === "tab3") updateTab3All();
+            if (tabId === "tab4") { renderLedCutawayCanvas(); renderPhosphorDiagramCanvas(); renderLedSpdCanvas(); }
+            if (tabId === "tab5") { renderDopplerWaveCanvas(); renderDopplerSpectra(); }
+          }, 20);
         });
       });
 
+      // Tab 1 controls
       const slider1 = document.getElementById("photon-energy-slider");
       const input1 = document.getElementById("photon-energy-input");
       slider1.addEventListener("input", () => {
         state.gunEnergyEv = displayNumToEv(parseFloat(slider1.value), state.unit);
-        updatePhotonGunReadout(true);
+        updateGunUI(false, true);
       });
       input1.addEventListener("input", () => {
         const parsed = parseFloat(input1.value);
         if (!isNaN(parsed) && parsed > 0) {
           state.gunEnergyEv = displayNumToEv(parsed, state.unit);
-          updatePhotonGunReadout(false);
+          updateGunUI(true, false);
         }
       });
       input1.addEventListener("keydown", e => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          firePhotonFromGun();
-        }
+        if (e.key === "Enter") firePhoton();
       });
 
-      document.getElementById("btn-fire-photon").addEventListener("click", firePhotonFromGun);
-      document.getElementById("btn-recombine").addEventListener("click", resetToGroundState);
-      document.getElementById("btn-reset-ground").addEventListener("click", resetToGroundState);
-      document.getElementById("btn-direct-deexcite").addEventListener("click", () => performDeexcitation("direct"));
-      document.getElementById("btn-cascade-deexcite").addEventListener("click", () => performDeexcitation("cascade"));
+      document.getElementById("btn-fire-photon").addEventListener("click", () => firePhoton());
+      document.getElementById("btn-recombine").addEventListener("click", resetToGround);
+      document.getElementById("btn-reset-ground").addEventListener("click", resetToGround);
+      document.getElementById("btn-direct-deexcite").addEventListener("click", deexciteDirect);
+      document.getElementById("btn-cascade-deexcite").addEventListener("click", deexciteCascade);
       document.getElementById("chk-auto-deexcite").addEventListener("change", e => {
         state.autoDeexcite = e.target.checked;
-        if (state.autoDeexcite) scheduleAutoDeexcite();
+      });
+
+      document.querySelectorAll("#tab1-scale-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scaleTab1 = btn.getAttribute("data-scale");
+          document.querySelectorAll("#tab1-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+          updateTab1StateUI();
+        });
       });
 
       // Tab 2 controls
@@ -4496,82 +4262,86 @@
         btn.addEventListener("click", () => {
           state.rangeTab2 = btn.getAttribute("data-range");
           document.querySelectorAll("#tab2-range-toggle button").forEach(b => b.classList.toggle("active", b === btn));
-          renderTab2All();
+          updateTab2All();
         });
       });
       document.querySelectorAll("#tab2-scale-toggle button").forEach(btn => {
         btn.addEventListener("click", () => {
           state.scaleTab2 = btn.getAttribute("data-scale");
           document.querySelectorAll("#tab2-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
-          renderTab2All();
+          updateTab2All();
         });
       });
       document.getElementById("chk-show-all-arrows").addEventListener("change", e => {
         state.showAllArrowsTab2 = e.target.checked;
-        renderTab2All();
+        updateTab2All();
       });
 
-      const specHolder2 = document.getElementById("emission-spec-holder");
-      function findTab2LineAtClientX(clientX) {
-        const rect = specHolder2.getBoundingClientRect();
-        const frac = (clientX - rect.left) / rect.width;
-        const { minNm, maxNm } = getTab2RangeBounds();
-        const list = getAllTransitions(state.element).filter(t => t.lambda >= minNm && t.lambda <= maxNm);
-        let best = null, bestDist = 0.035;
-        list.forEach(tr => {
-          const d = Math.abs(lambdaToFracTab2(tr.lambda) - frac);
-          if (d < bestDist) { bestDist = d; best = tr; }
+      const emHolder = document.getElementById("emission-spec-holder");
+      function pickTab2Line(clientX) {
+        const rect = emHolder.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const lines = getTab2Lines();
+        let best = null, bestD = 18;
+        lines.forEach(l => {
+          const lx = tab2LambdaToX(l.lambda, rect.width);
+          const d = Math.abs(lx - x);
+          if (d < bestD) { bestD = d; best = l; }
         });
         return best;
       }
-      specHolder2.addEventListener("mousemove", e => {
-        const hit = findTab2LineAtClientX(e.clientX);
-        if (hit !== state.hoveredLineTab2) {
-          state.hoveredLineTab2 = hit;
-          renderTab2All();
-        }
+      emHolder.addEventListener("mousemove", e => {
+        state.hoveredLineTab2 = pickTab2Line(e.clientX);
+        renderEmissionSpectrumCanvas();
+        renderTab2EnergyDiagram(getTab2Lines());
+        updateCalcCard2(state.hoveredLineTab2 || state.selectedLineTab2);
       });
-      specHolder2.addEventListener("click", e => {
-        const hit = findTab2LineAtClientX(e.clientX);
-        if (hit) {
-          state.selectedLineTab2 = hit;
-          renderTab2All();
+      emHolder.addEventListener("mouseleave", () => {
+        state.hoveredLineTab2 = null;
+        renderEmissionSpectrumCanvas();
+        renderTab2EnergyDiagram(getTab2Lines());
+        updateCalcCard2(state.selectedLineTab2);
+      });
+      emHolder.addEventListener("click", e => {
+        const picked = pickTab2Line(e.clientX);
+        if (picked) {
+          state.selectedLineTab2 = picked;
+          updateTab2All();
         }
       });
 
-      // Tab 3 controls
-      document.querySelectorAll("#tab3-scale-toggle button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.scaleTab3 = btn.getAttribute("data-scale");
-          document.querySelectorAll("#tab3-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
-          renderEnergyDiagramTab3();
-        });
-      });
-
-      const stackedBox = document.getElementById("stacked-spectra-box");
-      function updateCrosshairFromClientX(clientX) {
-        const firstStrip = stackedBox.querySelector(".spectrum-strip-box");
-        if (!firstStrip) return;
-        const rect = firstStrip.getBoundingClientRect();
+      // Tab 3 crosshair drag & hover
+      const stackBox = document.getElementById("stacked-spectra-box");
+      function setCrosshairFromClientX(clientX) {
+        const strip = document.getElementById("compAbsorptionCanvas");
+        const rect = strip.getBoundingClientRect();
         const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        state.crosshairLambda = 380 + frac * 370;
+        state.crosshairLambda = 380 + frac * (750 - 380);
         updateCrosshairReadout();
       }
-      stackedBox.addEventListener("pointerdown", e => {
+      stackBox.addEventListener("pointerdown", e => {
         state.isDraggingCrosshair = true;
-        updateCrosshairFromClientX(e.clientX);
+        setCrosshairFromClientX(e.clientX);
       });
-      stackedBox.addEventListener("pointermove", e => {
-        if (state.isDraggingCrosshair || e.pointerType === "mouse") {
-          updateCrosshairFromClientX(e.clientX);
+      window.addEventListener("pointermove", e => {
+        if (state.isDraggingCrosshair && state.activeTab === "tab3") {
+          setCrosshairFromClientX(e.clientX);
         }
       });
       window.addEventListener("pointerup", () => { state.isDraggingCrosshair = false; });
 
+      document.querySelectorAll("#tab3-scale-toggle button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.scaleTab3 = btn.getAttribute("data-scale");
+          document.querySelectorAll("#tab3-scale-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+          updateCrosshairReadout();
+        });
+      });
+
       // Tab 4 controls
-      const ledSlider = document.getElementById("led-wear-slider");
-      ledSlider.addEventListener("input", () => {
-        state.ledWear = parseInt(ledSlider.value, 10);
+      const wearSlider = document.getElementById("led-wear-slider");
+      wearSlider.addEventListener("input", () => {
+        state.ledWear = parseInt(wearSlider.value, 10);
         updateLedUI();
       });
       document.querySelectorAll("[data-led-preset]").forEach(btn => {
@@ -4592,10 +4362,6 @@
         ledPauseBtn.textContent = state.ledPaused ? "Play" : "Pause";
       });
       document.getElementById("btn-led-single").addEventListener("click", () => {
-        if (state.ledPaused) {
-          state.ledPaused = false;
-          ledPauseBtn.textContent = "Pause";
-        }
         spawnLedBluePhoton(true);
       });
 
@@ -4604,19 +4370,19 @@
       const dopInput = document.getElementById("doppler-vel-input");
       dopSlider.addEventListener("input", () => {
         state.dopplerVkm = parseInt(dopSlider.value, 10);
-        updateDopplerUI(true);
+        updateDopplerUI(false, true);
       });
       dopInput.addEventListener("input", () => {
-        const val = parseFloat(dopInput.value);
-        if (!isNaN(val)) {
-          state.dopplerVkm = Math.round(val);
-          updateDopplerUI(false);
+        const v = parseInt(dopInput.value, 10);
+        if (!isNaN(v)) {
+          state.dopplerVkm = Math.max(-45000, Math.min(120000, v));
+          updateDopplerUI(true, false);
         }
       });
       document.querySelectorAll("[data-doppler-preset]").forEach(btn => {
         btn.addEventListener("click", () => {
           state.dopplerVkm = parseInt(btn.getAttribute("data-doppler-preset"), 10);
-          updateDopplerUI(true);
+          updateDopplerUI(true, true);
         });
       });
       const dopPauseBtn = document.getElementById("btn-doppler-pause");
@@ -4625,21 +4391,21 @@
         dopPauseBtn.textContent = state.dopplerPaused ? "Play" : "Pause";
       });
 
+      // Click on Tab 5 spectrum canvas to select line
       const dopSpecCanvas = document.getElementById("dopplerSpecCanvas");
       dopSpecCanvas.addEventListener("click", e => {
         const rect = dopSpecCanvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
-        const padL = 18;
-        const plotW = rect.width - 36;
-        const clickLam = 350 + ((x - padL) / plotW) * (920 - 350);
-        const vFrac = state.dopplerVkm / C_LIGHT_KMS;
+        const padL = 16, plotW = rect.width - 32;
+        const lamClick = 350 + ((x - padL) / plotW) * (920 - 350);
         const el = DOPPLER_ELEMENTS[state.dopplerElement] || DOPPLER_ELEMENTS.H;
-        let best = null, bestDist = 45;
+        const vFrac = state.dopplerVkm / C_LIGHT_KMS;
+        let best = null, bestD = 30;
         el.lines.forEach(line => {
-          const d0 = Math.abs(line.lambda0 - clickLam);
-          const dObs = Math.abs(line.lambda0 * (1 + vFrac) - clickLam);
-          const d = Math.min(d0, dObs);
-          if (d < bestDist) { bestDist = d; best = line; }
+          const d0 = Math.abs(line.lambda0 - lamClick);
+          const d1 = Math.abs(line.lambda0 * (1 + vFrac) - lamClick);
+          const d = Math.min(d0, d1);
+          if (d < bestD) { bestD = d; best = line; }
         });
         if (best) {
           state.dopplerSelectedLineId = best.id;
@@ -4648,38 +4414,33 @@
       });
 
       window.addEventListener("resize", () => {
-        if (state.activeTab === "tab2") renderTab2All();
-        if (state.activeTab === "tab3") renderTab3Spectra();
-        if (state.activeTab === "tab4") renderLedSpdGraph();
-        if (state.activeTab === "tab5") renderDopplerSpectra();
+        if (state.activeTab === "tab2") updateTab2All();
+        if (state.activeTab === "tab3") updateTab3All();
+        if (state.activeTab === "tab4") { renderLedCutawayCanvas(); renderPhosphorDiagramCanvas(); renderLedSpdCanvas(); }
+        if (state.activeTab === "tab5") { renderDopplerWaveCanvas(); renderDopplerSpectra(); }
       });
     }
 
-    /* =========================================================================
-       MAIN ANIMATION LOOP
-       ========================================================================= */
-    let lastTimeMs = 0;
+    let lastTs = 0;
     function animationLoop(ts) {
-      if (!lastTimeMs) lastTimeMs = ts;
-      const dt = Math.min(0.05, (ts - lastTimeMs) / 1000);
-      lastTimeMs = ts;
-      const timeSec = ts / 1000;
+      const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      const tSec = ts / 1000;
 
-      try {
-        if (state.activeTab === "tab1") {
-          renderBohrAtom(dt);
-        } else if (state.activeTab === "tab2") {
-          renderEmissionBench(timeSec);
-        } else if (state.activeTab === "tab3") {
-          renderAbsorptionBench(timeSec);
-        } else if (state.activeTab === "tab4") {
-          renderLedCutaway(dt);
-          renderPhosphorDiagram(dt);
-        } else if (state.activeTab === "tab5") {
-          renderDopplerWavefronts(dt);
-        }
-      } catch (err) {
-        console.error("Simulation render error:", err);
+      if (state.activeTab === "tab1") {
+        renderBohrCanvas(dt);
+      } else if (state.activeTab === "tab2") {
+        renderEmissionBench(tSec);
+      } else if (state.activeTab === "tab3") {
+        renderAbsorptionBench(tSec);
+      } else if (state.activeTab === "tab4") {
+        updateLedSimulation(dt);
+        renderLedCutawayCanvas();
+        renderPhosphorDiagramCanvas();
+        renderLedSpdCanvas();
+      } else if (state.activeTab === "tab5") {
+        updateDopplerWavefronts(dt);
+        renderDopplerWaveCanvas();
       }
 
       requestAnimationFrame(animationLoop);
@@ -4687,12 +4448,12 @@
 
     window.onload = function () {
       bindEvents();
-      updatePhotonGunReadout(true);
-      updateTab1ControlsState();
-      renderTab2All();
-      renderTab3Spectra();
+      updateGunUI(true, true);
+      updateTab1StateUI();
+      updateTab2All();
+      updateTab3All();
       updateLedUI();
-      updateDopplerUI(true);
+      updateDopplerUI(true, true);
       requestAnimationFrame(animationLoop);
     };
   </script>
