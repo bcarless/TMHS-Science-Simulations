@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P8.3">
+<meta name="sim-topic" content="Astrophysics">
+<meta name="description" content="Explore the life cycle of Sun-like and much more massive stars from nebula to white dwarf, neutron star, or black hole. Zoom into the stellar core to inspect nuclear fusion reactions, element synthesis, and the changing balance between gravity and outward fusion pressure.">
+<meta name="keywords" content="star life cycle, nuclear fusion, main sequence, red giant, red supergiant, supernova, neutron star, black hole">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Nebula and Protostar -->
+    <circle cx="28" cy="60" r="15" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4" opacity="0.85"/>
+    <path d="M20 53 C24 46, 36 48, 37 58 C38 68, 25 73, 19 66" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="28" cy="60" r="4.5" fill="#f97316"/>
+
+    <!-- Nebula to Main Sequence connector -->
+    <path d="M47 60 H65" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M61 56 L66 60 L61 64" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Main Sequence Star with subtle equilibrium arrows -->
+    <circle cx="86" cy="60" r="14" fill="#f59e0b" fill-opacity="0.25" stroke="#f59e0b" stroke-width="2.5"/>
+    <circle cx="86" cy="60" r="6" fill="#fbbf24"/>
+    <path d="M86 38 V43 M83 41 L86 44 L89 41" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M86 82 V77 M83 79 L86 76 L89 79" stroke="#0ea5e9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Branching lifecycle paths -->
+    <path d="M102 54 C115 44, 120 34, 134 34" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M130 30 L135 34 L130 38" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M102 66 C115 76, 120 86, 132 86" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M128 82 L133 86 L128 90" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Upper Path: Red Giant to White Dwarf -->
+    <circle cx="154" cy="34" r="15" fill="#f97316" fill-opacity="0.22" stroke="#ea580c" stroke-width="2.5"/>
+    <circle cx="154" cy="34" r="5" fill="#f59e0b"/>
+    <path d="M173 34 H192" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M188 30 L193 34 L188 38" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="209" cy="34" r="10.5" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3 3"/>
+    <circle cx="209" cy="34" r="5" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2"/>
+
+    <!-- Lower Path: Red Supergiant to Black Hole -->
+    <circle cx="154" cy="86" r="18" fill="#ef4444" fill-opacity="0.22" stroke="#dc2626" stroke-width="2.5"/>
+    <circle cx="154" cy="86" r="10" stroke="#f97316" stroke-width="1.8"/>
+    <circle cx="154" cy="86" r="4" fill="#fbbf24"/>
+    <path d="M176 86 H191" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <path d="M187 82 L192 86 L187 90" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="210" cy="86" rx="16" ry="5" transform="rotate(-24 210 86)" stroke="#a855f7" stroke-width="2"/>
+    <circle cx="210" cy="86" r="7" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="2"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lifecycle of a Star — GCSE Physics J249</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Zero external dependencies, high-contrast space UI)
+       ========================================================================== */
+    :root {
+      --bg-deep: #040712;
+      --bg-panel: rgba(11, 18, 36, 0.84);
+      --bg-panel-solid: #0b1224;
+      --bg-card: rgba(19, 30, 58, 0.72);
+      --border-subtle: rgba(120, 165, 255, 0.22);
+      --border-glow: rgba(96, 180, 255, 0.55);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-gold: #fbbf24;
+      --accent-orange: #f97316;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --accent-green: #34d399;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       APP SHELL LAYOUT (Optimised for 16:9 classroom projection & responsive screens)
+       ========================================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100vh;
+      min-height: 640px;
+      width: 100vw;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Full-screen background starfield canvas */
+    #bgStarfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       1. TOP HEADER BAR
+       ========================================================================== */
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff7ed, #fbbf24 45%, #ea580c 85%, transparent);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.65);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Segmented Path Toggle */
+    .path-toggle {
+      display: inline-flex;
+      background: rgba(4, 7, 18, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .path-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .path-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .path-btn.active[data-path="sun"] {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #0b1224;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+
+    .path-btn.active[data-path="massive"] {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #040712;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    /* Toggle Pills */
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(19, 30, 58, 0.75);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn:hover {
+      border-color: var(--border-glow);
+      background: rgba(30, 48, 92, 0.85);
+    }
+
+    .toggle-btn.active {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.2);
+      color: #e0f2fe;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+
+    .toggle-btn.active-warn {
+      border-color: var(--accent-gold);
+      background: rgba(251, 191, 36, 0.2);
+      color: #fef3c7;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.25);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: background 0.2s;
+    }
+
+    .toggle-btn.active .dot {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 6px var(--accent-cyan);
+    }
+
+    .toggle-btn.active-warn .dot {
+      background: var(--accent-gold);
+      box-shadow: 0 0 6px var(--accent-gold);
+    }
+
+    /* ==========================================================================
+       2. MAIN WORKSPACE (Centre Interactive Canvas + Right Telemetry Panel)
+       ========================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 14px;
+      padding: 14px 20px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Centre Interactive Space Viewport */
+    .stage-viewport {
+      position: relative;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at center, rgba(16, 28, 60, 0.45) 0%, rgba(4, 7, 18, 0.82) 75%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 360px;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.75);
+    }
+
+    #starCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Floating Stage Title Overlay (Top-Left of Canvas) */
+    .canvas-overlay-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 12px;
+    }
+
+    .stage-heading-box {
+      background: rgba(4, 7, 18, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      max-width: 65%;
+    }
+
+    .stage-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      margin-bottom: 2px;
+    }
+
+    .stage-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .stage-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .transition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #fef3c7;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      padding-top: 0;
+      padding-bottom: 0;
+      margin-top: 0;
+      border-width: 0;
+      transition: opacity 0.25s ease, max-height 0.25s ease, margin 0.25s ease, padding 0.25s ease;
+    }
+
+    .transition-pill.visible {
+      opacity: 1;
+      max-height: 36px;
+      margin-top: 7px;
+      padding: 4px 10px;
+      border-width: 1px;
+    }
+
+    /* Force Legend Pill (Top-Right of Canvas) */
+    .force-legend {
+      background: rgba(4, 7, 18, 0.76);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: opacity 0.25s ease;
+    }
+
+    .force-legend.hidden {
+      opacity: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 4px;
+      border-radius: 2px;
+    }
+
+    .legend-status {
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 4px;
+      margin-top: 2px;
+    }
+
+    /* Floating Action Controls (Bottom of Canvas) */
+    .canvas-overlay-bottom {
+      position: absolute;
+      bottom: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 10px;
+    }
+
+    .canvas-hint {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: rgba(4, 7, 18, 0.68);
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .canvas-actions {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--border-glow);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.42));
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.45), rgba(37, 99, 235, 0.6));
+    }
+
+    .action-btn.secondary {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(234, 88, 12, 0.4));
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .action-btn.hidden {
+      display: none;
+    }
+
+    /* ==========================================================================
+       3. RIGHT-HAND TELEMETRY & PHYSICS INSPECTOR PANEL
+       ========================================================================== */
+    .inspector-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(120, 165, 255, 0.3) transparent;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .card-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Telemetry Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .colour-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    /* Fuel Progress Bar */
+    .fuel-block {
+      margin-top: 8px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .fuel-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .fuel-bar-track {
+      height: 8px;
+      width: 100%;
+      background: rgba(4, 7, 18, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fuel-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fbbf24);
+      transition: width 0.5s ease, background 0.5s ease;
+    }
+
+    /* Element Synthesis Badges */
+    .elements-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .element-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(4, 7, 18, 0.55);
+      color: var(--text-muted);
+      transition: all 0.25s ease;
+    }
+
+    .element-badge.present {
+      color: #cbd5e1;
+      border-color: rgba(148, 163, 184, 0.4);
+      background: rgba(51, 65, 85, 0.45);
+    }
+
+    .element-badge.forging {
+      color: #040712;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      border-color: #fde68a;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+    }
+
+    .element-badge.heavy {
+      color: #ffffff;
+      background: linear-gradient(135deg, #9333ea, #ec4899);
+      border-color: #f0abfc;
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+    }
+
+    /* Scale Comparison Indicator */
+    .scale-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .scale-visual {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 34px;
+    }
+
+    .scale-sun-ref {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fef08a, #f59e0b);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .scale-star-rep {
+      border-radius: 50%;
+      transition: all 0.35s ease;
+      flex-shrink: 0;
+    }
+
+    .scale-text {
+      text-align: right;
+    }
+
+    .scale-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .scale-note {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* GCSE Explanation & Presentation Mode Card */
+    .gcse-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gcse-text {
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .key-term {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .energy-callout {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: #fef3c7;
+    }
+
+    .energy-callout strong {
+      color: var(--accent-gold);
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .presentation-shield {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px 12px;
+      gap: 10px;
+      background: rgba(4, 7, 18, 0.55);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: var(--radius-sm);
+    }
+
+    .presentation-shield p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .reveal-btn {
+      border: 1px solid var(--accent-gold);
+      background: rgba(251, 191, 36, 0.18);
+      color: #fef3c7;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .reveal-btn:hover {
+      background: rgba(251, 191, 36, 0.32);
+    }
+
+    /* ==========================================================================
+       4. BOTTOM INTERACTIVE LIFECYCLE TIMELINE
+       ========================================================================== */
+    .timeline-bar {
+      background: var(--bg-panel);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .nav-step-btn {
+      border: 1px solid var(--border-subtle);
+      background: rgba(19, 30, 58, 0.85);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-step-btn:hover:not(:disabled) {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .nav-step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Branching Flow Container */
+    .timeline-flow {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 4px;
+    }
+
+    .shared-stages {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .branches-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-left: 2px solid rgba(148, 163, 184, 0.35);
+      padding-left: 10px;
+    }
+
+    .branch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .branch-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      width: 74px;
+      flex-shrink: 0;
+    }
+
+    .branch-label.sun { color: var(--accent-gold); }
+    .branch-label.massive { color: var(--accent-cyan); }
+
+    .arrow-sep {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      user-select: none;
+    }
+
+    .stage-pill {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .stage-pill:hover {
+      color: var(--text-primary);
+      border-color: rgba(148, 163, 184, 0.65);
+      transform: translateY(-1px);
+    }
+
+    .stage-pill.active {
+      color: #040712;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border-color: #e0f2fe;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    .stage-pill.active-sun {
+      color: #040712;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      border-color: #fef3c7;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.55);
+    }
+
+    .remnant-split {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed rgba(56, 189, 248, 0.3);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE ADJUSTMENTS (Tablets & smaller screens)
+       ========================================================================== */
+    @media (max-width: 1024px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .stage-viewport {
+        height: 460px;
+      }
+      .inspector-panel {
+        overflow: visible;
+      }
+      .timeline-bar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated parallax starfield background -->
+  <canvas id="bgStarfield" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         1. TOP HEADER BAR
+         ====================================================================== -->
+    <header class="header-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div>
+          <span class="brand-title">Lifecycle of a Star</span>
+          <span class="brand-badge">GCSE Physics J249</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Star Mass Path Toggle -->
+        <div class="path-toggle" role="group" aria-label="Star mass pathway">
+          <button type="button" class="path-btn active" data-path="sun" id="btnPathSun">
+            Sun-like Star
+          </button>
+          <button type="button" class="path-btn" data-path="massive" id="btnPathMassive">
+            Much More Massive Star
+          </button>
+        </div>
+
+        <!-- Force Arrows Toggle -->
+        <button type="button" class="toggle-btn active" id="btnForceToggle" aria-pressed="true">
+          <span class="dot"></span>
+          Force Arrows
+        </button>
+
+        <!-- Presentation Mode Toggle -->
+        <button type="button" class="toggle-btn" id="btnPresToggle" aria-pressed="false">
+          <span class="dot"></span>
+          Presentation Mode (Hide Notes)
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         2. MAIN WORKSPACE (Interactive Canvas + Inspector Panel)
+         ====================================================================== -->
+    <main class="workspace">
+      <!-- Centre Space Simulation Canvas -->
+      <section class="stage-viewport" aria-label="Interactive star simulation">
+        <canvas id="starCanvas"></canvas>
+
+        <!-- Top Overlay: Stage Heading & Force Legend -->
+        <div class="canvas-overlay-top">
+          <div class="stage-heading-box">
+            <div class="stage-kicker" id="uiStageKicker">Stage 1 • Shared Origin</div>
+            <h1 class="stage-name" id="uiStageName">Nebula</h1>
+            <div class="stage-subtitle" id="uiStageSubtitle">Giant cloud of dust and hydrogen gas</div>
+            <div class="transition-pill" id="uiTransitionPill" aria-live="polite"></div>
+          </div>
+
+          <div class="force-legend" id="uiForceLegend">
+            <div class="legend-row">
+              <span class="legend-swatch" style="background: #38bdf8;"></span>
+              <span>Inward Gravity</span>
+            </div>
+            <div class="legend-row">
+              <span class="legend-swatch" style="background: #fbbf24;"></span>
+              <span>Outward Fusion Pressure</span>
+            </div>
+            <div class="legend-status" id="uiForceStatus">Gravity &gt; Pressure (Collapsing)</div>
+          </div>
+        </div>
+
+        <!-- Bottom Overlay: Zoom & Explosion Controls -->
+        <div class="canvas-overlay-bottom">
+          <div class="canvas-hint" id="uiCanvasHint">Click the star or button to inspect the core</div>
+          <div class="canvas-actions">
+            <button type="button" class="action-btn secondary hidden" id="btnReplaySupernova">
+              ↻ Replay Supernova
+            </button>
+            <button type="button" class="action-btn" id="btnZoomToggle">
+              🔍 Zoom Into Core
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right-Hand Telemetry & GCSE Physics Inspector -->
+      <aside class="inspector-panel" aria-label="Physics telemetry and GCSE notes">
+        <!-- Live Physical Telemetry -->
+        <div class="card">
+          <div class="card-title">
+            <span>Live Physical Telemetry</span>
+            <span id="uiPathLabel" style="color: var(--accent-gold);">Sun-like Path</span>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="metric-box">
+              <div class="metric-label">Core Temperature</div>
+              <div class="metric-value" id="uiCoreTemp">100 K</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Surface Temp &amp; Colour</div>
+              <div class="metric-value">
+                <span class="colour-swatch" id="uiColourSwatch"></span>
+                <span id="uiSurfaceTemp">100 K</span>
+              </div>
+            </div>
+            <div class="metric-box" style="grid-column: span 2;">
+              <div class="metric-label">Elapsed Time / Stage Lifespan</div>
+              <div class="metric-value" id="uiLifespan">~10 million years</div>
+            </div>
+          </div>
+
+          <div class="fuel-block">
+            <div class="fuel-header">
+              <span>Remaining Nuclear Fuel</span>
+              <span id="uiFuelPct">100%</span>
+            </div>
+            <div class="fuel-bar-track">
+              <div class="fuel-bar-fill" id="uiFuelBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Element Synthesis Tracker -->
+        <div class="card">
+          <div class="card-title">
+            <span>Element Synthesis Tracker</span>
+            <span style="font-size: 0.68rem; color: var(--text-secondary);">Glowing = Actively Forged</span>
+          </div>
+          <div class="elements-list" id="uiElementsList">
+            <span class="element-badge" data-el="H">Hydrogen (H)</span>
+            <span class="element-badge" data-el="He">Helium (He)</span>
+            <span class="element-badge" data-el="CO">Carbon &amp; Oxygen</span>
+            <span class="element-badge" data-el="Fe">Up to Iron (Fe)</span>
+            <span class="element-badge" data-el="Heavy">Heavier than Iron (Au, U)</span>
+          </div>
+        </div>
+
+        <!-- Scale Comparison Indicator -->
+        <div class="card">
+          <div class="card-title">
+            <span>Scale Comparison (vs Our Sun)</span>
+          </div>
+          <div class="scale-row">
+            <div class="scale-visual">
+              <div class="scale-sun-ref" title="Our Sun (1 × Sun)"></div>
+              <span style="font-size: 0.72rem; color: var(--text-muted);">vs</span>
+              <div class="scale-star-rep" id="uiScaleRep"></div>
+            </div>
+            <div class="scale-text">
+              <div class="scale-value" id="uiScaleValue">10⁶ × Sun</div>
+              <div class="scale-note" id="uiScaleNote">Vast light-years wide cloud</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- GCSE Explanation & Energy Transfer -->
+        <div class="card gcse-card">
+          <div class="card-title">
+            <span>OCR J249 Physics Notes</span>
+          </div>
+
+          <div id="uiNotesContent">
+            <p class="gcse-text" id="uiGcseExplanation"></p>
+            <div class="energy-callout">
+              <strong>Energy Transfer</strong>
+              <span id="uiEnergyTransfer"></span>
+            </div>
+          </div>
+
+          <div class="presentation-shield" id="uiPresentationShield">
+            <p><strong>Presentation Mode Active</strong><br />Ask the class to explain the forces, energy transfers, and elements at this stage.</p>
+            <button type="button" class="reveal-btn" id="btnRevealNotes">Reveal Answer</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ======================================================================
+         4. BOTTOM INTERACTIVE LIFECYCLE TIMELINE
+         ====================================================================== -->
+    <nav class="timeline-bar" aria-label="Star lifecycle stages">
+      <button type="button" class="nav-step-btn" id="btnPrevStage">← Previous</button>
+
+      <div class="timeline-flow">
+        <!-- Shared Stages -->
+        <div class="shared-stages">
+          <button type="button" class="stage-pill" data-stage="nebula">1. Nebula</button>
+          <span class="arrow-sep">→</span>
+          <button type="button" class="stage-pill" data-stage="protostar">2. Protostar</button>
+          <span class="arrow-sep">→</span>
+          <button type="button" class="stage-pill" data-stage="main_sequence">3. Main Sequence</button>
+        </div>
+
+        <!-- Branching Paths -->
+        <div class="branches-wrapper">
+          <!-- Branch A: Sun-like Star -->
+          <div class="branch-row">
+            <span class="branch-label sun">Sun-like</span>
+            <button type="button" class="stage-pill" data-stage="red_giant" data-branch="sun">4. Red Giant</button>
+            <span class="arrow-sep">→</span>
+            <button type="button" class="stage-pill" data-stage="white_dwarf" data-branch="sun">5. Planetary Nebula &amp; White Dwarf</button>
+            <span class="arrow-sep">→</span>
+            <button type="button" class="stage-pill" data-stage="black_dwarf" data-branch="sun">6. Black Dwarf</button>
+          </div>
+
+          <!-- Branch B: Much More Massive Star -->
+          <div class="branch-row">
+            <span class="branch-label massive">Massive</span>
+            <button type="button" class="stage-pill" data-stage="red_supergiant" data-branch="massive">4. Red Supergiant</button>
+            <span class="arrow-sep">→</span>
+            <button type="button" class="stage-pill" data-stage="supernova" data-branch="massive">5. Supernova</button>
+            <span class="arrow-sep">→</span>
+            <div class="remnant-split">
+              <button type="button" class="stage-pill" data-stage="neutron_star" data-branch="massive">6a. Neutron Star</button>
+              <span style="font-size: 0.68rem; color: var(--text-muted);">OR</span>
+              <button type="button" class="stage-pill" data-stage="black_hole" data-branch="massive">6b. Black Hole</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="nav-step-btn" id="btnNextStage">Next →</button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         1. SCIENTIFIC DATA MODEL (OCR Gateway GCSE Physics J249)
+         ====================================================================== */
+      const STAGES = {
+        nebula: {
+          id: 'nebula',
+          kicker: 'Stage 1 • Shared Origin',
+          name: 'Nebula',
+          subtitle: 'Giant cloud of interstellar dust and hydrogen gas',
+          coreTemp: '100 K',
+          surfaceTemp: '100 K',
+          colourHex: '#818cf8',
+          lifespanSun: '~10 million years',
+          lifespanMassive: '~1 million years',
+          fuelPct: 100,
+          forceGravity: 0.82,
+          forcePressure: 0.14,
+          forceStatus: 'Gravity > Pressure (Collapsing)',
+          elementsPresent: ['H'],
+          elementsForging: [],
+          elementsHeavy: [],
+          scaleValue: '10⁶ × Sun',
+          scaleNote: 'Vast cloud light-years across',
+          scaleSizePx: 32,
+          scaleBg: 'radial-gradient(circle, #c084fc, #38bdf8, transparent)',
+          explanation:
+            'Stars begin inside a <span class="key-term">nebula</span> — a huge cloud of dust and gas (mostly hydrogen). <span class="key-term">Gravity</span> pulls the dust and gas particles together, causing the cloud to spiral inward and collapse.',
+          energyTransfer:
+            'As particles are pulled closer together, energy is transferred from the gravitational potential store to the kinetic store, and then to the thermal store as particles collide.'
+        },
+        protostar: {
+          id: 'protostar',
+          kicker: 'Stage 2 • Shared Formation',
+          name: 'Protostar',
+          subtitle: 'Dense, contracting core heating up rapidly',
+          coreTemp: '5.0 × 10⁶ K',
+          surfaceTemp: '3,500 K',
+          colourHex: '#fb923c',
+          lifespanSun: '~50 million years',
+          lifespanMassive: '~100,000 years',
+          fuelPct: 100,
+          forceGravity: 0.92,
+          forcePressure: 0.38,
+          forceStatus: 'Gravity > Pressure (Contracting)',
+          elementsPresent: ['H'],
+          elementsForging: [],
+          elementsHeavy: [],
+          scaleValue: '2 – 5 × Sun',
+          scaleNote: 'Shrinking as gravity compresses it',
+          scaleSizePx: 22,
+          scaleBg: 'radial-gradient(circle, #fef08a, #f97316)',
+          explanation:
+            'Continued <span class="key-term">gravitational collapse</span> makes the core much denser. Collisions between gas particles become far more frequent, causing the temperature and pressure to soar until it is hot enough for <span class="key-term">nuclear fusion</span> to begin.',
+          energyTransfer:
+            'Gravitational potential store → Thermal store. Once core temperature reaches ~10⁷ K, nuclear fusion ignites.'
+        },
+        main_sequence: {
+          id: 'main_sequence',
+          kicker: 'Stage 3 • Stable Phase',
+          name: 'Main Sequence Star',
+          subtitle: 'Long, stable period of hydrogen fusion',
+          coreTempSun: '1.5 × 10⁷ K',
+          coreTempMassive: '4.0 × 10⁷ K',
+          surfaceTempSun: '5,800 K',
+          surfaceTempMassive: '25,000 K',
+          colourHexSun: '#fde047',
+          colourHexMassive: '#7dd3fc',
+          lifespanSun: '~10 billion years',
+          lifespanMassive: '~10 million years (burns fuel much faster!)',
+          fuelPct: 68,
+          forceGravity: 0.78,
+          forcePressure: 0.78,
+          forceStatus: 'Gravity = Pressure (Equilibrium)',
+          elementsPresent: ['H', 'He'],
+          elementsForging: ['He'],
+          elementsHeavy: [],
+          scaleValueSun: '1 × Sun',
+          scaleValueMassive: '10 – 15 × Sun',
+          scaleNoteSun: 'Our Sun is currently here',
+          scaleNoteMassive: 'Hotter, bluer, and much shorter-lived',
+          scaleSizePxSun: 14,
+          scaleSizePxMassive: 24,
+          scaleBgSun: 'radial-gradient(circle, #ffffff, #fde047, #f59e0b)',
+          scaleBgMassive: 'radial-gradient(circle, #ffffff, #7dd3fc, #2563eb)',
+          explanation:
+            'The star is in stable <span class="key-term">equilibrium</span>. The inward pull of <span class="key-term">gravity</span> is exactly balanced by the outward thermal and radiation pressure from <span class="key-term">nuclear fusion</span> of hydrogen nuclei into helium in the core.',
+          energyTransfer:
+            'Nuclear store → Thermal store and electromagnetic radiation (light and infrared) radiated into space.'
+        },
+        red_giant: {
+          id: 'red_giant',
+          kicker: 'Stage 4 • Sun-like Star Path',
+          name: 'Red Giant',
+          subtitle: 'Hydrogen depleted; outer layers swell and cool',
+          coreTemp: '1.0 × 10⁸ K',
+          surfaceTemp: '3,200 K',
+          colourHex: '#ef4444',
+          lifespanSun: '~1 billion years',
+          fuelPct: 24,
+          forceGravity: 0.45,
+          forcePressure: 0.92,
+          forceStatus: 'Outward Pressure > Gravity (Expanding)',
+          elementsPresent: ['H', 'He', 'CO'],
+          elementsForging: ['CO'],
+          elementsHeavy: [],
+          scaleValue: '100 × Sun',
+          scaleNote: 'Large enough to engulf Mercury & Venus',
+          scaleSizePx: 30,
+          scaleBg: 'radial-gradient(circle, #fdba74, #ef4444, #991b1b)',
+          explanation:
+            'When core hydrogen runs low, fusion slows and the core contracts under gravity, heating up enough to fuse <span class="key-term">helium</span> into heavier elements such as <span class="key-term">carbon and oxygen</span>. The outer layers expand massively and cool, turning red.',
+          energyTransfer:
+            'Nuclear store (helium fusion) → Thermal store and gravitational potential store of the expanding outer layers.'
+        },
+        white_dwarf: {
+          id: 'white_dwarf',
+          kicker: 'Stage 5 • Sun-like Star Path',
+          name: 'Planetary Nebula & White Dwarf',
+          subtitle: 'Hot, ultra-dense core left behind as outer layers drift into space',
+          coreTemp: '2.0 × 10⁷ K',
+          surfaceTemp: '25,000 K',
+          colourHex: '#e0f2fe',
+          lifespanSun: '~10 billion years (cooling)',
+          fuelPct: 0,
+          forceGravity: 0.72,
+          forcePressure: 0.72,
+          forceStatus: 'Gravity = Electron Pressure (No Fusion)',
+          elementsPresent: ['CO'],
+          elementsForging: [],
+          elementsHeavy: [],
+          scaleValue: '0.01 × Sun',
+          scaleNote: 'Earth-sized volume, Sun-like mass',
+          scaleSizePx: 6,
+          scaleBg: 'radial-gradient(circle, #ffffff, #bae6fd)',
+          explanation:
+            'Once helium fuel runs out, the unstable outer layers drift away as a glowing <span class="key-term">planetary nebula</span>. The remaining hot, dense core collapses under gravity into a <span class="key-term">white dwarf</span> where no nuclear fusion takes place.',
+          energyTransfer:
+            'Remaining thermal store → Slowly radiated away as electromagnetic waves into space.'
+        },
+        black_dwarf: {
+          id: 'black_dwarf',
+          kicker: 'Stage 6 • Final Sun-like Remnant',
+          name: 'Black Dwarf',
+          subtitle: 'Cold, dark, ultra-dense stellar remnant',
+          coreTemp: '< 5 K',
+          surfaceTemp: '< 5 K',
+          colourHex: '#334155',
+          lifespanSun: 'Theoretical end state (>10¹⁴ years)',
+          fuelPct: 0,
+          forceGravity: 0.72,
+          forcePressure: 0.72,
+          forceStatus: 'Gravity = Electron Pressure (Cold & Stable)',
+          elementsPresent: ['CO'],
+          elementsForging: [],
+          elementsHeavy: [],
+          scaleValue: '0.01 × Sun',
+          scaleNote: 'Same size as a white dwarf, emitting no light',
+          scaleSizePx: 6,
+          scaleBg: 'radial-gradient(circle, #475569, #0f172a)',
+          explanation:
+            'Over billions of years, a white dwarf radiates away all its remaining thermal energy and cools completely to become a dark, cold <span class="key-term">black dwarf</span> that emits no visible light.',
+          energyTransfer:
+            'Thermal store depleted; in thermal equilibrium with cold deep space.'
+        },
+        red_supergiant: {
+          id: 'red_supergiant',
+          kicker: 'Stage 4 • Much More Massive Star Path',
+          name: 'Red Supergiant',
+          subtitle: 'Onion-like fusion shells forging elements up to iron',
+          coreTemp: '3.5 × 10⁹ K',
+          surfaceTemp: '3,500 K',
+          colourHex: '#dc2626',
+          lifespanMassive: '~1 million years',
+          fuelPct: 18,
+          forceGravity: 0.52,
+          forcePressure: 0.96,
+          forceStatus: 'Outward Pressure > Gravity (Swelling)',
+          elementsPresent: ['H', 'He', 'CO', 'Fe'],
+          elementsForging: ['CO', 'Fe'],
+          elementsHeavy: [],
+          scaleValue: '1,000 × Sun',
+          scaleNote: 'Colossal volume; concentric fusion layers',
+          scaleSizePx: 34,
+          scaleBg: 'radial-gradient(circle, #fde047, #ea580c, #7f1d1d)',
+          explanation:
+            'Massive stars swell into <span class="key-term">red supergiants</span>. Higher core temperatures allow <span class="key-term">nuclear fusion</span> to build heavier elements in concentric shells — carbon, oxygen, neon, silicon — all the way up to <span class="key-term">iron (Fe)</span>.',
+          energyTransfer:
+            'Nuclear store → Thermal store and huge luminosity; fusing iron absorbs rather than releases energy.'
+        },
+        supernova: {
+          id: 'supernova',
+          kicker: 'Stage 5 • Cataclysmic Explosion',
+          name: 'Supernova',
+          subtitle: 'Core collapse and violent explosion forging heavy elements',
+          coreTemp: '1.0 × 10¹¹ K',
+          surfaceTemp: '1.0 × 10⁸ K',
+          colourHex: '#f472b6',
+          lifespanMassive: 'Seconds (visible for weeks)',
+          fuelPct: 0,
+          forceGravity: 0.98,
+          forcePressure: 1.0,
+          forceStatus: 'Core Collapse → Violent Shockwave Rebound',
+          elementsPresent: ['H', 'He', 'CO', 'Fe', 'Heavy'],
+          elementsForging: ['Heavy'],
+          elementsHeavy: ['Heavy'],
+          scaleValue: '10⁵ × Sun',
+          scaleNote: 'Outshines an entire galaxy briefly',
+          scaleSizePx: 34,
+          scaleBg: 'radial-gradient(circle, #ffffff, #f472b6, #9333ea, transparent)',
+          explanation:
+            'When the iron core can no longer release energy by fusion, outward pressure vanishes and <span class="key-term">gravity</span> causes rapid <span class="key-term">core collapse</span>. The rebound creates a <span class="key-term">supernova</span> explosion that creates elements <span class="key-term">heavier than iron</span> (e.g. gold, uranium) and scatters them across space.',
+          energyTransfer:
+            'Gravitational potential store → Kinetic store of shockwave, thermal store, and intense radiation.'
+        },
+        neutron_star: {
+          id: 'neutron_star',
+          kicker: 'Stage 6a • Massive Star Remnant',
+          name: 'Neutron Star',
+          subtitle: 'City-sized sphere of ultra-dense neutrons',
+          coreTemp: '1.0 × 10⁸ K',
+          surfaceTemp: '6.0 × 10⁵ K',
+          colourHex: '#38bdf8',
+          lifespanMassive: 'Billions of years',
+          fuelPct: 0,
+          forceGravity: 0.92,
+          forcePressure: 0.92,
+          forceStatus: 'Extreme Gravity = Neutron Pressure',
+          elementsPresent: ['Fe'],
+          elementsForging: [],
+          elementsHeavy: [],
+          scaleValue: '0.000015 × Sun',
+          scaleNote: '~20 km wide, yet heavier than our Sun!',
+          scaleSizePx: 4,
+          scaleBg: 'radial-gradient(circle, #ffffff, #38bdf8)',
+          explanation:
+            'If the remaining core after a supernova has a moderate mass, immense <span class="key-term">gravity</span> crushes protons and electrons together into neutrons, forming an extraordinarily dense <span class="key-term">neutron star</span>.',
+          energyTransfer:
+            'Rotational kinetic store and thermal store gradually radiated as X-rays and radio beams.'
+        },
+        black_hole: {
+          id: 'black_hole',
+          kicker: 'Stage 6b • Most Massive Star Remnant',
+          name: 'Black Hole',
+          subtitle: 'Gravitational field so strong that not even light can escape',
+          coreTemp: 'Singularity',
+          surfaceTemp: '0 K (Event Horizon)',
+          colourHex: '#020617',
+          lifespanMassive: '> 10⁶⁷ years',
+          fuelPct: 0,
+          forceGravity: 1.0,
+          forcePressure: 0.0,
+          forceStatus: 'Unstoppable Gravitational Collapse',
+          elementsPresent: [],
+          elementsForging: [],
+          elementsHeavy: [],
+          scaleValue: '0.00004 × Sun',
+          scaleNote: 'Event horizon ~30 km across; infinite density',
+          scaleSizePx: 5,
+          scaleBg: 'radial-gradient(circle, #000000 55%, #f97316 80%, transparent)',
+          explanation:
+            'If the collapsing supernova core is sufficiently massive, nothing can stop <span class="key-term">gravity</span>. Matter is crushed to a point of infinite density — a <span class="key-term">black hole</span> — with a gravitational field so strong that nothing, not even light, can escape.',
+          energyTransfer:
+            'Matter falling into the surrounding accretion disc transfers gravitational potential energy into thermal and X-ray energy.'
+        }
+      };
+
+      const SEQUENCES = {
+        sun: ['nebula', 'protostar', 'main_sequence', 'red_giant', 'white_dwarf', 'black_dwarf'],
+        massive: ['nebula', 'protostar', 'main_sequence', 'red_supergiant', 'supernova', 'neutron_star']
+      };
+
+      /* ======================================================================
+         2. APPLICATION STATE & DOM REFERENCES
+         ====================================================================== */
+      const state = {
+        path: 'sun',
+        stageId: 'nebula',
+        prevStageId: null,
+        transitionProgress: 1,
+        transitionDuration: 1.4,
+        transitionType: 'morph',
+        transitionLabel: '',
+        visualGravity: STAGES.nebula.forceGravity,
+        visualPressure: STAGES.nebula.forcePressure,
+        isZoomed: false,
+        zoomLevel: 0,
+        showForces: true,
+        presentationMode: false,
+        notesRevealed: false,
+        time: 0,
+        supernovaAge: 0
+      };
+
+      const bgCanvas = document.getElementById('bgStarfield');
+      const bgCtx = bgCanvas.getContext('2d');
+      const starCanvas = document.getElementById('starCanvas');
+      const ctx = starCanvas.getContext('2d');
+
+      const btnPathSun = document.getElementById('btnPathSun');
+      const btnPathMassive = document.getElementById('btnPathMassive');
+      const btnForceToggle = document.getElementById('btnForceToggle');
+      const btnPresToggle = document.getElementById('btnPresToggle');
+      const btnZoomToggle = document.getElementById('btnZoomToggle');
+      const btnReplaySupernova = document.getElementById('btnReplaySupernova');
+      const btnRevealNotes = document.getElementById('btnRevealNotes');
+      const btnPrevStage = document.getElementById('btnPrevStage');
+      const btnNextStage = document.getElementById('btnNextStage');
+
+      const uiStageKicker = document.getElementById('uiStageKicker');
+      const uiStageName = document.getElementById('uiStageName');
+      const uiStageSubtitle = document.getElementById('uiStageSubtitle');
+      const uiTransitionPill = document.getElementById('uiTransitionPill');
+      const uiForceLegend = document.getElementById('uiForceLegend');
+      const uiForceStatus = document.getElementById('uiForceStatus');
+      const uiCanvasHint = document.getElementById('uiCanvasHint');
+
+      const uiPathLabel = document.getElementById('uiPathLabel');
+      const uiCoreTemp = document.getElementById('uiCoreTemp');
+      const uiSurfaceTemp = document.getElementById('uiSurfaceTemp');
+      const uiColourSwatch = document.getElementById('uiColourSwatch');
+      const uiLifespan = document.getElementById('uiLifespan');
+      const uiFuelPct = document.getElementById('uiFuelPct');
+      const uiFuelBar = document.getElementById('uiFuelBar');
+
+      const uiElementsList = document.getElementById('uiElementsList');
+      const uiScaleRep = document.getElementById('uiScaleRep');
+      const uiScaleValue = document.getElementById('uiScaleValue');
+      const uiScaleNote = document.getElementById('uiScaleNote');
+
+      const uiNotesContent = document.getElementById('uiNotesContent');
+      const uiGcseExplanation = document.getElementById('uiGcseExplanation');
+      const uiEnergyTransfer = document.getElementById('uiEnergyTransfer');
+      const uiPresentationShield = document.getElementById('uiPresentationShield');
+
+      const stagePills = Array.from(document.querySelectorAll('.stage-pill'));
+
+      /* ======================================================================
+         3. PARTICLE SYSTEMS (Background Stars, Nebula Clouds, Core Particles)
+         ====================================================================== */
+      const bgStars = [];
+      const nebulaClouds = [];
+      const coreParticles = [];
+      const supernovaDebris = [];
+
+      function initBackgroundStars() {
+        bgStars.length = 0;
+        for (let i = 0; i < 150; i++) {
+          bgStars.push({
+            x: Math.random(),
+            y: Math.random(),
+            size: 0.6 + Math.random() * 1.8,
+            alpha: 0.25 + Math.random() * 0.75,
+            twinkleSpeed: 0.8 + Math.random() * 2.4,
+            phase: Math.random() * Math.PI * 2,
+            driftX: (Math.random() - 0.5) * 0.003
+          });
+        }
+      }
+
+      function initSimulationParticles() {
+        nebulaClouds.length = 0;
+        const hues = [265, 215, 325, 195, 280];
+        for (let i = 0; i < 24; i++) {
+          nebulaClouds.push({
+            angle: (i / 24) * Math.PI * 2 + Math.random() * 0.4,
+            dist: 0.15 + Math.random() * 0.72,
+            radius: 0.28 + Math.random() * 0.34,
+            hue: hues[i % hues.length],
+            speed: (0.08 + Math.random() * 0.12) * (i % 2 === 0 ? 1 : -1)
+          });
+        }
+
+        coreParticles.length = 0;
+        for (let i = 0; i < 42; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 0.1 + Math.random() * 0.76;
+          coreParticles.push({
+            x: Math.cos(angle) * dist,
+            y: Math.sin(angle) * dist,
+            vx: (Math.random() - 0.5) * 0.016,
+            vy: (Math.random() - 0.5) * 0.016,
+            angle: angle,
+            dist: dist,
+            phase: Math.random() * Math.PI * 2,
+            size: 2.6 + Math.random() * 2.6,
+            flash: 0
+          });
+        }
+
+        supernovaDebris.length = 0;
+        const debrisCols = ['#fde047', '#38bdf8', '#f472b6', '#a855f7', '#fb923c', '#ffffff'];
+        for (let i = 0; i < 65; i++) {
+          supernovaDebris.push({
+            angle: Math.random() * Math.PI * 2,
+            speed: 0.45 + Math.random() * 1.15,
+            size: 1.8 + Math.random() * 3.0,
+            color: debrisCols[i % debrisCols.length],
+            isHeavy: i % 4 === 0
+          });
+        }
+      }
+
+      /* ======================================================================
+         4. STAGE NAVIGATION & UI SYNCHRONISATION
+         ====================================================================== */
+      function getTransitionConfig(fromId, toId) {
+        const key = `${fromId}->${toId}`;
+        const map = {
+          'nebula->protostar': {
+            type: 'collapse_ignite',
+            duration: 1.55,
+            label: '🌀 Gravitational Collapse → Core Heating'
+          },
+          'protostar->main_sequence': {
+            type: 'fusion_ignition',
+            duration: 1.4,
+            label: '⚡ Nuclear Fusion Ignites (H → He)'
+          },
+          'main_sequence->red_giant': {
+            type: 'red_expansion',
+            duration: 1.55,
+            label: '🔥 Hydrogen Depleted → Outer Layers Swelling'
+          },
+          'main_sequence->red_supergiant': {
+            type: 'red_expansion',
+            duration: 1.65,
+            label: '🔥 Massive Expansion → Layered Shell Fusion'
+          },
+          'red_giant->white_dwarf': {
+            type: 'planetary_shedding',
+            duration: 1.7,
+            label: '🌌 Outer Layers Shedding → Planetary Nebula'
+          },
+          'white_dwarf->black_dwarf': {
+            type: 'thermal_cooling',
+            duration: 1.45,
+            label: '❄️ Radiating Remaining Thermal Energy'
+          },
+          'red_supergiant->supernova': {
+            type: 'core_collapse_explosion',
+            duration: 1.85,
+            label: '💥 Iron Core Collapse → Supernova Rebound!'
+          },
+          'supernova->neutron_star': {
+            type: 'remnant_condense_neutron',
+            duration: 1.5,
+            label: '🧲 Core Crushed → Spinning Neutron Star'
+          },
+          'supernova->black_hole': {
+            type: 'remnant_collapse_bh',
+            duration: 1.65,
+            label: '🕳️ Unstoppable Collapse → Event Horizon Forms'
+          }
+        };
+
+        return map[key] || {
+          type: 'morph',
+          duration: 0.95,
+          label: `Transitioning to ${STAGES[toId].name}...`
+        };
+      }
+
+      function startStageTransition(fromId, toId) {
+        if (!fromId || fromId === toId) return;
+        const cfg = getTransitionConfig(fromId, toId);
+        state.prevStageId = fromId;
+        state.transitionProgress = 0;
+        state.transitionDuration = cfg.duration;
+        state.transitionType = cfg.type;
+        state.transitionLabel = cfg.label;
+
+        uiTransitionPill.textContent = cfg.label;
+        uiTransitionPill.classList.add('visible');
+      }
+
+      function getActiveSequence() {
+        if (state.path === 'sun') return SEQUENCES.sun;
+        if (state.stageId === 'black_hole') {
+          return ['nebula', 'protostar', 'main_sequence', 'red_supergiant', 'supernova', 'black_hole'];
+        }
+        return SEQUENCES.massive;
+      }
+
+      function setPath(newPath) {
+        if (state.path === newPath) return;
+        const prevId = state.stageId;
+        state.path = newPath;
+
+        // Map stage smoothly when switching pathways on branched stages
+        const sunBranchMap = {
+          red_supergiant: 'red_giant',
+          supernova: 'white_dwarf',
+          neutron_star: 'black_dwarf',
+          black_hole: 'black_dwarf'
+        };
+        const massiveBranchMap = {
+          red_giant: 'red_supergiant',
+          white_dwarf: 'supernova',
+          black_dwarf: 'neutron_star'
+        };
+
+        if (newPath === 'sun' && sunBranchMap[state.stageId]) {
+          state.stageId = sunBranchMap[state.stageId];
+        } else if (newPath === 'massive' && massiveBranchMap[state.stageId]) {
+          state.stageId = massiveBranchMap[state.stageId];
+        }
+
+        if (state.stageId !== prevId) {
+          startStageTransition(prevId, state.stageId);
+        }
+        if (state.stageId === 'supernova') {
+          state.supernovaAge = 0;
+        }
+        state.notesRevealed = false;
+        updateUI();
+      }
+
+      function selectStage(stageId) {
+        if (!STAGES[stageId]) return;
+        const prevId = state.stageId;
+        state.stageId = stageId;
+        state.notesRevealed = false;
+
+        // Automatically switch pathway when a branch-specific pill is clicked
+        if (['red_giant', 'white_dwarf', 'black_dwarf'].includes(stageId)) {
+          state.path = 'sun';
+        } else if (['red_supergiant', 'supernova', 'neutron_star', 'black_hole'].includes(stageId)) {
+          state.path = 'massive';
+        }
+
+        if (prevId !== stageId) {
+          startStageTransition(prevId, stageId);
+        }
+        if (stageId === 'supernova') {
+          state.supernovaAge = 0;
+        }
+        updateUI();
+      }
+
+      function updateUI() {
+        const stage = STAGES[state.stageId];
+        const isMassive = state.path === 'massive';
+
+        // Path buttons & label
+        btnPathSun.classList.toggle('active', !isMassive);
+        btnPathMassive.classList.toggle('active', isMassive);
+        uiPathLabel.textContent = isMassive ? 'Massive Star Path' : 'Sun-like Path';
+        uiPathLabel.style.color = isMassive ? 'var(--accent-cyan)' : 'var(--accent-gold)';
+
+        // Canvas Header Overlay
+        uiStageKicker.textContent = stage.kicker;
+        uiStageName.textContent = stage.name;
+        uiStageSubtitle.textContent = stage.subtitle;
+
+        // Force Legend
+        uiForceLegend.classList.toggle('hidden', !state.showForces);
+        uiForceStatus.textContent = stage.forceStatus;
+
+        // Zoom & Supernova Controls
+        btnZoomToggle.textContent = state.isZoomed ? '🔭 Zoom Out (Full View)' : '🔍 Zoom Into Core';
+        uiCanvasHint.textContent = state.isZoomed
+          ? 'Core cutaway active • Click star or press Z to zoom out'
+          : 'Click the star or button to inspect inside the core';
+        btnReplaySupernova.classList.toggle('hidden', state.stageId !== 'supernova');
+
+        // Telemetry Values
+        const coreTemp = isMassive && stage.coreTempMassive ? stage.coreTempMassive : (stage.coreTempSun || stage.coreTemp);
+        const surfTemp = isMassive && stage.surfaceTempMassive ? stage.surfaceTempMassive : (stage.surfaceTempSun || stage.surfaceTemp);
+        const colHex = isMassive && stage.colourHexMassive ? stage.colourHexMassive : (stage.colourHexSun || stage.colourHex);
+        const lifespan = isMassive && stage.lifespanMassive ? stage.lifespanMassive : (stage.lifespanSun || stage.lifespanMassive);
+
+        uiCoreTemp.textContent = coreTemp;
+        uiSurfaceTemp.textContent = surfTemp;
+        uiColourSwatch.style.backgroundColor = colHex;
+        uiColourSwatch.style.boxShadow = `0 0 8px ${colHex}`;
+        uiLifespan.textContent = lifespan;
+
+        // Fuel Bar
+        uiFuelPct.textContent = `${stage.fuelPct}%`;
+        uiFuelBar.style.width = `${stage.fuelPct}%`;
+        uiFuelBar.style.background =
+          stage.fuelPct > 50
+            ? 'linear-gradient(90deg, #38bdf8, #34d399)'
+            : stage.fuelPct > 0
+            ? 'linear-gradient(90deg, #fbbf24, #ef4444)'
+            : '#334155';
+
+        // Element Synthesis Tracker
+        const badges = uiElementsList.querySelectorAll('.element-badge');
+        badges.forEach((badge) => {
+          const el = badge.dataset.el;
+          badge.classList.remove('present', 'forging', 'heavy');
+          if (stage.elementsHeavy.includes(el)) {
+            badge.classList.add('heavy');
+          } else if (stage.elementsForging.includes(el)) {
+            badge.classList.add('forging');
+          } else if (stage.elementsPresent.includes(el)) {
+            badge.classList.add('present');
+          }
+        });
+
+        // Scale Comparison Indicator
+        const scaleVal = isMassive && stage.scaleValueMassive ? stage.scaleValueMassive : (stage.scaleValueSun || stage.scaleValue);
+        const scaleNote = isMassive && stage.scaleNoteMassive ? stage.scaleNoteMassive : (stage.scaleNoteSun || stage.scaleNote);
+        const scalePx = isMassive && stage.scaleSizePxMassive ? stage.scaleSizePxMassive : (stage.scaleSizePxSun || stage.scaleSizePx);
+        const scaleBg = isMassive && stage.scaleBgMassive ? stage.scaleBgMassive : (stage.scaleBgSun || stage.scaleBg);
+
+        uiScaleValue.textContent = scaleVal;
+        uiScaleNote.textContent = scaleNote;
+        uiScaleRep.style.width = `${scalePx}px`;
+        uiScaleRep.style.height = `${scalePx}px`;
+        uiScaleRep.style.background = scaleBg;
+        uiScaleRep.style.border = state.stageId === 'black_hole' ? '1px solid #f97316' : 'none';
+
+        // GCSE Notes & Presentation Mode
+        uiGcseExplanation.innerHTML = stage.explanation;
+        uiEnergyTransfer.textContent = stage.energyTransfer;
+
+        const hideNotes = state.presentationMode && !state.notesRevealed;
+        uiNotesContent.style.display = hideNotes ? 'none' : 'block';
+        uiPresentationShield.style.display = hideNotes ? 'flex' : 'none';
+
+        // Timeline Pills & Previous / Next Buttons
+        stagePills.forEach((pill) => {
+          pill.classList.remove('active', 'active-sun');
+          if (pill.dataset.stage === state.stageId) {
+            pill.classList.add(state.path === 'sun' ? 'active-sun' : 'active');
+          }
+        });
+
+        const seq = getActiveSequence();
+        const idx = seq.indexOf(state.stageId);
+        btnPrevStage.disabled = idx <= 0;
+        btnNextStage.disabled = idx < 0 || idx >= seq.length - 1;
+      }
+
+      /* ======================================================================
+         5. EVENT LISTENERS (Click, Keyboard & Resize)
+         ====================================================================== */
+      btnPathSun.addEventListener('click', () => setPath('sun'));
+      btnPathMassive.addEventListener('click', () => setPath('massive'));
+
+      btnForceToggle.addEventListener('click', () => {
+        state.showForces = !state.showForces;
+        btnForceToggle.classList.toggle('active', state.showForces);
+        btnForceToggle.setAttribute('aria-pressed', String(state.showForces));
+        updateUI();
+      });
+
+      btnPresToggle.addEventListener('click', () => {
+        state.presentationMode = !state.presentationMode;
+        state.notesRevealed = false;
+        btnPresToggle.classList.toggle('active-warn', state.presentationMode);
+        btnPresToggle.setAttribute('aria-pressed', String(state.presentationMode));
+        updateUI();
+      });
+
+      btnRevealNotes.addEventListener('click', () => {
+        state.notesRevealed = true;
+        updateUI();
+      });
+
+      btnZoomToggle.addEventListener('click', () => {
+        state.isZoomed = !state.isZoomed;
+        updateUI();
+      });
+
+      starCanvas.addEventListener('click', () => {
+        state.isZoomed = !state.isZoomed;
+        updateUI();
+      });
+
+      btnReplaySupernova.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.supernovaAge = 0;
+        startStageTransition('red_supergiant', 'supernova');
+      });
+
+      stagePills.forEach((pill) => {
+        pill.addEventListener('click', () => selectStage(pill.dataset.stage));
+      });
+
+      btnPrevStage.addEventListener('click', () => {
+        const seq = getActiveSequence();
+        const idx = seq.indexOf(state.stageId);
+        if (idx > 0) selectStage(seq[idx - 1]);
+      });
+
+      btnNextStage.addEventListener('click', () => {
+        const seq = getActiveSequence();
+        const idx = seq.indexOf(state.stageId);
+        if (idx >= 0 && idx < seq.length - 1) selectStage(seq[idx + 1]);
+      });
+
+      // Keyboard navigation for effortless classroom presentation
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') btnNextStage.click();
+        if (e.key === 'ArrowLeft') btnPrevStage.click();
+        if (e.key === 'z' || e.key === 'Z') btnZoomToggle.click();
+        if (e.key === 'f' || e.key === 'F') btnForceToggle.click();
+        if (e.key === 'p' || e.key === 'P') btnPresToggle.click();
+      });
+
+      /* ======================================================================
+         6. CANVAS SIZING & HIGH-DPI SUPPORT
+         ====================================================================== */
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        // Background starfield
+        bgCanvas.width = Math.floor(window.innerWidth * dpr);
+        bgCanvas.height = Math.floor(window.innerHeight * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Main interactive star canvas
+        const rect = starCanvas.parentElement.getBoundingClientRect();
+        starCanvas.width = Math.floor(rect.width * dpr);
+        starCanvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+
+      /* ======================================================================
+         7. CANVAS RENDERING HELPERS
+         ====================================================================== */
+      function drawBackgroundStarfield(dt) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        bgCtx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          s.x = (s.x + s.driftX * dt + 1) % 1;
+          const twinkle = 0.65 + 0.35 * Math.sin(state.time * s.twinkleSpeed + s.phase);
+          bgCtx.fillStyle = `rgba(226, 232, 240, ${s.alpha * twinkle})`;
+          bgCtx.beginPath();
+          bgCtx.arc(s.x * w, s.y * h, s.size, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+      }
+
+      function drawArrow(x1, y1, x2, y2, color, lineWidth) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) return;
+
+        const angle = Math.atan2(dy, dx);
+        const headLen = Math.min(13, len * 0.42);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 8;
+
+        // Draw shaft stopping slightly before the tip for a sharp arrowhead
+        const shaftEndX = x2 - Math.cos(angle) * (headLen * 0.65);
+        const shaftEndY = y2 - Math.sin(angle) * (headLen * 0.65);
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(shaftEndX, shaftEndY);
+        ctx.stroke();
+
+        // Draw filled triangular arrowhead
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(
+          x2 - headLen * Math.cos(angle - Math.PI / 6),
+          y2 - headLen * Math.sin(angle - Math.PI / 6)
+        );
+        ctx.lineTo(
+          x2 - headLen * Math.cos(angle + Math.PI / 6),
+          y2 - headLen * Math.sin(angle + Math.PI / 6)
+        );
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawForceArrows(cx, cy, baseR, dt) {
+        const stage = STAGES[state.stageId];
+
+        // Smoothly interpolate force magnitudes so transitions show changing force balance
+        let targetGrav = stage.forceGravity;
+        let targetPres = stage.forcePressure;
+
+        if (state.transitionProgress < 1 && state.transitionType === 'core_collapse_explosion') {
+          if (state.transitionProgress < 0.32) {
+            targetGrav = 1.15;
+            targetPres = 0.05;
+          } else {
+            targetGrav = 0.45;
+            targetPres = 1.2;
+          }
+        }
+
+        const lerpSpeed = Math.min(1, dt * 6.5);
+        state.visualGravity += (targetGrav - state.visualGravity) * lerpSpeed;
+        state.visualPressure += (targetPres - state.visualPressure) * lerpSpeed;
+
+        if (!state.showForces) return;
+
+        const grav = state.visualGravity;
+        const pres = state.visualPressure;
+        const pulse = 1 + 0.04 * Math.sin(state.time * 4);
+
+        // Place 4 pairs cleanly at cardinal directions (Top, Right, Bottom, Left)
+        const angles = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+        angles.forEach((angle) => {
+          // Inward Gravity Arrow (Cyan)
+          if (grav > 0.05) {
+            const len = (24 + grav * 44) * pulse;
+            const offsetAngle = angle - 0.16;
+            const gCos = Math.cos(offsetAngle);
+            const gSin = Math.sin(offsetAngle);
+            const tipR = baseR * 0.62;
+            const tailR = tipR + len;
+            drawArrow(
+              cx + gCos * tailR,
+              cy + gSin * tailR,
+              cx + gCos * tipR,
+              cy + gSin * tipR,
+              '#38bdf8',
+              3.2
+            );
+          }
+
+          // Outward Fusion Pressure Arrow (Gold/Orange)
+          if (pres > 0.05) {
+            const len = (22 + pres * 44) * pulse;
+            const offsetAngle = angle + 0.16;
+            const oCos = Math.cos(offsetAngle);
+            const oSin = Math.sin(offsetAngle);
+            const startR = baseR * 0.45;
+            const endR = startR + len;
+            drawArrow(
+              cx + oCos * startR,
+              cy + oSin * startR,
+              cx + oCos * endR,
+              cy + oSin * endR,
+              '#fbbf24',
+              3.2
+            );
+          }
+        });
+      }
+
+      /* ======================================================================
+         HELPER: ROUNDED RECTANGLE PATH (Cross-browser safe)
+         ====================================================================== */
+      function roundRectPath(x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      /* ======================================================================
+         ZOOMED-IN CORE GRAPHICS (Clipped strictly to interior geometry/particles)
+         ====================================================================== */
+      function drawCoreCutawayInterior(cx, cy, coreR, stageOverride, alphaMult) {
+        const z = state.zoomLevel * (alphaMult === undefined ? 1 : alphaMult);
+        if (z <= 0.02) return;
+
+        ctx.save();
+        ctx.globalAlpha = z;
+
+        // Clip ONLY the circular interior geometry and plasma particles
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        ctx.clip();
+
+        const stageId = stageOverride || state.stageId;
+
+        if (stageId === 'red_supergiant') {
+          // Concentric onion-shell fusion layers up to Iron (Fe)
+          const shells = [
+            { r: 1.0, col: '#991b1b' },
+            { r: 0.80, col: '#c2410c' },
+            { r: 0.62, col: '#d97706' },
+            { r: 0.44, col: '#2563eb' },
+            { r: 0.26, col: '#475569' }
+          ];
+          shells.forEach((sh) => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, coreR * sh.r, 0, Math.PI * 2);
+            ctx.fillStyle = sh.col;
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+        } else if (stageId === 'red_giant') {
+          const g = ctx.createRadialGradient(cx, cy, 5, cx, cy, coreR);
+          g.addColorStop(0, '#fef08a');
+          g.addColorStop(0.42, '#f97316');
+          g.addColorStop(0.45, '#991b1b');
+          g.addColorStop(1, '#450a0a');
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 2);
+
+          ctx.strokeStyle = 'rgba(254, 240, 138, 0.6)';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 0.44, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        } else if (stageId === 'black_hole') {
+          ctx.fillStyle = '#020617';
+          ctx.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 2);
+
+          // Event horizon ring & central singularity dot
+          ctx.strokeStyle = 'rgba(249, 115, 22, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, coreR * 0.72, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#f97316';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (stageId === 'neutron_star') {
+          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
+          g.addColorStop(0, '#e0f2fe');
+          g.addColorStop(0.6, '#0284c7');
+          g.addColorStop(1, '#0c4a6e');
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 2);
+        } else if (stageId === 'black_dwarf') {
+          const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreR);
+          g.addColorStop(0, '#334155');
+          g.addColorStop(1, '#0f172a');
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 2);
+        } else {
+          // Standard hot plasma core
+          const g = ctx.createRadialGradient(cx, cy, 5, cx, cy, coreR);
+          if (stageId === 'nebula') {
+            g.addColorStop(0, '#1e1b4b');
+            g.addColorStop(1, '#090d1f');
+          } else if (stageId === 'white_dwarf') {
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.7, '#bae6fd');
+            g.addColorStop(1, '#38bdf8');
+          } else {
+            g.addColorStop(0, '#ffffff');
+            g.addColorStop(0.45, '#fde047');
+            g.addColorStop(1, '#ea580c');
+          }
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - coreR, cy - coreR, coreR * 2, coreR * 2);
+        }
+
+        // Animated Fusing / Colliding Particles inside Core
+        const speedMult =
+          stageId === 'nebula' ? 0.35 :
+          stageId === 'black_dwarf' ? 0.05 :
+          stageId === 'supernova' ? 2.4 :
+          stageId === 'main_sequence' || stageId === 'red_giant' || stageId === 'red_supergiant' ? 1.5 : 0.9;
+
+        for (let i = 0; i < coreParticles.length; i++) {
+          const p = coreParticles[i];
+          if (stageId === 'nebula' || stageId === 'protostar' || stageId === 'black_hole') {
+            p.angle += 0.015 * speedMult;
+            p.dist -= 0.004 * speedMult;
+            if (p.dist < 0.04) p.dist = 0.92;
+            p.x = Math.cos(p.angle) * p.dist;
+            p.y = Math.sin(p.angle) * p.dist;
+          } else if (stageId === 'neutron_star' || stageId === 'white_dwarf' || stageId === 'black_dwarf') {
+            const jitter = stageId === 'black_dwarf' ? 0.002 : 0.014;
+            p.x = Math.cos(p.angle) * (p.dist * 0.78) + Math.sin(state.time * 18 + p.phase) * jitter;
+            p.y = Math.sin(p.angle) * (p.dist * 0.78) + Math.cos(state.time * 18 + p.phase) * jitter;
+          } else {
+            p.x += p.vx * speedMult;
+            p.y += p.vy * speedMult;
+            const d = Math.hypot(p.x, p.y);
+            if (d > 0.88) {
+              p.vx *= -1;
+              p.vy *= -1;
+            }
+            if (Math.random() < 0.012 && (stageId === 'main_sequence' || stageId === 'red_giant' || stageId === 'red_supergiant' || stageId === 'supernova')) {
+              p.flash = 1.0;
+            }
+          }
+
+          if (p.flash > 0) p.flash = Math.max(0, p.flash - 0.05);
+
+          const px = cx + p.x * coreR;
+          const py = cy + p.y * coreR;
+
+          let pCol = '#38bdf8';
+          if (stageId === 'main_sequence') pCol = i % 3 === 0 ? '#fbbf24' : '#38bdf8';
+          else if (stageId === 'red_giant') pCol = i % 3 === 0 ? '#a855f7' : '#fbbf24';
+          else if (stageId === 'red_supergiant') pCol = i % 4 === 0 ? '#94a3b8' : '#fde047';
+          else if (stageId === 'supernova') pCol = i % 3 === 0 ? '#f472b6' : '#fde047';
+          else if (stageId === 'white_dwarf') pCol = '#0369a1';
+          else if (stageId === 'black_dwarf') pCol = '#64748b';
+          else if (stageId === 'neutron_star') pCol = '#ffffff';
+          else if (stageId === 'black_hole') pCol = '#f97316';
+
+          ctx.fillStyle = pCol;
+          ctx.beginPath();
+          ctx.arc(px, py, p.size, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p.flash > 0.1) {
+            ctx.strokeStyle = `rgba(255, 255, 255, ${p.flash})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(px, py, p.size + (1 - p.flash) * 14, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+
+        // Crisp outer rim of cutaway circle
+        ctx.save();
+        ctx.globalAlpha = z;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         UNCLIPPED TOP-LAYER ANNOTATIONS:
+         1. External Leader-Line Layer Callouts (Left/Right of Cutaway)
+         2. Bottom Reaction / Process Glassmorphism Caption Banner
+         ====================================================================== */
+      function getLayerCalloutsForStage(stageId) {
+        switch (stageId) {
+          case 'red_supergiant':
+            return [
+              { side: 'left',  rFrac: 0.90, angleDeg: -145, label: 'Outer Hydrogen (H) Shell', accent: '#f87171' },
+              { side: 'right', rFrac: 0.71, angleDeg: -35,  label: 'Helium (He) Fusion Shell', accent: '#fb923c' },
+              { side: 'left',  rFrac: 0.53, angleDeg: 145,  label: 'Carbon & Oxygen Shell', accent: '#fbbf24' },
+              { side: 'right', rFrac: 0.35, angleDeg: 32,   label: 'Silicon (Si) Shell', accent: '#60a5fa' },
+              { side: 'right', rFrac: 0.12, angleDeg: 0,    label: 'Iron (Fe) Core', accent: '#cbd5e1' }
+            ];
+          case 'red_giant':
+            return [
+              { side: 'left',  rFrac: 0.78, angleDeg: -145, label: 'Expanded Red H Envelope', accent: '#f87171' },
+              { side: 'right', rFrac: 0.25, angleDeg: 25,   label: 'Contracting He-Burning Core', accent: '#fde047' }
+            ];
+          case 'main_sequence':
+            return [
+              { side: 'left',  rFrac: 0.85, angleDeg: -145, label: 'Radiative & Convective Zone', accent: '#fbbf24' },
+              { side: 'right', rFrac: 0.30, angleDeg: 25,   label: 'Hydrogen Fusion Core', accent: '#38bdf8' }
+            ];
+          case 'protostar':
+            return [
+              { side: 'left',  rFrac: 0.82, angleDeg: -145, label: 'Infalling Hydrogen Gas', accent: '#fb923c' },
+              { side: 'right', rFrac: 0.28, angleDeg: 25,   label: 'Dense Heating Core (<10⁷ K)', accent: '#fde047' }
+            ];
+          case 'nebula':
+            return [
+              { side: 'left',  rFrac: 0.75, angleDeg: -145, label: 'Interstellar Dust & H Gas', accent: '#c084fc' },
+              { side: 'right', rFrac: 0.28, angleDeg: 25,   label: 'Gravitational Collapse Centre', accent: '#38bdf8' }
+            ];
+          case 'white_dwarf':
+            return [
+              { side: 'left',  rFrac: 0.92, angleDeg: -145, label: 'Ejected Planetary Nebula', accent: '#a855f7' },
+              { side: 'right', rFrac: 0.35, angleDeg: 25,   label: 'Hot Carbon/Oxygen Core', accent: '#bae6fd' }
+            ];
+          case 'black_dwarf':
+            return [
+              { side: 'right', rFrac: 0.40, angleDeg: 20,   label: 'Cold Dense C/O Remnant', accent: '#94a3b8' }
+            ];
+          case 'supernova':
+            return [
+              { side: 'left',  rFrac: 0.85, angleDeg: -145, label: 'Expanding Shockwave & Heavy Elements', accent: '#f472b6' },
+              { side: 'right', rFrac: 0.25, angleDeg: 25,   label: 'Collapsing Iron Core', accent: '#fde047' }
+            ];
+          case 'neutron_star':
+            return [
+              { side: 'left',  rFrac: 0.88, angleDeg: -145, label: 'Intense Magnetic Field', accent: '#38bdf8' },
+              { side: 'right', rFrac: 0.35, angleDeg: 25,   label: 'Tightly Packed Neutrons', accent: '#e0f2fe' }
+            ];
+          case 'black_hole':
+            return [
+              { side: 'left',  rFrac: 0.72, angleDeg: -145, label: 'Event Horizon (No Light Escapes)', accent: '#f97316' },
+              { side: 'right', rFrac: 0.04, angleDeg: 18,   label: 'Central Singularity', accent: '#ffffff' }
+            ];
+          default:
+            return [];
+        }
+      }
+
+      function drawZoomedAnnotations(cx, cy, coreR, canvasW, canvasH) {
+        const z = state.zoomLevel;
+        if (z <= 0.05) return;
+
+        ctx.save();
+        ctx.globalAlpha = z;
+
+        const stageId = state.stageId;
+        const isCompact = canvasW < 640;
+
+        // --------------------------------------------------------------------
+        // 1. EXTERNAL LEADER-LINE CALLOUTS FOR INTERNAL LAYERS
+        // --------------------------------------------------------------------
+        const callouts = getLayerCalloutsForStage(stageId);
+        const fontSize = isCompact ? 11 : 12.5;
+        ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+
+        callouts.forEach((item) => {
+          const rad = (item.angleDeg * Math.PI) / 180;
+          const anchorX = cx + Math.cos(rad) * (coreR * item.rFrac);
+          const anchorY = cy + Math.sin(rad) * (coreR * item.rFrac);
+
+          const isLeft = item.side === 'left';
+          const elbowX = isLeft ? cx - coreR - (isCompact ? 16 : 28) : cx + coreR + (isCompact ? 16 : 28);
+          const elbowY = anchorY;
+
+          const textMetrics = ctx.measureText(item.label);
+          const padX = isCompact ? 8 : 11;
+          const boxH = isCompact ? 22 : 26;
+          const boxW = textMetrics.width + padX * 2;
+
+          // Keep badge cleanly inside canvas horizontal bounds
+          let boxX = isLeft ? elbowX - boxW - 8 : elbowX + 8;
+          boxX = Math.max(10, Math.min(canvasW - boxW - 10, boxX));
+          const boxY = elbowY - boxH / 2;
+
+          const lineEndX = isLeft ? boxX + boxW : boxX;
+
+          // Leader line + anchor dot
+          ctx.strokeStyle = item.accent;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(anchorX, anchorY);
+          ctx.lineTo(elbowX, elbowY);
+          ctx.lineTo(lineEndX, elbowY);
+          ctx.stroke();
+
+          ctx.fillStyle = item.accent;
+          ctx.beginPath();
+          ctx.arc(anchorX, anchorY, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Dark glassmorphism callout pill outside the circle
+          ctx.fillStyle = 'rgba(4, 7, 18, 0.88)';
+          roundRectPath(boxX, boxY, boxW, boxH, 7);
+          ctx.fill();
+
+          ctx.strokeStyle = item.accent;
+          ctx.lineWidth = 1.2;
+          roundRectPath(boxX, boxY, boxW, boxH, 7);
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(item.label, boxX + padX, elbowY + 0.5);
+        });
+
+        // --------------------------------------------------------------------
+        // 2. BOTTOM REACTION / PROCESS CAPTION BANNER (100% UNCLIPPED, BELOW STAR)
+        // --------------------------------------------------------------------
+        let reactionText = 'Gravity pulling dust & hydrogen inward';
+        if (stageId === 'protostar') reactionText = 'Compressing H gas • Core heating toward 10⁷ K';
+        else if (stageId === 'main_sequence') reactionText = 'Nuclear Fusion: H + H → He + Energy';
+        else if (stageId === 'red_giant') reactionText = 'Core Fusion: He → Carbon & Oxygen';
+        else if (stageId === 'red_supergiant') reactionText = 'Layered Fusion: H → He → C/O → Si → Iron (Fe)';
+        else if (stageId === 'supernova') reactionText = 'Shockwave synthesising elements heavier than Iron!';
+        else if (stageId === 'white_dwarf') reactionText = 'No Fusion • Dense Carbon/Oxygen Core Cooling';
+        else if (stageId === 'black_dwarf') reactionText = 'No Fusion • Cold, Dark Stellar Remnant';
+        else if (stageId === 'neutron_star') reactionText = 'Ultra-dense Core of Tightly Packed Neutrons';
+        else if (stageId === 'black_hole') reactionText = 'Matter crushed into central Singularity';
+
+        const bannerFontSize = isCompact ? 12 : 14;
+        ctx.font = `700 ${bannerFontSize}px system-ui, -apple-system, sans-serif`;
+        const bannerTextW = ctx.measureText(reactionText).width;
+        const bannerPadX = isCompact ? 14 : 20;
+        const bannerW = Math.min(canvasW - 24, bannerTextW + bannerPadX * 2);
+        const bannerH = isCompact ? 32 : 36;
+        const bannerX = cx - bannerW / 2;
+
+        // Position cleanly below the outer cutaway circle & bottom force arrow,
+        // while staying above the bottom HTML action buttons (58px clearance)
+        const desiredY = cy + coreR + (state.showForces ? 42 : 18);
+        const maxBottomY = canvasH - 58 - bannerH;
+        const bannerY = Math.min(desiredY, maxBottomY);
+
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.32)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(7, 13, 28, 0.92)';
+        roundRectPath(bannerX, bannerY, bannerW, bannerH, 999);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1.5;
+        roundRectPath(bannerX, bannerY, bannerW, bannerH, 999);
+        ctx.stroke();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(reactionText, cx, bannerY + bannerH / 2 + 0.5, bannerW - 16);
+
+        ctx.restore();
+      }
+
+      /* ======================================================================
+         8. MAIN STAGE CANVAS COMPOSITOR & STAGE TRANSITION ENGINE
+         ====================================================================== */
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeOutBack(t) {
+        const c1 = 1.45;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function getStageBaseRadius(stageId, minDim, isMassive) {
+        if (stageId === 'nebula') return minDim * 0.28;
+        if (stageId === 'protostar') return minDim * 0.19;
+        if (stageId === 'main_sequence') return minDim * (isMassive ? 0.23 : 0.19);
+        if (stageId === 'red_giant') return minDim * 0.27;
+        if (stageId === 'red_supergiant') return minDim * 0.30;
+        if (stageId === 'white_dwarf' || stageId === 'black_dwarf') return minDim * 0.11;
+        if (stageId === 'neutron_star') return minDim * 0.10;
+        if (stageId === 'black_hole') return minDim * 0.16;
+        return minDim * 0.21;
+      }
+
+      function renderStageExterior(stageId, cx, cy, r, minDim, isMassive, alpha, opts) {
+        if (alpha <= 0.01 || r <= 0.5) return;
+        const options = opts || {};
+
+        ctx.save();
+        ctx.globalAlpha *= alpha;
+
+        if (stageId === 'nebula') {
+          const swirlBoost = options.nebulaSwirl || 0;
+          const distScale = options.nebulaDistScale === undefined ? 1 : options.nebulaDistScale;
+          nebulaClouds.forEach((c) => {
+            const a = c.angle + state.time * c.speed + swirlBoost * (c.speed > 0 ? 1 : -1);
+            const px = cx + Math.cos(a) * (r * c.dist * distScale);
+            const py = cy + Math.sin(a) * (r * c.dist * 0.72 * distScale);
+            const cr = r * c.radius * (0.55 + 0.45 * distScale);
+            const g = ctx.createRadialGradient(px, py, 2, px, py, Math.max(4, cr));
+            g.addColorStop(0, `hsla(${c.hue}, 85%, 68%, 0.26)`);
+            g.addColorStop(1, `hsla(${c.hue}, 85%, 40%, 0)`);
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(px, py, Math.max(4, cr), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (stageId === 'supernova') {
+          const t = state.supernovaAge;
+          const expand = Math.min(t * 0.55, 1.45);
+
+          // Expanding shockwave ring
+          const shockR = minDim * 0.08 + expand * minDim * 0.34;
+          const shockAlpha = Math.max(0.18, 1 - t * 0.22);
+          const swGrad = ctx.createRadialGradient(cx, cy, shockR * 0.72, cx, cy, shockR);
+          swGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          swGrad.addColorStop(0.7, `rgba(192, 132, 252, ${shockAlpha * 0.65})`);
+          swGrad.addColorStop(0.92, `rgba(255, 255, 255, ${shockAlpha})`);
+          swGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = swGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Flying heavy-element debris
+          supernovaDebris.forEach((d) => {
+            const dist = (d.speed * t * minDim * 0.28) % (minDim * 0.48);
+            const px = cx + Math.cos(d.angle) * dist;
+            const py = cy + Math.sin(d.angle) * dist;
+            ctx.fillStyle = d.color;
+            ctx.beginPath();
+            ctx.arc(px, py, d.isHeavy ? d.size * 1.4 : d.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Intense central flash
+          const coreGlow = ctx.createRadialGradient(cx, cy, 4, cx, cy, r * 0.9);
+          coreGlow.addColorStop(0, '#ffffff');
+          coreGlow.addColorStop(0.4, 'rgba(254, 240, 138, 0.85)');
+          coreGlow.addColorStop(1, 'rgba(168, 85, 247, 0)');
+          ctx.fillStyle = coreGlow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (stageId === 'neutron_star') {
+          const beamScale = options.beamScale === undefined ? 1 : options.beamScale;
+          // Rotating pulsar beams
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(state.time * 4.5);
+
+          const beamLen = minDim * 0.46 * beamScale;
+          if (beamLen > 4) {
+            const beamGrad = ctx.createLinearGradient(0, -beamLen, 0, beamLen);
+            beamGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            beamGrad.addColorStop(0.45, 'rgba(125, 211, 252, 0.75)');
+            beamGrad.addColorStop(0.5, '#ffffff');
+            beamGrad.addColorStop(0.55, 'rgba(125, 211, 252, 0.75)');
+            beamGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(-6, 0);
+            ctx.lineTo(-22 * beamScale, -beamLen);
+            ctx.lineTo(22 * beamScale, -beamLen);
+            ctx.lineTo(6, 0);
+            ctx.lineTo(22 * beamScale, beamLen);
+            ctx.lineTo(-22 * beamScale, beamLen);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Glowing tiny dense star
+          const nGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, r * 1.6);
+          nGrad.addColorStop(0, '#ffffff');
+          nGrad.addColorStop(0.45, '#38bdf8');
+          nGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+          ctx.fillStyle = nGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (stageId === 'black_hole') {
+          const discScale = options.discScale === undefined ? 1 : options.discScale;
+          // Glowing accretion disc
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(-0.22);
+
+          const discOuter = Math.max(r * 1.1, r * 2.4 * discScale);
+          const discGrad = ctx.createRadialGradient(0, 0, r * 0.85, 0, 0, discOuter);
+          discGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+          discGrad.addColorStop(0.25, 'rgba(251, 191, 36, 0.85)');
+          discGrad.addColorStop(0.6, 'rgba(234, 88, 12, 0.45)');
+          discGrad.addColorStop(1, 'rgba(234, 88, 12, 0)');
+
+          ctx.scale(1, 0.32);
+          ctx.fillStyle = discGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, discOuter, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Photon ring & Event horizon
+          const halo = ctx.createRadialGradient(cx, cy, r * 0.85, cx, cy, r * 1.35);
+          halo.addColorStop(0, '#000000');
+          halo.addColorStop(0.75, 'rgba(251, 146, 60, 0.85)');
+          halo.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.88, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Spherical stars: Protostar, Main Sequence, Red Giant, Red Supergiant, White Dwarf, Black Dwarf
+          const pulse = 1 + 0.015 * Math.sin(state.time * 3.5);
+          const drawR = r * pulse;
+
+          let coronaCol = 'rgba(251, 191, 36, 0.35)';
+          let innerCol = '#ffffff';
+          let midCol = '#fde047';
+          let outerCol = '#f59e0b';
+
+          if (stageId === 'protostar') {
+            coronaCol = 'rgba(249, 115, 22, 0.32)';
+            innerCol = '#fef9c3';
+            midCol = '#fb923c';
+            outerCol = '#9a3412';
+          } else if (stageId === 'main_sequence' && isMassive) {
+            coronaCol = 'rgba(56, 189, 248, 0.42)';
+            innerCol = '#ffffff';
+            midCol = '#bae6fd';
+            outerCol = '#2563eb';
+          } else if (stageId === 'red_giant') {
+            coronaCol = 'rgba(239, 68, 68, 0.38)';
+            innerCol = '#fed7aa';
+            midCol = '#ef4444';
+            outerCol = '#991b1b';
+          } else if (stageId === 'red_supergiant') {
+            coronaCol = 'rgba(220, 38, 38, 0.45)';
+            innerCol = '#fef08a';
+            midCol = '#dc2626';
+            outerCol = '#7f1d1d';
+          } else if (stageId === 'white_dwarf') {
+            // Faint planetary nebula shell around white dwarf
+            const pnGrad = ctx.createRadialGradient(cx, cy, drawR * 1.6, cx, cy, drawR * 3.2);
+            pnGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            pnGrad.addColorStop(0.55, 'rgba(56, 189, 248, 0.16)');
+            pnGrad.addColorStop(0.8, 'rgba(168, 85, 247, 0.14)');
+            pnGrad.addColorStop(1, 'rgba(168, 85, 247, 0)');
+            ctx.fillStyle = pnGrad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, drawR * 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            coronaCol = 'rgba(186, 230, 253, 0.65)';
+            innerCol = '#ffffff';
+            midCol = '#e0f2fe';
+            outerCol = '#7dd3fc';
+          } else if (stageId === 'black_dwarf') {
+            coronaCol = 'rgba(71, 85, 105, 0.15)';
+            innerCol = '#475569';
+            midCol = '#1e293b';
+            outerCol = '#0f172a';
+          }
+
+          // Corona glow
+          const glow = ctx.createRadialGradient(cx, cy, drawR * 0.7, cx, cy, drawR * 1.55);
+          glow.addColorStop(0, coronaCol);
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, drawR * 1.55, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Star body
+          const bodyGrad = ctx.createRadialGradient(cx - drawR * 0.25, cy - drawR * 0.25, drawR * 0.1, cx, cy, drawR);
+          bodyGrad.addColorStop(0, innerCol);
+          bodyGrad.addColorStop(0.55, midCol);
+          bodyGrad.addColorStop(1, outerCol);
+          ctx.fillStyle = bodyGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, drawR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawTransitionFX(cx, cy, rPrev, rNext, minDim, t) {
+        const type = state.transitionType;
+        ctx.save();
+
+        if (type === 'collapse_ignite') {
+          // Inward spiralling dust & hydrogen streams converging to ignite the protostar
+          const streamAlpha = Math.sin(t * Math.PI);
+          for (let i = 0; i < 18; i++) {
+            const baseA = (i / 18) * Math.PI * 2;
+            const twist = t * 2.8;
+            const outerD = minDim * (0.44 * (1 - t * 0.72));
+            const innerD = Math.max(8, outerD - minDim * 0.11);
+            const a1 = baseA + twist;
+            const a2 = baseA + twist + 0.35;
+
+            ctx.strokeStyle = i % 2 === 0
+              ? `rgba(192, 132, 252, ${streamAlpha * 0.65})`
+              : `rgba(251, 146, 60, ${streamAlpha * 0.75})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a1) * outerD, cy + Math.sin(a1) * outerD);
+            ctx.lineTo(cx + Math.cos(a2) * innerD, cy + Math.sin(a2) * innerD);
+            ctx.stroke();
+          }
+        } else if (type === 'fusion_ignition') {
+          // Nuclear fusion ignition flash + outward radiation shock ring
+          if (t > 0.2) {
+            const waveT = (t - 0.2) / 0.8;
+            const ringR = rNext * (0.45 + easeOutCubic(waveT) * 1.9);
+            const alpha = Math.max(0, 1 - waveT);
+
+            ctx.strokeStyle = state.path === 'massive'
+              ? `rgba(125, 211, 252, ${alpha * 0.9})`
+              : `rgba(254, 240, 138, ${alpha * 0.95})`;
+            ctx.lineWidth = 4 + (1 - waveT) * 5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Bright central ignition flare
+            const flareAlpha = Math.max(0, 1 - waveT * 2.1);
+            if (flareAlpha > 0.01) {
+              const fg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rNext * 1.45);
+              fg.addColorStop(0, `rgba(255, 255, 255, ${flareAlpha})`);
+              fg.addColorStop(0.5, `rgba(254, 240, 138, ${flareAlpha * 0.65})`);
+              fg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.arc(cx, cy, rNext * 1.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (type === 'red_expansion') {
+          // Expanding crimson heat waves as outer envelope swells
+          for (let k = 0; k < 2; k++) {
+            const localT = Math.max(0, Math.min(1, t * 1.25 - k * 0.22));
+            if (localT > 0 && localT < 1) {
+              const ringR = rPrev + (rNext * 1.45 - rPrev) * easeOutCubic(localT);
+              ctx.strokeStyle = `rgba(249, 115, 22, ${(1 - localT) * 0.65})`;
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
+        } else if (type === 'planetary_shedding') {
+          // Outer red giant shell peeling away into a glowing cyan & magenta planetary nebula
+          const shellR = rPrev * 0.95 + easeOutCubic(t) * (minDim * 0.34);
+          const alpha = Math.sin(t * Math.PI) * 0.85;
+          const shellGrad = ctx.createRadialGradient(cx, cy, Math.max(4, shellR - 36), cx, cy, shellR + 20);
+          shellGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+          shellGrad.addColorStop(0.45, `rgba(56, 189, 248, ${alpha * 0.55})`);
+          shellGrad.addColorStop(0.75, `rgba(192, 132, 252, ${alpha * 0.65})`);
+          shellGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+          ctx.fillStyle = shellGrad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, shellR + 20, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (type === 'thermal_cooling') {
+          // Faint fading heat waves escaping into deep space
+          for (let k = 0; k < 3; k++) {
+            const localT = (t * 1.4 - k * 0.24);
+            if (localT > 0 && localT < 1) {
+              const ringR = rPrev * (1.05 + easeOutCubic(localT) * 2.1);
+              ctx.strokeStyle = `rgba(148, 163, 184, ${(1 - localT) * 0.45})`;
+              ctx.lineWidth = 2;
+              ctx.setLineDash([6, 6]);
+              ctx.beginPath();
+              ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+          }
+        } else if (type === 'core_collapse_explosion') {
+          if (t < 0.32) {
+            // Phase 1: Violent inward gravitational collapse lines
+            const ct = t / 0.32;
+            for (let i = 0; i < 16; i++) {
+              const a = (i / 16) * Math.PI * 2;
+              const outerD = rPrev * (1.25 - ct * 0.8);
+              const innerD = Math.max(6, outerD - 28);
+              ctx.strokeStyle = `rgba(56, 189, 248, ${0.4 + ct * 0.6})`;
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a) * outerD, cy + Math.sin(a) * outerD);
+              ctx.lineTo(cx + Math.cos(a) * innerD, cy + Math.sin(a) * innerD);
+              ctx.stroke();
+            }
+          } else {
+            // Phase 2: Blinding rebound flash + radiating energy rays
+            const bt = (t - 0.32) / 0.68;
+            const flashAlpha = Math.max(0, 1 - bt * 2.2);
+            if (flashAlpha > 0.01) {
+              const flashR = minDim * (0.25 + bt * 0.9);
+              const fg = ctx.createRadialGradient(cx, cy, 4, cx, cy, flashR);
+              fg.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+              fg.addColorStop(0.35, `rgba(244, 114, 182, ${flashAlpha * 0.75})`);
+              fg.addColorStop(1, 'rgba(147, 51, 234, 0)');
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.arc(cx, cy, flashR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Sharp blast shock ring
+            const shockR = minDim * (0.06 + easeOutCubic(bt) * 0.56);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${Math.max(0, 1 - bt) * 0.9})`;
+            ctx.lineWidth = 5 * (1 - bt) + 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, shockR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        } else if (type === 'remnant_condense_neutron') {
+          // Intense cyan electromagnetic pulse ring as core locks into a neutron star
+          const ringR = rNext * (0.6 + easeOutCubic(t) * 3.8);
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - t) * 0.85})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (type === 'remnant_collapse_bh') {
+          // Inward gravitational implosion + orange lensing wave as Event Horizon snaps shut
+          const lensR = rNext * (3.2 * (1 - easeInOutCubic(t)) + 0.92);
+          ctx.strokeStyle = `rgba(249, 115, 22, ${Math.sin(t * Math.PI) * 0.95})`;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, lensR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawStarStage(dt) {
+        const rect = starCanvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const targetZoom = state.isZoomed ? 1 : 0;
+        state.zoomLevel += (targetZoom - state.zoomLevel) * Math.min(1, dt * 7);
+
+        // Advance stage transition timeline
+        const isTransitioning = state.transitionProgress < 1 && state.prevStageId;
+        if (isTransitioning) {
+          state.transitionProgress = Math.min(1, state.transitionProgress + dt / state.transitionDuration);
+          if (state.transitionProgress >= 1) {
+            state.prevStageId = null;
+            uiTransitionPill.classList.remove('visible');
+          }
+        }
+
+        // Advance supernova animation timer (delay rebound start until core collapses during transition)
+        if (state.stageId === 'supernova') {
+          if (!isTransitioning || state.transitionType !== 'core_collapse_explosion' || state.transitionProgress >= 0.32) {
+            state.supernovaAge += dt;
+          }
+        }
+
+        // Shift star centre slightly upward when zoomed in so bottom caption banner has generous breathing room
+        const cy = h / 2 - state.zoomLevel * Math.min(26, h * 0.045);
+        const minDim = Math.min(w, h);
+        const zoomScale = 1 + state.zoomLevel * 0.42;
+        const stageId = state.stageId;
+        const isMassive = state.path === 'massive';
+
+        const rNext = getStageBaseRadius(stageId, minDim, isMassive) * zoomScale;
+        const rPrev = isTransitioning
+          ? getStageBaseRadius(state.prevStageId, minDim, isMassive) * zoomScale
+          : rNext;
+
+        let activeR = rNext;
+
+        // ------------------------------------------------------------------
+        // 1. STAGE-SPECIFIC EXTERIOR RENDERING (With Smooth Animated Transitions)
+        // ------------------------------------------------------------------
+        if (!isTransitioning) {
+          renderStageExterior(stageId, cx, cy, rNext, minDim, isMassive, 1);
+        } else {
+          const t = state.transitionProgress;
+          const ease = easeInOutCubic(t);
+          const type = state.transitionType;
+
+          if (type === 'collapse_ignite') {
+            // Nebula spirals inward & compresses while Protostar ignites from centre
+            const nebScale = 1 - ease * 0.68;
+            renderStageExterior('nebula', cx, cy, rPrev, minDim, isMassive, Math.max(0, 1 - t * 1.15), {
+              nebulaSwirl: ease * 2.4,
+              nebulaDistScale: nebScale
+            });
+            const protoR = rNext * (0.2 + 0.8 * easeOutCubic(Math.max(0, (t - 0.18) / 0.82)));
+            const protoAlpha = Math.min(1, Math.max(0, (t - 0.15) / 0.65));
+            renderStageExterior('protostar', cx, cy, protoR, minDim, isMassive, protoAlpha);
+            activeR = rPrev * (1 - ease) + rNext * ease;
+          } else if (type === 'fusion_ignition') {
+            // Brief compression then ignition pop into Main Sequence
+            const squeeze = t < 0.25 ? 1 - Math.sin((t / 0.25) * Math.PI) * 0.14 : 1;
+            const morphR = (rPrev + (rNext - rPrev) * easeOutBack(Math.max(0, (t - 0.15) / 0.85))) * squeeze;
+            renderStageExterior(state.prevStageId, cx, cy, morphR, minDim, isMassive, Math.max(0, 1 - t * 1.4));
+            renderStageExterior(stageId, cx, cy, morphR, minDim, isMassive, Math.min(1, Math.max(0, (t - 0.15) / 0.65)));
+            activeR = morphR;
+          } else if (type === 'red_expansion') {
+            // Dramatic swelling into Red Giant / Red Supergiant
+            const swellR = rPrev + (rNext - rPrev) * easeOutBack(t);
+            renderStageExterior(state.prevStageId, cx, cy, swellR, minDim, isMassive, Math.max(0, 1 - t * 1.25));
+            renderStageExterior(stageId, cx, cy, swellR, minDim, isMassive, Math.min(1, t * 1.25));
+            activeR = swellR;
+          } else if (type === 'planetary_shedding') {
+            // Red Giant fades/expands outward while White Dwarf core shrinks into focus
+            const outerR = rPrev * (1 + easeOutCubic(t) * 0.65);
+            renderStageExterior('red_giant', cx, cy, outerR, minDim, isMassive, Math.max(0, 1 - t * 1.35));
+            const coreShrinkR = rNext * (1.75 - 0.75 * easeOutCubic(t));
+            renderStageExterior('white_dwarf', cx, cy, coreShrinkR, minDim, isMassive, Math.min(1, t * 1.3));
+            activeR = rPrev * (1 - ease) + rNext * ease;
+          } else if (type === 'core_collapse_explosion') {
+            if (t < 0.32) {
+              // Rapid inward implosion of Red Supergiant before rebound
+              const ct = easeInOutCubic(t / 0.32);
+              const implodeR = rPrev * (1 - ct * 0.78);
+              renderStageExterior('red_supergiant', cx, cy, implodeR, minDim, isMassive, 1);
+              activeR = implodeR;
+            } else {
+              // Violent supernova explosion after core rebound
+              const bt = (t - 0.32) / 0.68;
+              renderStageExterior('supernova', cx, cy, rNext, minDim, isMassive, Math.min(1, bt * 2.5));
+              activeR = rNext;
+            }
+          } else if (type === 'remnant_condense_neutron') {
+            renderStageExterior('supernova', cx, cy, rPrev * (1 + t * 0.35), minDim, isMassive, Math.max(0, 1 - t * 1.25));
+            const condenseR = rNext * (2.2 - 1.2 * easeOutCubic(t));
+            renderStageExterior('neutron_star', cx, cy, condenseR, minDim, isMassive, Math.min(1, t * 1.35), {
+              beamScale: easeOutCubic(t)
+            });
+            activeR = condenseR;
+          } else if (type === 'remnant_collapse_bh') {
+            renderStageExterior('supernova', cx, cy, rPrev * Math.max(0.25, 1 - ease * 0.75), minDim, isMassive, Math.max(0, 1 - t * 1.3));
+            const bhR = rNext * (0.35 + 0.65 * easeOutCubic(t));
+            renderStageExterior('black_hole', cx, cy, bhR, minDim, isMassive, Math.min(1, Math.max(0, (t - 0.15) / 0.7)), {
+              discScale: easeOutCubic(t)
+            });
+            activeR = bhR;
+          } else {
+            // Clean smooth radius morph + cross-fade (Thermal Cooling, Previous, or Timeline jump)
+            const morphR = rPrev + (rNext - rPrev) * ease;
+            renderStageExterior(state.prevStageId, cx, cy, morphR, minDim, isMassive, 1 - ease);
+            renderStageExterior(stageId, cx, cy, morphR, minDim, isMassive, ease);
+            activeR = morphR;
+          }
+
+          // Dedicated astrophysical transition overlay effects
+          drawTransitionFX(cx, cy, rPrev, rNext, minDim, t);
+        }
+
+        // ------------------------------------------------------------------
+        // 2. CORE CUTAWAY INTERIOR (Clipped strictly to circle, cross-fades cleanly)
+        // ------------------------------------------------------------------
+        const coreR = Math.min(minDim * 0.29, Math.max(activeR * 0.80, minDim * 0.22));
+        if (isTransitioning && state.zoomLevel > 0.02) {
+          const ease = easeInOutCubic(state.transitionProgress);
+          drawCoreCutawayInterior(cx, cy, coreR, state.prevStageId, 1 - ease);
+          drawCoreCutawayInterior(cx, cy, coreR, stageId, ease);
+        } else {
+          drawCoreCutawayInterior(cx, cy, coreR, stageId, 1);
+        }
+
+        // ------------------------------------------------------------------
+        // 3. DYNAMIC FORCE ARROWS (Smoothly interpolated Gravity vs Fusion Pressure)
+        // ------------------------------------------------------------------
+        drawForceArrows(cx, cy, state.zoomLevel > 0.4 ? coreR : activeR, dt);
+
+        // ------------------------------------------------------------------
+        // 4. UNCLIPPED TOP-LAYER LABELS & EQUATION BANNER (Always on top!)
+        // ------------------------------------------------------------------
+        drawZoomedAnnotations(cx, cy, coreR, w, h);
+      }
+
+      /* ======================================================================
+         9. MAIN 60FPS ANIMATION LOOP
+         ====================================================================== */
+      let lastTimestamp = 0;
+
+      function animate(timestamp) {
+        try {
+          const dt = Math.min((timestamp - lastTimestamp) / 1000 || 0.016, 0.05);
+          lastTimestamp = timestamp;
+          state.time += dt;
+
+          drawBackgroundStarfield(dt);
+          drawStarStage(dt);
+        } catch (err) {
+          console.error('Animation loop error:', err);
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        initBackgroundStars();
+        initSimulationParticles();
+        resizeCanvases();
+        updateUI();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
