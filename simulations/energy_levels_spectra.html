@@ -4,8 +4,8 @@
 <meta name="sim-level" content="A-Level">
 <meta name="sim-spec" content="H556 5.5.2">
 <meta name="sim-topic" content="Quantum &amp; Spectra">
-<meta name="description" content="Explore quantised atomic energy levels, photon absorption, de-excitation, and ionisation in hydrogen, mercury, and helium atoms. Compare emission and absorption line spectra, investigate LED streetlight phosphor degradation, and observe Doppler redshift in starlight.">
-<meta name="keywords" content="energy levels, emission spectra, absorption spectra, photons, ionisation, doppler shift, redshift, spectroscopy">
+<meta name="description" content="Explore quantised atomic energy levels, photon absorption, de-excitation, and ionisation in hydrogen, mercury, and helium atoms. Observe emission and absorption line spectra formed by diffraction gratings, investigate LED streetlight phosphor degradation, and measure Doppler redshift by comparing laboratory emission lines with observed starlight absorption spectra.">
+<meta name="keywords" content="energy levels, emission spectra, absorption spectra, photons, ionisation, diffraction grating, doppler shift, redshift">
 <template id="sim-icon">
   <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
@@ -65,32 +65,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atomic Energy Levels &amp; Spectra Lab — OCR A Physics (H556)</title>
   <style>
-    /* =========================================================================
-       OCR A A-LEVEL PHYSICS SIMULATION — DARK LABORATORY THEME
-       Zero external dependencies for reliable offline & classroom projection
-       ========================================================================= */
     :root {
-      --bg-main: #090e1a;
-      --bg-panel: #111827;
-      --bg-card: #182235;
+      --bg-main: #070b14;
+      --bg-panel: #0f172a;
+      --bg-card: #131d33;
       --bg-elevated: #1e293b;
-      --border: #2c3b55;
-      --border-bright: #475569;
+      --border: #24324a;
+      --border-bright: #3b4f71;
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --text-muted: #64748b;
       --accent-cyan: #38bdf8;
-      --accent-blue: #3b82f6;
-      --accent-purple: #a855f7;
-      --accent-green: #22c55e;
-      --accent-amber: #f59e0b;
-      --accent-red: #ef4444;
+      --accent-blue: #2563eb;
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     * {
@@ -1221,8 +1213,54 @@
     }
 
     .doppler-spec-wrap {
-      height: 324px;
+      height: 274px;
       cursor: pointer;
+    }
+
+    .doppler-line-readout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+    }
+
+    .doppler-readout-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .doppler-readout-swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .doppler-readout-values {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+    }
+
+    .doppler-readout-item {
+      color: var(--text-secondary);
+    }
+
+    .doppler-readout-item strong {
+      color: #ffffff;
     }
 
     #tab5 .panel-header {
@@ -1970,6 +2008,18 @@
             <div class="canvas-wrap doppler-spec-wrap">
               <canvas id="dopplerSpecCanvas"></canvas>
             </div>
+            <!-- Selected Line Wavelength Readout Box -->
+            <div id="doppler-line-readout" class="doppler-line-readout" aria-live="polite">
+              <div class="doppler-readout-title">
+                <span id="doppler-sel-swatch" class="doppler-readout-swatch" style="background:#ef4444; color:#ef4444;"></span>
+                <span id="doppler-sel-name">H-α (n=3↔2)</span>
+              </div>
+              <div class="doppler-readout-values">
+                <span class="doppler-readout-item">Lab Reference (λ₀): <strong id="doppler-sel-lambda0">656.3 nm</strong></span>
+                <span class="doppler-readout-item">Observed (λ): <strong id="doppler-sel-lambda-obs" style="color:#fca5a5;">721.9 nm</strong></span>
+                <span class="doppler-readout-item">Shift (Δλ): <strong id="doppler-sel-delta">+65.6 nm</strong></span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1978,25 +2028,25 @@
 
   <script>
     /* =========================================================================
-       OCR A PHYSICS CONSTANTS & ELEMENT DATA MODELS
+       OCR A A-LEVEL PHYSICS (H556) DATA SHEET CONSTANTS & ATOMIC MODELS
        ========================================================================= */
-    const H_PLANCK = 6.63e-34;       // J s
-    const C_LIGHT = 3.00e8;          // m s^-1
-    const C_LIGHT_KMS = 300000;      // km s^-1
-    const EV_TO_J = 1.60e-19;        // J per eV
-    const EV_TO_J19 = 1.60;          // factor for (x 10^-19 J)
-    const HC_OVER_E_NM = (H_PLANCK * C_LIGHT / EV_TO_J) * 1e9; // 1243.125 nm·eV
-    const STRICT_TOLERANCE_EV = 0.015; // Strict ±0.015 eV quantisation match
+    const H_PLANCK = 6.63e-34;       // Planck constant (J s)
+    const C_LIGHT = 3.00e8;          // Speed of light in vacuum (m s^-1)
+    const C_LIGHT_KMS = 300000;      // Speed of light (km s^-1)
+    const EV_TO_J = 1.60e-19;        // Electronvolt to Joules (J eV^-1)
+    const EV_TO_J19 = 1.60;          // Scale factor for × 10^-19 J display
+    const HC_OVER_E_NM = (H_PLANCK * C_LIGHT / EV_TO_J) * 1e9; // ~1243.125 eV·nm
+    const STRICT_TOLERANCE_EV = 0.015; // Strict quantisation matching window (±0.015 eV)
 
     const ELEMENTS = {
       H: {
-        symbol: "H",
         name: "Hydrogen",
-        dischargeColour: "rgba(236, 72, 153, 0.72)",
-        dischargeCore: "#f9a8d4",
+        symbol: "H",
         sliderMaxEv: 15.0,
+        dischargeColour: "rgba(236, 72, 153, 0.34)",
+        dischargeCore: "#f472b6",
         levels: [
-          { n: 1, label: "n = 1", energy: -13.60, note: "Ground state" },
+          { n: 1, label: "n = 1", energy: -13.60 },
           { n: 2, label: "n = 2", energy: -3.40 },
           { n: 3, label: "n = 3", energy: -1.51 },
           { n: 4, label: "n = 4", energy: -0.85 },
@@ -2005,35 +2055,33 @@
         ]
       },
       Hg: {
-        symbol: "Hg",
         name: "Mercury",
-        dischargeColour: "rgba(96, 165, 250, 0.70)",
-        dischargeCore: "#bfdbfe",
-        sliderMaxEv: 15.0,
+        symbol: "Hg",
+        sliderMaxEv: 12.0,
+        dischargeColour: "rgba(56, 189, 248, 0.32)",
+        dischargeCore: "#38bdf8",
         levels: [
-          { n: 1, label: "n = 1", energy: -10.40, note: "Ground state" },
-          { n: 2, label: "n = 2", energy: -5.50 },
-          { n: 3, label: "n = 3", energy: -4.93 },
-          { n: 4, label: "n = 4", energy: -3.70 },
-          { n: 5, label: "n = 5", energy: -2.65 },
-          { n: 6, label: "n = 6", energy: -2.43 },
-          { n: 7, label: "n = 7", energy: -1.60 }
+          { n: 1, label: "n = 1", energy: -10.44 },
+          { n: 2, label: "n = 2", energy: -5.55 },
+          { n: 3, label: "n = 3", energy: -3.71 },
+          { n: 4, label: "n = 4", energy: -2.68 },
+          { n: 5, label: "n = 5", energy: -1.57 },
+          { n: 6, label: "n = 6", energy: -0.89 }
         ]
       },
       He: {
-        symbol: "He",
         name: "Helium",
-        dischargeColour: "rgba(251, 191, 36, 0.72)",
-        dischargeCore: "#fde68a",
+        symbol: "He",
         sliderMaxEv: 26.0,
+        dischargeColour: "rgba(251, 191, 36, 0.32)",
+        dischargeCore: "#fbbf24",
         levels: [
-          { n: 1, label: "n = 1", energy: -24.59, note: "Ground state" },
+          { n: 1, label: "n = 1", energy: -24.59 },
           { n: 2, label: "n = 2", energy: -4.77 },
           { n: 3, label: "n = 3", energy: -3.62 },
-          { n: 4, label: "n = 4", energy: -1.76 },
-          { n: 5, label: "n = 5", energy: -1.51 },
-          { n: 6, label: "n = 6", energy: -1.14 },
-          { n: 7, label: "n = 7", energy: -0.84 }
+          { n: 4, label: "n = 4", energy: -1.51 },
+          { n: 5, label: "n = 5", energy: -0.85 },
+          { n: 6, label: "n = 6", energy: -0.54 }
         ]
       }
     };
@@ -2316,6 +2364,48 @@
       ctx.moveTo(4, 0);
       ctx.lineTo(-5, -4);
       ctx.lineTo(-5, 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /**
+     * Draws a sinusoidal photon wave-packet with wavelength-scaled spatial period
+     * (used in Tab 2 emission stream, Tab 3 absorption stream, and Tab 4 LED cutaway).
+     */
+    function drawBenchWavePacket(ctx, cx, cy, angle, length, lambdaNm, colour, alpha = 0.95, phase = 0) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+      ctx.globalAlpha = alpha;
+
+      const normLam = Math.max(0, Math.min(1, (lambdaNm - 380) / (750 - 380)));
+      const spatialPeriod = 6.5 + normLam * 9.5; // Tighter for violet, broader for red
+      const amp = 4.2;
+      const halfL = length / 2;
+
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 2.1;
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      const steps = 26;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const x = -halfL + u * length;
+        const env = Math.sin(u * Math.PI);
+        const y = Math.sin((x / spatialPeriod) * Math.PI * 2 - phase) * amp * env;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(halfL + 4, 0);
+      ctx.lineTo(halfL - 2, -2.8);
+      ctx.lineTo(halfL - 2, 2.8);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -3015,83 +3105,158 @@
       document.getElementById("calc2-lambda").textContent = `${line.lambda >= 1000 ? line.lambda.toFixed(0) : line.lambda.toFixed(1)} nm`;
     }
 
-    function renderEmissionBench(t) {
+    function renderEmissionBench(timeSec) {
       const info = prepCanvas(document.getElementById("emissionBenchCanvas"));
       if (!info) return;
-      const { ctx, w, h } = info;
+      const { ctx, w: W, h: H } = info;
+      ctx.clearRect(0, 0, W, H);
+
       const el = ELEMENTS[state.element];
-      ctx.clearRect(0, 0, w, h);
+      const visLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+      const activeLines = visLines.length ? visLines : [
+        { lambda: 434, rgb: wavelengthToRGB(434) },
+        { lambda: 486, rgb: wavelengthToRGB(486) },
+        { lambda: 656, rgb: wavelengthToRGB(656) }
+      ];
 
-      const cy = h * 0.52;
-      // 1. Discharge tube
-      const tubeX = w * 0.06, tubeW = w * 0.16, tubeH = 44;
-      ctx.fillStyle = el.dischargeColour;
+      const midY = H * 0.50;
+      const tubeX = W * 0.10;
+      const slitX = W * 0.34;
+      const gratingX = W * 0.56;
+      const screenX = W * 0.88;
+      const screenH = H * 0.72;
+      const screenTop = midY - screenH / 2;
+
+      // Subtle guide beam between tube -> slit -> grating
+      const beamGrad = ctx.createLinearGradient(tubeX, midY, gratingX, midY);
+      beamGrad.addColorStop(0, el.dischargeColour);
+      beamGrad.addColorStop(1, "rgba(255,255,255,0.06)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(tubeX + 16, midY - 22);
+      ctx.lineTo(slitX, midY - 7);
+      ctx.lineTo(gratingX, midY - 7);
+      ctx.lineTo(gratingX, midY + 7);
+      ctx.lineTo(slitX, midY + 7);
+      ctx.lineTo(tubeX + 16, midY + 22);
+      ctx.closePath();
+      ctx.fill();
+
+      // 1. Hot Low-Pressure Gas Discharge Tube
+      ctx.save();
       ctx.shadowColor = el.dischargeCore;
-      ctx.shadowBlur = 18;
-      ctx.fillRect(tubeX, cy - tubeH / 2, tubeW, tubeH);
-      ctx.shadowBlur = 0;
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = el.dischargeColour;
+      ctx.beginPath();
+      ctx.roundRect(tubeX - 16, midY - 46, 32, 92, 14);
+      ctx.fill();
+      ctx.fillStyle = el.dischargeCore;
+      ctx.beginPath();
+      ctx.roundRect(tubeX - 6, midY - 36, 12, 72, 6);
+      ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(tubeX, cy - tubeH / 2, tubeW, tubeH);
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "700 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(`Hot ${el.name} Gas`, tubeX + tubeW / 2, cy - tubeH / 2 - 12);
-
-      // 2. Slit
-      const slitX = w * 0.34;
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(slitX - 4, 24, 8, cy - 34);
-      ctx.fillRect(slitX - 4, cy + 10, 8, h - cy - 34);
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("Slit", slitX, h - 10);
-
-      // 3. Diffraction Grating
-      const gratX = w * 0.56;
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(gratX, 34);
-      ctx.lineTo(gratX, h - 34);
-      ctx.stroke();
-      ctx.fillStyle = "#38bdf8";
-      ctx.fillText("Diffraction Grating", gratX, h - 10);
-
-      // 4. Viewing Screen
-      const scrX = w * 0.88;
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(scrX, 24, 16, h - 48);
-      ctx.strokeStyle = "#64748b";
-      ctx.strokeRect(scrX, 24, 16, h - 48);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillText("Screen", scrX + 8, h - 10);
-
-      // Beam from tube to grating
-      ctx.strokeStyle = el.dischargeCore;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(tubeX + tubeW, cy);
-      ctx.lineTo(gratX, cy);
+      ctx.roundRect(tubeX - 16, midY - 46, 32, 92, 14);
       ctx.stroke();
 
-      // Dispersed spectral rays from grating to screen
-      const visLines = getAllTransitions(state.element).filter(l => l.lambda >= 380 && l.lambda <= 750);
-      visLines.forEach(line => {
-        const frac = (line.lambda - 380) / (750 - 380);
-        const sy = 36 + frac * (h - 72);
-        ctx.strokeStyle = line.rgb.css;
-        ctx.lineWidth = 2;
-        ctx.globalAlpha = 0.78;
-        ctx.beginPath();
-        ctx.moveTo(gratX, cy);
-        ctx.lineTo(scrX, sy);
-        ctx.stroke();
-
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = line.rgb.css;
-        ctx.fillRect(scrX + 2, sy - 2, 12, 4);
+      // 2. Stream of distinct sinusoidal wavelengths: Tube -> Slit -> Diffraction Grating
+      const preLen = gratingX - (tubeX + 18);
+      activeLines.forEach((line, idx) => {
+        const laneSpread = activeLines.length > 1 ? ((idx / (activeLines.length - 1)) - 0.5) * 24 : 0;
+        const packetsPerLine = 3;
+        for (let p = 0; p < packetsPerLine; p++) {
+          const u = ((timeSec * 0.42 + p / packetsPerLine + idx * 0.17) % 1);
+          const x = (tubeX + 18) + u * preLen;
+          const converge = x < slitX ? (1 - (x - (tubeX + 18)) / Math.max(1, slitX - (tubeX + 18))) : 0;
+          const y = midY + laneSpread * (0.25 + 0.75 * converge);
+          drawBenchWavePacket(ctx, x, y, 0, 34, line.lambda, line.rgb.css, 0.92, timeSec * 10);
+        }
       });
+
+      // 3. Collimating Slit
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(slitX - 4, midY - 62, 8, 52);
+      ctx.fillRect(slitX - 4, midY + 10, 8, 52);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(slitX - 4, midY - 62, 8, 52);
+      ctx.strokeRect(slitX - 4, midY + 10, 8, 52);
+
+      // 4. Diffracted rays & sinusoidal wave-packets from Grating -> Viewing Screen
+      activeLines.forEach((line, idx) => {
+        const normLam = (line.lambda - 380) / (750 - 380);
+        const targetY = screenTop + 14 + normLam * (screenH - 28);
+        const dx = screenX - gratingX;
+        const dy = targetY - midY;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.strokeStyle = line.rgb.css;
+        ctx.globalAlpha = 0.24;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(gratingX, midY);
+        ctx.lineTo(screenX - 4, targetY);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        const postPackets = 2;
+        for (let p = 0; p < postPackets; p++) {
+          const u = ((timeSec * 0.48 + p / postPackets + idx * 0.13) % 1);
+          const px = gratingX + 10 + u * (dx - 18);
+          const py = midY + (u * (dx - 18) + 10) * (dy / dx);
+          drawBenchWavePacket(ctx, px, py, angle, 32, line.lambda, line.rgb.css, 0.96, timeSec * 10);
+        }
+      });
+
+      // 5. Diffraction Grating
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(gratingX - 5, midY - 54, 10, 108);
+      ctx.strokeRect(gratingX - 5, midY - 54, 10, 108);
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.65)";
+      ctx.lineWidth = 1;
+      for (let gy = midY - 48; gy <= midY + 48; gy += 6) {
+        ctx.beginPath();
+        ctx.moveTo(gratingX - 4, gy);
+        ctx.lineTo(gratingX + 4, gy);
+        ctx.stroke();
+      }
+
+      // 6. Viewing Screen with bright emission lines
+      ctx.fillStyle = "#060913";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(screenX - 5, screenTop, 16, screenH, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      activeLines.forEach(line => {
+        const normLam = (line.lambda - 380) / (750 - 380);
+        const ly = screenTop + 14 + normLam * (screenH - 28);
+        ctx.save();
+        ctx.strokeStyle = line.rgb.css;
+        ctx.shadowColor = line.rgb.css;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(screenX - 3, ly);
+        ctx.lineTo(screenX + 9, ly);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`Hot ${el.name} Gas`, tubeX, H - 10);
+      ctx.fillText("Slit", slitX, H - 10);
+      ctx.fillText("Diffraction Grating", gratingX, H - 10);
+      ctx.fillText("Viewing Screen", screenX, H - 10);
     }
 
     /* =========================================================================
@@ -3235,79 +3400,238 @@
       }
     }
 
-    function renderAbsorptionBench(t) {
+    function renderAbsorptionBench(timeSec) {
       const info = prepCanvas(document.getElementById("absorptionBenchCanvas"));
       if (!info) return;
-      const { ctx, w, h } = info;
-      const el = ELEMENTS[state.element];
-      ctx.clearRect(0, 0, w, h);
+      const { ctx, w: W, h: H } = info;
+      ctx.clearRect(0, 0, W, H);
 
-      const cy = h * 0.52;
-      // 1. White light bulb
-      const srcX = w * 0.1;
-      const bulbGrad = ctx.createRadialGradient(srcX, cy, 4, srcX, cy, 34);
+      const el = ELEMENTS[state.element];
+      const absLines = getAllTransitions(state.element).filter(t => t.lambda >= 380 && t.lambda <= 750);
+      const midY = H * 0.50;
+
+      // Left-to-right optical layout
+      const lampX = W * 0.08;
+      const cloudX = W * 0.34;
+      const cloudRx = Math.min(76, W * 0.105);
+      const cloudRy = Math.min(72, H * 0.31);
+      const slitX = W * 0.57;
+      const gratingX = W * 0.70;
+      const screenX = W * 0.90;
+      const screenH = H * 0.72;
+      const screenTop = midY - screenH / 2;
+
+      // Build incoming visible continuum wavelengths + exact absorption wavelengths
+      const continuumLambdas = [405, 455, 505, 550, 595, 635, 685];
+      const streamSpecs = [];
+      continuumLambdas.forEach(lam => {
+        const isAbs = absLines.some(t => Math.abs(t.lambda - lam) < 16);
+        if (!isAbs) streamSpecs.push({ lambda: lam, rgb: wavelengthToRGB(lam), absorbed: false });
+      });
+      absLines.slice(0, 4).forEach(t => {
+        streamSpecs.push({ lambda: t.lambda, rgb: t.rgb, absorbed: true });
+      });
+      streamSpecs.sort((a, b) => a.lambda - b.lambda);
+
+      // Subtle white-light beam envelope
+      ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.beginPath();
+      ctx.moveTo(lampX + 18, midY - 18);
+      ctx.lineTo(cloudX - cloudRx * 0.6, midY - 24);
+      ctx.lineTo(slitX, midY - 8);
+      ctx.lineTo(gratingX, midY - 8);
+      ctx.lineTo(gratingX, midY + 8);
+      ctx.lineTo(slitX, midY + 8);
+      ctx.lineTo(cloudX - cloudRx * 0.6, midY + 24);
+      ctx.lineTo(lampX + 18, midY + 18);
+      ctx.closePath();
+      ctx.fill();
+
+      // 1. Continuous White Light Source (Left)
+      ctx.save();
+      const bulbGrad = ctx.createRadialGradient(lampX, midY, 2, lampX, midY, 28);
       bulbGrad.addColorStop(0, "#ffffff");
-      bulbGrad.addColorStop(0.5, "#fef08a");
+      bulbGrad.addColorStop(0.55, "#fef08a");
       bulbGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
       ctx.fillStyle = bulbGrad;
       ctx.beginPath();
-      ctx.arc(srcX, cy, 34, 0, Math.PI * 2);
+      ctx.arc(lampX, midY, 28, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "700 11px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("White Light Source", srcX, cy + 52);
-
-      // 2. Cool gas cloud
-      const cloudX = w * 0.48;
-      const cloudR = 54;
-      ctx.fillStyle = "rgba(56, 189, 248, 0.12)";
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
-      ctx.lineWidth = 1.5;
+      ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(cloudX, cy, cloudR, 0, Math.PI * 2);
+      ctx.arc(lampX, midY, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Cool Gas Cloud
+      ctx.save();
+      const cloudGrad = ctx.createRadialGradient(cloudX, midY, 10, cloudX, midY, cloudRx);
+      cloudGrad.addColorStop(0, "rgba(56, 189, 248, 0.16)");
+      cloudGrad.addColorStop(1, "rgba(56, 189, 248, 0.03)");
+      ctx.fillStyle = cloudGrad;
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(cloudX, midY, cloudRx, cloudRy, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = "#bae6fd";
-      ctx.fillText(`Cool ${el.name} Gas Cloud`, cloudX, cy - cloudR - 10);
+      ctx.setLineDash([]);
+      ctx.restore();
 
-      // White beam into cloud
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(srcX + 20, cy);
-      ctx.lineTo(cloudX - cloudR, cy);
-      ctx.stroke();
+      // Cool gas atoms positioned inside cloud
+      const atomOffsets = [
+        { dx: -0.34, dy: -0.26 },
+        { dx: 0.06, dy: -0.32 },
+        { dx: -0.14, dy: 0.04 },
+        { dx: 0.24, dy: -0.02 },
+        { dx: -0.28, dy: 0.30 },
+        { dx: 0.12, dy: 0.32 }
+      ];
+      const atoms = atomOffsets.map(o => ({
+        x: cloudX + o.dx * cloudRx,
+        y: midY + o.dy * cloudRy,
+        excitedColour: null
+      }));
 
-      // Forward transmitted beam (missing resonant wavelengths)
-      const gratX = w * 0.78;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(cloudX + cloudR, cy);
-      ctx.lineTo(gratX, cy);
-      ctx.stroke();
+      // 3. Incoming stream of sinusoidal wavelengths & Absorption / 360° Re-emission
+      const startX = lampX + 22;
+      const totalPreDist = gratingX - startX;
 
-      // 360-degree scattered re-emitted photons from cloud
-      const visLines = getAllTransitions(state.element).filter(l => l.lambda >= 380 && l.lambda <= 750);
-      for (let i = 0; i < 8; i++) {
-        const line = visLines[i % Math.max(1, visLines.length)];
-        const col = line ? line.rgb.css : "#38bdf8";
-        const ang = (i / 8) * Math.PI * 2 + 0.3;
-        const rDist = 20 + ((t * 55 + i * 27) % 85);
-        const px = cloudX + Math.cos(ang) * rDist;
-        const py = cy + Math.sin(ang) * rDist;
-        drawSinusoidalPhoton(ctx, px, py, ang, 24, 3.5, 3, col, false);
+      streamSpecs.forEach((spec, idx) => {
+        const laneY = midY + ((idx / Math.max(1, streamSpecs.length - 1)) - 0.5) * 34;
+
+        if (!spec.absorbed) {
+          const count = 2;
+          for (let p = 0; p < count; p++) {
+            const u = ((timeSec * 0.36 + p / count + idx * 0.11) % 1);
+            const x = startX + u * totalPreDist;
+            const converge = x < slitX ? Math.max(0, 1 - Math.max(0, x - cloudX) / Math.max(1, slitX - cloudX)) : 0;
+            const y = midY + (laneY - midY) * (0.18 + 0.82 * converge);
+            drawBenchWavePacket(ctx, x, y, 0, 28, spec.lambda, spec.rgb.css, 0.85, timeSec * 10);
+          }
+        } else {
+          const atomIdx = idx % atoms.length;
+          const atom = atoms[atomIdx];
+          const cycle = (timeSec * 0.52 + idx * 0.27) % 1;
+
+          if (cycle < 0.45) {
+            const u = cycle / 0.45;
+            const x = startX + u * (atom.x - startX);
+            const y = laneY + u * (atom.y - laneY);
+            drawBenchWavePacket(ctx, x, y, 0, 28, spec.lambda, spec.rgb.css, 0.95, timeSec * 10);
+          } else if (cycle < 0.56) {
+            atom.excitedColour = spec.rgb.css;
+          } else {
+            const u = (cycle - 0.56) / 0.44;
+            const seed = Math.floor(timeSec * 0.52 + idx * 0.27) * 1.9 + idx * 2.3;
+            let scatterAngle = (Math.sin(seed * 12.9898) * 43758.5453) % 1;
+            scatterAngle = (scatterAngle < 0 ? scatterAngle + 1 : scatterAngle) * Math.PI * 2;
+            if (Math.abs(Math.sin(scatterAngle)) < 0.32 && Math.cos(scatterAngle) > 0) {
+              scatterAngle += 0.95;
+            }
+            const dist = 10 + u * 64;
+            const px = atom.x + Math.cos(scatterAngle) * dist;
+            const py = atom.y + Math.sin(scatterAngle) * dist;
+            drawBenchWavePacket(ctx, px, py, scatterAngle, 26, spec.lambda, spec.rgb.css, (1 - u) * 0.95, timeSec * 10);
+          }
+        }
+      });
+
+      // Draw cool atoms inside the gas cloud
+      atoms.forEach(atom => {
+        ctx.save();
+        if (atom.excitedColour) {
+          ctx.shadowColor = atom.excitedColour;
+          ctx.shadowBlur = 14;
+          ctx.strokeStyle = atom.excitedColour;
+          ctx.lineWidth = 2;
+        } else {
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.55)";
+          ctx.lineWidth = 1.1;
+        }
+        ctx.beginPath();
+        ctx.arc(atom.x, atom.y, 7.5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = atom.excitedColour ? "#ffffff" : "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(atom.x, atom.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 4. Collimating Slit
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(slitX - 4, midY - 60, 8, 50);
+      ctx.fillRect(slitX - 4, midY + 10, 8, 50);
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(slitX - 4, midY - 60, 8, 50);
+      ctx.strokeRect(slitX - 4, midY + 10, 8, 50);
+
+      // 5. Diffracted transmitted wavelengths from Grating (right) -> Viewing Screen (far right)
+      streamSpecs.filter(s => !s.absorbed).forEach((spec, idx) => {
+        const normLam = (spec.lambda - 380) / (750 - 380);
+        const targetY = screenTop + 10 + normLam * (screenH - 20);
+        const dx = screenX - gratingX;
+        const dy = targetY - midY;
+        const angle = Math.atan2(dy, dx);
+
+        const u = ((timeSec * 0.45 + idx * 0.16) % 1);
+        const px = gratingX + 10 + u * (dx - 18);
+        const py = midY + (u * (dx - 18) + 10) * (dy / dx);
+        drawBenchWavePacket(ctx, px, py, angle, 26, spec.lambda, spec.rgb.css, 0.92, timeSec * 10);
+      });
+
+      // 6. Diffraction Grating (on the right)
+      ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.fillRect(gratingX - 5, midY - 52, 10, 104);
+      ctx.strokeRect(gratingX - 5, midY - 52, 10, 104);
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.65)";
+      ctx.lineWidth = 1;
+      for (let gy = midY - 46; gy <= midY + 46; gy += 6) {
+        ctx.beginPath();
+        ctx.moveTo(gratingX - 4, gy);
+        ctx.lineTo(gratingX + 4, gy);
+        ctx.stroke();
       }
 
-      // Spectrometer on right
-      ctx.fillStyle = "#1e293b";
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 2;
-      ctx.fillRect(gratX, cy - 34, w * 0.14, 68);
-      ctx.strokeRect(gratX, cy - 34, w * 0.14, 68);
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillText("Spectrometer", gratX + w * 0.07, cy + 4);
+      // 7. Viewing Screen (far right): Continuous Rainbow with crisp Dark Absorption Gaps
+      const rainbowGrad = ctx.createLinearGradient(0, screenTop, 0, screenTop + screenH);
+      for (let s = 0; s <= 24; s++) {
+        const f = s / 24;
+        rainbowGrad.addColorStop(f, wavelengthToRGB(380 + f * (750 - 380)).css);
+      }
+      ctx.fillStyle = rainbowGrad;
+      ctx.beginPath();
+      ctx.roundRect(screenX - 5, screenTop, 16, screenH, 4);
+      ctx.fill();
+
+      absLines.forEach(line => {
+        const normLam = (line.lambda - 380) / (750 - 380);
+        const ly = screenTop + 10 + normLam * (screenH - 20);
+        ctx.fillStyle = "#04070e";
+        ctx.fillRect(screenX - 5, ly - 2.2, 16, 4.4);
+      });
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(screenX - 5, screenTop, 16, screenH, 4);
+      ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 11px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("White Light", lampX, H - 10);
+      ctx.fillText(`Cool ${el.name} Gas Cloud`, cloudX, H - 10);
+      ctx.fillText("Slit", slitX, H - 10);
+      ctx.fillText("Diffraction Grating", gratingX, H - 10);
+      ctx.fillText("Absorption Screen", screenX, H - 10);
     }
 
     /* =========================================================================
@@ -3349,20 +3673,60 @@
       });
     }
 
+    function getLedHousingGeometry(cutW, H) {
+      const cx = cutW * 0.50;
+      const topHousingY = 16;
+      const chipY = 56;
+      const chipH = 18;
+      const chipW = Math.min(116, cutW * 0.34);
+      const chipX1 = cx - chipW / 2;
+      const chipX2 = cx + chipW / 2;
+
+      const phosY = 128;
+      const phosBaseH = 38;
+      const lensY = H - 72;
+
+      // Reflector inner walls slope smoothly outward from chip edges down to lens opening
+      const topWallHalfW = chipW / 2 + 12;
+      const botWallHalfW = Math.min(132, cutW * 0.40);
+
+      function innerHalfWAtY(y) {
+        const y0 = chipY + chipH;
+        const t = Math.max(0, Math.min(1, (y - y0) / Math.max(1, lensY - y0)));
+        return topWallHalfW + t * (botWallHalfW - topWallHalfW);
+      }
+
+      return {
+        cx, topHousingY, chipY, chipH, chipW, chipX1, chipX2,
+        phosY, phosBaseH, lensY, topWallHalfW, botWallHalfW, innerHalfWAtY
+      };
+    }
+
     function spawnLedBluePhoton(forceConvert = false) {
-      const xFrac = 0.16 + Math.random() * 0.36; // Under top LED chip (left half of cutaway canvas)
-      const wearFrac = state.ledWear / 100;
-      const converts = forceConvert ? (wearFrac < 0.99) : (Math.random() > wearFrac);
+      const canvas = document.getElementById("ledCutawayCanvas");
+      if (!canvas) return;
+      const W = canvas.clientWidth || 620;
+      const H = canvas.clientHeight || 410;
+      const cutW = W * 0.64;
+      const g = getLedHousingGeometry(cutW, H);
+
+      // Spawn strictly inside the inner horizontal bounds of the blue LED chip
+      const margin = 10;
+      const spawnX = (g.chipX1 + margin) + Math.random() * Math.max(8, (g.chipW - 2 * margin));
+      const spawnY = g.chipY + g.chipH + 4;
+      const angle = Math.PI / 2 + (Math.random() - 0.5) * 0.14;
+      const speed = 135;
+
       state.ledPhotons.push({
-        xFrac,
-        yFrac: 0.24,
-        vy: 0.36,
-        vx: (Math.random() - 0.5) * 0.04,
-        isBlue: true,
-        converts,
-        converted: false,
+        x: spawnX,
+        y: spawnY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        lambda: 450,
         colour: "#3b82f6",
-        emitLambda: 575 + Math.random() * 48
+        type: "blue",
+        passedPhosphor: false,
+        forceConvert
       });
     }
 
@@ -3379,36 +3743,13 @@
 
     function updateLedSimulation(dt) {
       if (state.ledPaused) return;
-      const simDt = state.ledSlowMo ? dt * 0.32 : dt;
+      const simDt = state.ledSlowMo ? dt * 0.35 : dt;
 
-      // Spawn continuous blue photons
+      // Spawn continuous blue photons strictly inside LED chip
       state.ledSpawnAccum += simDt;
-      if (state.ledSpawnAccum > 0.28) {
+      if (state.ledSpawnAccum >= 0.24) {
         state.ledSpawnAccum = 0;
         spawnLedBluePhoton(false);
-      }
-
-      // Move photons downward
-      for (let i = state.ledPhotons.length - 1; i >= 0; i--) {
-        const p = state.ledPhotons[i];
-        p.xFrac += p.vx * simDt;
-        p.yFrac += p.vy * simDt;
-
-        // Phosphor layer band around yFrac = 0.44
-        if (p.isBlue && p.converts && !p.converted && p.yFrac >= 0.43) {
-          p.converted = true;
-          p.isBlue = false;
-          p.colour = wavelengthToRGB(p.emitLambda).css;
-          p.vx = (Math.random() - 0.5) * 0.22; // Cone re-emission downward
-          p.vy = 0.28 + Math.random() * 0.10;
-          if (!state.phosphorCycle.active) {
-            triggerPhosphorCycle(p.emitLambda);
-          }
-        }
-
-        if (p.yFrac > 0.94 || p.xFrac < 0.05 || p.xFrac > 0.62) {
-          state.ledPhotons.splice(i, 1);
-        }
       }
 
       // Update Stokes-shift phosphor energy cycle
@@ -3431,167 +3772,221 @@
       }
     }
 
-    function renderLedCutawayCanvas() {
+    function renderLedCutawayCanvas(dt = 0.016, timeSec = 0) {
       const info = prepCanvas(document.getElementById("ledCutawayCanvas"));
       if (!info) return;
-      const { ctx, w, h } = info;
-      const wearFrac = state.ledWear / 100;
+      const { ctx, w: W, h: H } = info;
+      ctx.clearRect(0, 0, W, H);
+
+      const cutW = W * 0.64;
+      const g = getLedHousingGeometry(cutW, H);
+      const wear = state.ledWear / 100;
+      const simDt = state.ledPaused ? 0 : dt * (state.ledSlowMo ? 0.35 : 1.0);
       const blend = getLedBlendedRGB(state.ledWear);
+      const lampColour = blend.css;
 
-      ctx.clearRect(0, 0, w, h);
-
-      // Divider between cutaway (left 64%) and live streetlight preview (right 36%)
-      const splitX = w * 0.64;
-
-      /* --- LEFT: DOWNWARD-FACING MICROSCOPIC LED CUTAWAY --- */
-      const cupCx = splitX * 0.52;
-      const cupTop = h * 0.14;
-      const cupBot = h * 0.56;
-
-      // Top heatsink / mounting housing
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(cupCx - 96, h * 0.04, 192, h * 0.10);
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(cupCx - 96, h * 0.04, 192, h * 0.10);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "700 10px Inter, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("HEATSINK & STREETLIGHT HOUSING", cupCx, h * 0.10);
-
-      // Downward-opening reflector cup
+      // 1. Lamp Housing & Downward Reflector Cup (Top to Bottom)
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(cupCx - 76, cupTop);
-      ctx.lineTo(cupCx + 76, cupTop);
-      ctx.lineTo(cupCx + 114, cupBot);
-      ctx.lineTo(cupCx - 114, cupBot);
-      ctx.closePath();
-      ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.roundRect(g.cx - g.topWallHalfW - 14, g.topHousingY, (g.topWallHalfW + 14) * 2, g.chipY - g.topHousingY + 4, 6);
       ctx.fill();
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      // Blue InGaN LED chip at top of cup (facing downward)
-      ctx.fillStyle = "#2563eb";
+      // Reflector inner cavity fill
+      const cavityGrad = ctx.createLinearGradient(0, g.chipY, 0, g.lensY);
+      cavityGrad.addColorStop(0, "rgba(30, 58, 138, 0.28)");
+      cavityGrad.addColorStop(1, "rgba(15, 23, 42, 0.45)");
+      ctx.fillStyle = cavityGrad;
+      ctx.beginPath();
+      ctx.moveTo(g.cx - g.topWallHalfW, g.chipY + g.chipH);
+      ctx.lineTo(g.cx - g.botWallHalfW, g.lensY);
+      ctx.lineTo(g.cx + g.botWallHalfW, g.lensY);
+      ctx.lineTo(g.cx + g.topWallHalfW, g.chipY + g.chipH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Reflector outer walls
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(g.cx - g.topWallHalfW, g.chipY + g.chipH);
+      ctx.lineTo(g.cx - g.botWallHalfW, g.lensY);
+      ctx.moveTo(g.cx + g.topWallHalfW, g.chipY + g.chipH);
+      ctx.lineTo(g.cx + g.botWallHalfW, g.lensY);
+      ctx.stroke();
+
+      // InGaN Blue LED Chip (top inside housing)
+      ctx.save();
       ctx.shadowColor = "#3b82f6";
       ctx.shadowBlur = 16;
-      ctx.fillRect(cupCx - 48, cupTop + 4, 96, 22);
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(g.chipX1, g.chipY, g.chipW, g.chipH, 4);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = "#dbeafe";
       ctx.font = "700 10px Inter, sans-serif";
-      ctx.fillText("InGaN Blue LED (450 nm)", cupCx, cupTop + 19);
+      ctx.textAlign = "center";
+      ctx.fillText("InGaN Blue LED (450 nm)", g.cx, g.chipY + 12.5);
 
-      // Phosphor coating underneath (thins, cracks & delaminates downward with wear)
-      const phosY = h * 0.40;
-      const phosH = Math.max(4, 30 * (1 - wearFrac * 0.78));
-      const segments = 8;
-      const segW = 186 / segments;
-      const startX = cupCx - 93;
+      // 2. Phosphor Layer strictly inside the reflector walls
+      const phosHalfW = g.innerHalfWAtY(g.phosY) - 4;
+      const phosX1 = g.cx - phosHalfW;
+      const phosW = phosHalfW * 2;
+      const phosH = Math.max(5, g.phosBaseH * (1 - wear * 0.72));
 
-      for (let i = 0; i < segments; i++) {
-        // Deterministic delamination pattern as wear rises
-        const threshold = ((i * 37 + 13) % 100) / 100;
-        if (wearFrac > threshold + 0.12) continue; // Missing/peeled chunk
-        const droop = Math.max(0, (wearFrac - threshold * 0.5) * 18);
-        ctx.fillStyle = `rgba(245, 158, 11, ${Math.max(0.25, 0.88 - wearFrac * 0.55)})`;
-        ctx.fillRect(startX + i * segW + 1, phosY + droop, segW - 2, phosH);
+      if (wear < 0.96) {
+        const segments = 6;
+        const segW = phosW / segments;
+        for (let i = 0; i < segments; i++) {
+          const segThreshold = 0.25 + ((i * 37) % 100) / 140;
+          if (wear > segThreshold) continue;
+          const sx = phosX1 + i * segW + 1;
+          const sy = g.phosY + (wear > 0.35 ? ((i % 2) * 5 * wear) : 0);
+          ctx.fillStyle = `rgba(245, 158, 11, ${0.88 - wear * 0.35})`;
+          ctx.strokeStyle = "#fde68a";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(sx, sy, segW - 2, phosH, 3);
+          ctx.fill();
+          ctx.stroke();
+        }
       }
 
-      ctx.fillStyle = "#fde68a";
+      ctx.fillStyle = wear > 0.8 ? "#fca5a5" : "#fde68a";
       ctx.font = "600 10px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText("Ce³⁺:YAG Phosphor", cupCx + 98, phosY + 14);
-
-      // Curved bottom diffuser lens
-      ctx.beginPath();
-      ctx.moveTo(cupCx - 114, cupBot);
-      ctx.quadraticCurveTo(cupCx, cupBot + 34, cupCx + 114, cupBot);
-      ctx.strokeStyle = `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.85)`;
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      // Downward blended light cone below lens
-      const coneGrad = ctx.createLinearGradient(cupCx, cupBot, cupCx, h * 0.92);
-      coneGrad.addColorStop(0, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.34)`);
-      coneGrad.addColorStop(1, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.02)`);
-      ctx.beginPath();
-      ctx.moveTo(cupCx - 108, cupBot + 6);
-      ctx.lineTo(cupCx + 108, cupBot + 6);
-      ctx.lineTo(cupCx + 146, h * 0.92);
-      ctx.lineTo(cupCx - 146, h * 0.92);
-      ctx.closePath();
-      ctx.fillStyle = coneGrad;
-      ctx.fill();
-
-      // Animated downward photons
-      state.ledPhotons.forEach(p => {
-        const px = p.xFrac * w;
-        const py = p.yFrac * h;
-        const ang = Math.atan2(p.vy, p.vx);
-        drawSinusoidalPhoton(ctx, px, py, ang, 30, 4.2, p.isBlue ? 4.5 : 3.0, p.colour, false);
-      });
-
-      // Bottom downward beam label
-      ctx.fillStyle = blend.css;
-      ctx.font = "700 11px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("↓ Light emitted downward to street ↓", cupCx, h - 14);
+      ctx.fillText(
+        wear > 0.9 ? "Phosphor Layer Worn Away" : "Ce³⁺:YAG Phosphor Coating",
+        g.cx,
+        g.phosY - 7
+      );
 
-      /* --- RIGHT: LIVE NIGHT-TIME STREETLIGHT PREVIEW --- */
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 1.5;
+      // 3. Update & Draw Photons (Strictly Constrained Inside Reflector Walls)
+      for (let i = state.ledPhotons.length - 1; i >= 0; i--) {
+        const p = state.ledPhotons[i];
+        p.x += p.vx * simDt;
+        p.y += p.vy * simDt;
+
+        if (p.y < g.lensY) {
+          const maxHalf = g.innerHalfWAtY(p.y) - 9;
+          if (p.x < g.cx - maxHalf) {
+            p.x = g.cx - maxHalf;
+            p.vx = Math.abs(p.vx) * 0.65;
+          } else if (p.x > g.cx + maxHalf) {
+            p.x = g.cx + maxHalf;
+            p.vx = -Math.abs(p.vx) * 0.65;
+          }
+        }
+
+        if (p.type === "blue" && !p.passedPhosphor && p.y >= g.phosY && p.y <= g.phosY + phosH) {
+          p.passedPhosphor = true;
+          const convertProb = p.forceConvert ? (wear < 0.99 ? 1 : 0) : Math.max(0, 0.88 * (1 - wear));
+          if (Math.random() < convertProb) {
+            const emitLambdas = [572, 595, 610, 624];
+            const lam = emitLambdas[Math.floor(Math.random() * emitLambdas.length)];
+            p.type = "phosphor";
+            p.lambda = lam;
+            p.colour = wavelengthToRGB(lam).css;
+
+            const dyToLens = Math.max(25, g.lensY - p.y);
+            const leftTargetX = g.cx - g.botWallHalfW + 14;
+            const rightTargetX = g.cx + g.botWallHalfW - 14;
+            const minAngle = Math.atan2(dyToLens, rightTargetX - p.x);
+            const maxAngle = Math.atan2(dyToLens, leftTargetX - p.x);
+            const emitAngle = minAngle + Math.random() * Math.max(0.05, maxAngle - minAngle);
+            const speed = 122;
+            p.vx = Math.cos(emitAngle) * speed;
+            p.vy = Math.sin(emitAngle) * speed;
+
+            if (!state.phosphorCycle.active || p.forceConvert) {
+              triggerPhosphorCycle(lam);
+            }
+          }
+        }
+
+        const ang = Math.atan2(p.vy, p.vx);
+        drawBenchWavePacket(ctx, p.x, p.y, ang, 24, p.lambda, p.colour, 0.95, timeSec * 12);
+
+        if (p.y > H + 20) {
+          state.ledPhotons.splice(i, 1);
+        }
+      }
+
+      // 4. Bottom Diffuser Lens & Downward Output Beam
+      ctx.save();
+      ctx.strokeStyle = lampColour;
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = lampColour;
+      ctx.shadowBlur = 12;
       ctx.beginPath();
-      ctx.moveTo(splitX, 12);
-      ctx.lineTo(splitX, h - 12);
+      ctx.moveTo(g.cx - g.botWallHalfW, g.lensY);
+      ctx.quadraticCurveTo(g.cx, g.lensY + 18, g.cx + g.botWallHalfW, g.lensY);
       ctx.stroke();
+      ctx.restore();
 
-      const sceneX = splitX + 12;
-      const sceneW = w - splitX - 24;
-      // Night sky & road
-      ctx.fillStyle = "#060b16";
-      ctx.fillRect(sceneX, 14, sceneW, h - 28);
-      ctx.fillStyle = "#111827";
-      ctx.fillRect(sceneX, h * 0.78, sceneW, h * 0.22 - 14);
-
-      // Lamppost pole & arm
-      const poleX = sceneX + sceneW * 0.76;
-      const lampX = sceneX + sceneW * 0.42;
-      const lampY = h * 0.24;
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(poleX, h * 0.84);
-      ctx.lineTo(poleX, lampY);
-      ctx.lineTo(lampX, lampY);
-      ctx.stroke();
-
-      // Light cone onto road
-      const beamGrad = ctx.createRadialGradient(lampX, lampY + 8, 6, lampX, h * 0.78, sceneW * 0.62);
-      beamGrad.addColorStop(0, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.9)`);
-      beamGrad.addColorStop(0.55, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.34)`);
-      beamGrad.addColorStop(1, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0)`);
-
-      ctx.beginPath();
-      ctx.moveTo(lampX - 10, lampY + 6);
-      ctx.lineTo(lampX + 10, lampY + 6);
-      ctx.lineTo(sceneX + sceneW - 8, h * 0.86);
-      ctx.lineTo(sceneX + 8, h * 0.86);
-      ctx.closePath();
-      ctx.fillStyle = beamGrad;
-      ctx.fill();
-
-      // Lamp head
-      ctx.fillStyle = blend.css;
-      ctx.shadowColor = blend.css;
-      ctx.shadowBlur = 18;
-      ctx.fillRect(lampX - 16, lampY - 2, 32, 8);
-      ctx.shadowBlur = 0;
-
-      ctx.fillStyle = "#cbd5e1";
+      ctx.fillStyle = lampColour;
       ctx.font = "700 10.5px Inter, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Live Streetlight Preview", sceneX + sceneW / 2, 32);
+      ctx.fillText("↓ Light emitted downward to street ↓", g.cx, H - 14);
+
+      // 5. Right Side: Live Night-Time Streetlight Preview
+      const divX = cutW + 6;
+      ctx.strokeStyle = "rgba(71, 85, 105, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(divX, 14);
+      ctx.lineTo(divX, H - 14);
+      ctx.stroke();
+
+      const previewW = W - divX;
+      const poleX = divX + previewW * 0.78;
+      const lampHeadX = divX + previewW * 0.42;
+      const lampHeadY = 66;
+      const roadY = H - 36;
+
+      const coneGrad = ctx.createLinearGradient(lampHeadX, lampHeadY, lampHeadX, roadY);
+      coneGrad.addColorStop(0, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.58)`);
+      coneGrad.addColorStop(1, `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.04)`);
+      ctx.fillStyle = coneGrad;
+      ctx.beginPath();
+      ctx.moveTo(lampHeadX - 10, lampHeadY + 6);
+      ctx.lineTo(divX + 12, roadY);
+      ctx.lineTo(W - 12, roadY);
+      ctx.lineTo(lampHeadX + 10, lampHeadY + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(divX + 8, roadY, previewW - 16, 22);
+      ctx.fillStyle = `rgba(${blend.r}, ${blend.g}, ${blend.b}, 0.25)`;
+      ctx.beginPath();
+      ctx.ellipse(lampHeadX, roadY + 6, previewW * 0.34, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(poleX, roadY + 2);
+      ctx.lineTo(poleX, lampHeadY);
+      ctx.lineTo(lampHeadX, lampHeadY);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.shadowColor = lampColour;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = lampColour;
+      ctx.beginPath();
+      ctx.ellipse(lampHeadX, lampHeadY + 4, 14, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 10.5px Inter, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Streetlight Preview", divX + previewW / 2, H - 6);
     }
 
     function renderPhosphorDiagramCanvas() {
@@ -3782,6 +4177,40 @@
       return el.lines.find(l => l.id === state.dopplerSelectedLineId) || el.lines[el.lines.length - 1];
     }
 
+    function updateDopplerLineReadout() {
+      const line = getSelectedDopplerLine();
+      if (!line) return;
+
+      const vFrac = state.dopplerVkm / C_LIGHT_KMS;
+      const lam0 = line.lambda0;
+      const lamObs = lam0 * (1 + vFrac);
+      const deltaLam = lamObs - lam0;
+      const rgb0 = wavelengthToRGB(lam0);
+
+      const swatch = document.getElementById("doppler-sel-swatch");
+      const nameEl = document.getElementById("doppler-sel-name");
+      const lam0El = document.getElementById("doppler-sel-lambda0");
+      const lamObsEl = document.getElementById("doppler-sel-lambda-obs");
+      const deltaEl = document.getElementById("doppler-sel-delta");
+
+      if (swatch) {
+        swatch.style.background = rgb0.css;
+        swatch.style.color = rgb0.css;
+      }
+      if (nameEl) nameEl.textContent = line.name;
+      if (lam0El) lam0El.textContent = `${lam0.toFixed(1)} nm`;
+      if (lamObsEl) {
+        const regionNote = lamObs > 700 ? " (IR)" : (lamObs < 380 ? " (UV)" : "");
+        lamObsEl.textContent = `${lamObs.toFixed(1)} nm${regionNote}`;
+        lamObsEl.style.color = deltaLam > 0.05 ? "#fca5a5" : (deltaLam < -0.05 ? "#93c5fd" : "#ffffff");
+      }
+      if (deltaEl) {
+        const sign = deltaLam > 0.05 ? "+" : "";
+        deltaEl.textContent = `${sign}${deltaLam.toFixed(1)} nm`;
+        deltaEl.style.color = deltaLam > 0.05 ? "#f87171" : (deltaLam < -0.05 ? "#60a5fa" : "#e2e8f0");
+      }
+    }
+
     function updateDopplerUI(syncSlider = true, syncInput = true) {
       const v = state.dopplerVkm;
       const vFrac = v / C_LIGHT_KMS;
@@ -3822,6 +4251,7 @@
         btn.classList.toggle("active", parseInt(btn.getAttribute("data-doppler-preset"), 10) === v);
       });
 
+      updateDopplerLineReadout();
       renderDopplerSpectra();
     }
 
@@ -4409,6 +4839,7 @@
         });
         if (best) {
           state.dopplerSelectedLineId = best.id;
+          updateDopplerLineReadout();
           renderDopplerSpectra();
         }
       });
@@ -4435,7 +4866,7 @@
         renderAbsorptionBench(tSec);
       } else if (state.activeTab === "tab4") {
         updateLedSimulation(dt);
-        renderLedCutawayCanvas();
+        renderLedCutawayCanvas(dt, tSec);
         renderPhosphorDiagramCanvas();
         renderLedSpdCanvas();
       } else if (state.activeTab === "tab5") {
