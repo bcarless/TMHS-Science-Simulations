@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P1.3">
+<meta name="sim-topic" content="Pressure &amp; Fluids">
+<meta name="description" content="Explore how atmospheric pressure and air density decrease with altitude from sea level to 40 km as a weather balloon ascends. Adjust the altitude, observe particle collisions and force balance vectors, and investigate volume expansion up to the elastic burst limit.">
+<meta name="keywords" content="atmospheric pressure, weather balloon, altitude, air density, particle model, boyles law, fluids, forces">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="24" y1="106" x2="216" y2="106" stroke="#16a34a" stroke-width="3" stroke-linecap="round"/>
+    <line x1="36" y1="16" x2="36" y2="106" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <line x1="31" y1="22" x2="36" y2="22" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <line x1="31" y1="43" x2="36" y2="43" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <line x1="31" y1="64" x2="36" y2="64" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <line x1="31" y1="85" x2="36" y2="85" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="74" cy="80" r="9" fill="#f97316" fill-opacity="0.25" stroke="#f97316" stroke-width="2.2"/>
+    <line x1="74" y1="89" x2="74" y2="96" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="70.5" y="96" width="7" height="5" rx="1" fill="#64748b"/>
+    <path d="M84 72Q95 60 107 50" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M101 49L108 49L106 56" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="136" cy="38" r="22" fill="#f97316" fill-opacity="0.22" stroke="#f97316" stroke-width="2.6"/>
+    <path d="M124 27A16 16 0 0 1 138 22" stroke="#fb923c" stroke-width="2" stroke-linecap="round"/>
+    <line x1="136" y1="60" x2="136" y2="71" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+    <rect x="131" y="71" width="10" height="7" rx="1.5" fill="#64748b"/>
+    <line x1="158" y1="34" x2="178" y2="34" stroke="#0ea5e9" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M174 30.5L179 34L174 37.5" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="173" y1="42" x2="161" y2="42" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M165 38.5L160 42L165 45.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="114" y1="34" x2="94" y2="34" stroke="#0ea5e9" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M98 30.5L93 34L98 37.5" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="99" y1="42" x2="111" y2="42" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M107 38.5L112 42L107 45.5" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="194" cy="98" r="2.5" fill="#eab308"/>
+    <circle cx="204" cy="95" r="2.5" fill="#eab308"/>
+    <circle cx="212" cy="99" r="2.5" fill="#eab308"/>
+    <circle cx="198" cy="88" r="2.5" fill="#eab308"/>
+    <circle cx="209" cy="86" r="2.5" fill="#eab308"/>
+    <circle cx="192" cy="79" r="2.5" fill="#eab308"/>
+    <circle cx="204" cy="77" r="2.5" fill="#eab308"/>
+    <circle cx="196" cy="64" r="2.5" fill="#eab308"/>
+    <circle cx="208" cy="60" r="2.5" fill="#eab308"/>
+    <circle cx="201" cy="50" r="2.5" fill="#eab308"/>
+    <circle cx="205" cy="34" r="2.5" fill="#eab308"/>
+    <circle cx="195" cy="20" r="2.5" fill="#eab308"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCSE Physics: Atmospheric Pressure &amp; Weather Balloon Simulation</title>
+    <!-- Tailwind CSS for clean, responsive, projector-friendly layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font for high legibility on interactive whiteboards -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+        /* Viewport-locked layout on desktop/tablet landscape (>= 768px) so entire 0-40 km atmosphere fits without scrolling */
+        @media (min-width: 768px) {
+            html, body {
+                height: 100dvh;
+                overflow: hidden;
+            }
+        }
+        /* Custom range slider styling for crisp classroom controls */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #334155;
+            height: 0.5rem;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -6px;
+            background-color: #38bdf8;
+            height: 1.25rem;
+            width: 1.25rem;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        canvas {
+            touch-action: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-dvh md:h-dvh flex flex-col bg-slate-950 text-slate-100 md:overflow-hidden">
+
+    <!-- Compact Top Classroom Header Bar -->
+    <header class="shrink-0 bg-slate-900 border-b border-slate-800 px-3 py-2 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-md z-10">
+        <div class="flex items-center gap-2.5">
+            <div class="bg-sky-500/20 border border-sky-400/40 text-sky-400 p-1.5 rounded-xl">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0l-4 4m4-4l4 4M5 19h14" />
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-bold uppercase tracking-wider bg-sky-500 text-slate-950 px-2 py-0.5 rounded">OCR Gateway GCSE Physics</span>
+                    <span class="text-xs text-slate-400 font-medium hidden lg:inline">P1 Matter &amp; Forces in Fluids</span>
+                </div>
+                <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight leading-tight">Atmospheric Pressure &amp; Weather Balloon Ascent</h1>
+            </div>
+        </div>
+
+        <!-- Quick Visual Overlay Toggles -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="toggleParticlesBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition active:scale-95">
+                <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+                <span>Particle Model: ON</span>
+            </button>
+            <button id="toggleVectorsBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white shadow transition active:scale-95">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7l4-4m0 0l4 4m-4-4v18" />
+                </svg>
+                <span>Force Vectors: ON</span>
+            </button>
+            <button id="toggleBurstBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white shadow transition active:scale-95">
+                <span>Burst Limit (35 km): ON</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Full-Viewport Workspace -->
+    <main class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-3 p-2.5 sm:p-3.5 max-w-[1800px] w-full mx-auto">
+
+        <!-- Left / Centre Column: Full-Height Atmospheric Column Canvas -->
+        <section class="md:col-span-7 lg:col-span-7 flex flex-col min-h-[440px] md:min-h-0 bg-slate-900 rounded-2xl border border-slate-800 shadow-xl overflow-hidden">
+            <!-- Compact Instruction Banner -->
+            <div class="shrink-0 bg-slate-800/90 px-3 py-1.5 border-b border-slate-700/70 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300 font-medium flex items-center gap-1.5 truncate">
+                    <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
+                    </svg>
+                    <span class="truncate">Drag the weather balloon vertically (0–40 km) or use flight controls</span>
+                </span>
+                <span id="layerBadge" class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                    Troposphere (0 – 12 km)
+                </span>
+            </div>
+
+            <!-- Auto-Scaling Interactive Canvas Wrapper -->
+            <div id="canvasContainer" class="relative flex-1 min-h-0 w-full">
+                <canvas id="atmosphereCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+                <!-- Burst Alert Banner (Shown when balloon exceeds elastic limit) -->
+                <div id="burstOverlay" class="hidden absolute inset-0 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 z-20">
+                    <div class="bg-slate-900 border-2 border-rose-500 rounded-2xl p-5 max-w-sm text-center shadow-2xl">
+                        <div class="w-12 h-12 bg-rose-500/20 text-rose-400 rounded-full flex items-center justify-center mx-auto mb-2.5 border border-rose-500/40">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-white mb-1.5">Weather Balloon Burst!</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 mb-4 leading-relaxed">
+                            At <span id="burstAltText" class="font-bold text-rose-400">35.0 km</span>, external atmospheric pressure dropped to <span id="burstPressText" class="font-bold text-rose-400">0.89 kPa</span>. The latex envelope stretched beyond its elastic limit and ruptured.
+                        </p>
+                        <button id="resetBurstBtn" class="w-full py-2.5 px-4 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm rounded-xl shadow-lg transition">
+                            Re-inflate at Sea Level (0 km)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: Controls, Telemetry, Live Graph & Dynamic GCSE Explanation -->
+        <section class="md:col-span-5 lg:col-span-5 flex flex-col min-h-0 gap-2.5 justify-between">
+
+            <!-- 1. Altitude Slider & Quick Landmark Jump Controls -->
+            <div class="shrink-0 bg-slate-900 rounded-2xl border border-slate-800 p-3 shadow-lg">
+                <div class="flex items-center justify-between mb-1">
+                    <label for="altitudeSlider" class="text-xs font-bold text-slate-300 uppercase tracking-wider">
+                        Altitude Control (0 – 40 km)
+                    </label>
+                    <div class="text-right">
+                        <span id="altitudeDisplayKm" class="text-lg font-extrabold text-sky-400">0.0 km</span>
+                        <span id="altitudeDisplayM" class="text-xs text-slate-400 ml-1">(0 m)</span>
+                    </div>
+                </div>
+
+                <input id="altitudeSlider" type="range" min="0" max="40" step="0.1" value="0" class="w-full my-1.5">
+
+                <!-- 5 Quick-Jump Landmark Buttons -->
+                <div class="grid grid-cols-5 gap-1 mt-1.5 mb-2">
+                    <button data-alt="0" class="preset-btn py-1 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 transition truncate" title="Sea Level (0 km)">
+                        Sea Level
+                    </button>
+                    <button data-alt="8.85" class="preset-btn py-1 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 transition truncate" title="Mount Everest (8.85 km)">
+                        Everest
+                    </button>
+                    <button data-alt="11" class="preset-btn py-1 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 transition truncate" title="Commercial Airliner (11 km)">
+                        Airliner
+                    </button>
+                    <button data-alt="25" class="preset-btn py-1 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 border border-slate-700 transition truncate" title="Mid-Stratosphere / Ozone Layer (25 km)">
+                        Stratosphere
+                    </button>
+                    <button data-alt="35" class="preset-btn py-1 px-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-rose-300 border border-rose-800/60 transition truncate" title="Balloon Burst Altitude (35 km)">
+                        Burst (35 km)
+                    </button>
+                </div>
+
+                <!-- Launch / Descend / Reset Buttons -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button id="launchBtn" class="py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition active:scale-95">
+                        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        <span id="launchBtnText">Launch</span>
+                    </button>
+                    <button id="descendBtn" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-1 transition active:scale-95">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        <span>Descend</span>
+                    </button>
+                    <button id="resetBtn" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 flex items-center justify-center gap-1 transition active:scale-95">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. Compact Real-Time Telemetry Cards -->
+            <div class="shrink-0 grid grid-cols-3 gap-2">
+                <!-- Atmospheric Pressure -->
+                <div class="bg-slate-900 rounded-xl border border-slate-800 p-2.5 shadow">
+                    <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Air Pressure</div>
+                    <div id="pressureKpaVal" class="text-base sm:text-lg font-extrabold text-amber-400 mt-0.5">101.3 kPa</div>
+                    <div id="pressureAtmVal" class="text-[11px] text-slate-400 font-medium">1.000 atm</div>
+                </div>
+
+                <!-- Air Density -->
+                <div class="bg-slate-900 rounded-xl border border-slate-800 p-2.5 shadow">
+                    <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Air Density</div>
+                    <div id="densityVal" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">1.225 kg/m³</div>
+                    <div id="densityPctVal" class="text-[11px] text-slate-400 font-medium">100% of sea level</div>
+                </div>
+
+                <!-- Balloon Volume & Diameter -->
+                <div class="bg-slate-900 rounded-xl border border-slate-800 p-2.5 shadow">
+                    <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Balloon Size</div>
+                    <div id="volumeVal" class="text-base sm:text-lg font-extrabold text-sky-400 mt-0.5">4.2 m³</div>
+                    <div id="diameterVal" class="text-[11px] text-slate-400 font-medium">Ø 2.00 m</div>
+                </div>
+            </div>
+
+            <!-- 3. Flexible Live Pressure vs Altitude Graph -->
+            <div class="flex-1 min-h-[145px] flex flex-col bg-slate-900 rounded-2xl border border-slate-800 p-3 shadow-lg">
+                <div class="shrink-0 flex items-center justify-between mb-1">
+                    <h2 class="text-xs font-bold text-slate-200 uppercase tracking-wider">
+                        Atmospheric Pressure vs Altitude
+                    </h2>
+                    <span class="text-[11px] text-amber-400/90 font-semibold">P = hρg (Non-uniform density)</span>
+                </div>
+                <div id="graphContainer" class="flex-1 min-h-0 w-full relative">
+                    <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                </div>
+            </div>
+
+            <!-- 4. Dynamic Zone-Aware GCSE Physics Explanation Banner -->
+            <div class="shrink-0 bg-slate-900 rounded-2xl border border-sky-500/30 p-3 shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <h2 id="zoneExplainTitle" class="text-xs font-bold text-sky-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Sea Level &amp; Lower Troposphere</span>
+                    </h2>
+                    <span class="text-[11px] font-mono text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded">P₁V₁ = P₂V₂</span>
+                </div>
+                <p id="zoneExplainBody" class="text-xs text-slate-300 leading-relaxed">
+                    At sea level, the full weight of the atmosphere above presses down (101.3 kPa). High air density means frequent collisions by air molecules on the outside of the balloon balance the helium pressure inside.
+                </p>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        /**
+         * GCSE Physics Simulation: Atmospheric Pressure & Weather Balloon Ascent
+         * Viewport-locked responsive scaling so the entire 0-40 km atmosphere fits
+         * on screen simultaneously without scrolling.
+         */
+
+        // ==========================================
+        // 1. SIMULATION STATE & PHYSICS PARAMETERS
+        // ==========================================
+        const state = {
+            altitudeKm: 0.0,         // Current altitude in kilometres (0.0 to 40.0)
+            maxAltitudeKm: 40.0,     // Top of simulated stratosphere
+            burstAltitudeKm: 35.0,   // Realistic weather balloon burst altitude
+            isBurst: false,          // Whether balloon has ruptured
+            burstEnabled: true,      // Toggleable burst limit
+            autoMode: 'paused',      // 'paused', 'ascending', 'descending'
+            ascentRateKmPerSec: 1.8, // Smooth classroom demonstration speed
+            showParticles: true,     // Toggle external & internal gas particles
+            showVectors: true,       // Toggle inward vs outward force vectors
+            isDragging: false,       // Drag-and-drop state on canvas
+            lastFrameTime: 0,
+            burstFragments: [],      // Particle fragments when balloon pops
+            externalParticles: [],   // Air molecules in the surrounding atmosphere
+            internalParticles: [],   // Helium molecules inside balloon
+            balloonScreenX: 0,       // Cached canvas coordinates for hit-testing
+            balloonScreenY: 0,
+            balloonScreenRadius: 24
+        };
+
+        // Physical constants at Sea Level (0 km)
+        const P0_KPA = 101.325;      // Standard atmospheric pressure in kPa
+        const RHO0 = 1.225;          // Standard air density in kg/m³
+        const SCALE_HEIGHT_KM = 7.4; // Effective atmospheric scale height in km
+        const INITIAL_DIAMETER_M = 2.0;
+        const INITIAL_VOLUME_M3 = (4 / 3) * Math.PI * Math.pow(INITIAL_DIAMETER_M / 2, 3); // ~4.19 m³
+
+        /**
+         * Calculates realistic atmospheric and balloon properties for a given altitude (km).
+         */
+        function getAtmospherePhysics(altKm) {
+            const clampedAlt = Math.max(0, Math.min(state.maxAltitudeKm, altKm));
+
+            // Exponential decay of pressure and density with altitude
+            const pressureKpa = P0_KPA * Math.exp(-clampedAlt / SCALE_HEIGHT_KM);
+            const pressureAtm = pressureKpa / P0_KPA;
+            const densityKgM3 = RHO0 * Math.exp(-clampedAlt / SCALE_HEIGHT_KM);
+            const densityFraction = densityKgM3 / RHO0;
+
+            // Boyle's Law (P₁V₁ = P₂V₂) modulated slightly by rubber tension
+            const effectivePressureRatio = P0_KPA / Math.max(pressureKpa, 0.45);
+            const volumeM3 = INITIAL_VOLUME_M3 * Math.pow(effectivePressureRatio, 0.92);
+            const radiusM = Math.cbrt((3 * volumeM3) / (4 * Math.PI));
+            const diameterM = radiusM * 2;
+
+            // Expansion ratio relative to sea-level diameter (1.0x at 0 km up to ~5.6x at 35 km)
+            const expansionFactor = diameterM / INITIAL_DIAMETER_M;
+
+            // Atmospheric layer classification (Tropopause at ~12 km)
+            let layerName = 'Troposphere (0 – 12 km)';
+            if (clampedAlt >= 11.5 && clampedAlt <= 12.5) {
+                layerName = 'Tropopause Boundary (~12 km)';
+            } else if (clampedAlt > 12.5) {
+                layerName = 'Stratosphere (12 – 50 km)';
+            }
+
+            return {
+                altKm: clampedAlt,
+                altM: Math.round(clampedAlt * 1000),
+                pressureKpa,
+                pressureAtm,
+                densityKgM3,
+                densityFraction,
+                volumeM3,
+                diameterM,
+                expansionFactor,
+                layerName
+            };
+        }
+
+        // ==========================================
+        // 2. DOM ELEMENTS & EVENT LISTENERS
+        // ==========================================
+        const canvas = document.getElementById('atmosphereCanvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        const graphCanvas = document.getElementById('graphCanvas');
+        const gCtx = graphCanvas.getContext('2d');
+        const graphContainer = document.getElementById('graphContainer');
+
+        const altitudeSlider = document.getElementById('altitudeSlider');
+        const altitudeDisplayKm = document.getElementById('altitudeDisplayKm');
+        const altitudeDisplayM = document.getElementById('altitudeDisplayM');
+        const layerBadge = document.getElementById('layerBadge');
+
+        const pressureKpaVal = document.getElementById('pressureKpaVal');
+        const pressureAtmVal = document.getElementById('pressureAtmVal');
+        const densityVal = document.getElementById('densityVal');
+        const densityPctVal = document.getElementById('densityPctVal');
+        const volumeVal = document.getElementById('volumeVal');
+        const diameterVal = document.getElementById('diameterVal');
+
+        const zoneExplainTitle = document.getElementById('zoneExplainTitle').querySelector('span');
+        const zoneExplainBody = document.getElementById('zoneExplainBody');
+
+        const launchBtn = document.getElementById('launchBtn');
+        const launchBtnText = document.getElementById('launchBtnText');
+        const descendBtn = document.getElementById('descendBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resetBurstBtn = document.getElementById('resetBurstBtn');
+        const burstOverlay = document.getElementById('burstOverlay');
+        const burstAltText = document.getElementById('burstAltText');
+        const burstPressText = document.getElementById('burstPressText');
+
+        const toggleParticlesBtn = document.getElementById('toggleParticlesBtn');
+        const toggleVectorsBtn = document.getElementById('toggleVectorsBtn');
+        const toggleBurstBtn = document.getElementById('toggleBurstBtn');
+
+        // ==========================================
+        // 3. PARTICLE KINETIC MODEL INITIALISATION
+        // ==========================================
+        const MAX_EXT_PARTICLES = 150;
+        const NUM_INT_PARTICLES = 28;
+
+        function initParticles() {
+            state.externalParticles = [];
+            for (let i = 0; i < MAX_EXT_PARTICLES; i++) {
+                state.externalParticles.push({
+                    nx: (Math.random() * 2 - 1),
+                    ny: (Math.random() * 2 - 1),
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: (Math.random() - 0.5) * 1.4,
+                    densityThreshold: Math.pow(i / MAX_EXT_PARTICLES, 1.35)
+                });
+            }
+
+            state.internalParticles = [];
+            for (let i = 0; i < NUM_INT_PARTICLES; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const dist = Math.random() * 0.75;
+                state.internalParticles.push({
+                    nx: Math.cos(angle) * dist,
+                    ny: Math.sin(angle) * dist,
+                    vx: (Math.random() - 0.5) * 1.6,
+                    vy: (Math.random() - 0.5) * 1.6
+                });
+            }
+        }
+
+        function triggerBurstEffect() {
+            state.isBurst = true;
+            state.autoMode = 'paused';
+            updateLaunchButtonUI();
+
+            const phys = getAtmospherePhysics(state.altitudeKm);
+            burstAltText.textContent = `${phys.altKm.toFixed(1)} km`;
+            burstPressText.textContent = `${phys.pressureKpa.toFixed(2)} kPa`;
+            burstOverlay.classList.remove('hidden');
+
+            // Generate latex balloon shreds flying outward
+            state.burstFragments = [];
+            for (let i = 0; i < 36; i++) {
+                const angle = (i / 36) * Math.PI * 2 + (Math.random() * 0.2);
+                const speed = 110 + Math.random() * 220;
+                state.burstFragments.push({
+                    x: state.balloonScreenX,
+                    y: state.balloonScreenY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 5 + Math.random() * 9,
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 10,
+                    alpha: 1.0,
+                    colour: i % 2 === 0 ? '#f97316' : '#fb923c'
+                });
+            }
+        }
+
+        function resetSimulation() {
+            state.altitudeKm = 0.0;
+            state.isBurst = false;
+            state.autoMode = 'paused';
+            state.burstFragments = [];
+            burstOverlay.classList.add('hidden');
+            altitudeSlider.value = 0;
+            updateLaunchButtonUI();
+            updateTelemetryUI();
+        }
+
+        // ==========================================
+        // 4. UI, TELEMETRY & DYNAMIC ZONE EXPLANATIONS
+        // ==========================================
+        function updateLaunchButtonUI() {
+            if (state.autoMode === 'ascending') {
+                launchBtnText.textContent = 'Pause';
+                launchBtn.classList.remove('bg-sky-500', 'hover:bg-sky-400');
+                launchBtn.classList.add('bg-amber-400', 'hover:bg-amber-300');
+            } else {
+                launchBtnText.textContent = 'Launch';
+                launchBtn.classList.remove('bg-amber-400', 'hover:bg-amber-300');
+                launchBtn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+            }
+        }
+
+        function updateZoneExplanation(phys) {
+            if (state.isBurst) {
+                zoneExplainTitle.textContent = 'Elastic Limit Exceeded (Burst State)';
+                zoneExplainBody.textContent = `At ${phys.altKm.toFixed(1)} km, external pressure is under 1% of sea level. The balloon expanded until the stretched rubber could no longer provide enough inward tension to balance the internal helium pressure.`;
+                return;
+            }
+
+            if (phys.altKm < 2.0) {
+                zoneExplainTitle.textContent = 'Sea Level & Lower Troposphere';
+                zoneExplainBody.textContent = 'At sea level, the full weight of the air column above presses down (101.3 kPa). High air density means frequent collisions by outside air molecules balance the internal helium pressure.';
+            } else if (phys.altKm < 11.5) {
+                zoneExplainTitle.textContent = 'Ascending the Troposphere (2 – 12 km)';
+                zoneExplainBody.textContent = 'With increasing altitude, there is a smaller weight of air above pushing down, so air density decreases. Fewer outside collisions per second allow internal helium pressure to expand the balloon (P₁V₁ = P₂V₂).';
+            } else if (phys.altKm <= 13.0) {
+                zoneExplainTitle.textContent = 'Tropopause Boundary (~12 km)';
+                zoneExplainBody.textContent = 'Around 12 km (cruising altitude for commercial airliners), atmospheric pressure has fallen below 20 kPa (less than one-fifth of sea level). Aircraft cabins must be pressurised so passengers can breathe.';
+            } else {
+                zoneExplainTitle.textContent = 'Upper Stratosphere (12 – 40 km)';
+                zoneExplainBody.textContent = 'Over 80% of the atmosphere’s mass lies below the stratosphere. External air molecules are very sparse, causing the balloon to expand to several times its sea-level diameter until internal and external pressures equalise.';
+            }
+        }
+
+        function updateTelemetryUI() {
+            const phys = getAtmospherePhysics(state.altitudeKm);
+
+            altitudeSlider.value = phys.altKm.toFixed(1);
+            altitudeDisplayKm.textContent = `${phys.altKm.toFixed(1)} km`;
+            altitudeDisplayM.textContent = `(${phys.altM.toLocaleString('en-GB')} m)`;
+            layerBadge.textContent = phys.layerName;
+
+            if (phys.pressureKpa >= 10) {
+                pressureKpaVal.textContent = `${phys.pressureKpa.toFixed(1)} kPa`;
+            } else {
+                pressureKpaVal.textContent = `${phys.pressureKpa.toFixed(2)} kPa`;
+            }
+            pressureAtmVal.textContent = `${phys.pressureAtm.toFixed(3)} atm`;
+
+            if (phys.densityKgM3 >= 0.1) {
+                densityVal.textContent = `${phys.densityKgM3.toFixed(3)} kg/m³`;
+            } else {
+                densityVal.textContent = `${phys.densityKgM3.toFixed(4)} kg/m³`;
+            }
+            const pct = phys.densityFraction * 100;
+            densityPctVal.textContent = pct >= 1 ? `${pct.toFixed(0)}% of sea level` : `${pct.toFixed(1)}% of sea level`;
+
+            if (state.isBurst) {
+                volumeVal.textContent = 'BURST';
+                diameterVal.textContent = 'Ruptured';
+            } else {
+                volumeVal.textContent = `${phys.volumeM3.toFixed(1)} m³`;
+                diameterVal.textContent = `Ø ${phys.diameterM.toFixed(2)} m`;
+            }
+
+            updateZoneExplanation(phys);
+            drawPressureGraph(phys);
+        }
+
+        // Control Listeners
+        altitudeSlider.addEventListener('input', (e) => {
+            if (state.isBurst) {
+                state.isBurst = false;
+                burstOverlay.classList.add('hidden');
+            }
+            state.autoMode = 'paused';
+            updateLaunchButtonUI();
+            state.altitudeKm = parseFloat(e.target.value);
+            checkBurstCondition();
+            updateTelemetryUI();
+        });
+
+        launchBtn.addEventListener('click', () => {
+            if (state.isBurst) {
+                resetSimulation();
+            }
+            if (state.autoMode === 'ascending') {
+                state.autoMode = 'paused';
+            } else {
+                if (state.altitudeKm >= state.maxAltitudeKm) {
+                    state.altitudeKm = 0;
+                }
+                state.autoMode = 'ascending';
+            }
+            updateLaunchButtonUI();
+        });
+
+        descendBtn.addEventListener('click', () => {
+            if (state.isBurst) {
+                state.isBurst = false;
+                burstOverlay.classList.add('hidden');
+            }
+            state.autoMode = 'descending';
+            updateLaunchButtonUI();
+        });
+
+        resetBtn.addEventListener('click', resetSimulation);
+        resetBurstBtn.addEventListener('click', resetSimulation);
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (state.isBurst) {
+                    state.isBurst = false;
+                    burstOverlay.classList.add('hidden');
+                }
+                state.autoMode = 'paused';
+                updateLaunchButtonUI();
+                state.altitudeKm = parseFloat(btn.getAttribute('data-alt'));
+                checkBurstCondition();
+                updateTelemetryUI();
+            });
+        });
+
+        toggleParticlesBtn.addEventListener('click', () => {
+            state.showParticles = !state.showParticles;
+            toggleParticlesBtn.querySelector('span:last-child').textContent = `Particle Model: ${state.showParticles ? 'ON' : 'OFF'}`;
+            toggleParticlesBtn.classList.toggle('bg-emerald-600', state.showParticles);
+            toggleParticlesBtn.classList.toggle('hover:bg-emerald-500', state.showParticles);
+            toggleParticlesBtn.classList.toggle('bg-slate-700', !state.showParticles);
+            toggleParticlesBtn.classList.toggle('hover:bg-slate-600', !state.showParticles);
+        });
+
+        toggleVectorsBtn.addEventListener('click', () => {
+            state.showVectors = !state.showVectors;
+            toggleVectorsBtn.querySelector('span').textContent = `Force Vectors: ${state.showVectors ? 'ON' : 'OFF'}`;
+            toggleVectorsBtn.classList.toggle('bg-amber-600', state.showVectors);
+            toggleVectorsBtn.classList.toggle('hover:bg-amber-500', state.showVectors);
+            toggleVectorsBtn.classList.toggle('bg-slate-700', !state.showVectors);
+            toggleVectorsBtn.classList.toggle('hover:bg-slate-600', !state.showVectors);
+        });
+
+        toggleBurstBtn.addEventListener('click', () => {
+            state.burstEnabled = !state.burstEnabled;
+            toggleBurstBtn.querySelector('span').textContent = `Burst Limit (35 km): ${state.burstEnabled ? 'ON' : 'OFF'}`;
+            toggleBurstBtn.classList.toggle('bg-rose-600', state.burstEnabled);
+            toggleBurstBtn.classList.toggle('hover:bg-rose-500', state.burstEnabled);
+            toggleBurstBtn.classList.toggle('bg-slate-700', !state.burstEnabled);
+            toggleBurstBtn.classList.toggle('hover:bg-slate-600', !state.burstEnabled);
+
+            if (!state.burstEnabled && state.isBurst) {
+                state.isBurst = false;
+                burstOverlay.classList.add('hidden');
+                updateTelemetryUI();
+            } else {
+                checkBurstCondition();
+            }
+        });
+
+        function checkBurstCondition() {
+            if (state.burstEnabled && !state.isBurst && state.altitudeKm >= state.burstAltitudeKm) {
+                triggerBurstEffect();
+            }
+        }
+
+        // ==========================================
+        // 5. RESPONSIVE VERTICAL SCALING & DRAG INTERACTION
+        // ==========================================
+        function getVerticalMetrics(height) {
+            // Proportional padding so the full 0 km to 40 km scale and balloon/payload fit inside any screen height
+            const topPad = Math.max(28, Math.min(44, height * 0.065));
+            const bottomPad = Math.max(36, Math.min(54, height * 0.085));
+            const usableHeight = Math.max(120, height - topPad - bottomPad);
+            return { topPad, bottomPad, usableHeight };
+        }
+
+        function getAltitudeFromCanvasY(clientY, rect) {
+            const { topPad, usableHeight } = getVerticalMetrics(rect.height);
+            const relY = clientY - rect.top - topPad;
+            const frac = 1 - Math.max(0, Math.min(1, relY / usableHeight));
+            return frac * state.maxAltitudeKm;
+        }
+
+        function handlePointerDown(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            const dist = Math.hypot(x - state.balloonScreenX, y - state.balloonScreenY);
+            if (dist <= Math.max(state.balloonScreenRadius + 35, 65) || (x > 56 && x < rect.width - 12)) {
+                state.isDragging = true;
+                state.autoMode = 'paused';
+                updateLaunchButtonUI();
+                if (state.isBurst) {
+                    state.isBurst = false;
+                    burstOverlay.classList.add('hidden');
+                }
+                state.altitudeKm = getAltitudeFromCanvasY(clientY, rect);
+                checkBurstCondition();
+                updateTelemetryUI();
+            }
+        }
+
+        function handlePointerMove(clientY) {
+            if (!state.isDragging) return;
+            const rect = canvas.getBoundingClientRect();
+            state.altitudeKm = getAltitudeFromCanvasY(clientY, rect);
+            checkBurstCondition();
+            updateTelemetryUI();
+        }
+
+        function handlePointerUp() {
+            state.isDragging = false;
+        }
+
+        canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => handlePointerMove(e.clientY));
+        window.addEventListener('mouseup', handlePointerUp);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                e.preventDefault();
+                handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (state.isDragging && e.touches.length > 0) {
+                e.preventDefault();
+                handlePointerMove(e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchend', handlePointerUp);
+
+        // ==========================================
+        // 6. RESIZEOBSERVER & ATMOSPHERIC COLUMN RENDERING
+        // ==========================================
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+
+            // Main atmosphere canvas
+            const rect = canvasContainer.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            // Live graph canvas
+            const gRect = graphContainer.getBoundingClientRect();
+            if (gRect.width > 0 && gRect.height > 0) {
+                graphCanvas.width = Math.round(gRect.width * dpr);
+                graphCanvas.height = Math.round(gRect.height * dpr);
+                gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            drawPressureGraph(getAtmospherePhysics(state.altitudeKm));
+        }
+
+        // Observe container size changes immediately (e.g., whiteboard resize, split-screen, rotation)
+        const layoutObserver = new ResizeObserver(() => {
+            resizeCanvases();
+        });
+        layoutObserver.observe(canvasContainer);
+        layoutObserver.observe(graphContainer);
+        window.addEventListener('resize', resizeCanvases);
+
+        /**
+         * Renders the full 0 km to 40 km vertical profile of Earth's atmosphere,
+         * proportional to the exact available screen height and width.
+         */
+        function drawAtmosphereScene(dt) {
+            const width = canvasContainer.clientWidth;
+            const height = canvasContainer.clientHeight;
+            if (width === 0 || height === 0) return;
+
+            const phys = getAtmospherePhysics(state.altitudeKm);
+            const { topPad, bottomPad, usableHeight } = getVerticalMetrics(height);
+
+            // Convert altitude (0..40 km) to screen Y coordinate
+            const altToY = (km) => topPad + usableHeight * (1 - km / state.maxAltitudeKm);
+
+            // 1. Sky Gradient (Troposphere -> Stratosphere -> Near-Space)
+            const skyGrad = ctx.createLinearGradient(0, topPad, 0, height - bottomPad);
+            skyGrad.addColorStop(0.00, '#020617'); // 40 km: Near-space black-navy
+            skyGrad.addColorStop(0.35, '#0f172a'); // 26 km: Upper stratosphere dark indigo
+            skyGrad.addColorStop(0.70, '#1d4ed8'); // 12 km: Tropopause deep royal blue
+            skyGrad.addColorStop(0.86, '#38bdf8'); // 5.6 km: Mid troposphere bright sky blue
+            skyGrad.addColorStop(1.00, '#bae6fd'); // 0 km: Sea level crisp pale horizon blue
+
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, width, height);
+
+            // Stars in upper stratosphere (above 20 km)
+            drawUpperAtmosphereStars(width, altToY);
+
+            // 2. Atmospheric Layer Bands & Landmarks
+            drawAtmosphericLayersAndLandmarks(width, height, altToY);
+
+            // 3. Left Altitude Scale Ruler (0 km to 40 km)
+            const rulerWidth = width < 420 ? 52 : 64;
+            drawAltitudeScale(rulerWidth, height, altToY);
+
+            // 4. Sea Level Ground / Ocean Strip
+            const groundY = altToY(0);
+            const groundGrad = ctx.createLinearGradient(0, groundY, 0, height);
+            groundGrad.addColorStop(0, '#15803d');
+            groundGrad.addColorStop(0.35, '#166534');
+            groundGrad.addColorStop(1, '#052e16');
+            ctx.fillStyle = groundGrad;
+            ctx.fillRect(0, groundY, width, height - groundY);
+
+            ctx.strokeStyle = '#86efac';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, groundY);
+            ctx.lineTo(width, groundY);
+            ctx.stroke();
+
+            // 5. Calculate Proportional Balloon Position & Safe Maximum Visual Radius
+            const usableWidth = width - rulerWidth;
+            const centreX = rulerWidth + usableWidth * 0.56;
+            const balloonY = altToY(phys.altKm);
+
+            // Scale base radius cleanly to fit both narrow and wide viewports without horizontal clipping
+            const maxAllowedRadius = Math.min(usableWidth * 0.30, usableHeight * 0.21, 130);
+            const baseRadius = Math.max(11, Math.min(maxAllowedRadius / 5.4, Math.min(usableWidth, usableHeight) * 0.036));
+            const currentRadius = Math.min(baseRadius * phys.expansionFactor, maxAllowedRadius);
+
+            state.balloonScreenX = centreX;
+            state.balloonScreenY = balloonY;
+            state.balloonScreenRadius = currentRadius;
+
+            // 6. Particle Model Overlay (External & Internal Molecules)
+            if (state.showParticles) {
+                updateAndDrawParticles(dt, centreX, balloonY, currentRadius, phys);
+            }
+
+            // 7. Weather Balloon & Payload Gondola (or Burst Fragments)
+            if (!state.isBurst) {
+                drawWeatherBalloon(centreX, balloonY, currentRadius, phys);
+
+                // 8. Force Balance Vectors
+                if (state.showVectors) {
+                    drawForceVectors(centreX, balloonY, currentRadius, phys);
+                }
+            } else {
+                updateAndDrawBurstFragments(dt);
+            }
+
+            // 9. Compact Floating Callout Pill next to Balloon
+            drawBalloonCallout(centreX, balloonY, currentRadius, phys, width, height, rulerWidth);
+        }
+
+        function drawUpperAtmosphereStars(width, altToY) {
+            const topY = altToY(40);
+            const fadeY = altToY(20);
+            if (fadeY <= topY) return;
+            ctx.save();
+            for (let i = 0; i < 40; i++) {
+                const sx = ((i * 197 + 43) % 1000) / 1000 * width;
+                const sy = topY + ((i * 311 + 17) % 1000) / 1000 * (fadeY - topY);
+                const alpha = Math.max(0, 1 - (sy - topY) / (fadeY - topY)) * 0.75;
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.arc(sx, sy, (i % 3 === 0) ? 1.4 : 0.9, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawAtmosphericLayersAndLandmarks(width, height, altToY) {
+            ctx.save();
+            const rulerWidth = width < 420 ? 52 : 64;
+            const compactMode = height < 520 || width < 480;
+
+            // Ozone Layer translucent band (20 km to 30 km)
+            const ozoneTop = altToY(30);
+            const ozoneBottom = altToY(20);
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+            ctx.fillRect(rulerWidth, ozoneTop, width - rulerWidth, ozoneBottom - ozoneTop);
+
+            // Tropopause boundary dashed line at 12 km
+            const tropoY = altToY(12);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(rulerWidth, tropoY);
+            ctx.lineTo(width - 10, tropoY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Layer labels on far right
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+            ctx.fillText('STRATOSPHERE', width - 10, altToY(38.2));
+            ctx.fillText('TROPOPAUSE (12 km)', width - 10, tropoY - 5);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.fillText('TROPOSPHERE', width - 10, altToY(1.2));
+
+            // Reference Landmarks along left corridor
+            const landmarks = [
+                { km: 35.0, label: compactMode ? 'Burst Limit (35 km)' : 'Balloon Burst Limit (35 km)', colour: '#fda4af', icon: 'burst', minH: 260 },
+                { km: 25.0, label: compactMode ? 'Ozone Layer (25 km)' : 'Ozone Layer Peak (20–30 km)', colour: '#7dd3fc', icon: 'ozone', minH: 300 },
+                { km: 11.0, label: compactMode ? 'Airliner (11 km)' : 'Commercial Airliner (11 km)', colour: '#f8fafc', icon: 'plane', minH: 260 },
+                { km: 8.85, label: compactMode ? 'Everest (8.85 km)' : 'Mount Everest (8.85 km)', colour: '#f1f5f9', icon: 'mountain', minH: 340 },
+                { km: 1.35, label: 'Ben Nevis (1.35 km)', colour: '#0f172a', icon: 'hill', minH: 460 }
+            ];
+
+            landmarks.forEach(lm => {
+                if (lm.icon === 'burst' && !state.burstEnabled) return;
+                if (height < lm.minH) return;
+                const y = altToY(lm.km);
+
+                ctx.strokeStyle = lm.icon === 'hill' ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(rulerWidth, y);
+                ctx.lineTo(rulerWidth + 115, y);
+                ctx.stroke();
+
+                ctx.fillStyle = lm.colour;
+                if (lm.icon === 'mountain' || lm.icon === 'hill') {
+                    ctx.beginPath();
+                    ctx.moveTo(rulerWidth + 6, y + 4);
+                    ctx.lineTo(rulerWidth + 13, y - 6);
+                    ctx.lineTo(rulerWidth + 20, y + 4);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (lm.icon === 'plane') {
+                    ctx.beginPath();
+                    ctx.moveTo(rulerWidth + 6, y);
+                    ctx.lineTo(rulerWidth + 20, y - 3);
+                    ctx.lineTo(rulerWidth + 18, y);
+                    ctx.lineTo(rulerWidth + 20, y + 3);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = lm.colour;
+                const textX = (lm.icon === 'mountain' || lm.icon === 'hill' || lm.icon === 'plane') ? rulerWidth + 24 : rulerWidth + 8;
+                ctx.fillText(lm.label, textX, y - 3);
+            });
+
+            ctx.restore();
+        }
+
+        function drawAltitudeScale(rulerWidth, height, altToY) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            ctx.fillRect(0, 0, rulerWidth, height);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rulerWidth, 0);
+            ctx.lineTo(rulerWidth, height);
+            ctx.stroke();
+
+            ctx.font = '700 10px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+
+            const majorStep = height < 380 ? 10 : 5;
+            for (let km = 0; km <= 40; km += majorStep) {
+                const y = altToY(km);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.beginPath();
+                ctx.moveTo(rulerWidth - 10, y);
+                ctx.lineTo(rulerWidth, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fillText(`${km} km`, rulerWidth - 13, y);
+            }
+
+            if (height >= 360) {
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                for (let km = 0; km <= 40; km += 1) {
+                    if (km % majorStep === 0) continue;
+                    const y = altToY(km);
+                    ctx.beginPath();
+                    ctx.moveTo(rulerWidth - 5, y);
+                    ctx.lineTo(rulerWidth, y);
+                    ctx.stroke();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function updateAndDrawParticles(dt, cx, cy, balloonR, phys) {
+            ctx.save();
+            const safeDt = Math.min(dt, 0.05);
+
+            const boxHalfW = Math.max(balloonR + 55, 105);
+            const boxHalfH = Math.max(balloonR + 48, 95);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.setLineDash([4, 4]);
+            ctx.strokeRect(cx - boxHalfW, cy - boxHalfH, boxHalfW * 2, boxHalfH * 2);
+            ctx.setLineDash([]);
+
+            // 1. External Air Molecules
+            ctx.fillStyle = 'rgba(253, 224, 71, 0.9)';
+            for (let i = 0; i < state.externalParticles.length; i++) {
+                const p = state.externalParticles[i];
+                if (phys.densityFraction < p.densityThreshold && i > 2) continue;
+
+                p.nx += p.vx * safeDt * 0.65;
+                p.ny += p.vy * safeDt * 0.65;
+
+                if (p.nx < -1) p.nx += 2;
+                if (p.nx > 1) p.nx -= 2;
+                if (p.ny < -1) p.ny += 2;
+                if (p.ny > 1) p.ny -= 2;
+
+                let px = cx + p.nx * boxHalfW;
+                let py = cy + p.ny * boxHalfH;
+
+                if (!state.isBurst) {
+                    const dx = px - cx;
+                    const dy = py - cy;
+                    const dist = Math.hypot(dx, dy);
+                    const minDist = balloonR + 3.5;
+
+                    if (dist < minDist && dist > 0.001) {
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        px = cx + nx * minDist;
+                        py = cy + ny * minDist;
+                        p.nx = (px - cx) / boxHalfW;
+                        p.ny = (py - cy) / boxHalfH;
+
+                        const dot = p.vx * nx + p.vy * ny;
+                        if (dot < 0) {
+                            p.vx -= 2 * dot * nx;
+                            p.vy -= 2 * dot * ny;
+                        }
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(px, py, 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Internal Helium Particles
+            if (!state.isBurst) {
+                const speedScale = Math.max(0.45, 1 / Math.sqrt(phys.expansionFactor));
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+
+                for (let i = 0; i < state.internalParticles.length; i++) {
+                    const p = state.internalParticles[i];
+                    p.nx += p.vx * safeDt * speedScale * 1.1;
+                    p.ny += p.vy * safeDt * speedScale * 1.1;
+
+                    const distFromCentre = Math.hypot(p.nx, p.ny);
+                    if (distFromCentre > 0.85) {
+                        const nx = p.nx / distFromCentre;
+                        const ny = p.ny / distFromCentre;
+                        p.nx = nx * 0.85;
+                        p.ny = ny * 0.85;
+
+                        const dot = p.vx * nx + p.vy * ny;
+                        if (dot > 0) {
+                            p.vx -= 2 * dot * nx;
+                            p.vy -= 2 * dot * ny;
+                        }
+                    }
+
+                    const px = cx + p.nx * balloonR;
+                    const py = cy + p.ny * balloonR;
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawWeatherBalloon(cx, cy, radius, phys) {
+            ctx.save();
+
+            const stretchRatio = Math.min(1, (phys.altKm / state.burstAltitudeKm));
+            const alpha = 0.92 - stretchRatio * 0.32;
+
+            const grad = ctx.createRadialGradient(
+                cx - radius * 0.3,
+                cy - radius * 0.3,
+                radius * 0.1,
+                cx,
+                cy,
+                radius
+            );
+            grad.addColorStop(0, `rgba(254, 215, 170, ${alpha})`);
+            grad.addColorStop(0.55, `rgba(249, 115, 22, ${alpha})`);
+            grad.addColorStop(1, `rgba(194, 65, 12, ${alpha + 0.05})`);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = (state.burstEnabled && phys.altKm > 31) ? '#fda4af' : '#ffedd5';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+
+            // Balloon neck tie-off
+            const neckY = cy + radius;
+            ctx.fillStyle = '#c2410c';
+            ctx.beginPath();
+            ctx.moveTo(cx - 4, neckY - 1);
+            ctx.lineTo(cx + 4, neckY - 1);
+            ctx.lineTo(cx + 2.5, neckY + 5);
+            ctx.lineTo(cx - 2.5, neckY + 5);
+            ctx.closePath();
+            ctx.fill();
+
+            // Suspension cord and Radiosonde payload box
+            const cordLength = Math.max(12, Math.min(20, radius * 0.45));
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.moveTo(cx, neckY + 5);
+            ctx.lineTo(cx, neckY + 5 + cordLength);
+            ctx.stroke();
+
+            const boxY = neckY + 5 + cordLength;
+            ctx.fillStyle = '#f8fafc';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.3;
+            ctx.fillRect(cx - 8, boxY, 16, 11);
+            ctx.strokeRect(cx - 8, boxY, 16, 11);
+
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(cx + 3.5, boxY + 3.5, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawForceVectors(cx, cy, radius, phys) {
+            ctx.save();
+
+            const arrowLen = Math.max(14, Math.min(38, 14 + phys.pressureAtm * 24));
+            const angles = [0, Math.PI];
+
+            angles.forEach((angle) => {
+                const dirX = Math.cos(angle);
+                const wallX = cx + dirX * radius;
+                const wallY = cy;
+
+                const outY = wallY - 6;
+                drawArrow(ctx, wallX - dirX * 3, outY, wallX + dirX * arrowLen, outY, '#38bdf8', 2.6);
+
+                const inY = wallY + 6;
+                drawArrow(ctx, wallX + dirX * (arrowLen + 3), inY, wallX + dirX * 2, inY, '#fbbf24', 2.6);
+            });
+
+            // Compact vector legend in top-right corner
+            const canvasW = canvasContainer.clientWidth;
+            if (canvasW >= 340) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+                ctx.lineWidth = 1;
+                const boxW = 182;
+                const boxH = 46;
+                const bx = canvasW - boxW - 10;
+                const by = 10;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillText('→ Outward: Internal Gas Force', bx + 9, by + 17);
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillText('← Inward: External Air Force', bx + 9, by + 34);
+            }
+
+            ctx.restore();
+        }
+
+        function drawArrow(context, fromX, fromY, toX, toY, colour, lineWidth) {
+            const headLen = 7;
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+
+            context.strokeStyle = colour;
+            context.fillStyle = colour;
+            context.lineWidth = lineWidth;
+            context.lineCap = 'round';
+
+            context.beginPath();
+            context.moveTo(fromX, fromY);
+            context.lineTo(toX, toY);
+            context.stroke();
+
+            context.beginPath();
+            context.moveTo(toX, toY);
+            context.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+            context.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+            context.closePath();
+            context.fill();
+        }
+
+        function drawBalloonCallout(cx, cy, radius, phys, canvasWidth, canvasHeight, rulerWidth) {
+            if (state.isBurst || canvasWidth < 360) return;
+            ctx.save();
+
+            const cardW = 122;
+            const cardH = 52;
+            let cardX = cx + radius + 14;
+            if (cardX + cardW > canvasWidth - 8) {
+                cardX = Math.max(rulerWidth + 6, cx - radius - cardW - 14);
+            }
+            const cardY = Math.max(10, Math.min(canvasHeight - cardH - 10, cy - cardH / 2));
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.roundRect(cardX, cardY, cardW, cardH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText(`Alt: ${phys.altKm.toFixed(1)} km`, cardX + 9, cardY + 17);
+
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillStyle = '#fbbf24';
+            const pStr = phys.pressureKpa >= 10 ? `${phys.pressureKpa.toFixed(1)} kPa` : `${phys.pressureKpa.toFixed(2)} kPa`;
+            ctx.fillText(`P: ${pStr}`, cardX + 9, cardY + 32);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillText(`Vol: ${phys.volumeM3.toFixed(1)} m³`, cardX + 9, cardY + 45);
+
+            ctx.restore();
+        }
+
+        function updateAndDrawBurstFragments(dt) {
+            const safeDt = Math.min(dt, 0.05);
+            ctx.save();
+            for (let i = 0; i < state.burstFragments.length; i++) {
+                const f = state.burstFragments[i];
+                f.x += f.vx * safeDt;
+                f.y += f.vy * safeDt;
+                f.vy += 180 * safeDt;
+                f.rotation += f.vRot * safeDt;
+                f.alpha = Math.max(0, f.alpha - safeDt * 0.45);
+
+                if (f.alpha <= 0) continue;
+
+                ctx.save();
+                ctx.translate(f.x, f.y);
+                ctx.rotate(f.rotation);
+                ctx.globalAlpha = f.alpha;
+                ctx.fillStyle = f.colour;
+                ctx.beginPath();
+                ctx.moveTo(-f.size / 2, -f.size / 3);
+                ctx.lineTo(f.size / 2, 0);
+                ctx.lineTo(-f.size / 4, f.size / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 7. LIVE PRESSURE VS ALTITUDE GRAPH
+        // ==========================================
+        function drawPressureGraph(currentPhys) {
+            const width = graphContainer.clientWidth;
+            const height = graphContainer.clientHeight;
+            if (width === 0 || height === 0) return;
+
+            gCtx.clearRect(0, 0, width, height);
+
+            const padLeft = 44;
+            const padRight = 14;
+            const padTop = 10;
+            const padBottom = 26;
+
+            const plotW = Math.max(40, width - padLeft - padRight);
+            const plotH = Math.max(40, height - padTop - padBottom);
+
+            const xForAlt = (km) => padLeft + (km / state.maxAltitudeKm) * plotW;
+            const yForPress = (kpa) => padTop + plotH * (1 - kpa / 105);
+
+            gCtx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+            gCtx.lineWidth = 1;
+            gCtx.font = '600 10px Inter, sans-serif';
+            gCtx.fillStyle = '#94a3b8';
+            gCtx.textAlign = 'right';
+            gCtx.textBaseline = 'middle';
+
+            const yTicks = plotH < 100 ? [0, 50, 100] : [0, 25, 50, 75, 100];
+            yTicks.forEach(kpa => {
+                const y = yForPress(kpa);
+                gCtx.beginPath();
+                gCtx.moveTo(padLeft, y);
+                gCtx.lineTo(padLeft + plotW, y);
+                gCtx.stroke();
+
+                gCtx.fillText(`${kpa}`, padLeft - 6, y);
+            });
+
+            gCtx.textAlign = 'center';
+            gCtx.textBaseline = 'top';
+            [0, 10, 20, 30, 40].forEach(km => {
+                const x = xForAlt(km);
+                gCtx.beginPath();
+                gCtx.moveTo(x, padTop);
+                gCtx.lineTo(x, padTop + plotH);
+                gCtx.stroke();
+
+                gCtx.fillText(`${km}`, x, padTop + plotH + 4);
+            });
+
+            gCtx.fillStyle = '#cbd5e1';
+            gCtx.font = '700 10px Inter, sans-serif';
+            gCtx.fillText('Altitude (km)', padLeft + plotW / 2, height - 10);
+
+            gCtx.save();
+            gCtx.translate(11, padTop + plotH / 2);
+            gCtx.rotate(-Math.PI / 2);
+            gCtx.fillText('Pressure (kPa)', 0, 0);
+            gCtx.restore();
+
+            gCtx.strokeStyle = '#475569';
+            gCtx.lineWidth = 1.5;
+            gCtx.beginPath();
+            gCtx.moveTo(padLeft, padTop);
+            gCtx.lineTo(padLeft, padTop + plotH);
+            gCtx.lineTo(padLeft + plotW, padTop + plotH);
+            gCtx.stroke();
+
+            // Exponential Pressure Curve
+            gCtx.strokeStyle = '#fbbf24';
+            gCtx.lineWidth = 2.4;
+            gCtx.beginPath();
+            for (let km = 0; km <= state.maxAltitudeKm; km += 0.5) {
+                const p = P0_KPA * Math.exp(-km / SCALE_HEIGHT_KM);
+                const x = xForAlt(km);
+                const y = yForPress(p);
+                if (km === 0) gCtx.moveTo(x, y);
+                else gCtx.lineTo(x, y);
+            }
+            gCtx.stroke();
+
+            // Shaded area under curve up to current altitude
+            gCtx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+            gCtx.beginPath();
+            gCtx.moveTo(xForAlt(0), yForPress(0));
+            for (let km = 0; km <= currentPhys.altKm; km += 0.5) {
+                const p = P0_KPA * Math.exp(-km / SCALE_HEIGHT_KM);
+                gCtx.lineTo(xForAlt(km), yForPress(p));
+            }
+            gCtx.lineTo(xForAlt(currentPhys.altKm), yForPress(currentPhys.pressureKpa));
+            gCtx.lineTo(xForAlt(currentPhys.altKm), yForPress(0));
+            gCtx.closePath();
+            gCtx.fill();
+
+            // Live Marker Dot & Crosshair
+            const curX = xForAlt(currentPhys.altKm);
+            const curY = yForPress(currentPhys.pressureKpa);
+
+            gCtx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
+            gCtx.setLineDash([3, 3]);
+            gCtx.lineWidth = 1;
+            gCtx.beginPath();
+            gCtx.moveTo(curX, padTop + plotH);
+            gCtx.lineTo(curX, curY);
+            gCtx.lineTo(padLeft, curY);
+            gCtx.stroke();
+            gCtx.setLineDash([]);
+
+            gCtx.fillStyle = '#38bdf8';
+            gCtx.strokeStyle = '#ffffff';
+            gCtx.lineWidth = 2;
+            gCtx.beginPath();
+            gCtx.arc(curX, curY, 5, 0, Math.PI * 2);
+            gCtx.fill();
+            gCtx.stroke();
+        }
+
+        // ==========================================
+        // 8. MAIN 60FPS ANIMATION LOOP
+        // ==========================================
+        function animate(timestamp) {
+            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+            const dt = (timestamp - state.lastFrameTime) / 1000;
+            state.lastFrameTime = timestamp;
+
+            if (!state.isDragging && !state.isBurst) {
+                if (state.autoMode === 'ascending') {
+                    state.altitudeKm += state.ascentRateKmPerSec * dt;
+                    if (state.altitudeKm >= state.maxAltitudeKm) {
+                        state.altitudeKm = state.maxAltitudeKm;
+                        state.autoMode = 'paused';
+                        updateLaunchButtonUI();
+                    }
+                    checkBurstCondition();
+                    updateTelemetryUI();
+                } else if (state.autoMode === 'descending') {
+                    state.altitudeKm -= state.ascentRateKmPerSec * 1.4 * dt;
+                    if (state.altitudeKm <= 0) {
+                        state.altitudeKm = 0;
+                        state.autoMode = 'paused';
+                        updateLaunchButtonUI();
+                    }
+                    updateTelemetryUI();
+                }
+            }
+
+            drawAtmosphereScene(dt);
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            initParticles();
+            resizeCanvases();
+            updateTelemetryUI();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

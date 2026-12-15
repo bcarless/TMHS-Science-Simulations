@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 6.4.2">
+<meta name="sim-topic" content="Nuclear &amp; Particles">
+<meta name="description" content="Explore electron-positron pair annihilation and gamma-ray pair production with interactive timelines, momentum vectors, magnetic field deflection, and forbidden interaction modes. Investigate mass-energy equivalence, the 1.022 MeV threshold energy, and photon frequency calculations in the built-in calculation lab.">
+<meta name="keywords" content="pair annihilation, pair production, positron, gamma photon, mass-energy equivalence, threshold energy, momentum conservation, pet scan">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="22" y1="60" x2="96" y2="60" stroke="#0d9488" stroke-width="2" stroke-dasharray="4 4" stroke-opacity="0.5"/>
+    <line x1="218" y1="60" x2="144" y2="60" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 4" stroke-opacity="0.5"/>
+    <line x1="68" y1="60" x2="96" y2="60" stroke="#0d9488" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M90 55L98 60L90 65" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="172" y1="60" x2="144" y2="60" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M150 55L142 60L150 65" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(120 60) rotate(-55)">
+      <path d="M14 0Q18 -7 22 0T30 0T38 0T46 0T54 0" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M51 -4.5L58 0L51 4.5" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(120 60) rotate(125)">
+      <path d="M14 0Q18 -7 22 0T30 0T38 0T46 0T54 0" stroke="#3b82f6" stroke-width="2.8" stroke-linecap="round"/>
+      <path d="M51 -4.5L58 0L51 4.5" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <circle cx="120" cy="60" r="13" stroke="#f59e0b" stroke-width="2" stroke-opacity="0.45"/>
+    <circle cx="120" cy="60" r="6" fill="#f59e0b"/>
+    <circle cx="50" cy="60" r="12" fill="#0f766e" stroke="#2dd4bf" stroke-width="2"/>
+    <line x1="45" y1="60" x2="55" y2="60" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="190" cy="60" r="12" fill="#dc2626" stroke="#f87171" stroke-width="2"/>
+    <line x1="185" y1="60" x2="195" y2="60" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="190" y1="55" x2="190" y2="65" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCR H556 Physics — Electron–Positron Annihilation &amp; Pair Production</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --teal: #0F766E;
+      --coral: #DC2626;
+      --amber: #D97706;
+      --slate-bg: #F8FAFC;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    .font-mono-tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0F766E;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* Class Question Mode blur mask for calculated values */
+    .hidden-readout {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.2s ease;
+    }
+    .revealed-readout {
+      filter: none;
+      transition: filter 0.2s ease;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- TOP CLASSROOM HEADER & TEACHER CONTROLS                                 -->
+  <!-- ======================================================================= -->
+  <header class="bg-[#1E3A5F] text-white px-4 py-2.5 shadow-sm border-b border-slate-700 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/10 border border-white/20 rounded-lg px-2.5 py-1 text-xs font-mono-tech font-bold tracking-wider text-amber-300">
+          OCR H556 • MODULE 6.4.2 &amp; 6.5
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Electron–Positron Annihilation &amp; Pair Production
+          </h1>
+          <p class="text-[11px] text-slate-300 hidden md:block">
+            Mass–Energy Equivalence (ΔE = Δmc²) • Momentum Conservation • Threshold Energy &amp; PET Scanners
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher & Whiteboard Question Toggle -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <nav class="flex items-center gap-1 bg-slate-900/55 p-1 rounded-xl border border-slate-600">
+          <button id="tabAnnihilation" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#1E3A5F] shadow-2xs transition cursor-pointer" data-mode="annihilation">
+            1. Pair Annihilation (e⁻ + e⁺ → 2γ)
+          </button>
+          <button id="tabProduction" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition cursor-pointer" data-mode="production">
+            2. Pair Production (γ → e⁻ + e⁺)
+          </button>
+          <button id="tabCalcLab" class="mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition cursor-pointer" data-mode="calclab">
+            3. Student Calculation Lab
+          </button>
+        </nav>
+
+        <button id="btnHideReadouts" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Blur live answers so students can calculate them on mini-whiteboards first">
+          <span id="eyeIcon">👁️</span>
+          <span id="hideReadoutsLabel">Hide Readouts (Class Q)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- SIMULATION WORKSPACE (MODES 1 & 2)                                      -->
+  <!-- ======================================================================= -->
+  <main id="simWorkspace" class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 flex flex-col lg:flex-row gap-4">
+
+    <!-- LEFT: Interactive Vector Canvas & Timeline Scrubber -->
+    <section class="flex-1 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden min-h-[450px]">
+
+      <!-- Top Playback & Stage Control Bar -->
+      <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnPlayPause" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+            <span id="playIcon">❚❚</span>
+            <span id="playLabel">Pause</span>
+          </button>
+          <button id="btnReplay" class="px-3 py-1.5 rounded-lg bg-[#1E3A5F] hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 shadow-2xs transition cursor-pointer">
+            <span>↺</span>
+            <span>Replay Event</span>
+          </button>
+          <button id="btnSlowMo" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+            🐢 Slow-Mo (0.25×)
+          </button>
+        </div>
+
+        <!-- Step-by-Step Stage Scrubber Buttons -->
+        <div class="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-300 text-xs font-semibold">
+          <button class="stage-btn px-2.5 py-1 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer" data-progress="0.18">1. Before</button>
+          <button class="stage-btn px-2.5 py-1 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer" data-progress="0.50">2. Interaction</button>
+          <button class="stage-btn px-2.5 py-1 rounded-lg hover:bg-slate-100 text-slate-700 cursor-pointer" data-progress="0.84">3. After</button>
+        </div>
+      </div>
+
+      <!-- Canvas Area -->
+      <div id="canvasWrapper" class="relative flex-1 w-full min-h-[340px] bg-[#F8FAFC]">
+        <canvas id="simCanvas" class="sim-canvas"></canvas>
+
+        <!-- Dynamic Status Pill in Top-Right of Canvas -->
+        <div id="canvasStatusBanner" class="absolute top-3 right-3 bg-white/95 backdrop-blur border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs text-xs font-semibold text-[#1E3A5F] pointer-events-none">
+          Centre-of-Mass Frame • Total Momentum p = 0
+        </div>
+
+        <!-- Bottom-Left Live Equation Summary Card -->
+        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-2xs max-w-sm pointer-events-none">
+          <div id="eqCardTitle" class="text-[11px] font-bold uppercase tracking-wider text-[#1E3A5F]">
+            Conservation of Mass–Energy
+          </div>
+          <div id="eqCardFormula" class="font-mono-tech text-xs sm:text-sm font-bold text-slate-900 mt-0.5">
+            2 E<sub>γ</sub> = 2 m<sub>e</sub>c² + E<sub>k,e⁻</sub> + E<sub>k,e⁺</sub>
+          </div>
+          <div id="eqCardSub" class="text-[11px] text-slate-500 mt-0.5">
+            m<sub>e</sub>c² = 0.511 MeV = 8.19 × 10⁻¹⁴ J
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Timeline Progress Bar -->
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center gap-3">
+        <span class="text-[11px] font-bold uppercase text-slate-500 shrink-0">Event Timeline:</span>
+        <input id="timelineSlider" type="range" min="0" max="100" step="1" value="0" class="flex-1" />
+        <span id="stageLabel" class="font-mono-tech text-xs font-bold text-[#1E3A5F] w-28 text-right">Approaching</span>
+      </div>
+
+      <!-- Collapsible Teacher Pedagogical & OCR H556 Exam Notes Drawer -->
+      <div class="bg-white border-t border-slate-200">
+        <button id="btnToggleNotes" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">OCR H556 EXAM ESSENTIALS</span>
+            <span class="text-xs sm:text-sm font-semibold text-[#1E3A5F]">Momentum Conservation, Threshold Energy &amp; PET Scanner Medical Link</span>
+          </div>
+          <span id="notesChevron" class="text-xs font-bold text-slate-500">▲ Show</span>
+        </button>
+
+        <div id="teacherNotesContent" class="hidden px-4 pb-3.5 pt-1.5 border-t border-slate-200 bg-slate-50/80 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">1. Why TWO photons in annihilation?</div>
+            <p class="text-slate-700 leading-relaxed">
+              When an electron and positron meet at rest, total initial momentum is <strong>zero</strong>. A single photon carries momentum <em>p = E/c ≠ 0</em>, which would violate conservation of momentum. Emitting <strong>two identical photons in opposite directions (180°)</strong> ensures <em>p<sub>total</sub> = 0</em>.
+            </p>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">2. Why a nearby nucleus in pair production?</div>
+            <p class="text-slate-700 leading-relaxed">
+              In free space, a single photon cannot simultaneously conserve both energy and momentum when creating a massive <em>e⁻e⁺</em> pair. A nearby heavy nucleus absorbs recoil momentum with <strong>negligible recoil kinetic energy</strong> (because <em>M<sub>nuc</sub> ≫ m<sub>e</sub></em>).
+            </p>
+          </div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+            <div class="font-bold text-[#0F766E] mb-1">3. Link to PET Scans (Module 6.5)</div>
+            <p class="text-slate-700 leading-relaxed">
+              Fluorine-18 (¹⁸F) undergoes β⁺ decay in tissue. The emitted positron travels ~1 mm before annihilating with an electron, producing two <strong>511 keV (0.511 MeV) gamma photons at 180°</strong> detected in coincidence by the PET ring.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Mode Controls & Live Calculated Values Panel -->
+    <aside class="w-full lg:w-[430px] xl:w-[460px] shrink-0 space-y-3.5">
+
+      <!-- =================================================================== -->
+      <!-- PANEL A: ANNIHILATION CONTROLS & LIVE READOUTS                      -->
+      <!-- =================================================================== -->
+      <div id="controlsAnnihilation" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <div>
+            <span class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded bg-teal-100 text-teal-900">Mode 1 • Matter + Antimatter</span>
+            <h2 class="text-base font-bold text-[#1E3A5F] mt-1">Pair Annihilation Controls</h2>
+          </div>
+          <span class="font-mono-tech text-xs font-bold text-slate-600">e⁻ + e⁺ → γ + γ</span>
+        </div>
+
+        <!-- Initial Kinetic Energy Slider -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-slate-700">Initial Kinetic Energy (E<sub>k</sub> per particle)</span>
+            <span id="annEkLabel" class="font-mono-tech font-bold text-[#0F766E]">0.00 MeV (At rest)</span>
+          </div>
+          <input id="annEkSlider" type="range" min="0" max="2.00" step="0.05" value="0.00" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech">
+            <span>0.00 MeV (PET scan)</span>
+            <span>1.00 MeV</span>
+            <span>2.00 MeV (High speed)</span>
+          </div>
+        </div>
+
+        <!-- Visual Teaching Overlays -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer hover:bg-slate-100">
+            <input id="chkAnnMomentum" type="checkbox" checked class="rounded text-[#1E3A5F] cursor-pointer" />
+            <span>Show Momentum Vectors</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 font-semibold text-amber-950 cursor-pointer hover:bg-amber-100/70">
+            <input id="chkSinglePhotonForbidden" type="checkbox" class="rounded text-amber-600 cursor-pointer" />
+            <span>Test 1-Photon (Forbidden)</span>
+          </label>
+        </div>
+
+        <!-- Live Calculated Quantities (Blurrable in Class Question Mode!) -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">Live Photon Calculations</span>
+            <span class="text-[10px] text-slate-500 font-mono-tech">h = 6.63 × 10⁻³⁴ J s</span>
+          </div>
+
+          <div id="annReadoutContainer" class="revealed-readout space-y-2">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Total Energy (E<sub>total</sub>)</div>
+                <div id="outAnnTotalMeV" class="font-mono-tech text-sm font-extrabold text-slate-900 mt-0.5">1.022 MeV</div>
+                <div id="outAnnTotalJ" class="font-mono-tech text-[11px] text-slate-500">1.64 × 10⁻¹³ J</div>
+              </div>
+              <div class="bg-teal-50/70 p-2.5 rounded-xl border border-teal-200">
+                <div class="text-[10px] font-bold uppercase text-teal-800">Energy per Photon (E<sub>γ</sub>)</div>
+                <div id="outAnnEgammaMeV" class="font-mono-tech text-sm font-extrabold text-[#0F766E] mt-0.5">0.511 MeV</div>
+                <div id="outAnnEgammaJ" class="font-mono-tech text-[11px] text-teal-700">8.19 × 10⁻¹⁴ J</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Photon Frequency (f = E<sub>γ</sub>/h)</div>
+                <div id="outAnnFreq" class="font-mono-tech text-sm font-extrabold text-[#1E3A5F] mt-0.5">1.24 × 10²⁰ Hz</div>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Wavelength (λ = hc/E<sub>γ</sub>)</div>
+                <div id="outAnnWave" class="font-mono-tech text-sm font-extrabold text-[#1E3A5F] mt-0.5">2.43 pm</div>
+                <div id="outAnnWaveM" class="font-mono-tech text-[11px] text-slate-500">2.43 × 10⁻¹² m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- PANEL B: PAIR PRODUCTION CONTROLS & LIVE READOUTS                   -->
+      <!-- =================================================================== -->
+      <div id="controlsProduction" class="hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+          <div>
+            <span class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded bg-blue-100 text-blue-900">Mode 2 • Energy → Matter</span>
+            <h2 class="text-base font-bold text-[#1E3A5F] mt-1">Pair Production Controls</h2>
+          </div>
+          <span class="font-mono-tech text-xs font-bold text-slate-600">γ → e⁻ + e⁺</span>
+        </div>
+
+        <!-- Incoming Photon Energy Slider with Threshold Indicator -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span class="text-slate-700">Incoming Photon Energy (E<sub>γ</sub>)</span>
+            <span id="prodEgammaLabel" class="font-mono-tech font-bold text-[#2563EB]">1.60 MeV</span>
+          </div>
+          <input id="prodEgammaSlider" type="range" min="0.50" max="4.00" step="0.02" value="1.60" class="w-full" />
+          <div class="flex justify-between items-center text-[10px] font-mono-tech">
+            <span class="text-slate-400">0.50 MeV</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">Threshold: 1.022 MeV</span>
+            <span class="text-slate-400">4.00 MeV</span>
+          </div>
+        </div>
+
+        <!-- Threshold Status Alert Box -->
+        <div id="thresholdAlertBox" class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-medium">
+          <strong>Above Threshold (E<sub>γ</sub> ≥ 1.022 MeV):</strong> Photon converts near the nucleus into an e⁻e⁺ pair. Excess energy becomes kinetic energy.
+        </div>
+
+        <!-- Visual Teaching Toggles -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700 cursor-pointer hover:bg-slate-100">
+            <input id="chkMagneticField" type="checkbox" checked class="rounded text-[#1E3A5F] cursor-pointer" />
+            <span>Magnetic Field B (into page)</span>
+          </label>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 font-semibold text-amber-950 cursor-pointer hover:bg-amber-100/70">
+            <input id="chkNoNucleus" type="checkbox" class="rounded text-amber-600 cursor-pointer" />
+            <span>Remove Nucleus (Forbidden)</span>
+          </label>
+        </div>
+
+        <!-- Live Calculated Quantities (Blurrable in Class Question Mode) -->
+        <div class="space-y-2 pt-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">Live Pair Production Calculations</span>
+            <span class="text-[10px] text-slate-500 font-mono-tech">E<sub>min</sub> = 2m<sub>e</sub>c²</span>
+          </div>
+
+          <div id="prodReadoutContainer" class="revealed-readout space-y-2">
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Rest Mass Needed (2m<sub>e</sub>c²)</div>
+                <div class="font-mono-tech text-sm font-extrabold text-slate-900 mt-0.5">1.022 MeV</div>
+                <div class="font-mono-tech text-[11px] text-slate-500">1.64 × 10⁻¹³ J</div>
+              </div>
+              <div class="bg-blue-50/70 p-2.5 rounded-xl border border-blue-200">
+                <div class="text-[10px] font-bold uppercase text-blue-800">Max Photon Wavelength (λ<sub>max</sub>)</div>
+                <div class="font-mono-tech text-sm font-extrabold text-[#2563EB] mt-0.5">1.21 pm</div>
+                <div class="font-mono-tech text-[11px] text-blue-700">1.21 × 10⁻¹² m</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Total Excess E<sub>k</sub> (ΔE)</div>
+                <div id="outProdExcessMeV" class="font-mono-tech text-sm font-extrabold text-[#0F766E] mt-0.5">0.578 MeV</div>
+                <div id="outProdExcessJ" class="font-mono-tech text-[11px] text-slate-500">9.26 × 10⁻¹⁴ J</div>
+              </div>
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">E<sub>k</sub> per Particle (½ ΔE)</div>
+                <div id="outProdEachMeV" class="font-mono-tech text-sm font-extrabold text-[#DC2626] mt-0.5">0.289 MeV</div>
+                <div id="outProdEachJ" class="font-mono-tech text-[11px] text-slate-500">4.63 × 10⁻¹⁴ J</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OCR H556 Data Booklet Constants Card -->
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-2xs text-xs space-y-1.5">
+        <div class="font-bold text-[#1E3A5F] flex items-center justify-between">
+          <span>OCR H556 Data &amp; Relationships Reference</span>
+          <span class="font-mono-tech text-[10px] text-slate-400">Formulae Booklet</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1 font-mono-tech text-[11px] text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div>m<sub>e</sub> = 9.11 × 10⁻³¹ kg</div>
+          <div>e = 1.60 × 10⁻¹⁹ C</div>
+          <div>c = 3.00 × 10⁸ m s⁻¹</div>
+          <div>h = 6.63 × 10⁻³⁴ J s</div>
+          <div class="col-span-2 pt-1 border-t border-slate-200 text-[#0F766E] font-semibold">
+            1 MeV = 1.60 × 10⁻¹³ J &nbsp;|&nbsp; E = hf = hc / λ
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODE 3: STUDENT CALCULATION LAB ("CALCULATE FROM THE ANIMATION")        -->
+  <!-- ======================================================================= -->
+  <main id="calcLabWorkspace" class="hidden flex-1 max-w-5xl w-full mx-auto p-3 sm:p-4 space-y-4">
+
+    <!-- Header & Problem Generator Strip -->
+    <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <span class="text-[11px] font-mono-tech font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-900 border border-teal-300">
+          INTERACTIVE CALCULATION WORKBENCH
+        </span>
+        <h2 class="text-base sm:text-lg font-bold text-[#1E3A5F] mt-1">
+          Calculate Energy, Frequency &amp; Wavelength from the Animation
+        </h2>
+        <p class="text-xs text-slate-600">
+          Use values synced directly from the live simulation or generate a fresh OCR H556 exam problem. Enter answers in standard form (e.g. <code class="font-mono-tech bg-slate-100 px-1 rounded">1.64e-13</code> or <code class="font-mono-tech bg-slate-100 px-1 rounded">1.022</code>).
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnSyncFromSim" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+          🔄 Sync Values from Simulation
+        </button>
+        <button id="btnRandomProblem" class="px-3.5 py-2 rounded-xl bg-[#1E3A5F] hover:bg-slate-800 text-white text-xs font-bold shadow-2xs transition cursor-pointer">
+          🎲 New Random Exam Problem
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Scenario Givens Card -->
+    <div class="bg-gradient-to-r from-[#1E3A5F] to-slate-800 text-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300 font-bold">Current Scenario Parameters</div>
+        <div id="labScenarioSummary" class="text-sm sm:text-base font-bold mt-0.5">
+          Annihilation with E<sub>k</sub> = 0.00 MeV per particle &nbsp;|&nbsp; Pair Production with E<sub>γ</sub> = 1.60 MeV
+        </div>
+      </div>
+      <div class="font-mono-tech text-xs bg-white/10 border border-white/20 px-3 py-1.5 rounded-xl">
+        m<sub>e</sub> = 9.11 × 10⁻³¹ kg &nbsp;•&nbsp; h = 6.63 × 10⁻³⁴ J s &nbsp;•&nbsp; c = 3.00 × 10⁸ m s⁻¹
+      </div>
+    </div>
+
+    <!-- 4 Interactive Calculation Problem Cards -->
+    <div id="labQuestionsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Populated dynamically by renderCalcLab() -->
+    </div>
+  </main>
+
+  <script>
+    /**
+     * OCR A-Level Physics A (H556, Module 6.4.2 & 6.5)
+     * Electron-Positron Pair Annihilation & Pair Production Interactive Simulation
+     * Self-contained physics engine, HTML5 vector canvas animation, and calculation lab.
+     */
+    (function () {
+      // =========================================================================
+      // 1. OCR H556 DATA BOOKLET CONSTANTS
+      // =========================================================================
+      const M_E = 9.11e-31;         // Electron rest mass (kg)
+      const C = 3.00e8;             // Speed of light (m/s)
+      const H = 6.63e-34;           // Planck constant (J s)
+      const E_CHARGE = 1.60e-19;    // Elementary charge (C)
+      const MEV_TO_J = 1.60e-13;    // 1 MeV in Joules
+
+      // Rest mass energy of one electron/positron: m_e * c^2
+      const REST_MASS_J = M_E * C * C;                 // 8.199e-14 J
+      const REST_MASS_MEV = REST_MASS_J / MEV_TO_J;    // 0.5124 MeV (standard 0.511 MeV)
+      const E_REST_MEV = 0.511;                        // Standard OCR H556 quoted value (0.511 MeV)
+      const E_THRESH_MEV = 1.022;                      // 2 * 0.511 MeV
+      const E_THRESH_J = 2 * REST_MASS_J;              // 1.64e-13 J
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        mode: 'annihilation', // 'annihilation' | 'production' | 'calclab'
+        playing: true,
+        slowMo: false,
+        progress: 0.0,        // 0.0 to 1.0 normalized event timeline
+        wavePhase: 0.0,
+        hideReadouts: false,
+
+        // Mode 1 (Annihilation) parameters
+        annEkMeV: 0.00,
+        showAnnMomentum: true,
+        singlePhotonForbidden: false,
+
+        // Mode 2 (Pair Production) parameters
+        prodEgammaMeV: 1.60,
+        magneticFieldOn: true,
+        noNucleusForbidden: false,
+
+        // Mode 3 (Calculation Lab) parameters
+        labAnnEkMeV: 0.00,
+        labProdEgammaMeV: 1.60,
+        labInputs: {},
+        labUnits: {},
+        labChecked: {},
+        labShowSol: {}
+      };
+
+      // =========================================================================
+      // 3. DOM REFERENCES
+      // =========================================================================
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+
+      const ui = {
+        simWorkspace: document.getElementById('simWorkspace'),
+        calcLabWorkspace: document.getElementById('calcLabWorkspace'),
+
+        btnHideReadouts: document.getElementById('btnHideReadouts'),
+        eyeIcon: document.getElementById('eyeIcon'),
+        hideReadoutsLabel: document.getElementById('hideReadoutsLabel'),
+
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        playIcon: document.getElementById('playIcon'),
+        playLabel: document.getElementById('playLabel'),
+        btnReplay: document.getElementById('btnReplay'),
+        btnSlowMo: document.getElementById('btnSlowMo'),
+        timelineSlider: document.getElementById('timelineSlider'),
+        stageLabel: document.getElementById('stageLabel'),
+
+        canvasStatusBanner: document.getElementById('canvasStatusBanner'),
+        eqCardTitle: document.getElementById('eqCardTitle'),
+        eqCardFormula: document.getElementById('eqCardFormula'),
+        eqCardSub: document.getElementById('eqCardSub'),
+
+        controlsAnnihilation: document.getElementById('controlsAnnihilation'),
+        controlsProduction: document.getElementById('controlsProduction'),
+
+        annEkSlider: document.getElementById('annEkSlider'),
+        annEkLabel: document.getElementById('annEkLabel'),
+        chkAnnMomentum: document.getElementById('chkAnnMomentum'),
+        chkSinglePhotonForbidden: document.getElementById('chkSinglePhotonForbidden'),
+        annReadoutContainer: document.getElementById('annReadoutContainer'),
+
+        outAnnTotalMeV: document.getElementById('outAnnTotalMeV'),
+        outAnnTotalJ: document.getElementById('outAnnTotalJ'),
+        outAnnEgammaMeV: document.getElementById('outAnnEgammaMeV'),
+        outAnnEgammaJ: document.getElementById('outAnnEgammaJ'),
+        outAnnFreq: document.getElementById('outAnnFreq'),
+        outAnnWave: document.getElementById('outAnnWave'),
+        outAnnWaveM: document.getElementById('outAnnWaveM'),
+
+        prodEgammaSlider: document.getElementById('prodEgammaSlider'),
+        prodEgammaLabel: document.getElementById('prodEgammaLabel'),
+        thresholdAlertBox: document.getElementById('thresholdAlertBox'),
+        chkMagneticField: document.getElementById('chkMagneticField'),
+        chkNoNucleus: document.getElementById('chkNoNucleus'),
+        prodReadoutContainer: document.getElementById('prodReadoutContainer'),
+
+        outProdExcessMeV: document.getElementById('outProdExcessMeV'),
+        outProdExcessJ: document.getElementById('outProdExcessJ'),
+        outProdEachMeV: document.getElementById('outProdEachMeV'),
+        outProdEachJ: document.getElementById('outProdEachJ'),
+
+        btnToggleNotes: document.getElementById('btnToggleNotes'),
+        teacherNotesContent: document.getElementById('teacherNotesContent'),
+        notesChevron: document.getElementById('notesChevron')
+      };
+
+      // =========================================================================
+      // 4. SCIENTIFIC FORMATTING HELPERS
+      // =========================================================================
+      function formatSci(num, sigFigs = 3) {
+        if (num === 0) return '0';
+        const exp = Math.floor(Math.log10(Math.abs(num)));
+        const mantissa = (num / Math.pow(10, exp)).toFixed(sigFigs - 1);
+        const superscripts = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+        const expStr = String(exp).split('').map(ch => superscripts[ch] || ch).join('');
+        return `${mantissa} × 10${expStr}`;
+      }
+
+      function updatePhysicsReadouts() {
+        // --- Mode 1: Annihilation ---
+        const ek = state.annEkMeV;
+        ui.annEkLabel.textContent = ek === 0 ? '0.00 MeV (At rest)' : `${ek.toFixed(2)} MeV`;
+
+        const totalMeV = E_THRESH_MEV + 2 * ek;
+        const totalJ = totalMeV * MEV_TO_J;
+        const eGammaMeV = totalMeV / 2;
+        const eGammaJ = eGammaMeV * MEV_TO_J;
+        const freq = eGammaJ / H;
+        const lambdaM = C / freq;
+        const lambdaPm = lambdaM * 1e12;
+
+        ui.outAnnTotalMeV.textContent = `${totalMeV.toFixed(3)} MeV`;
+        ui.outAnnTotalJ.textContent = `${formatSci(totalJ)} J`;
+        ui.outAnnEgammaMeV.textContent = `${eGammaMeV.toFixed(3)} MeV`;
+        ui.outAnnEgammaJ.textContent = `${formatSci(eGammaJ)} J`;
+        ui.outAnnFreq.textContent = `${formatSci(freq)} Hz`;
+        ui.outAnnWave.textContent = `${lambdaPm.toFixed(2)} pm`;
+        ui.outAnnWaveM.textContent = `${formatSci(lambdaM)} m`;
+
+        // --- Mode 2: Pair Production ---
+        const eg = state.prodEgammaMeV;
+        ui.prodEgammaLabel.textContent = `${eg.toFixed(2)} MeV`;
+
+        if (eg < E_THRESH_MEV) {
+          ui.thresholdAlertBox.className = 'p-2.5 rounded-xl bg-red-50 border border-red-300 text-xs text-red-950 font-medium';
+          ui.thresholdAlertBox.innerHTML = `<strong>Below Threshold (E<sub>γ</sub> &lt; 1.022 MeV):</strong> Insufficient energy to supply the rest mass 2m<sub>e</sub>c² of an electron–positron pair. No pair production occurs.`;
+          ui.outProdExcessMeV.textContent = '0.000 MeV (No pair)';
+          ui.outProdExcessJ.textContent = '—';
+          ui.outProdEachMeV.textContent = '0.000 MeV';
+          ui.outProdEachJ.textContent = '—';
+        } else {
+          const excessMeV = eg - E_THRESH_MEV;
+          const excessJ = excessMeV * MEV_TO_J;
+          const eachMeV = excessMeV / 2;
+          const eachJ = excessJ / 2;
+
+          ui.thresholdAlertBox.className = 'p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 font-medium';
+          ui.thresholdAlertBox.innerHTML = `<strong>Above Threshold (E<sub>γ</sub> ≥ 1.022 MeV):</strong> Photon converts near the nucleus into an e⁻e⁺ pair. Excess energy (${excessMeV.toFixed(3)} MeV) becomes kinetic energy.`;
+          ui.outProdExcessMeV.textContent = `${excessMeV.toFixed(3)} MeV`;
+          ui.outProdExcessJ.textContent = `${formatSci(excessJ)} J`;
+          ui.outProdEachMeV.textContent = `${eachMeV.toFixed(3)} MeV`;
+          ui.outProdEachJ.textContent = `${formatSci(eachJ)} J`;
+        }
+
+        // Update Top Canvas Banner & Equation Card
+        if (state.mode === 'annihilation') {
+          ui.eqCardTitle.textContent = 'Annihilation Mass–Energy Conservation';
+          ui.eqCardFormula.innerHTML = '2 E<sub>γ</sub> = 2 m<sub>e</sub>c² + E<sub>k,e⁻</sub> + E<sub>k,e⁺</sub>';
+          ui.eqCardSub.innerHTML = 'm<sub>e</sub>c² = 0.511 MeV = 8.19 × 10⁻¹⁴ J';
+          if (state.singlePhotonForbidden) {
+            ui.canvasStatusBanner.textContent = '⚠️ FORBIDDEN: 1 Photon Violates Momentum Conservation (p_initial = 0 ≠ p_γ)';
+            ui.canvasStatusBanner.className = 'absolute top-3 right-3 bg-red-50 border border-red-400 rounded-xl px-3 py-1.5 shadow-2xs text-xs font-bold text-red-900 pointer-events-none';
+          } else {
+            ui.canvasStatusBanner.textContent = 'Centre-of-Mass Frame • Two Photons Emitted at 180° (p_total = 0)';
+            ui.canvasStatusBanner.className = 'absolute top-3 right-3 bg-white/95 border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs text-xs font-semibold text-[#1E3A5F] pointer-events-none';
+          }
+        } else if (state.mode === 'production') {
+          ui.eqCardTitle.textContent = 'Pair Production Energy Balance';
+          ui.eqCardFormula.innerHTML = 'E<sub>γ</sub> = 2 m<sub>e</sub>c² + E<sub>k,e⁻</sub> + E<sub>k,e⁺</sub>';
+          ui.eqCardSub.innerHTML = 'Minimum threshold: E<sub>min</sub> = 2 m<sub>e</sub>c² = 1.022 MeV';
+          if (state.noNucleusForbidden) {
+            ui.canvasStatusBanner.textContent = '⚠️ FORBIDDEN IN FREE SPACE: Nearby Nucleus Required to Absorb Recoil Momentum';
+            ui.canvasStatusBanner.className = 'absolute top-3 right-3 bg-red-50 border border-red-400 rounded-xl px-3 py-1.5 shadow-2xs text-xs font-bold text-red-900 pointer-events-none';
+          } else if (eg < E_THRESH_MEV) {
+            ui.canvasStatusBanner.textContent = 'Below Threshold (E_γ < 1.022 MeV) • Photon Passes Without Pair Creation';
+            ui.canvasStatusBanner.className = 'absolute top-3 right-3 bg-amber-50 border border-amber-400 rounded-xl px-3 py-1.5 shadow-2xs text-xs font-bold text-amber-900 pointer-events-none';
+          } else {
+            ui.canvasStatusBanner.textContent = 'Near Heavy Nucleus (²⁰⁸Pb) • Energy & Momentum Both Conserved';
+            ui.canvasStatusBanner.className = 'absolute top-3 right-3 bg-white/95 border border-slate-300 rounded-xl px-3 py-1.5 shadow-2xs text-xs font-semibold text-[#0F766E] pointer-events-none';
+          }
+        }
+      }
+
+      // =========================================================================
+      // 5. VECTOR CANVAS RENDERING ENGINE
+      // =========================================================================
+      let canvasW = 800;
+      let canvasH = 440;
+
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvasW = Math.max(320, rect.width);
+        canvasH = Math.max(300, rect.height);
+        canvas.width = Math.round(canvasW * dpr);
+        canvas.height = Math.round(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawArrow(x1, y1, x2, y2, color, label = '', labelOffsetY = -10) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const headLen = 9;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = '700 11px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 + labelOffsetY);
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Draws an animated sinusoidal gamma-ray wave packet between (x1, y1) and (x2, y2)
+       */
+      function drawWavePacket(x1, y1, x2, y2, wavelengthPx, color, labelText) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 6) return;
+        const angle = Math.atan2(dy, dx);
+
+        ctx.save();
+        ctx.translate(x1, y1);
+        ctx.rotate(angle);
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        const amp = 9;
+        for (let s = 0; s <= dist; s += 2) {
+          // Smooth tapered envelope at ends of wave packet
+          const env = Math.sin((s / dist) * Math.PI);
+          const wy = Math.sin((s / wavelengthPx) * Math.PI * 2 - state.wavePhase) * amp * Math.pow(env, 0.35);
+          if (s === 0) ctx.moveTo(s, wy);
+          else ctx.lineTo(s, wy);
+        }
+        ctx.stroke();
+
+        // Arrowhead at packet front
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(dist + 6, 0);
+        ctx.lineTo(dist - 4, -5);
+        ctx.lineTo(dist - 4, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        if (labelText) {
+          ctx.rotate(-angle);
+          const midX = (dx / 2);
+          const midY = (dy / 2) - 18;
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.fillText(labelText, midX, midY);
+        }
+        ctx.restore();
+      }
+
+      function drawParticleSphere(x, y, radius, fillCol, strokeCol, symbol, subLabel = '') {
+        ctx.save();
+        // Soft aura
+        ctx.fillStyle = fillCol;
+        ctx.globalAlpha = 0.16;
+        ctx.beginPath();
+        ctx.arc(x, y, radius + 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+
+        // Core sphere
+        ctx.fillStyle = fillCol;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, x, y);
+
+        if (subLabel) {
+          ctx.fillStyle = strokeCol;
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.textBaseline = 'alphabetic';
+          ctx.fillText(subLabel, x, y + radius + 15);
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER MODE 1: PAIR ANNIHILATION
+      // -----------------------------------------------------------------------
+      function renderAnnihilation() {
+        const cx = canvasW * 0.5;
+        const cy = canvasH * 0.48;
+        const p = state.progress;
+
+        // Subtle grid
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        for (let x = cx % 28; x < canvasW; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasH); ctx.stroke();
+        }
+        for (let y = cy % 28; y < canvasH; y += 28) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke();
+        }
+
+        // Centre-of-mass crosshair
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx - 160, cy); ctx.lineTo(cx + 160, cy);
+        ctx.moveTo(cx, cy - 110); ctx.lineTo(cx, cy + 110);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Visual wavelength shortens as E_gamma increases (from 0.511 MeV up to 2.511 MeV)
+        const eGammaMeV = E_REST_MEV + state.annEkMeV;
+        const visualLambda = Math.max(8, 26 - ((eGammaMeV - 0.511) / 2.0) * 16);
+
+        if (p < 0.48) {
+          // STAGE 1: Electron (left) and Positron (right) approaching each other
+          const t = p / 0.48;
+          const startOffset = Math.min(canvasW * 0.34, 240);
+          const dist = startOffset * (1 - t);
+          // Slight electrostatic spiral attraction wiggle when close
+          const spiralY = Math.sin(t * Math.PI * 3) * (1 - t) * 14;
+
+          const ex = cx - dist;
+          const ey = cy - spiralY;
+          const px = cx + dist;
+          const py = cy + spiralY;
+
+          // Dashed trajectory tracks
+          ctx.strokeStyle = 'rgba(15, 118, 110, 0.3)';
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(cx - startOffset, cy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.3)';
+          ctx.beginPath(); ctx.moveTo(cx + startOffset, cy); ctx.lineTo(px, py); ctx.stroke();
+          ctx.setLineDash([]);
+
+          drawParticleSphere(ex, ey, 16, '#0F766E', '#064E3B', 'e⁻', 'Electron');
+          drawParticleSphere(px, py, 16, '#DC2626', '#7F1D1D', 'e⁺', 'Positron');
+
+          if (state.showAnnMomentum) {
+            const vecLen = 42 + state.annEkMeV * 24;
+            drawArrow(ex + 20, ey, ex + 20 + vecLen, ey, '#0F766E', '+p', -8);
+            drawArrow(px - 20, py, px - 20 - vecLen, py, '#DC2626', '−p', -8);
+          }
+        } else {
+          // STAGE 2 & 3: Annihilation Flash & Outgoing Gamma Photons
+          const t = (p - 0.48) / 0.52;
+          const flashAlpha = Math.max(0, 1 - t * 3.2);
+          if (flashAlpha > 0) {
+            const flashR = 18 + t * 95;
+            const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, flashR);
+            grad.addColorStop(0, `rgba(251, 191, 36, ${flashAlpha})`);
+            grad.addColorStop(0.6, `rgba(37, 99, 235, ${flashAlpha * 0.45})`);
+            grad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, flashR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const maxTravel = Math.min(canvasW * 0.40, 270);
+          const travel = Math.max(24, t * maxTravel);
+          const tail = Math.max(0, travel - 115);
+
+          if (state.singlePhotonForbidden) {
+            // Forbidden 1-Photon demonstration
+            drawWavePacket(cx + tail, cy, cx + travel, cy, visualLambda * 0.7, '#DC2626', `1 Photon? (E = ${(2 * eGammaMeV).toFixed(2)} MeV)`);
+            if (state.showAnnMomentum) {
+              drawArrow(cx + travel + 12, cy, cx + travel + 75, cy, '#DC2626', 'p_final ≠ 0 (VIOLATED!)', -12);
+            }
+            // Big explanatory callout
+            ctx.fillStyle = '#FEF2F2';
+            ctx.strokeStyle = '#F87171';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - 195, cy + 36, 390, 46, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#991B1B';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Momentum Conservation Violated: Initial momentum p = 0,', cx, cy + 55);
+            ctx.fillText('but a single photon always carries momentum p = E / c ≠ 0!', cx, cy + 71);
+          } else {
+            // Valid 2-Photon Emission at 180 degrees (tilted slightly at 20 deg for clear diagram readability)
+            const emitAngle = (20 * Math.PI) / 180;
+            const cosA = Math.cos(emitAngle);
+            const sinA = Math.sin(emitAngle);
+
+            const labelStr = state.hideReadouts ? 'γ (E_γ = ?)' : `γ₁ (${eGammaMeV.toFixed(3)} MeV)`;
+            const labelStr2 = state.hideReadouts ? 'γ (E_γ = ?)' : `γ₂ (${eGammaMeV.toFixed(3)} MeV)`;
+
+            // Photon 1 (up-right)
+            drawWavePacket(
+              cx + cosA * tail, cy - sinA * tail,
+              cx + cosA * travel, cy - sinA * travel,
+              visualLambda, '#2563EB', labelStr
+            );
+
+            // Photon 2 (down-left, exact 180 degrees opposite)
+            drawWavePacket(
+              cx - cosA * tail, cy + sinA * tail,
+              cx - cosA * travel, cy + sinA * travel,
+              visualLambda, '#2563EB', labelStr2
+            );
+
+            if (state.showAnnMomentum) {
+              const vecLen = 45 + state.annEkMeV * 24;
+              drawArrow(
+                cx + cosA * (travel + 12), cy - sinA * (travel + 12),
+                cx + cosA * (travel + 12 + vecLen), cy - sinA * (travel + 12 + vecLen),
+                '#1E3A5F', '+p_γ', -10
+              );
+              drawArrow(
+                cx - cosA * (travel + 12), cy + sinA * (travel + 12),
+                cx - cosA * (travel + 12 + vecLen), cy + sinA * (travel + 12 + vecLen),
+                '#1E3A5F', '−p_γ', 16
+              );
+            }
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER MODE 2: PAIR PRODUCTION
+      // -----------------------------------------------------------------------
+      function renderPairProduction() {
+        const nucX = canvasW * 0.44;
+        const nucY = canvasH * 0.48;
+        const p = state.progress;
+        const eg = state.prodEgammaMeV;
+        const aboveThreshold = eg >= E_THRESH_MEV;
+
+        // Grid
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        for (let x = nucX % 28; x < canvasW; x += 28) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasH); ctx.stroke();
+        }
+        for (let y = nucY % 28; y < canvasH; y += 28) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasW, y); ctx.stroke();
+        }
+
+        // Optional Magnetic Field (B into page: ⊗ symbols)
+        if (state.magneticFieldOn && !state.noNucleusForbidden) {
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.45)';
+          ctx.font = '600 11px monospace';
+          for (let bx = nucX + 45; bx < canvasW - 30; bx += 56) {
+            for (let by = 55; by < canvasH - 45; by += 56) {
+              ctx.beginPath();
+              ctx.arc(bx, by, 7, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.fillText('×', bx - 3.3, by + 3.8);
+            }
+          }
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillText('B-field into page (⊗)', canvasW - 140, canvasH - 14);
+        }
+
+        // Draw Heavy Target Nucleus (unless toggled off to demonstrate forbidden free-space conversion)
+        let recoilOffset = 0;
+        if (p >= 0.45 && aboveThreshold && !state.noNucleusForbidden) {
+          recoilOffset = Math.min(10, ((p - 0.45) / 0.55) * 10);
+        }
+
+        if (!state.noNucleusForbidden) {
+          // Coulomb field halo around nucleus
+          const grad = ctx.createRadialGradient(nucX, nucY + 26, 4, nucX, nucY + 26, 42);
+          grad.addColorStop(0, 'rgba(217, 119, 6, 0.35)');
+          grad.addColorStop(1, 'rgba(217, 119, 6, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(nucX, nucY + 26, 42, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawParticleSphere(
+            nucX + recoilOffset * 0.6,
+            nucY + 26 + recoilOffset,
+            19,
+            '#D97706',
+            '#78350F',
+            '²⁰⁸Pb',
+            recoilOffset > 1 ? 'Heavy Nucleus (absorbs recoil p)' : 'Heavy Nucleus (+82e)'
+          );
+        }
+
+        const startX = Math.max(24, nucX - 240);
+        const visualLambda = Math.max(7, 25 - ((eg - 0.5) / 3.5) * 16);
+
+        if (p < 0.45) {
+          // STAGE 1: Incoming Gamma Photon approaching nucleus
+          const t = p / 0.45;
+          const headX = startX + (nucX - startX) * t;
+          const tailX = Math.max(startX, headX - 115);
+          const gLabel = state.hideReadouts ? 'γ (E_γ = ?)' : `γ (${eg.toFixed(2)} MeV)`;
+          drawWavePacket(tailX, nucY, headX, nucY, visualLambda, '#2563EB', gLabel);
+        } else {
+          // STAGE 2 & 3: Interaction outcome
+          const t = (p - 0.45) / 0.55;
+
+          if (state.noNucleusForbidden) {
+            // Forbidden in free space callout
+            ctx.fillStyle = '#FEF2F2';
+            ctx.strokeStyle = '#F87171';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(nucX - 140, nucY - 52, 340, 62, 10);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#991B1B';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Pair Production Forbidden in Empty Space!', nucX + 30, nucY - 30);
+            ctx.font = '500 11px Inter, sans-serif';
+            ctx.fillText('A single photon cannot conserve both energy and momentum', nucX + 30, nucY - 13);
+            ctx.fillText('without a nearby nucleus to carry away recoil momentum.', nucX + 30, nucY + 3);
+            return;
+          }
+
+          if (!aboveThreshold) {
+            // BELOW THRESHOLD (< 1.022 MeV): Photon passes right through without pair creation
+            const headX = nucX + t * (canvasW - nucX - 30);
+            const tailX = Math.max(nucX - 20, headX - 115);
+            drawWavePacket(tailX, nucY, headX, nucY, visualLambda, '#D97706', `γ passes through (< 1.022 MeV)`);
+            return;
+          }
+
+          // ABOVE THRESHOLD (>= 1.022 MeV): Electron & Positron created and diverging!
+          const excessMeV = eg - E_THRESH_MEV;
+          // Higher excess kinetic energy -> larger radius of curvature in B-field & faster speed
+          const radiusCurv = 75 + excessMeV * 48;
+          const arcSpan = Math.min(Math.PI * 0.78, t * (1.15 + excessMeV * 0.25));
+
+          // Conversion flash
+          if (t < 0.25) {
+            const alpha = (0.25 - t) * 3.5;
+            ctx.fillStyle = `rgba(37, 99, 235, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(nucX, nucY, 16 + t * 50, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          let ex, ey, px, py;
+
+          if (state.magneticFieldOn) {
+            // Fleming's Left-Hand Rule with B INTO page (⊗):
+            // Positron (+e) moving right (+x) experiences upward force (+y_phys -> -y_canvas) -> curves UP
+            // Electron (-e) moving right (+x) experiences downward force -> curves DOWN
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(nucX, nucY - radiusCurv, radiusCurv, Math.PI / 2, Math.PI / 2 - arcSpan, true);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(15, 118, 110, 0.45)';
+            ctx.beginPath();
+            ctx.arc(nucX, nucY + radiusCurv, radiusCurv, -Math.PI / 2, -Math.PI / 2 + arcSpan, false);
+            ctx.stroke();
+
+            px = nucX + radiusCurv * Math.sin(arcSpan);
+            py = nucY - radiusCurv * (1 - Math.cos(arcSpan));
+
+            ex = nucX + radiusCurv * Math.sin(arcSpan);
+            ey = nucY + radiusCurv * (1 - Math.cos(arcSpan));
+          } else {
+            // Straight forward divergence without magnetic field
+            const maxDist = Math.min(canvasW - nucX - 45, 240);
+            const dist = t * maxDist;
+            const spreadAngle = 0.28;
+            px = nucX + dist * Math.cos(spreadAngle);
+            py = nucY - dist * Math.sin(spreadAngle);
+            ex = nucX + dist * Math.cos(spreadAngle);
+            ey = nucY + dist * Math.sin(spreadAngle);
+
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath(); ctx.moveTo(nucX, nucY); ctx.lineTo(px, py); ctx.stroke();
+            ctx.strokeStyle = 'rgba(15, 118, 110, 0.35)';
+            ctx.beginPath(); ctx.moveTo(nucX, nucY); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          const ekEach = (excessMeV / 2).toFixed(3);
+          const pSub = state.hideReadouts ? 'Positron (E_k = ?)' : `Positron (E_k = ${ekEach} MeV)`;
+          const eSub = state.hideReadouts ? 'Electron (E_k = ?)' : `Electron (E_k = ${ekEach} MeV)`;
+
+          drawParticleSphere(px, py, 14, '#DC2626', '#7F1D1D', 'e⁺', pSub);
+          drawParticleSphere(ex, ey, 14, '#0F766E', '#064E3B', 'e⁻', eSub);
+        }
+      }
+
+      // =========================================================================
+      // 6. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function animateLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        state.wavePhase += dt * 11;
+
+        if (state.playing && state.mode !== 'calclab') {
+          const speed = state.slowMo ? 0.08 : 0.30;
+          state.progress += dt * speed;
+          if (state.progress >= 1.0) {
+            state.progress = 0.0; // Loop smoothly
+          }
+          ui.timelineSlider.value = Math.round(state.progress * 100);
+        }
+
+        // Update stage label text
+        if (state.progress < 0.45) ui.stageLabel.textContent = '1. Before';
+        else if (state.progress < 0.56) ui.stageLabel.textContent = '2. Interaction';
+        else ui.stageLabel.textContent = '3. After';
+
+        if (state.mode !== 'calclab') {
+          ctx.clearRect(0, 0, canvasW, canvasH);
+          if (state.mode === 'annihilation') {
+            renderAnnihilation();
+          } else {
+            renderPairProduction();
+          }
+        }
+
+        requestAnimationFrame(animateLoop);
+      }
+
+      // =========================================================================
+      // 7. STUDENT CALCULATION LAB (MODE 3)
+      // =========================================================================
+      function getLabProblems() {
+        const ekAnn = state.labAnnEkMeV;
+        const eGammaAnnMeV = E_REST_MEV + ekAnn;
+        const eGammaAnnJ = eGammaAnnMeV * MEV_TO_J;
+        const freqAnn = eGammaAnnJ / H;
+        const lambdaAnnM = C / freqAnn;
+        const lambdaAnnPm = lambdaAnnM * 1e12;
+
+        const egProd = state.labProdEgammaMeV;
+        const excessMeV = Math.max(0, egProd - E_THRESH_MEV);
+        const eachEkMeV = excessMeV / 2;
+        const eachEkJ = eachEkMeV * MEV_TO_J;
+
+        return [
+          {
+            id: 'q1',
+            tag: 'Question 1 • Threshold Energy',
+            prompt: `Calculate the minimum gamma-ray photon energy E<sub>min</sub> required to produce an electron–positron pair (use m<sub>e</sub> = 9.11 × 10⁻³¹ kg, c = 3.00 × 10⁸ m s⁻¹).`,
+            units: ['J', 'MeV'],
+            expected: { J: E_THRESH_J, MeV: E_THRESH_MEV },
+            solution: `E<sub>min</sub> = 2 m<sub>e</sub> c² = 2 × (9.11 × 10⁻³¹ kg) × (3.00 × 10⁸ m s⁻¹)² = <strong>1.64 × 10⁻¹³ J</strong>.<br/>In MeV: 1.64 × 10⁻¹³ J / (1.60 × 10⁻¹³ J MeV⁻¹) = <strong>1.022 MeV</strong>.`
+          },
+          {
+            id: 'q2',
+            tag: 'Question 2 • Maximum Wavelength',
+            prompt: `Determine the maximum wavelength λ<sub>max</sub> of a gamma photon capable of pair production.`,
+            units: ['m', 'pm'],
+            expected: { m: (H * C) / E_THRESH_J, pm: ((H * C) / E_THRESH_J) * 1e12 },
+            solution: `Using E<sub>min</sub> = hc / λ<sub>max</sub>:<br/>λ<sub>max</sub> = hc / E<sub>min</sub> = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) / (1.64 × 10⁻¹³) = <strong>1.21 × 10⁻¹² m</strong> (or <strong>1.21 pm</strong>).`
+          },
+          {
+            id: 'q3',
+            tag: 'Question 3 • Pair Production Kinetic Energy',
+            prompt: `A gamma photon of energy <strong>E<sub>γ</sub> = ${egProd.toFixed(2)} MeV</strong> undergoes pair production near a lead nucleus. Assuming equal energy sharing and negligible nuclear recoil energy, calculate the kinetic energy E<sub>k</sub> of <strong>each</strong> particle produced.`,
+            units: ['MeV', 'J'],
+            expected: { MeV: eachEkMeV, J: eachEkJ },
+            solution: `Total excess energy ΔE = E<sub>γ</sub> − 2m<sub>e</sub>c² = ${egProd.toFixed(2)} − 1.022 = ${excessMeV.toFixed(3)} MeV.<br/>Shared equally between e⁻ and e⁺: E<sub>k</sub> = ${excessMeV.toFixed(3)} / 2 = <strong>${eachEkMeV.toFixed(3)} MeV</strong> (or <strong>${formatSci(eachEkJ)} J</strong>).`
+          },
+          {
+            id: 'q4',
+            tag: 'Question 4 • Annihilation Photon Frequency',
+            prompt: `An electron and a positron, each with initial kinetic energy <strong>E<sub>k</sub> = ${ekAnn.toFixed(2)} MeV</strong>, annihilate to produce two identical gamma photons. Calculate the frequency <em>f</em> of each emitted photon.`,
+            units: ['Hz'],
+            expected: { Hz: freqAnn },
+            solution: `Energy per photon E<sub>γ</sub> = m<sub>e</sub>c² + E<sub>k</sub> = 0.511 + ${ekAnn.toFixed(2)} = ${eGammaAnnMeV.toFixed(3)} MeV = ${formatSci(eGammaAnnJ)} J.<br/>Frequency f = E<sub>γ</sub> / h = (${formatSci(eGammaAnnJ)}) / (6.63 × 10⁻³⁴) = <strong>${formatSci(freqAnn)} Hz</strong>.`
+          }
+        ];
+      }
+
+      function renderCalcLab() {
+        document.getElementById('labScenarioSummary').innerHTML =
+          `Annihilation E<sub>k</sub> = ${state.labAnnEkMeV.toFixed(2)} MeV per particle &nbsp;|&nbsp; Pair Production E<sub>γ</sub> = ${state.labProdEgammaMeV.toFixed(2)} MeV`;
+
+        const problems = getLabProblems();
+        const grid = document.getElementById('labQuestionsGrid');
+
+        grid.innerHTML = problems.map(prob => {
+          const selectedUnit = state.labUnits[prob.id] || prob.units[0];
+          const userVal = state.labInputs[prob.id] || '';
+          const checkState = state.labChecked[prob.id]; // undefined | 'correct' | 'wrong'
+          const showSol = !!state.labShowSol[prob.id];
+
+          let statusHtml = '';
+          if (checkState === 'correct') {
+            statusHtml = `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-lg">✓ Correct!</span>`;
+          } else if (checkState === 'wrong') {
+            statusHtml = `<span class="text-xs font-extrabold text-red-700 bg-red-100 px-2.5 py-1 rounded-lg">✗ Check sig figs / powers of 10</span>`;
+          }
+
+          const unitOptions = prob.units.map(u => `<option value="${u}" ${u === selectedUnit ? 'selected' : ''}>${u}</option>`).join('');
+
+          return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono-tech font-bold uppercase text-[#1E3A5F] bg-slate-100 px-2 py-0.5 rounded">${prob.tag}</span>
+                  ${statusHtml}
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${prob.prompt}</p>
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <div class="flex items-center gap-2">
+                  <input
+                    type="text"
+                    class="lab-input flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono-tech focus:outline-none focus:border-[#0F766E]"
+                    placeholder="e.g. 1.64e-13"
+                    value="${userVal}"
+                    data-qid="${prob.id}"
+                  />
+                  <select class="lab-unit rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-xs font-mono-tech font-bold text-slate-800 cursor-pointer" data-qid="${prob.id}">
+                    ${unitOptions}
+                  </select>
+                  <button class="lab-check px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-800 text-white text-xs font-bold transition cursor-pointer" data-qid="${prob.id}">
+                    Check
+                  </button>
+                </div>
+
+                <div class="flex justify-end">
+                  <button class="lab-sol-btn text-[11px] font-semibold text-[#2563EB] underline cursor-pointer" data-qid="${prob.id}">
+                    ${showSol ? 'Hide Worked Solution' : 'Show OCR H556 Worked Solution'}
+                  </button>
+                </div>
+
+                ${showSol ? `
+                  <div class="p-3 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-slate-800 font-mono-tech leading-relaxed">
+                    ${prob.solution}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Wire up inputs & buttons
+        grid.querySelectorAll('.lab-input').forEach(inp => {
+          inp.addEventListener('input', (e) => {
+            state.labInputs[e.target.dataset.qid] = e.target.value;
+          });
+        });
+
+        grid.querySelectorAll('.lab-unit').forEach(sel => {
+          sel.addEventListener('change', (e) => {
+            state.labUnits[e.target.dataset.qid] = e.target.value;
+            delete state.labChecked[e.target.dataset.qid];
+            renderCalcLab();
+          });
+        });
+
+        grid.querySelectorAll('.lab-check').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qid = btn.dataset.qid;
+            const prob = problems.find(p => p.id === qid);
+            const unit = state.labUnits[qid] || prob.units[0];
+            const rawStr = (state.labInputs[qid] || '').trim().replace(/×10\^?/gi, 'e').replace(/\s+/g, '');
+            const parsed = parseFloat(rawStr);
+            const target = prob.expected[unit];
+
+            if (!isNaN(parsed) && target > 0) {
+              const relErr = Math.abs(parsed - target) / target;
+              state.labChecked[qid] = relErr <= 0.03 ? 'correct' : 'wrong';
+            } else {
+              state.labChecked[qid] = 'wrong';
+            }
+            renderCalcLab();
+          });
+        });
+
+        grid.querySelectorAll('.lab-sol-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const qid = btn.dataset.qid;
+            state.labShowSol[qid] = !state.labShowSol[qid];
+            renderCalcLab();
+          });
+        });
+      }
+
+      // =========================================================================
+      // 8. UI EVENT LISTENERS & MODE SWITCHING
+      // =========================================================================
+      function setMode(newMode) {
+        state.mode = newMode;
+        document.querySelectorAll('.mode-tab').forEach(btn => {
+          if (btn.dataset.mode === newMode) {
+            btn.className = 'mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-[#1E3A5F] shadow-2xs transition cursor-pointer';
+          } else {
+            btn.className = 'mode-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10 transition cursor-pointer';
+          }
+        });
+
+        if (newMode === 'calclab') {
+          ui.simWorkspace.classList.add('hidden');
+          ui.calcLabWorkspace.classList.remove('hidden');
+          renderCalcLab();
+        } else {
+          ui.calcLabWorkspace.classList.add('hidden');
+          ui.simWorkspace.classList.remove('hidden');
+          state.progress = 0.0;
+          if (newMode === 'annihilation') {
+            ui.controlsAnnihilation.classList.remove('hidden');
+            ui.controlsProduction.classList.add('hidden');
+          } else {
+            ui.controlsAnnihilation.classList.add('hidden');
+            ui.controlsProduction.classList.remove('hidden');
+          }
+          updatePhysicsReadouts();
+          setTimeout(resizeCanvas, 15);
+        }
+      }
+
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      // Class Question Mode ("Hide Readouts") Toggle
+      ui.btnHideReadouts.addEventListener('click', () => {
+        state.hideReadouts = !state.hideReadouts;
+        if (state.hideReadouts) {
+          ui.annReadoutContainer.className = 'hidden-readout space-y-2';
+          ui.prodReadoutContainer.className = 'hidden-readout space-y-2';
+          ui.eyeIcon.textContent = '🙈';
+          ui.hideReadoutsLabel.textContent = 'Reveal Readouts';
+          ui.btnHideReadouts.className = 'px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer';
+        } else {
+          ui.annReadoutContainer.className = 'revealed-readout space-y-2';
+          ui.prodReadoutContainer.className = 'revealed-readout space-y-2';
+          ui.eyeIcon.textContent = '👁️';
+          ui.hideReadoutsLabel.textContent = 'Hide Readouts (Class Q)';
+          ui.btnHideReadouts.className = 'px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer';
+        }
+      });
+
+      // Playback Controls
+      ui.btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        ui.playIcon.textContent = state.playing ? '❚❚' : '▶';
+        ui.playLabel.textContent = state.playing ? 'Pause' : 'Play';
+      });
+
+      ui.btnReplay.addEventListener('click', () => {
+        state.progress = 0.0;
+        state.playing = true;
+        ui.playIcon.textContent = '❚❚';
+        ui.playLabel.textContent = 'Pause';
+      });
+
+      ui.btnSlowMo.addEventListener('click', () => {
+        state.slowMo = !state.slowMo;
+        ui.btnSlowMo.className = state.slowMo
+          ? 'px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-400 text-xs font-bold transition cursor-pointer'
+          : 'px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer';
+      });
+
+      ui.timelineSlider.addEventListener('input', (e) => {
+        state.playing = false;
+        ui.playIcon.textContent = '▶';
+        ui.playLabel.textContent = 'Play';
+        state.progress = parseInt(e.target.value, 10) / 100;
+      });
+
+      document.querySelectorAll('.stage-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.playing = false;
+          ui.playIcon.textContent = '▶';
+          ui.playLabel.textContent = 'Play';
+          state.progress = parseFloat(btn.dataset.progress);
+          ui.timelineSlider.value = Math.round(state.progress * 100);
+        });
+      });
+
+      // Mode 1 Inputs
+      ui.annEkSlider.addEventListener('input', (e) => {
+        state.annEkMeV = parseFloat(e.target.value);
+        updatePhysicsReadouts();
+      });
+      ui.chkAnnMomentum.addEventListener('change', (e) => {
+        state.showAnnMomentum = e.target.checked;
+      });
+      ui.chkSinglePhotonForbidden.addEventListener('change', (e) => {
+        state.singlePhotonForbidden = e.target.checked;
+        state.progress = 0.52;
+        updatePhysicsReadouts();
+      });
+
+      // Mode 2 Inputs
+      ui.prodEgammaSlider.addEventListener('input', (e) => {
+        state.prodEgammaMeV = parseFloat(e.target.value);
+        updatePhysicsReadouts();
+      });
+      ui.chkMagneticField.addEventListener('change', (e) => {
+        state.magneticFieldOn = e.target.checked;
+      });
+      ui.chkNoNucleus.addEventListener('change', (e) => {
+        state.noNucleusForbidden = e.target.checked;
+        state.progress = 0.52;
+        updatePhysicsReadouts();
+      });
+
+      // Teacher Notes Drawer
+      ui.btnToggleNotes.addEventListener('click', () => {
+        const hidden = ui.teacherNotesContent.classList.contains('hidden');
+        ui.teacherNotesContent.classList.toggle('hidden');
+        ui.notesChevron.textContent = hidden ? '▼ Hide' : '▲ Show';
+        setTimeout(resizeCanvas, 20);
+      });
+
+      // Calculation Lab Buttons
+      document.getElementById('btnSyncFromSim').addEventListener('click', () => {
+        state.labAnnEkMeV = state.annEkMeV;
+        state.labProdEgammaMeV = Math.max(1.10, state.prodEgammaMeV);
+        state.labInputs = {};
+        state.labChecked = {};
+        renderCalcLab();
+      });
+
+      document.getElementById('btnRandomProblem').addEventListener('click', () => {
+        const randomEk = Math.round((Math.random() * 1.8 + 0.1) * 20) / 20;
+        const randomEg = Math.round((Math.random() * 2.6 + 1.2) * 20) / 20;
+        state.labAnnEkMeV = randomEk;
+        state.labProdEgammaMeV = randomEg;
+        state.labInputs = {};
+        state.labChecked = {};
+        renderCalcLab();
+      });
+
+      // Initialize & Start Animation on Window Load
+      window.onload = function () {
+        resizeCanvas();
+        updatePhysicsReadouts();
+        renderCalcLab();
+        lastTime = performance.now();
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

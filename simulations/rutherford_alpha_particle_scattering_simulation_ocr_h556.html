@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 6.4.1">
+<meta name="sim-topic" content="Nuclear &amp; Particles">
+<meta name="description" content="Explore the Geiger-Marsden alpha-particle scattering experiment across both the apparatus overview and atomic lattice zoom. Compare the Rutherford nuclear model with the Thomson plum-pudding model by adjusting target nuclei, alpha kinetic energy, impact parameter, and detector angle.">
+<meta name="keywords" content="rutherford scattering, alpha particles, geiger-marsden, nuclear model, plum-pudding model, impact parameter, closest approach, scattering angle">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="148" cy="60" r="24" stroke="#f59e0b" stroke-width="1.6" stroke-dasharray="3 3" stroke-opacity="0.75"/>
+    <path d="M24 22H138Q152 22 166 20L214 14" stroke="#14b8a6" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M207 11L215 14L208 18" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 98H138Q152 98 166 100L214 106" stroke="#14b8a6" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M208 102L215 106L207 109" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 42H116Q140 42 156 26L176 10" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M168.5 10.6L177 9.2L173.7 17.2" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 78H116Q140 78 156 94L176 110" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M173.7 102.8L177 110.8L168.5 109.4" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 54H110C132 54 130 43 112 39L52 25" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M59.3 22.4L51 24.8L57.3 30.6" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="22" r="3" fill="#14b8a6"/>
+    <circle cx="24" cy="42" r="3" fill="#f59e0b"/>
+    <circle cx="24" cy="54" r="3" fill="#ef4444"/>
+    <circle cx="24" cy="78" r="3" fill="#f59e0b"/>
+    <circle cx="24" cy="98" r="3" fill="#14b8a6"/>
+    <circle cx="148" cy="60" r="10" fill="#d97706" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="145" cy="57" r="2.5" fill="#ffffff" fill-opacity="0.75"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCR H556 Physics — Rutherford Alpha-Particle Scattering Simulation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --navy: #1E3A5F;
+      --teal: #0F766E;
+      --amber: #D97706;
+      --crimson: #DC2626;
+      --slate-border: #CBD5E1;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      user-select: none;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Custom scientific slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #0F766E;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    /* Subtle scrollbar for right dashboard */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Classroom Header Bar -->
+  <header class="bg-[#1E3A5F] text-white px-4 py-2.5 shadow-sm border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <div class="bg-white/10 border border-white/20 rounded-lg px-2.5 py-1 text-xs font-mono-tech font-semibold tracking-wider text-amber-300">
+        OCR H556 • MODULE 6.4.1
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+          Rutherford Alpha-Particle Scattering Simulation
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-300 hidden sm:block">
+          Geiger–Marsden Experiment • Nuclear vs. Thomson Plum-Pudding Model • Impact Parameter &amp; Scattering Distribution
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Classroom Action Bar -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <button id="btnPlayPause" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+        <span id="playPauseIcon">❚❚</span>
+        <span id="playPauseLabel">Pause</span>
+      </button>
+      <button id="btnPulse" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Fire a controlled burst of 25 alpha particles">
+        <span>⚡</span>
+        <span>Pulse (25 α)</span>
+      </button>
+      <button id="btnRapidSample" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Simulate 1,000 alpha particles immediately to populate scattering distribution">
+        <span>📊</span>
+        <span>Rapid 1,000 α</span>
+      </button>
+      <button id="btnReset" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 active:scale-[0.98] text-slate-100 text-xs sm:text-sm font-medium flex items-center gap-1 border border-slate-500 transition cursor-pointer">
+        <span>↺</span>
+        <span>Reset</span>
+      </button>
+      <button id="btnAudio" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-600 transition cursor-pointer" title="Toggle detector scintillation click audio">
+        🔇 Sound Off
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive Split Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT / CENTER: Scientific Diagram Simulation Viewport -->
+    <section class="flex-1 flex flex-col bg-[#F8FAFC] relative min-h-[430px] lg:min-h-0 border-b lg:border-b-0 lg:border-r border-slate-300">
+
+      <!-- Top View & Model Floating Switcher -->
+      <div class="p-3 bg-white/95 backdrop-blur-sm border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 z-10">
+        <!-- Atomic Model Segmented Control -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-300">
+          <button id="modelRutherford" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#1E3A5F] text-white shadow-sm transition cursor-pointer">
+            Rutherford Nuclear Model
+          </button>
+          <button id="modelThomson" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+            Thomson Plum-Pudding
+          </button>
+        </div>
+
+        <!-- Scale / View Mode Segmented Control -->
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-300">
+          <button id="viewMacro" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0F766E] text-white shadow-sm transition cursor-pointer">
+            Foil Overview (Apparatus)
+          </button>
+          <button id="viewMicro" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+            Atomic Lattice Zoom
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvasWrapper" class="relative flex-1 w-full overflow-hidden">
+        <canvas id="simCanvas" class="sim-canvas"></canvas>
+
+        <!-- Bottom-Left Live Formula & Scale Overlay Card -->
+        <div id="formulaOverlay" class="absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-sm max-w-xs sm:max-w-sm pointer-events-none">
+          <div class="flex items-center justify-between gap-3 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#1E3A5F]">Nuclear Scale &amp; Closest Approach</span>
+            <span id="badgeVacuumState" class="text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+              EVACUATED
+            </span>
+          </div>
+          <div class="text-xs text-slate-700 space-y-0.5 font-mono-tech">
+            <div>R = r₀A¹ᐟ³ = <span id="overlayRadius" class="font-bold text-[#0F766E]">6.98 fm</span></div>
+            <div>r<sub>min</sub> (b=0) = <span id="overlayRmin" class="font-bold text-[#DC2626]">45.5 fm</span></div>
+          </div>
+          <div id="overlayNote" class="text-[11px] text-slate-500 mt-1 leading-snug">
+            Drag the detector around the ring or adjust impact parameter <em>b</em>.
+          </div>
+        </div>
+
+        <!-- Bottom-Right Scintillation Flash Indicator Badge -->
+        <div id="scintillationBadge" class="absolute bottom-3 right-3 bg-white/95 border border-slate-300 rounded-xl px-3 py-2 shadow-sm flex items-center gap-2.5 pointer-events-none">
+          <div id="scintillationLed" class="w-3.5 h-3.5 rounded-full bg-slate-300 border border-slate-400 transition-colors duration-75"></div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">ZnS Detector</div>
+            <div class="text-xs font-mono-tech font-bold text-[#1E3A5F]">
+              θ = <span id="badgeAngle">0°</span> &nbsp;|&nbsp; <span id="badgeHits" class="text-[#0F766E]">0 hits</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Teacher Pedagogical Drawer (OCR Questioning & Mark-Scheme Prompts) -->
+      <div class="bg-white border-t border-slate-300">
+        <button id="toggleTeacherDrawer" class="w-full px-4 py-2 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold">TEACHER TOOLS</span>
+            <span class="text-xs sm:text-sm font-semibold text-[#1E3A5F]">OCR H556 Key Observations, Deductions &amp; Exam Prompts</span>
+          </div>
+          <span id="drawerChevron" class="text-slate-500 text-xs font-bold">▲ Show</span>
+        </button>
+
+        <div id="teacherDrawerContent" class="hidden px-4 pb-3 pt-1 border-t border-slate-200 bg-slate-50/80 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          <!-- Card 1 -->
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">1. Most α pass straight through</div>
+            <button class="reveal-btn text-[11px] font-semibold text-[#0F766E] underline cursor-pointer" data-target="ded1">Reveal OCR Deduction</button>
+            <p id="ded1" class="hidden text-slate-700 mt-1 leading-relaxed">
+              <strong>Deduction:</strong> The atom is <strong>mostly empty space</strong>. Nuclear radius (~10⁻¹⁵ m) is ~10⁵ times smaller than atomic radius (~10⁻¹⁰ m).
+            </p>
+          </div>
+          <!-- Card 2 -->
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">2. Small fraction deflected &gt; 90°</div>
+            <button class="reveal-btn text-[11px] font-semibold text-[#0F766E] underline cursor-pointer" data-target="ded2">Reveal OCR Deduction</button>
+            <p id="ded2" class="hidden text-slate-700 mt-1 leading-relaxed">
+              <strong>Deduction:</strong> Almost all the atom's <strong>mass</strong> and all its <strong>positive charge</strong> are concentrated in a tiny, dense central <strong>nucleus</strong>.
+            </p>
+          </div>
+          <!-- Card 3 -->
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">3. Why vacuum &amp; very thin foil?</div>
+            <button class="reveal-btn text-[11px] font-semibold text-[#0F766E] underline cursor-pointer" data-target="ded3">Reveal OCR Mark Scheme</button>
+            <p id="ded3" class="hidden text-slate-700 mt-1 leading-relaxed">
+              <strong>Vacuum:</strong> Prevents α-particles being absorbed/scattered by air molecules.<br/>
+              <strong>Thin foil:</strong> Ensures single scattering events (minimal multiple scattering).
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Controls & Live Scattering Data Monitor -->
+    <aside class="w-full lg:w-[410px] xl:w-[440px] bg-white flex flex-col lg:h-[calc(100vh-54px)] overflow-y-auto">
+      <div class="p-4 space-y-4">
+
+        <!-- 1. Target Foil Element Selector -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+          <div class="flex items-center justify-between mb-2">
+            <label for="elementSelect" class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
+              1. Target Metal Foil Nucleus
+            </label>
+            <span id="nuclideTag" class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
+              ¹⁹⁷₇₉Au
+            </span>
+          </div>
+
+          <select id="elementSelect" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#1E3A5F] cursor-pointer">
+            <option value="Au" selected>Gold (¹⁹⁷₇₉Au) — Z = 79 (Original Foil)</option>
+            <option value="Ag">Silver (¹⁰⁸₄₇Ag) — Z = 47</option>
+            <option value="Cu">Copper (⁶³₂₉Cu) — Z = 29</option>
+            <option value="Al">Aluminium (²⁷₁₃Al) — Z = 13</option>
+            <option value="Og">Superheavy Nucleus (²⁹⁴₁₁₈Og) — Z = 118</option>
+          </select>
+
+          <!-- Live Nuclear Properties Readout -->
+          <div class="grid grid-cols-3 gap-2 mt-2.5 text-center">
+            <div class="bg-white rounded-lg p-2 border border-slate-200">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Proton No. Z</div>
+              <div id="statZ" class="font-mono-tech text-sm font-bold text-[#1E3A5F]">79</div>
+            </div>
+            <div class="bg-white rounded-lg p-2 border border-slate-200">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Nucleon No. A</div>
+              <div id="statA" class="font-mono-tech text-sm font-bold text-[#1E3A5F]">197</div>
+            </div>
+            <div class="bg-white rounded-lg p-2 border border-slate-200">
+              <div class="text-[10px] font-semibold text-slate-500 uppercase">Radius R</div>
+              <div id="statR" class="font-mono-tech text-sm font-bold text-[#0F766E]">6.98 fm</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Alpha Beam & Single-Particle Impact Parameter Controls -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
+              2. Alpha Beam &amp; Trajectory Controls
+            </span>
+            <div class="flex bg-white rounded-lg p-0.5 border border-slate-300 text-xs font-semibold">
+              <button id="beamContinuous" class="px-2.5 py-1 rounded-md bg-[#1E3A5F] text-white transition cursor-pointer">
+                Beam
+              </button>
+              <button id="beamSingle" class="px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                Single Aimed α
+              </button>
+            </div>
+          </div>
+
+          <!-- Kinetic Energy Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-700">Alpha Kinetic Energy (E<sub>k</sub>)</span>
+              <span id="energyVal" class="font-mono-tech font-bold text-[#1E3A5F]">5.0 MeV</span>
+            </div>
+            <input id="energySlider" type="range" min="2.0" max="10.0" step="0.5" value="5.0" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech mt-0.5">
+              <span>2.0 MeV (Slow)</span>
+              <span>5.0 MeV (²²⁶Ra)</span>
+              <span>10.0 MeV (Fast)</span>
+            </div>
+          </div>
+
+          <!-- Impact Parameter Slider (Highlighted in Single Aimed Mode) -->
+          <div id="impactControlBox" class="p-2.5 rounded-lg bg-white border border-slate-200 transition">
+            <div class="flex justify-between items-center text-xs font-medium mb-1">
+              <span class="text-slate-700">Impact Parameter (<em>b</em>)</span>
+              <div class="flex items-center gap-1.5">
+                <span id="impactVal" class="font-mono-tech font-bold text-[#DC2626]">0.0 fm (Head-on)</span>
+                <button id="btnFireSingle" class="px-2 py-0.5 rounded bg-[#DC2626] hover:bg-red-700 text-white text-[11px] font-bold transition cursor-pointer">
+                  Fire α
+                </button>
+              </div>
+            </div>
+            <input id="impactSlider" type="range" min="-80" max="80" step="2" value="0" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech mt-0.5">
+              <span>-80 fm (Bottom)</span>
+              <span>0 fm (Direct)</span>
+              <span>+80 fm (Top)</span>
+            </div>
+          </div>
+
+          <!-- Visual & Environment Toggles -->
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <label class="flex items-center gap-2 bg-white px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-50">
+              <input id="chkPersistent" type="checkbox" checked class="rounded text-[#1E3A5F] focus:ring-0 cursor-pointer" />
+              <span>Persistent Tracks</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-50">
+              <input id="chkFieldRings" type="checkbox" checked class="rounded text-[#1E3A5F] focus:ring-0 cursor-pointer" />
+              <span>Field / Closest r<sub>min</sub></span>
+            </label>
+            <label class="col-span-2 flex items-center justify-between bg-white px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer hover:bg-slate-50">
+              <span class="flex items-center gap-2">
+                <input id="chkVacuum" type="checkbox" checked class="rounded text-[#0F766E] focus:ring-0 cursor-pointer" />
+                <span>Evacuated Chamber (Uncheck to let air in)</span>
+              </span>
+              <span id="airRangeTag" class="font-mono-tech text-[10px] text-emerald-700 font-semibold">Vacuum</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. Movable ZnS Detector & Live Scattering Monitor -->
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">
+              3. Movable Detector &amp; Scattering Data
+            </span>
+            <span class="text-[11px] font-mono-tech text-slate-500">
+              Total N = <strong id="totalEmitted" class="text-slate-800">0</strong>
+            </span>
+          </div>
+
+          <!-- Detector Angle Control -->
+          <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+            <div class="flex justify-between items-center text-xs font-medium mb-1">
+              <span class="text-slate-700">Detector Angle (θ from beam axis)</span>
+              <span id="detectorAngleReadout" class="font-mono-tech font-bold text-[#0F766E]">0° (Straight through)</span>
+            </div>
+            <input id="detectorSlider" type="range" min="-180" max="180" step="1" value="0" class="w-full" />
+            <div class="flex justify-between items-center mt-1.5 gap-1">
+              <button class="preset-angle flex-1 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-mono-tech font-semibold text-slate-700 cursor-pointer" data-angle="0">0°</button>
+              <button class="preset-angle flex-1 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-mono-tech font-semibold text-slate-700 cursor-pointer" data-angle="30">30°</button>
+              <button class="preset-angle flex-1 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-mono-tech font-semibold text-slate-700 cursor-pointer" data-angle="90">90°</button>
+              <button class="preset-angle flex-1 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-mono-tech font-semibold text-slate-700 cursor-pointer" data-angle="135">135°</button>
+              <button class="preset-angle flex-1 py-1 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-mono-tech font-semibold text-slate-700 cursor-pointer" data-angle="170">170°</button>
+            </div>
+          </div>
+
+          <!-- Live Angular Distribution Histogram & Table -->
+          <div class="bg-white p-3 rounded-lg border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Angular Distribution |θ| (All Scattered α)</span>
+              <span class="text-[10px] font-mono-tech text-slate-500">N(θ) ∝ 1 / sin⁴(θ/2)</span>
+            </div>
+
+            <div id="histogramRows" class="space-y-2 pt-1">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * OCR A-Level Physics A (H556, Module 6.4.1)
+     * Rutherford Alpha-Particle Scattering Simulation
+     * Self-contained physics engine, interactive vector canvas, and Web Audio scintillation clicks.
+     */
+    (function () {
+      // =========================================================================
+      // 1. PHYSICAL CONSTANTS & TARGET NUCLEUS DATA
+      // =========================================================================
+      const R0_FM = 1.20; // Nuclear radius constant in femtometres (1.20 fm)
+      // Coulomb constant * q_alpha * e / (4 * pi * eps_0) in MeV * fm:
+      // e^2 / (4 * pi * eps_0) = 1.43996 MeV * fm; for alpha particle (q = +2e), 2 * 1.43996 = 2.8799 MeV * fm
+      const K_ALPHA_MEV_FM = 2.87993;
+
+      const ELEMENTS = {
+        Au: { symbol: 'Au', name: 'Gold', Z: 79, A: 197, nuclide: '¹⁹⁷₇₉Au', color: '#D97706', fillLight: '#FEF3C7' },
+        Ag: { symbol: 'Ag', name: 'Silver', Z: 47, A: 108, nuclide: '¹⁰⁸₄₇Ag', color: '#475569', fillLight: '#E2E8F0' },
+        Cu: { symbol: 'Cu', name: 'Copper', Z: 29, A: 63, nuclide: '⁶³₂₉Cu', color: '#B45309', fillLight: '#FFEDD5' },
+        Al: { symbol: 'Al', name: 'Aluminium', Z: 13, A: 27, nuclide: '²⁷₁₃Al', color: '#0284C7', fillLight: '#E0F2FE' },
+        Og: { symbol: 'Og', name: 'Oganesson', Z: 118, A: 294, nuclide: '²⁹⁴₁₁₈Og', color: '#7C3AED', fillLight: '#EDE9FE' }
+      };
+
+      // =========================================================================
+      // 2. SIMULATION STATE
+      // =========================================================================
+      const state = {
+        running: true,
+        model: 'rutherford', // 'rutherford' | 'thomson'
+        viewMode: 'macro',   // 'macro' | 'micro'
+        elementKey: 'Au',
+        energyMeV: 5.0,
+        beamMode: 'continuous', // 'continuous' | 'single'
+        impactParamFm: 0.0,
+        persistentTracks: true,
+        showFieldRings: true,
+        vacuum: true,
+        audioEnabled: false,
+        detectorAngleDeg: 0, // -180 to +180 degrees relative to +x forward beam
+        detectorWindowDeg: 12, // angular acceptance half-width for counting hits in detector
+        draggingDetector: false,
+        draggingAim: false,
+        scintillationFlash: 0,
+
+        // Live particle arrays & persistent track history
+        particles: [],
+        completedTracks: [],
+        maxCompletedTracks: 85,
+
+        // Scattering statistics
+        totalEmitted: 0,
+        detectorHits: 0,
+        bins: [
+          { label: '0° – 10° (Straight through)', min: 0, max: 10, count: 0, color: '#0F766E' },
+          { label: '10° – 45° (Small deflection)', min: 10, max: 45, count: 0, color: '#1E3A5F' },
+          { label: '45° – 90° (Moderate scatter)', min: 45, max: 90, count: 0, color: '#D97706' },
+          { label: '90° – 135° (Backscatter >90°)', min: 90, max: 135, count: 0, color: '#EA580C' },
+          { label: '135° – 180° (Near head-on)', min: 135, max: 180.1, count: 0, color: '#DC2626' }
+        ],
+
+        // Lattice nuclei positions in micro mode (in world fm units)
+        microNuclei: [],
+        spawnAccumulator: 0
+      };
+
+      // =========================================================================
+      // 3. WEB AUDIO API (SCINTILLATION CLICK SYNTHESIS)
+      // =========================================================================
+      let audioCtx = null;
+      function playScintillationClick() {
+        if (!state.audioEnabled) return;
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1400 + Math.random() * 450, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.025);
+
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.03);
+        } catch (e) {
+          // Ignore audio errors if blocked by browser policy
+        }
+      }
+
+      // =========================================================================
+      // 4. DOM REFERENCES & UI SYNCHRONIZATION
+      // =========================================================================
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+
+      const ui = {
+        btnPlayPause: document.getElementById('btnPlayPause'),
+        playPauseIcon: document.getElementById('playPauseIcon'),
+        playPauseLabel: document.getElementById('playPauseLabel'),
+        btnPulse: document.getElementById('btnPulse'),
+        btnRapidSample: document.getElementById('btnRapidSample'),
+        btnReset: document.getElementById('btnReset'),
+        btnAudio: document.getElementById('btnAudio'),
+
+        modelRutherford: document.getElementById('modelRutherford'),
+        modelThomson: document.getElementById('modelThomson'),
+        viewMacro: document.getElementById('viewMacro'),
+        viewMicro: document.getElementById('viewMicro'),
+
+        elementSelect: document.getElementById('elementSelect'),
+        nuclideTag: document.getElementById('nuclideTag'),
+        statZ: document.getElementById('statZ'),
+        statA: document.getElementById('statA'),
+        statR: document.getElementById('statR'),
+
+        overlayRadius: document.getElementById('overlayRadius'),
+        overlayRmin: document.getElementById('overlayRmin'),
+        overlayNote: document.getElementById('overlayNote'),
+        badgeVacuumState: document.getElementById('badgeVacuumState'),
+
+        scintillationLed: document.getElementById('scintillationLed'),
+        badgeAngle: document.getElementById('badgeAngle'),
+        badgeHits: document.getElementById('badgeHits'),
+
+        beamContinuous: document.getElementById('beamContinuous'),
+        beamSingle: document.getElementById('beamSingle'),
+        energySlider: document.getElementById('energySlider'),
+        energyVal: document.getElementById('energyVal'),
+        impactSlider: document.getElementById('impactSlider'),
+        impactVal: document.getElementById('impactVal'),
+        impactControlBox: document.getElementById('impactControlBox'),
+        btnFireSingle: document.getElementById('btnFireSingle'),
+
+        chkPersistent: document.getElementById('chkPersistent'),
+        chkFieldRings: document.getElementById('chkFieldRings'),
+        chkVacuum: document.getElementById('chkVacuum'),
+        airRangeTag: document.getElementById('airRangeTag'),
+
+        detectorSlider: document.getElementById('detectorSlider'),
+        detectorAngleReadout: document.getElementById('detectorAngleReadout'),
+        totalEmitted: document.getElementById('totalEmitted'),
+        histogramRows: document.getElementById('histogramRows'),
+
+        toggleTeacherDrawer: document.getElementById('toggleTeacherDrawer'),
+        teacherDrawerContent: document.getElementById('teacherDrawerContent'),
+        drawerChevron: document.getElementById('drawerChevron')
+      };
+
+      function getNuclearRadiusFm(A) {
+        return R0_FM * Math.cbrt(A);
+      }
+
+      // Head-on distance of closest approach r_min = (Z * 2 * e^2) / (4 * pi * eps_0 * E_k)
+      function getClosestApproachFm(Z, energyMeV) {
+        return (Z * K_ALPHA_MEV_FM) / energyMeV;
+      }
+
+      function updatePhysicsReadouts() {
+        const el = ELEMENTS[state.elementKey];
+        const R = getNuclearRadiusFm(el.A);
+        const rMin = getClosestApproachFm(el.Z, state.energyMeV);
+
+        ui.nuclideTag.textContent = el.nuclide;
+        ui.statZ.textContent = el.Z;
+        ui.statA.textContent = el.A;
+        ui.statR.textContent = `${R.toFixed(2)} fm`;
+
+        ui.overlayRadius.textContent = `${R.toFixed(2)} fm`;
+        if (state.model === 'rutherford') {
+          ui.overlayRmin.textContent = `${rMin.toFixed(1)} fm`;
+        } else {
+          ui.overlayRmin.textContent = `N/A (Diffuse atom)`;
+        }
+
+        ui.energyVal.textContent = `${state.energyMeV.toFixed(1)} MeV`;
+
+        const b = state.impactParamFm;
+        let bDesc = 'Off-axis';
+        if (Math.abs(b) < 0.5) bDesc = 'Head-on';
+        else if (Math.abs(b) <= rMin * 0.6) bDesc = 'Strong backscatter';
+        else if (Math.abs(b) <= rMin * 1.6) bDesc = 'Wide deflection';
+        ui.impactVal.textContent = `${b > 0 ? '+' : ''}${b.toFixed(0)} fm (${bDesc})`;
+
+        // Vacuum badge
+        if (state.vacuum) {
+          ui.badgeVacuumState.textContent = 'EVACUATED';
+          ui.badgeVacuumState.className = 'text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+          ui.airRangeTag.textContent = 'Vacuum';
+          ui.airRangeTag.className = 'font-mono-tech text-[10px] text-emerald-700 font-semibold';
+        } else {
+          ui.badgeVacuumState.textContent = 'AIR PRESENT';
+          ui.badgeVacuumState.className = 'text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-300';
+          ui.airRangeTag.textContent = 'Stopped by air!';
+          ui.airRangeTag.className = 'font-mono-tech text-[10px] text-red-700 font-semibold';
+        }
+
+        // Detector angle readout
+        const deg = state.detectorAngleDeg;
+        const absDeg = Math.abs(deg);
+        let posLabel = '';
+        if (absDeg <= 5) posLabel = '(Straight through)';
+        else if (absDeg < 90) posLabel = '(Forward scatter)';
+        else if (absDeg === 90) posLabel = '(Perpendicular)';
+        else if (absDeg < 165) posLabel = '(Backscatter >90°)';
+        else posLabel = '(Near 180° rebound)';
+
+        ui.detectorAngleReadout.textContent = `${deg > 0 ? '+' : ''}${deg}° ${posLabel}`;
+        ui.badgeAngle.textContent = `${deg > 0 ? '+' : ''}${deg}°`;
+        ui.badgeHits.textContent = `${state.detectorHits} hit${state.detectorHits === 1 ? '' : 's'}`;
+        ui.totalEmitted.textContent = state.totalEmitted.toLocaleString();
+      }
+
+      function renderHistogram() {
+        const total = state.bins.reduce((acc, b) => acc + b.count, 0);
+        ui.histogramRows.innerHTML = state.bins.map(bin => {
+          const pct = total > 0 ? ((bin.count / total) * 100) : 0;
+          const barWidth = total > 0 ? Math.max(pct, bin.count > 0 ? 2 : 0) : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-[11px] mb-0.5">
+                <span class="font-medium text-slate-700">${bin.label}</span>
+                <span class="font-mono-tech font-semibold text-slate-800">
+                  ${bin.count.toLocaleString()} <span class="text-slate-400">(${pct.toFixed(1)}%)</span>
+                </span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                <div class="h-full rounded-full transition-all duration-150" style="width: ${barWidth}%; background-color: ${bin.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function resetStatsAndTracks() {
+        state.particles = [];
+        state.completedTracks = [];
+        state.totalEmitted = 0;
+        state.detectorHits = 0;
+        state.bins.forEach(b => b.count = 0);
+        updatePhysicsReadouts();
+        renderHistogram();
+      }
+
+      // =========================================================================
+      // 5. PHYSICS ENGINE (EXACT RUTHERFORD SCATTERING & RK4 LATTICE INTEGRATION)
+      // =========================================================================
+      function setupMicroLattice() {
+        // Two staggered columns of target nuclei in femtometre coordinates
+        // World view spans roughly x: [-240, +240] fm, y: [-160, +160] fm
+        state.microNuclei = [
+          { x: -35, y: -85 },
+          { x: -35, y: 0 },
+          { x: -35, y: 85 },
+          { x: 45, y: -42.5 },
+          { x: 45, y: 42.5 }
+        ];
+      }
+      setupMicroLattice();
+
+      /**
+       * Computes analytical Rutherford deflection angle theta (in radians, signed)
+       * for a given impact parameter b (fm), target Z, and alpha kinetic energy E (MeV).
+       * Formula: tan(|theta|/2) = (Z * K_ALPHA) / (2 * E * |b|) = r_min / (2 * |b|)
+       */
+      function computeRutherfordAngleRad(bFm, Z, energyMeV) {
+        if (state.model === 'thomson') {
+          // Thomson plum-pudding model: diffuse positive sphere -> tiny random thermal/electron jitter (< 0.8 deg)
+          return ((Math.random() - 0.5) * 1.4) * (Math.PI / 180);
+        }
+        const rMin = getClosestApproachFm(Z, energyMeV);
+        const absB = Math.abs(bFm);
+        if (absB < 0.05) {
+          return Math.PI; // Direct head-on 180 deg rebound
+        }
+        const halfTheta = Math.atan(rMin / (2 * absB));
+        const sign = bFm >= 0 ? 1 : -1; // Positive b (above nucleus) deflects upward (+y in math, -y in canvas)
+        return sign * 2 * halfTheta;
+      }
+
+      /**
+       * Records a completed scattering event into the angle bins and checks if it hits the movable detector.
+       */
+      function recordScatteringOutcome(angleDegSigned, stoppedInAir = false) {
+        state.totalEmitted++;
+        if (stoppedInAir) {
+          updatePhysicsReadouts();
+          return;
+        }
+
+        const absDeg = Math.abs(angleDegSigned);
+        for (const bin of state.bins) {
+          if (absDeg >= bin.min && absDeg < bin.max) {
+            bin.count++;
+            break;
+          }
+        }
+
+        // Check angular proximity to movable detector (handling -180/+180 wrap-around)
+        let diff = Math.abs(angleDegSigned - state.detectorAngleDeg);
+        if (diff > 180) diff = 360 - diff;
+
+        if (diff <= state.detectorWindowDeg) {
+          state.detectorHits++;
+          state.scintillationFlash = 1.0;
+          playScintillationClick();
+        }
+
+        updatePhysicsReadouts();
+        renderHistogram();
+      }
+
+      /**
+       * Rapid Monte Carlo batch sampler so teachers can demonstrate 1,000+ alpha events immediately.
+       */
+      function runRapidBatch(count = 1000) {
+        const el = ELEMENTS[state.elementKey];
+        for (let i = 0; i < count; i++) {
+          if (!state.vacuum) {
+            recordScatteringOutcome(0, true);
+            continue;
+          }
+          // Sample realistic impact parameter across atomic cross-section (-260 fm to +260 fm)
+          // Slightly enriched near nuclear core so large-angle scattering matches thin-foil statistics
+          let bFm;
+          if (Math.random() < 0.22) {
+            bFm = (Math.random() - 0.5) * 140; // Near-nucleus encounter zone
+          } else {
+            bFm = (Math.random() - 0.5) * 900; // Wide empty-space atomic transit
+          }
+          const rad = computeRutherfordAngleRad(bFm, el.Z, state.energyMeV);
+          const deg = (rad * 180) / Math.PI;
+          recordScatteringOutcome(deg, false);
+        }
+      }
+
+      /**
+       * Spawns a new alpha particle in either Macro Foil mode or Micro Lattice Zoom mode.
+       */
+      function spawnAlphaParticle(customImpactFm = null) {
+        const el = ELEMENTS[state.elementKey];
+        const bFm = customImpactFm !== null
+          ? customImpactFm
+          : (state.beamMode === 'single'
+              ? state.impactParamFm
+              : (Math.random() < 0.28
+                  ? (Math.random() - 0.5) * 110
+                  : (Math.random() - 0.5) * 420));
+
+        // Maximum range if air is let into the chamber (stops shortly after exiting collimator)
+        const airStopDistRatio = state.vacuum ? 999 : (0.14 + Math.random() * 0.14);
+
+        if (state.viewMode === 'macro') {
+          // Macro mode uses hyperbolic analytical trajectory parameterized cleanly from source -> foil -> detector ring
+          const thetaRad = computeRutherfordAngleRad(bFm, el.Z, state.energyMeV);
+          const thetaDeg = (thetaRad * 180) / Math.PI;
+          const beamOffsetPx = (Math.random() - 0.5) * 8; // Narrow collimated beam width
+
+          state.particles.push({
+            mode: 'macro',
+            progress: 0, // 0 to 1 (0.45 is foil impact)
+            speed: 0.55 + (state.energyMeV / 10) * 0.45,
+            thetaRad,
+            thetaDeg,
+            bFm,
+            beamOffsetPx,
+            airStopProgress: airStopDistRatio,
+            trail: [],
+            done: false
+          });
+        } else {
+          // Micro mode integrates actual 2D Coulomb acceleration in femtometre space!
+          // Speed in fm / frame scaled for smooth visual playback
+          const v0 = 3.4 + (state.energyMeV / 10) * 2.2;
+          // Aim relative to the central nucleus at (-35, 0) in single mode, or across lattice in beam mode
+          const startY = state.beamMode === 'single'
+            ? -bFm // Canvas y is downward, so positive impact parameter +b starts above nucleus (-y)
+            : (Math.random() - 0.5) * 230;
+
+          state.particles.push({
+            mode: 'micro',
+            x: -230,
+            y: startY,
+            vx: v0,
+            vy: 0,
+            v0,
+            Z: el.Z,
+            energyMeV: state.energyMeV,
+            airStopX: -230 + airStopDistRatio * 460,
+            trail: [{ x: -230, y: startY }],
+            minDistFm: 9999,
+            closestPoint: null,
+            done: false
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6. SIMULATION STEP & TRAJECTORY INTEGRATION
+      // =========================================================================
+      function stepSimulation(dt) {
+        if (state.scintillationFlash > 0) {
+          state.scintillationFlash = Math.max(0, state.scintillationFlash - dt * 3.8);
+          ui.scintillationLed.style.backgroundColor = state.scintillationFlash > 0.15 ? '#10B981' : '#CBD5E1';
+          ui.scintillationLed.style.boxShadow = state.scintillationFlash > 0.15 ? '0 0 10px #10B981' : 'none';
+        }
+
+        if (!state.running) return;
+
+        // Continuous beam spawning
+        if (state.beamMode === 'continuous') {
+          const spawnRate = state.viewMode === 'macro' ? 14 : 7; // particles per second
+          state.spawnAccumulator += dt * spawnRate;
+          while (state.spawnAccumulator >= 1) {
+            state.spawnAccumulator -= 1;
+            spawnAlphaParticle();
+          }
+        }
+
+        const el = ELEMENTS[state.elementKey];
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+
+          if (p.mode === 'macro') {
+            p.progress += dt * p.speed;
+
+            // Check if stopped by air molecules
+            if (!state.vacuum && p.progress >= p.airStopProgress) {
+              p.done = true;
+              recordScatteringOutcome(0, true);
+              if (state.persistentTracks && p.trail.length > 1) {
+                state.completedTracks.push({
+                  mode: 'macro',
+                  points: [...p.trail],
+                  angleDeg: 0,
+                  stoppedInAir: true
+                });
+                if (state.completedTracks.length > state.maxCompletedTracks) {
+                  state.completedTracks.shift();
+                }
+              }
+              state.particles.splice(i, 1);
+              continue;
+            }
+
+            if (p.progress >= 1.0) {
+              p.progress = 1.0;
+              p.done = true;
+              recordScatteringOutcome(p.thetaDeg, false);
+              if (state.persistentTracks && p.trail.length > 1) {
+                state.completedTracks.push({
+                  mode: 'macro',
+                  points: [...p.trail],
+                  angleDeg: p.thetaDeg,
+                  stoppedInAir: false
+                });
+                if (state.completedTracks.length > state.maxCompletedTracks) {
+                  state.completedTracks.shift();
+                }
+              }
+              state.particles.splice(i, 1);
+            }
+          } else {
+            // MICRO LATTICE ZOOM: Velocity Verlet / Sub-stepped Coulomb Force Integration
+            const subSteps = 6;
+            const subDt = (dt * 60) / subSteps;
+            // Scale factor linking acceleration in fm/tick^2 to physical Coulomb repulsion:
+            // From energy conservation: (1/2) m v0^2 = E_k  =>  (q_alpha Q_nuc)/(4 pi eps_0 m) = (Z * K_ALPHA * v0^2) / (2 * E_k)
+            const coulombStrength = (p.Z * K_ALPHA_MEV_FM * p.v0 * p.v0) / (2 * p.energyMeV);
+            const nuclearR = getNuclearRadiusFm(el.A);
+
+            for (let s = 0; s < subSteps; s++) {
+              let ax = 0;
+              let ay = 0;
+
+              if (state.model === 'rutherford') {
+                for (const nuc of state.microNuclei) {
+                  const dx = p.x - nuc.x;
+                  const dy = p.y - nuc.y;
+                  const r2 = dx * dx + dy * dy;
+                  const r = Math.sqrt(r2);
+
+                  if (r < p.minDistFm) {
+                    p.minDistFm = r;
+                    p.closestPoint = { x: p.x, y: p.y };
+                  }
+
+                  // Prevent numerical singularity if r < nuclear radius
+                  const effectiveR = Math.max(r, nuclearR * 0.85);
+                  const invR3 = 1 / (effectiveR * effectiveR * effectiveR);
+                  ax += coulombStrength * dx * invR3;
+                  ay += coulombStrength * dy * invR3;
+                }
+              } else {
+                // Thomson Plum-Pudding Model:
+                // Weak linear restoring/deflecting force inside diffuse positive atom sphere (R_atom ~ 65 fm in visual scale)
+                const atomR = 62;
+                for (const nuc of state.microNuclei) {
+                  const dx = p.x - nuc.x;
+                  const dy = p.y - nuc.y;
+                  const r = Math.sqrt(dx * dx + dy * dy);
+                  if (r < atomR) {
+                    // Diffuse positive sphere has ~10^-8 times the charge density -> negligible deflection
+                    const weakFactor = coulombStrength / (atomR * atomR * atomR) * 0.04;
+                    ax += weakFactor * dx;
+                    ay += weakFactor * dy;
+                  }
+                }
+              }
+
+              p.vx += ax * subDt;
+              p.vy += ay * subDt;
+              p.x += p.vx * subDt;
+              p.y += p.vy * subDt;
+            }
+
+            p.trail.push({ x: p.x, y: p.y });
+            if (p.trail.length > 260) p.trail.shift();
+
+            // Check air absorption
+            if (!state.vacuum && p.x >= p.airStopX) {
+              recordScatteringOutcome(0, true);
+              if (state.persistentTracks) {
+                state.completedTracks.push({
+                  mode: 'micro',
+                  points: [...p.trail],
+                  angleDeg: 0,
+                  stoppedInAir: true,
+                  closestPoint: p.closestPoint
+                });
+                if (state.completedTracks.length > state.maxCompletedTracks) state.completedTracks.shift();
+              }
+              state.particles.splice(i, 1);
+              continue;
+            }
+
+            // Check boundary exit in micro world space (x: [-250, 250], y: [-175, 175])
+            if (p.x > 245 || p.x < -245 || Math.abs(p.y) > 170) {
+              // Note: canvas y is downward, so upward scattering has vy < 0 -> positive angle
+              const exitAngleRad = Math.atan2(-p.vy, p.vx);
+              const exitAngleDeg = (exitAngleRad * 180) / Math.PI;
+              recordScatteringOutcome(exitAngleDeg, false);
+
+              if (state.persistentTracks) {
+                state.completedTracks.push({
+                  mode: 'micro',
+                  points: [...p.trail],
+                  angleDeg: exitAngleDeg,
+                  stoppedInAir: false,
+                  closestPoint: p.closestPoint
+                });
+                if (state.completedTracks.length > state.maxCompletedTracks) state.completedTracks.shift();
+              }
+              state.particles.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 7. SCIENTIFIC VECTOR CANVAS RENDERER
+      // =========================================================================
+      let canvasWidth = 800;
+      let canvasHeight = 560;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        dpr = window.devicePixelRatio || 1;
+        canvasWidth = Math.max(320, rect.width);
+        canvasHeight = Math.max(320, rect.height);
+        canvas.width = canvasWidth * dpr;
+        canvas.height = canvasHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Helper for crisp callout tags with leader lines (Save My Exams style)
+      function drawCalloutLabel(text, subtext, targetX, targetY, boxX, boxY, align = 'left') {
+        ctx.save();
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(targetX, targetY);
+        ctx.lineTo(boxX, boxY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Anchor dot on target
+        ctx.fillStyle = '#1E3A5F';
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 11px Inter, sans-serif';
+        const w1 = ctx.measureText(text).width;
+        ctx.font = '400 10px Inter, sans-serif';
+        const w2 = subtext ? ctx.measureText(subtext).width : 0;
+        const boxW = Math.max(w1, w2) + 16;
+        const boxH = subtext ? 34 : 22;
+
+        const drawX = align === 'right' ? boxX - boxW : (align === 'center' ? boxX - boxW / 2 : boxX);
+        const drawY = boxY - boxH / 2;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(drawX, drawY, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText(text, drawX + 8, drawY + 14);
+
+        if (subtext) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '400 10px Inter, sans-serif';
+          ctx.fillText(subtext, drawX + 8, drawY + 27);
+        }
+        ctx.restore();
+      }
+
+      // Compute position along macro trajectory (0 = source, 0.44 = foil, 1.0 = detector ring)
+      function getMacroPoint(p, cx, cy, ringR, sourceX) {
+        const foilX = cx;
+        const foilY = cy + p.beamOffsetPx;
+
+        if (p.progress <= 0.44) {
+          const t = p.progress / 0.44;
+          return {
+            x: sourceX + (foilX - sourceX) * t,
+            y: foilY
+          };
+        } else {
+          const t = (p.progress - 0.44) / 0.56;
+          // Smooth hyperbolic bend around the foil interaction zone
+          const bendRadius = 14;
+          const phi = p.thetaRad;
+          // Canvas y is downward, so positive scattering angle phi goes upward (-sin(phi))
+          const dirX = Math.cos(phi);
+          const dirY = -Math.sin(phi);
+          const dist = t * ringR;
+          return {
+            x: foilX + dirX * dist,
+            y: foilY + dirY * dist + (1 - Math.min(1, t * 5)) * (bendRadius * 0.05)
+          };
+        }
+      }
+
+      function getTrackColor(angleDeg, stoppedInAir = false) {
+        if (stoppedInAir) return '#94A3B8';
+        const a = Math.abs(angleDeg);
+        if (a <= 10) return '#0F766E';      // Teal: straight through
+        if (a <= 90) return '#D97706';      // Amber: moderate deflection
+        return '#DC2626';                   // Crimson: > 90 deg backscatter
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER MODE A: FOIL OVERVIEW (APPARATUS)
+      // -----------------------------------------------------------------------
+      function renderMacroView() {
+        const el = ELEMENTS[state.elementKey];
+        const cx = canvasWidth * 0.53;
+        const cy = canvasHeight * 0.48;
+        const ringR = Math.min(canvasWidth * 0.36, canvasHeight * 0.39, 235);
+        const sourceX = cx - ringR - 55;
+
+        // Subtle engineering grid background
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        const gridStep = 28;
+        for (let x = cx % gridStep; x < canvasWidth; x += gridStep) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvasHeight); ctx.stroke();
+        }
+        for (let y = cy % gridStep; y < canvasHeight; y += gridStep) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvasWidth, y); ctx.stroke();
+        }
+
+        // Vacuum Chamber Outer Shell
+        ctx.save();
+        ctx.fillStyle = state.vacuum ? 'rgba(241, 245, 249, 0.55)' : 'rgba(219, 234, 254, 0.45)';
+        ctx.strokeStyle = state.vacuum ? '#94A3B8' : '#3B82F6';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR + 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Air molecule dots if air is let into the chamber!
+        if (!state.vacuum) {
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
+          for (let i = 0; i < 65; i++) {
+            const ang = (i * 137.5) * Math.PI / 180;
+            const rad = ((i * 29) % Math.floor(ringR));
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Protractor Degree Scale Ring
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Degree Ticks & Labels (-180 to +180)
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        for (let deg = -150; deg <= 180; deg += 30) {
+          const rad = (deg * Math.PI) / 180;
+          const cos = Math.cos(rad);
+          const sin = -Math.sin(rad); // upward is positive angle
+          const innerTick = ringR - 6;
+          const outerTick = ringR + 6;
+
+          ctx.strokeStyle = deg === 0 ? '#0F766E' : '#94A3B8';
+          ctx.lineWidth = deg === 0 ? 2 : 1;
+          ctx.beginPath();
+          ctx.moveTo(cx + cos * innerTick, cy + sin * innerTick);
+          ctx.lineTo(cx + cos * outerTick, cy + sin * outerTick);
+          ctx.stroke();
+
+          const labelR = ringR + 15;
+          const text = deg === 180 ? '±180°' : `${deg > 0 ? '+' : ''}${deg}°`;
+          ctx.fillText(text, cx + cos * labelR, cy + sin * labelR);
+        }
+
+        // Dashed Reference Axis (0 deg beam line)
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(sourceX, cy);
+        ctx.lineTo(cx + ringR, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Persistent Historical Tracks
+        if (state.persistentTracks) {
+          for (const tr of state.completedTracks) {
+            if (tr.mode !== 'macro' || tr.points.length < 2) continue;
+            ctx.strokeStyle = getTrackColor(tr.angleDeg, tr.stoppedInAir);
+            ctx.globalAlpha = 0.34;
+            ctx.lineWidth = Math.abs(tr.angleDeg) > 90 ? 1.8 : 1.25;
+            ctx.beginPath();
+            ctx.moveTo(tr.points[0].x, tr.points[0].y);
+            for (let k = 1; k < tr.points.length; k++) {
+              ctx.lineTo(tr.points[k].x, tr.points[k].y);
+            }
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1.0;
+        }
+
+        // Active Moving Alpha Particles & Trails
+        for (const p of state.particles) {
+          if (p.mode !== 'macro') continue;
+          const pos = getMacroPoint(p, cx, cy, ringR, sourceX);
+          p.trail.push(pos);
+          if (p.trail.length > 45) p.trail.shift();
+
+          const col = getTrackColor(p.thetaDeg, !state.vacuum && p.progress >= p.airStopProgress * 0.9);
+          if (p.trail.length > 1) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(p.trail[0].x, p.trail[0].y);
+            for (let k = 1; k < p.trail.length; k++) {
+              ctx.lineTo(p.trail[k].x, p.trail[k].y);
+            }
+            ctx.stroke();
+          }
+
+          // Alpha particle core (He-4 nucleus dot)
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        // Thin Target Metal Foil Strip at Centre
+        const foilHalfH = 44;
+        ctx.fillStyle = el.color;
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(cx - 3.5, cy - foilHalfH, 7, foilHalfH * 2, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Lead Collimator Block & Alpha Source (Left)
+        const blockW = 46;
+        const blockH = 54;
+        const blockX = Math.max(12, sourceX - 24);
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.5;
+        // Top half of lead collimator
+        ctx.beginPath();
+        ctx.roundRect(blockX, cy - blockH / 2, blockW, blockH / 2 - 5, 3);
+        ctx.fill();
+        ctx.stroke();
+        // Bottom half of lead collimator
+        ctx.beginPath();
+        ctx.roundRect(blockX, cy + 5, blockW, blockH / 2 - 5, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Radioactive Alpha Source Pellet inside Lead Box
+        ctx.fillStyle = '#DC2626';
+        ctx.beginPath();
+        ctx.arc(blockX + 12, cy, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Movable Zinc Sulfide (ZnS) Detector & Microscope Carriage
+        const detRad = (state.detectorAngleDeg * Math.PI) / 180;
+        const detX = cx + Math.cos(detRad) * ringR;
+        const detY = cy - Math.sin(detRad) * ringR;
+
+        // Acceptance cone highlight
+        ctx.save();
+        ctx.fillStyle = state.scintillationFlash > 0.1
+          ? `rgba(16, 185, 129, ${0.15 + state.scintillationFlash * 0.35})`
+          : 'rgba(15, 118, 110, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        const winRad = (state.detectorWindowDeg * Math.PI) / 180;
+        ctx.arc(cx, cy, ringR, -detRad - winRad, -detRad + winRad);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Draw Detector Housing rotated radially
+        ctx.save();
+        ctx.translate(detX, detY);
+        ctx.rotate(-detRad);
+
+        // ZnS fluorescent screen face
+        ctx.fillStyle = state.scintillationFlash > 0.15 ? '#34D399' : '#A7F3D0';
+        ctx.strokeStyle = '#065F46';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-4, -18, 7, 36, 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Microscope eyepiece body
+        ctx.fillStyle = '#1E3A5F';
+        ctx.strokeStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.roundRect(3, -11, 24, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Drag handle grip lines
+        ctx.strokeStyle = '#93C5FD';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(11, -6); ctx.lineTo(11, 6);
+        ctx.moveTo(16, -6); ctx.lineTo(16, 6);
+        ctx.stroke();
+        ctx.restore();
+
+        // Clean Scientific Diagram Callout Tags
+        drawCalloutLabel(
+          `Thin ${el.name} Foil (${el.nuclide})`,
+          state.model === 'rutherford' ? 'Nuclear model: dense +Ze core' : 'Thomson model: diffuse + charge',
+          cx, cy - foilHalfH,
+          cx + 22, cy - foilHalfH - 36,
+          'left'
+        );
+
+        drawCalloutLabel(
+          'α-Source in Lead Block',
+          `Collimated He²⁺ (${state.energyMeV.toFixed(1)} MeV)`,
+          blockX + blockW / 2, cy - blockH / 2,
+          Math.max(14, blockX - 6), cy - blockH / 2 - 36,
+          'left'
+        );
+
+        drawCalloutLabel(
+          'Movable ZnS Detector',
+          'Drag around ring (0° to ±180°)',
+          detX, detY,
+          detX > cx ? Math.min(canvasWidth - 175, detX + 24) : Math.max(14, detX - 175),
+          detY < cy ? Math.max(26, detY - 28) : Math.min(canvasHeight - 65, detY + 28),
+          'left'
+        );
+
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // RENDER MODE B: ATOMIC LATTICE ZOOM (MICRO)
+      // -----------------------------------------------------------------------
+      function renderMicroView() {
+        const el = ELEMENTS[state.elementKey];
+        const cx = canvasWidth * 0.5;
+        const cy = canvasHeight * 0.48;
+
+        // World coordinates: x in [-240, 240] fm, y in [-160, 160] fm
+        const scale = Math.min(canvasWidth / 490, canvasHeight / 340);
+
+        const toScreenX = (wx) => cx + wx * scale;
+        const toScreenY = (wy) => cy + wy * scale;
+
+        // Femtometre Scale Grid (every 20 fm)
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        for (let wx = -240; wx <= 240; wx += 20) {
+          const sx = toScreenX(wx);
+          ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, canvasHeight); ctx.stroke();
+        }
+        for (let wy = -160; wy <= 160; wy += 20) {
+          const sy = toScreenY(wy);
+          ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(canvasWidth, sy); ctx.stroke();
+        }
+
+        // Draw Scale Bar (50 fm) in Top-Right of Canvas
+        const barLenPx = 50 * scale;
+        const barX = canvasWidth - barLenPx - 24;
+        const barY = 26;
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(barX, barY);
+        ctx.lineTo(barX + barLenPx, barY);
+        ctx.moveTo(barX, barY - 4); ctx.lineTo(barX, barY + 4);
+        ctx.moveTo(barX + barLenPx, barY - 4); ctx.lineTo(barX + barLenPx, barY + 4);
+        ctx.stroke();
+        ctx.fillStyle = '#1E3A5F';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('Scale: 50 fm (5 × 10⁻¹⁴ m)', barX + barLenPx / 2, barY + 14);
+        ctx.textAlign = 'left';
+
+        // Air haze if chamber is not evacuated
+        if (!state.vacuum) {
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.08)';
+          ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        }
+
+        // Render Target Atoms / Nuclei
+        const nuclearR = getNuclearRadiusFm(el.A);
+        const rMin = getClosestApproachFm(el.Z, state.energyMeV);
+
+        for (let idx = 0; idx < state.microNuclei.length; idx++) {
+          const nuc = state.microNuclei[idx];
+          const nx = toScreenX(nuc.x);
+          const ny = toScreenY(nuc.y);
+
+          if (state.model === 'rutherford') {
+            // Optional Electrostatic Equipotential / Closest Approach Rings
+            if (state.showFieldRings) {
+              // Closest approach boundary r_min (head-on turnaround radius)
+              ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+              ctx.setLineDash([4, 4]);
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.arc(nx, ny, rMin * scale, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              // Radial Coulomb field lines (subtle)
+              ctx.strokeStyle = 'rgba(217, 119, 6, 0.14)';
+              ctx.lineWidth = 1;
+              for (let a = 0; a < 360; a += 45) {
+                const rad = (a * Math.PI) / 180;
+                ctx.beginPath();
+                ctx.moveTo(nx + Math.cos(rad) * (nuclearR * scale + 2), ny + Math.sin(rad) * (nuclearR * scale + 2));
+                ctx.lineTo(nx + Math.cos(rad) * (rMin * scale + 14), ny + Math.sin(rad) * (rMin * scale + 14));
+                ctx.stroke();
+              }
+            }
+
+            // Dense Positive Nucleus Sphere
+            const visR = Math.max(6, nuclearR * scale);
+            ctx.fillStyle = el.color;
+            ctx.strokeStyle = '#1E293B';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(nx, ny, visR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // +Ze charge label inside/next to nucleus
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`+${el.Z}e`, nx, ny);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+          } else {
+            // THOMSON PLUM-PUDDING MODEL VISUALIZATION
+            const atomVisR = 54 * scale;
+            const grad = ctx.createRadialGradient(nx, ny, 4, nx, ny, atomVisR);
+            grad.addColorStop(0, 'rgba(251, 191, 36, 0.32)');
+            grad.addColorStop(1, 'rgba(251, 191, 36, 0.08)');
+
+            ctx.fillStyle = grad;
+            ctx.strokeStyle = '#D97706';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(nx, ny, atomVisR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Diffuse '+' signs
+            ctx.fillStyle = '#B45309';
+            ctx.font = '700 12px Inter, sans-serif';
+            ctx.fillText('+', nx - atomVisR * 0.45, ny - atomVisR * 0.25);
+            ctx.fillText('+', nx + atomVisR * 0.35, ny + atomVisR * 0.35);
+            ctx.fillText('+', nx - atomVisR * 0.1, ny + atomVisR * 0.48);
+
+            // Embedded negative electrons ("plums")
+            const electronOffsets = [
+              [-0.35, 0.15], [0.28, -0.32], [0.05, -0.05], [-0.15, -0.42], [0.42, 0.12]
+            ];
+            for (const [ox, oy] of electronOffsets) {
+              const ex = nx + ox * atomVisR;
+              const ey = ny + oy * atomVisR;
+              ctx.fillStyle = '#1E3A5F';
+              ctx.beginPath();
+              ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = '700 8px monospace';
+              ctx.fillText('−', ex - 2.3, ey + 2.5);
+            }
+          }
+        }
+
+        // Single Aimed Mode: Draw Impact Parameter b Guide Line & Aiming Reticle!
+        if (state.beamMode === 'single') {
+          const targetNuc = state.microNuclei[1]; // Central nucleus at (-35, 0)
+          const nucSy = toScreenY(targetNuc.y);
+          const aimSy = toScreenY(-state.impactParamFm);
+          const aimSx = toScreenX(-220);
+
+          // Horizontal incoming aim path preview line
+          ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(aimSx, aimSy);
+          ctx.lineTo(toScreenX(targetNuc.x), aimSy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Vertical impact parameter dimension bracket b
+          const bracketX = toScreenX(-135);
+          if (Math.abs(state.impactParamFm) >= 2) {
+            ctx.strokeStyle = '#DC2626';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(bracketX, nucSy);
+            ctx.lineTo(bracketX, aimSy);
+            ctx.moveTo(bracketX - 4, nucSy); ctx.lineTo(bracketX + 4, nucSy);
+            ctx.moveTo(bracketX - 4, aimSy); ctx.lineTo(bracketX + 4, aimSy);
+            ctx.stroke();
+
+            ctx.fillStyle = '#DC2626';
+            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.fillText(`b = ${Math.abs(state.impactParamFm).toFixed(0)} fm`, bracketX + 8, (nucSy + aimSy) / 2 + 4);
+          }
+
+          // Draggable Aiming Emitter Nozzle on Left Edge
+          ctx.fillStyle = '#DC2626';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(aimSx, aimSy, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Persistent Historical Tracks in Micro View
+        if (state.persistentTracks) {
+          for (const tr of state.completedTracks) {
+            if (tr.mode !== 'micro' || tr.points.length < 2) continue;
+            ctx.strokeStyle = getTrackColor(tr.angleDeg, tr.stoppedInAir);
+            ctx.globalAlpha = 0.42;
+            ctx.lineWidth = Math.abs(tr.angleDeg) > 90 ? 2.0 : 1.35;
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(tr.points[0].x), toScreenY(tr.points[0].y));
+            for (let k = 1; k < tr.points.length; k++) {
+              ctx.lineTo(toScreenX(tr.points[k].x), toScreenY(tr.points[k].y));
+            }
+            ctx.stroke();
+
+            // Mark closest approach dot if toggled
+            if (state.showFieldRings && tr.closestPoint && Math.abs(tr.angleDeg) > 45) {
+              ctx.fillStyle = '#DC2626';
+              ctx.beginPath();
+              ctx.arc(toScreenX(tr.closestPoint.x), toScreenY(tr.closestPoint.y), 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1.0;
+        }
+
+        // Active Moving Alpha Particles in Micro View
+        for (const p of state.particles) {
+          if (p.mode !== 'micro') continue;
+          const exitAngleDeg = (Math.atan2(-p.vy, p.vx) * 180) / Math.PI;
+          const col = getTrackColor(exitAngleDeg, false);
+
+          if (p.trail.length > 1) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(toScreenX(p.trail[0].x), toScreenY(p.trail[0].y));
+            for (let k = 1; k < p.trail.length; k++) {
+              ctx.lineTo(toScreenX(p.trail[k].x), toScreenY(p.trail[k].y));
+            }
+            ctx.stroke();
+          }
+
+          const sx = toScreenX(p.x);
+          const sy = toScreenY(p.y);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        // Callout Annotation for Central Nucleus
+        const centralNuc = state.microNuclei[1];
+        if (state.model === 'rutherford') {
+          drawCalloutLabel(
+            `${el.name} Nucleus (${el.nuclide})`,
+            `R = ${nuclearR.toFixed(2)} fm | r_min = ${rMin.toFixed(1)} fm`,
+            toScreenX(centralNuc.x),
+            toScreenY(centralNuc.y) - Math.max(6, nuclearR * scale),
+            toScreenX(centralNuc.x) + 32,
+            28,
+            'left'
+          );
+        } else {
+          drawCalloutLabel(
+            'Thomson Plum-Pudding Atom',
+            'Diffuse + charge → negligible deflection',
+            toScreenX(centralNuc.x),
+            toScreenY(centralNuc.y) - 54 * scale,
+            toScreenX(centralNuc.x) + 32,
+            28,
+            'left'
+          );
+        }
+      }
+
+      // =========================================================================
+      // 8. MAIN ANIMATION LOOP
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function animateLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        stepSimulation(dt);
+
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        if (state.viewMode === 'macro') {
+          renderMacroView();
+        } else {
+          renderMicroView();
+        }
+
+        requestAnimationFrame(animateLoop);
+      }
+
+      // =========================================================================
+      // 9. POINTER / TOUCH INTERACTIONS ON CANVAS (DRAGGING DETECTOR & AIM)
+      // =========================================================================
+      function getCanvasCoords(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function handlePointerDown(evt) {
+        const pt = getCanvasCoords(evt);
+
+        if (state.viewMode === 'macro') {
+          const cx = canvasWidth * 0.53;
+          const cy = canvasHeight * 0.48;
+          const ringR = Math.min(canvasWidth * 0.36, canvasHeight * 0.39, 235);
+          const distFromCenter = Math.hypot(pt.x - cx, pt.y - cy);
+
+          // Allow dragging anywhere near the detector ring
+          if (Math.abs(distFromCenter - ringR) < 42) {
+            state.draggingDetector = true;
+            updateDetectorFromPoint(pt.x, pt.y, cx, cy);
+          }
+        } else if (state.viewMode === 'micro' && state.beamMode === 'single') {
+          // Check if clicking near the left aiming emitter nozzle or anywhere on left side
+          if (pt.x < canvasWidth * 0.35) {
+            state.draggingAim = true;
+            updateAimFromPoint(pt.y);
+          }
+        }
+      }
+
+      function handlePointerMove(evt) {
+        if (!state.draggingDetector && !state.draggingAim) return;
+        const pt = getCanvasCoords(evt);
+
+        if (state.draggingDetector && state.viewMode === 'macro') {
+          const cx = canvasWidth * 0.53;
+          const cy = canvasHeight * 0.48;
+          updateDetectorFromPoint(pt.x, pt.y, cx, cy);
+        } else if (state.draggingAim && state.viewMode === 'micro') {
+          updateAimFromPoint(pt.y);
+        }
+      }
+
+      function handlePointerUp() {
+        if (state.draggingAim) {
+          state.draggingAim = false;
+          spawnAlphaParticle(state.impactParamFm);
+        }
+        state.draggingDetector = false;
+      }
+
+      function updateDetectorFromPoint(px, py, cx, cy) {
+        // Canvas y is downward, so upward is positive angle
+        const rad = Math.atan2(-(py - cy), px - cx);
+        let deg = Math.round((rad * 180) / Math.PI);
+        state.detectorAngleDeg = deg;
+        ui.detectorSlider.value = deg;
+        updatePhysicsReadouts();
+      }
+
+      function updateAimFromPoint(py) {
+        const cy = canvasHeight * 0.48;
+        const scale = Math.min(canvasWidth / 490, canvasHeight / 340);
+        const worldY = (py - cy) / scale;
+        const clampedB = Math.max(-80, Math.min(80, Math.round(-worldY / 2) * 2));
+        state.impactParamFm = clampedB;
+        ui.impactSlider.value = clampedB;
+        updatePhysicsReadouts();
+      }
+
+      canvas.addEventListener('mousedown', handlePointerDown);
+      window.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mouseup', handlePointerUp);
+
+      canvas.addEventListener('touchstart', handlePointerDown, { passive: true });
+      window.addEventListener('touchmove', handlePointerMove, { passive: true });
+      window.addEventListener('touchend', handlePointerUp);
+
+      // =========================================================================
+      // 10. UI CONTROL EVENT LISTENERS
+      // =========================================================================
+      ui.btnPlayPause.addEventListener('click', () => {
+        state.running = !state.running;
+        ui.playPauseIcon.textContent = state.running ? '❚❚' : '▶';
+        ui.playPauseLabel.textContent = state.running ? 'Pause' : 'Resume';
+        ui.btnPlayPause.className = state.running
+          ? 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition cursor-pointer';
+      });
+
+      ui.btnPulse.addEventListener('click', () => {
+        for (let i = 0; i < 25; i++) {
+          setTimeout(() => spawnAlphaParticle(), i * 24);
+        }
+      });
+
+      ui.btnRapidSample.addEventListener('click', () => {
+        runRapidBatch(1000);
+        // Also fire a visual burst so students see particles on screen
+        for (let i = 0; i < 18; i++) {
+          setTimeout(() => spawnAlphaParticle(), i * 20);
+        }
+      });
+
+      ui.btnReset.addEventListener('click', () => {
+        resetStatsAndTracks();
+      });
+
+      ui.btnAudio.addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled;
+        ui.btnAudio.textContent = state.audioEnabled ? '🔊 Sound On' : '🔇 Sound Off';
+        if (state.audioEnabled) playScintillationClick();
+      });
+
+      // Atomic Model Toggles
+      function setAtomicModel(model) {
+        state.model = model;
+        if (model === 'rutherford') {
+          ui.modelRutherford.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#1E3A5F] text-white shadow-sm transition cursor-pointer';
+          ui.modelThomson.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer';
+        } else {
+          ui.modelThomson.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#D97706] text-white shadow-sm transition cursor-pointer';
+          ui.modelRutherford.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer';
+        }
+        resetStatsAndTracks();
+      }
+      ui.modelRutherford.addEventListener('click', () => setAtomicModel('rutherford'));
+      ui.modelThomson.addEventListener('click', () => setAtomicModel('thomson'));
+
+      // View Scale Toggles
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        state.particles = [];
+        state.completedTracks = [];
+        if (mode === 'macro') {
+          ui.viewMacro.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0F766E] text-white shadow-sm transition cursor-pointer';
+          ui.viewMicro.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer';
+          ui.overlayNote.textContent = 'Drag the ZnS detector around the circular scale (0° to ±180°).';
+        } else {
+          ui.viewMicro.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#0F766E] text-white shadow-sm transition cursor-pointer';
+          ui.viewMacro.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-200/70 transition cursor-pointer';
+          ui.overlayNote.textContent = 'Atomic zoom: observe hyperbolic paths, impact parameter b & r_min.';
+        }
+      }
+      ui.viewMacro.addEventListener('click', () => setViewMode('macro'));
+      ui.viewMicro.addEventListener('click', () => setViewMode('micro'));
+
+      // Element Selector
+      ui.elementSelect.addEventListener('change', (e) => {
+        state.elementKey = e.target.value;
+        resetStatsAndTracks();
+      });
+
+      // Beam Mode Switcher
+      function setBeamMode(mode) {
+        state.beamMode = mode;
+        if (mode === 'continuous') {
+          ui.beamContinuous.className = 'px-2.5 py-1 rounded-md bg-[#1E3A5F] text-white transition cursor-pointer';
+          ui.beamSingle.className = 'px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+          ui.impactControlBox.classList.remove('ring-2', 'ring-[#DC2626]');
+        } else {
+          ui.beamSingle.className = 'px-2.5 py-1 rounded-md bg-[#DC2626] text-white transition cursor-pointer';
+          ui.beamContinuous.className = 'px-2.5 py-1 rounded-md text-slate-700 hover:bg-slate-100 transition cursor-pointer';
+          ui.impactControlBox.classList.add('ring-2', 'ring-[#DC2626]');
+          state.particles = [];
+          spawnAlphaParticle(state.impactParamFm);
+        }
+      }
+      ui.beamContinuous.addEventListener('click', () => setBeamMode('continuous'));
+      ui.beamSingle.addEventListener('click', () => setBeamMode('single'));
+
+      // Kinetic Energy Slider
+      ui.energySlider.addEventListener('input', (e) => {
+        state.energyMeV = parseFloat(e.target.value);
+        updatePhysicsReadouts();
+      });
+
+      // Impact Parameter Slider & Fire Button
+      ui.impactSlider.addEventListener('input', (e) => {
+        state.impactParamFm = parseFloat(e.target.value);
+        updatePhysicsReadouts();
+        if (state.beamMode !== 'single') {
+          setBeamMode('single');
+        }
+      });
+
+      ui.impactSlider.addEventListener('change', () => {
+        spawnAlphaParticle(state.impactParamFm);
+      });
+
+      ui.btnFireSingle.addEventListener('click', () => {
+        if (state.beamMode !== 'single') setBeamMode('single');
+        else spawnAlphaParticle(state.impactParamFm);
+      });
+
+      // Visual & Environment Checkboxes
+      ui.chkPersistent.addEventListener('change', (e) => {
+        state.persistentTracks = e.target.checked;
+        if (!state.persistentTracks) state.completedTracks = [];
+      });
+
+      ui.chkFieldRings.addEventListener('change', (e) => {
+        state.showFieldRings = e.target.checked;
+      });
+
+      ui.chkVacuum.addEventListener('change', (e) => {
+        state.vacuum = e.target.checked;
+        updatePhysicsReadouts();
+      });
+
+      // Detector Angle Slider & Presets
+      ui.detectorSlider.addEventListener('input', (e) => {
+        state.detectorAngleDeg = parseInt(e.target.value, 10);
+        updatePhysicsReadouts();
+      });
+
+      document.querySelectorAll('.preset-angle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ang = parseInt(btn.dataset.angle, 10);
+          state.detectorAngleDeg = ang;
+          ui.detectorSlider.value = ang;
+          updatePhysicsReadouts();
+        });
+      });
+
+      // Teacher Tools Drawer & Reveal Buttons
+      ui.toggleTeacherDrawer.addEventListener('click', () => {
+        const isHidden = ui.teacherDrawerContent.classList.contains('hidden');
+        ui.teacherDrawerContent.classList.toggle('hidden');
+        ui.drawerChevron.textContent = isHidden ? '▼ Hide' : '▲ Show';
+        setTimeout(resizeCanvas, 20);
+      });
+
+      document.querySelectorAll('.reveal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) {
+            const hidden = target.classList.contains('hidden');
+            target.classList.toggle('hidden');
+            btn.textContent = hidden ? 'Hide' : 'Reveal OCR Deduction';
+          }
+        });
+      });
+
+      // Initialize UI & Start Animation on Window Load
+      window.onload = function () {
+        updatePhysicsReadouts();
+        renderHistogram();
+        resizeCanvas();
+        lastTime = performance.now();
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

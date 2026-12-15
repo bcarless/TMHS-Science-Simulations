@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 6.1.3 / 6.4.3">
+<meta name="sim-topic" content="Capacitors &amp; Radioactivity">
+<meta name="description" content="Explore exponential decay across capacitor discharge and radioactive decay using synchronised decay curves and natural logarithm linearisation plots. Adjust resistance, capacitance, decay constant, and background radiation to determine time constants, half-lives, and gradients.">
+<meta name="keywords" content="exponential decay, natural logarithm, linearisation, time constant, half-life, capacitor discharge, radioactive decay, decay constant">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M24 22V98H106" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M24 66H46V98" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <path d="M24 28C36 62 58 84 104 92" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="46" cy="66" r="4" fill="#f59e0b"/>
+    <path d="M134 22V98H216" stroke="#64748b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M150 38V74H198Z" fill="#10b981" fill-opacity="0.16"/>
+    <path d="M150 38V74H198" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <line x1="134" y1="26" x2="214" y2="86" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="134" cy="26" r="4.5" fill="#059669"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR A-Level Physics (H556) — Exponential Decay & Log Linearisation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+            color: #0F172A;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-mono-math {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom Save My Exams style range sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: #E2E8F0;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563EB;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.12s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background: #1D4ED8;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2563EB;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+        }
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            height: 340px;
+        }
+        @media (min-width: 1024px) {
+            .canvas-container {
+                height: 370px;
+            }
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.75rem;
+            touch-action: none;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Educational Header (Save My Exams Style) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold text-lg shadow-xs shrink-0">
+                    e<sup class="text-xs ml-0.5">-kt</sup>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-blue-50 text-blue-700 border border-blue-200">
+                            OCR A-Level Physics (H556)
+                        </span>
+                        <span id="moduleBadge" class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-slate-100 text-slate-600">
+                            Module 6.1 • Capacitors
+                        </span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight mt-0.5">
+                        Exponential Decay &amp; Natural Log Linearisation
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Mode Switcher Tabs -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-auto" role="tablist">
+                <button id="tabCapacitor" role="tab" aria-selected="true"
+                    class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-xs border border-slate-200/80 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M2 12h7M15 12h7M9 5v14M15 5v14" stroke-linecap="round"/>
+                    </svg>
+                    <span>Capacitor Discharge</span>
+                </button>
+                <button id="tabRadioactive" role="tab" aria-selected="false"
+                    class="px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="2.5"/>
+                        <path d="M12 3a9 9 0 0 1 7.79 4.5l-3.9 2.25A4.5 4.5 0 0 0 12 7.5V3zM4.21 7.5A9 9 0 0 1 12 3v4.5a4.5 4.5 0 0 0-3.89 2.25L4.21 7.5zM12 21a9 9 0 0 1-7.79-4.5l3.9-2.25A4.5 4.5 0 0 0 12 16.5V21z"/>
+                    </svg>
+                    <span>Radioactive Decay</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+        <!-- Top Control Card + Key Readouts -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Left: Sliders & Quantity Controls (8 cols) -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <!-- Quantity Selector -->
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Quantity:</span>
+                            <div id="quantitySelector" class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Classroom Reveal Toggles -->
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button id="toggleMarkersBtn" type="button"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span id="toggleMarkersText">Hide Key Markers (τ, T½, Δ)</span>
+                            </button>
+                            <button id="toggleStepsBtn" type="button"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100">
+                                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                                <span id="toggleStepsText">Show Equal-Interval Steps</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Capacitor Controls -->
+                    <div id="capacitorControls" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80">
+                            <div class="flex justify-between items-baseline mb-1.5">
+                                <label for="sliderR" class="text-xs font-bold text-slate-700">Resistance, <span class="font-mono-math">R</span></label>
+                                <span id="valR" class="font-mono-math text-sm font-bold text-blue-700">20 kΩ</span>
+                            </div>
+                            <input id="sliderR" type="range" min="1" max="100" step="1" value="20" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono-math">
+                                <span>1 kΩ</span>
+                                <span>100 kΩ</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80">
+                            <div class="flex justify-between items-baseline mb-1.5">
+                                <label for="sliderC" class="text-xs font-bold text-slate-700">Capacitance, <span class="font-mono-math">C</span></label>
+                                <span id="valC" class="font-mono-math text-sm font-bold text-blue-700">250 µF</span>
+                            </div>
+                            <input id="sliderC" type="range" min="10" max="1000" step="10" value="250" class="w-full">
+                            <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono-math">
+                                <span>10 µF</span>
+                                <span>1000 µF</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80">
+                            <div class="flex justify-between items-baseline mb-1.5">
+                                <label id="labelCapInit" for="sliderCapInit" class="text-xs font-bold text-slate-700">Initial Value, <span class="font-mono-math">V₀</span></label>
+                                <span id="valCapInit" class="font-mono-math text-sm font-bold text-blue-700">12.0 V</span>
+                            </div>
+                            <input id="sliderCapInit" type="range" min="2" max="24" step="0.5" value="12" class="w-full">
+                            <div id="rangeCapInit" class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono-math">
+                                <span>2.0 V</span>
+                                <span>24.0 V</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Radioactive Decay Controls (Hidden by default) -->
+                    <div id="radioactiveControls" class="hidden space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80">
+                                <div class="flex justify-between items-baseline mb-1.5">
+                                    <label for="sliderLambda" class="text-xs font-bold text-slate-700">Decay Constant, <span class="font-mono-math">λ</span></label>
+                                    <span id="valLambda" class="font-mono-math text-sm font-bold text-blue-700">0.14 s⁻¹</span>
+                                </div>
+                                <input id="sliderLambda" type="range" min="0.02" max="0.50" step="0.01" value="0.14" class="w-full">
+                                <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono-math">
+                                    <span>0.02 s⁻¹</span>
+                                    <span>0.50 s⁻¹</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-50/80 rounded-xl p-3.5 border border-slate-200/80">
+                                <div class="flex justify-between items-baseline mb-1.5">
+                                    <label id="labelRadInit" for="sliderRadInit" class="text-xs font-bold text-slate-700">Initial Activity, <span class="font-mono-math">A₀</span></label>
+                                    <span id="valRadInit" class="font-mono-math text-sm font-bold text-blue-700">800 Bq</span>
+                                </div>
+                                <input id="sliderRadInit" type="range" min="100" max="1200" step="20" value="800" class="w-full">
+                                <div id="rangeRadInit" class="flex justify-between text-[11px] text-slate-400 mt-1 font-mono-math">
+                                    <span>100 Bq</span>
+                                    <span>1200 Bq</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Background Radiation Toggle -->
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-rose-50/70 border border-rose-200/80 rounded-xl px-3.5 py-2.5">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                                <input id="toggleBackground" type="checkbox" class="w-4 h-4 rounded text-rose-600 focus:ring-rose-500 border-slate-300 cursor-pointer">
+                                <span class="text-xs font-bold text-slate-800">
+                                    Include Background Radiation (<span id="bgValueLabel" class="font-mono-math text-rose-700">+30 Bq</span>)
+                                </span>
+                            </label>
+                            <span class="text-[11px] text-rose-800 font-medium">
+                                Exam Tip: Background must be subtracted before taking <span class="font-mono-math font-bold">ln</span>!
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Characteristic Constants Cards (4 cols) -->
+                <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3">
+                    <!-- Card 1: Time Constant / Decay Constant -->
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="stat1Title" class="text-xs font-bold uppercase tracking-wider text-amber-900">Time Constant (τ = RC)</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                1/e ≈ 36.8%
+                            </span>
+                        </div>
+                        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                            <span id="stat1Value" class="font-mono-math text-xl sm:text-2xl font-extrabold text-amber-700">5.00 s</span>
+                            <span id="stat1Sub" class="text-[11px] text-amber-900/80 font-medium text-right">Falls to 4.41 V</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Half-Life -->
+                    <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3.5 flex flex-col justify-between">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="stat2Title" class="text-xs font-bold uppercase tracking-wider text-rose-900">Half-Life (T½ = τ ln 2)</span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-200">
+                                50.0%
+                            </span>
+                        </div>
+                        <div class="mt-1.5 flex items-baseline justify-between gap-2">
+                            <span id="stat2Value" class="font-mono-math text-xl sm:text-2xl font-extrabold text-rose-700">3.47 s</span>
+                            <span id="stat2Sub" class="text-[11px] text-rose-900/80 font-medium text-right">Falls to 6.00 V</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Dual Synchronised Graphs Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+            <!-- Left Card: Exponential Decay Curve -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                            <h2 id="expGraphTitle" class="text-base font-bold text-slate-900">Exponential Decay Curve: V against t</h2>
+                        </div>
+                        <p id="expGraphSubtitle" class="text-xs text-slate-500 mt-0.5">
+                            Equal time intervals Δt produce equal fractional decreases
+                        </p>
+                    </div>
+                    <span id="expEquationPill" class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 shrink-0">
+                        V = V₀ e<sup>-t/RC</sup>
+                    </span>
+                </div>
+
+                <div class="canvas-container bg-slate-50/50 rounded-xl border border-slate-200/80">
+                    <canvas id="expCanvas"></canvas>
+                </div>
+
+                <!-- Synchronised Cursor Readout Strip -->
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-500 font-medium flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                        Hover or drag across either graph to inspect time <span class="font-mono-math font-bold text-slate-700">t</span>:
+                    </span>
+                    <div id="hoverReadoutLeft" class="font-mono-math font-semibold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-md">
+                        t = 5.00 s • V = 4.41 V (36.8%)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card: Linearised Natural Logarithm Plot -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5 flex flex-col">
+                <div class="flex items-start justify-between gap-2 mb-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                            <h2 id="lnGraphTitle" class="text-base font-bold text-slate-900">Linearised Plot: ln(V) against t</h2>
+                        </div>
+                        <p id="lnGraphSubtitle" class="text-xs text-slate-500 mt-0.5">
+                            Straight line of form y = mx + c with negative gradient
+                        </p>
+                    </div>
+                    <span id="lnEquationPill" class="font-mono-math text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+                        ln V = -(1/RC)t + ln V₀
+                    </span>
+                </div>
+
+                <div class="canvas-container bg-slate-50/50 rounded-xl border border-slate-200/80">
+                    <canvas id="lnCanvas"></canvas>
+                </div>
+
+                <!-- Synchronised Cursor Readout Strip -->
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+                            <span class="w-2.5 h-2.5 rounded-xs bg-emerald-500/20 border border-emerald-600"></span>
+                            Gradient <span class="font-mono-math font-bold text-emerald-700" id="miniGradReadout">-0.200 s⁻¹</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+                            y-int <span class="font-mono-math font-bold text-slate-800" id="miniInterceptReadout">2.48</span>
+                        </span>
+                    </div>
+                    <div id="hoverReadoutRight" class="font-mono-math font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-md">
+                        t = 5.00 s • ln(V) = 1.48
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Live Equation & H556 Exam-Technique Panel -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                        H556 Exam Technique &amp; Derivation
+                    </span>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-1">
+                        Linearising the Decay Equation into <span class="font-mono-math text-emerald-700">y = mx + c</span>
+                    </h3>
+                </div>
+                <div id="bgWarningBadge" class="hidden px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-medium max-w-md">
+                    <strong>Notice:</strong> Plotting <span class="font-mono-math">ln(C<sub>raw</sub>)</span> instead of <span class="font-mono-math">ln(C<sub>raw</sub> − C<sub>bg</sub>)</span> curves upward at large <span class="font-mono-math">t</span>!
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                <!-- Step 1: Algebraic Rearrangement -->
+                <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">1</span>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Take Natural Logs (ln)</h4>
+                    </div>
+                    <div id="step1Body" class="font-mono-math text-xs sm:text-sm text-slate-800 space-y-1.5 pt-1">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+
+                <!-- Step 2: Match to y = mx + c -->
+                <div class="rounded-xl bg-emerald-50/50 border border-emerald-200/80 p-4 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-900">Identify Gradient &amp; Intercept</h4>
+                    </div>
+                    <div id="step2Body" class="font-mono-math text-xs sm:text-sm text-slate-800 space-y-1.5 pt-1">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+
+                <!-- Step 3: Extract Constant from Graph -->
+                <div class="rounded-xl bg-blue-50/50 border border-blue-200/80 p-4 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                        <h4 id="step3Header" class="text-xs font-bold uppercase tracking-wider text-blue-900">Calculate τ from Gradient</h4>
+                    </div>
+                    <div id="step3Body" class="font-mono-math text-xs sm:text-sm text-slate-800 space-y-1.5 pt-1">
+                        <!-- Dynamic -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /**
+         * OCR A-Level Physics (H556) — Exponential Decay & Log Linearisation Explorer
+         * Self-contained simulation engine with synchronised high-DPI Canvas rendering.
+         */
+        (function () {
+            'use strict';
+
+            // -------------------------------------------------------------------------
+            // 1. PHYSICS CONFIGURATION & QUANTITY DEFINITIONS
+            // -------------------------------------------------------------------------
+            const QUANTITIES = {
+                capacitor: {
+                    V: {
+                        key: 'V',
+                        name: 'Potential Difference',
+                        symbol: 'V',
+                        initSymbol: 'V₀',
+                        unit: 'V',
+                        min: 2,
+                        max: 24,
+                        step: 0.5,
+                        defaultVal: 12.0,
+                        decimals: 2
+                    },
+                    Q: {
+                        key: 'Q',
+                        name: 'Charge',
+                        symbol: 'Q',
+                        initSymbol: 'Q₀',
+                        unit: 'mC',
+                        min: 1,
+                        max: 20,
+                        step: 0.5,
+                        defaultVal: 6.0,
+                        decimals: 2
+                    },
+                    I: {
+                        key: 'I',
+                        name: 'Current',
+                        symbol: 'I',
+                        initSymbol: 'I₀',
+                        unit: 'mA',
+                        min: 1,
+                        max: 50,
+                        step: 1,
+                        defaultVal: 15.0,
+                        decimals: 2
+                    }
+                },
+                radioactive: {
+                    A: {
+                        key: 'A',
+                        name: 'Activity',
+                        symbol: 'A',
+                        initSymbol: 'A₀',
+                        unit: 'Bq',
+                        min: 100,
+                        max: 1200,
+                        step: 20,
+                        defaultVal: 800,
+                        decimals: 1,
+                        bgRate: 30
+                    },
+                    N: {
+                        key: 'N',
+                        name: 'Undecayed Nuclei',
+                        symbol: 'N',
+                        initSymbol: 'N₀',
+                        unit: '×10⁶',
+                        min: 10,
+                        max: 200,
+                        step: 5,
+                        defaultVal: 100,
+                        decimals: 1,
+                        bgRate: 0
+                    },
+                    C: {
+                        key: 'C',
+                        name: 'Count Rate',
+                        symbol: 'C',
+                        initSymbol: 'C₀',
+                        unit: 's⁻¹',
+                        min: 50,
+                        max: 600,
+                        step: 10,
+                        defaultVal: 400,
+                        decimals: 1,
+                        bgRate: 25
+                    }
+                }
+            };
+
+            // -------------------------------------------------------------------------
+            // 2. APPLICATION STATE
+            // -------------------------------------------------------------------------
+            const state = {
+                mode: 'capacitor',          // 'capacitor' | 'radioactive'
+                capQty: 'V',                // 'V' | 'Q' | 'I'
+                radQty: 'A',                // 'A' | 'N' | 'C'
+                R_kOhm: 20,                 // Resistance in kΩ
+                C_uF: 250,                  // Capacitance in µF
+                capInit: 12.0,              // Initial V0 / Q0 / I0
+                lambda: 0.14,               // Decay constant in s^-1
+                radInit: 800,               // Initial A0 / N0 / C0
+                includeBackground: false,   // Toggle background radiation in radioactive mode
+                showMarkers: true,          // Toggle τ, T1/2, and gradient triangle
+                showSteps: false,           // Toggle equal-interval ratio markers
+                hoverTime: null,            // Current scrubbed time in seconds (null -> defaults to τ or T1/2)
+                isDragging: false
+            };
+
+            // -------------------------------------------------------------------------
+            // 3. DOM REFERENCES
+            // -------------------------------------------------------------------------
+            const dom = {
+                tabCapacitor: document.getElementById('tabCapacitor'),
+                tabRadioactive: document.getElementById('tabRadioactive'),
+                moduleBadge: document.getElementById('moduleBadge'),
+                quantitySelector: document.getElementById('quantitySelector'),
+                toggleMarkersBtn: document.getElementById('toggleMarkersBtn'),
+                toggleMarkersText: document.getElementById('toggleMarkersText'),
+                toggleStepsBtn: document.getElementById('toggleStepsBtn'),
+                toggleStepsText: document.getElementById('toggleStepsText'),
+
+                capacitorControls: document.getElementById('capacitorControls'),
+                sliderR: document.getElementById('sliderR'),
+                valR: document.getElementById('valR'),
+                sliderC: document.getElementById('sliderC'),
+                valC: document.getElementById('valC'),
+                sliderCapInit: document.getElementById('sliderCapInit'),
+                labelCapInit: document.getElementById('labelCapInit'),
+                valCapInit: document.getElementById('valCapInit'),
+                rangeCapInit: document.getElementById('rangeCapInit'),
+
+                radioactiveControls: document.getElementById('radioactiveControls'),
+                sliderLambda: document.getElementById('sliderLambda'),
+                valLambda: document.getElementById('valLambda'),
+                sliderRadInit: document.getElementById('sliderRadInit'),
+                labelRadInit: document.getElementById('labelRadInit'),
+                valRadInit: document.getElementById('valRadInit'),
+                rangeRadInit: document.getElementById('rangeRadInit'),
+                toggleBackground: document.getElementById('toggleBackground'),
+                bgValueLabel: document.getElementById('bgValueLabel'),
+
+                stat1Title: document.getElementById('stat1Title'),
+                stat1Value: document.getElementById('stat1Value'),
+                stat1Sub: document.getElementById('stat1Sub'),
+                stat2Title: document.getElementById('stat2Title'),
+                stat2Value: document.getElementById('stat2Value'),
+                stat2Sub: document.getElementById('stat2Sub'),
+
+                expGraphTitle: document.getElementById('expGraphTitle'),
+                expGraphSubtitle: document.getElementById('expGraphSubtitle'),
+                expEquationPill: document.getElementById('expEquationPill'),
+                lnGraphTitle: document.getElementById('lnGraphTitle'),
+                lnGraphSubtitle: document.getElementById('lnGraphSubtitle'),
+                lnEquationPill: document.getElementById('lnEquationPill'),
+
+                expCanvas: document.getElementById('expCanvas'),
+                lnCanvas: document.getElementById('lnCanvas'),
+
+                hoverReadoutLeft: document.getElementById('hoverReadoutLeft'),
+                hoverReadoutRight: document.getElementById('hoverReadoutRight'),
+                miniGradReadout: document.getElementById('miniGradReadout'),
+                miniInterceptReadout: document.getElementById('miniInterceptReadout'),
+
+                bgWarningBadge: document.getElementById('bgWarningBadge'),
+                step1Body: document.getElementById('step1Body'),
+                step2Body: document.getElementById('step2Body'),
+                step3Header: document.getElementById('step3Header'),
+                step3Body: document.getElementById('step3Body')
+            };
+
+            // -------------------------------------------------------------------------
+            // 4. PHYSICS CALCULATIONS
+            // -------------------------------------------------------------------------
+            function getPhysicsModel() {
+                if (state.mode === 'capacitor') {
+                    const qMeta = QUANTITIES.capacitor[state.capQty];
+                    const R_ohms = state.R_kOhm * 1000;
+                    const C_farads = state.C_uF * 1e-6;
+                    const tau = R_ohms * C_farads; // seconds
+                    const k = 1 / tau;             // decay rate constant (1/RC)
+                    const halfLife = tau * Math.LN2;
+                    const x0 = state.capInit;
+                    // Choose a clean time axis window ~ 4.2 * tau so decay down to ~1.5% is visible
+                    const tMax = chooseNiceAxisMax(tau * 4.2);
+
+                    return {
+                        mode: 'capacitor',
+                        qMeta,
+                        x0,
+                        k,
+                        tau,
+                        halfLife,
+                        tMax,
+                        bg: 0,
+                        yMaxExp: x0 * 1.12
+                    };
+                } else {
+                    const qMeta = QUANTITIES.radioactive[state.radQty];
+                    const k = state.lambda;
+                    const tau = 1 / k;             // mean lifetime
+                    const halfLife = Math.LN2 / k;
+                    const x0 = state.radInit;
+                    const bg = (state.includeBackground && qMeta.bgRate > 0) ? qMeta.bgRate : 0;
+                    const tMax = chooseNiceAxisMax(halfLife * 4.5);
+
+                    return {
+                        mode: 'radioactive',
+                        qMeta,
+                        x0,
+                        k,
+                        tau,
+                        halfLife,
+                        tMax,
+                        bg,
+                        yMaxExp: (x0 + bg) * 1.12
+                    };
+                }
+            }
+
+            // Rounds an upper bound to a clean human-readable number for graph axes
+            function chooseNiceAxisMax(rawMax) {
+                if (rawMax <= 0) return 10;
+                const mag = Math.pow(10, Math.floor(Math.log10(rawMax)));
+                const norm = rawMax / mag;
+                let nice;
+                if (norm <= 1.2) nice = 1.2;
+                else if (norm <= 1.5) nice = 1.5;
+                else if (norm <= 2.0) nice = 2.0;
+                else if (norm <= 2.5) nice = 2.5;
+                else if (norm <= 3.0) nice = 3.0;
+                else if (norm <= 4.0) nice = 4.0;
+                else if (norm <= 5.0) nice = 5.0;
+                else if (norm <= 6.0) nice = 6.0;
+                else if (norm <= 8.0) nice = 8.0;
+                else nice = 10.0;
+                return nice * mag;
+            }
+
+            function formatNum(val, decimals = 2) {
+                if (Math.abs(val) >= 100) return val.toFixed(1);
+                if (Math.abs(val) >= 10) return val.toFixed(Math.min(decimals, 2));
+                if (Math.abs(val) < 0.01 && val !== 0) return val.toExponential(2);
+                return val.toFixed(decimals);
+            }
+
+            // -------------------------------------------------------------------------
+            // 5. UI SYNCHRONISATION
+            // -------------------------------------------------------------------------
+            function renderQuantityButtons() {
+                const group = QUANTITIES[state.mode];
+                const activeKey = state.mode === 'capacitor' ? state.capQty : state.radQty;
+                dom.quantitySelector.innerHTML = '';
+
+                Object.values(group).forEach((q) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isActive = q.key === activeKey;
+                    btn.className = isActive
+                        ? 'px-2.5 py-1 rounded-md text-xs font-bold bg-white text-blue-700 shadow-xs border border-slate-200/80 transition-all'
+                        : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+                    btn.textContent = `${q.name} (${q.symbol})`;
+                    btn.addEventListener('click', () => {
+                        if (state.mode === 'capacitor') {
+                            state.capQty = q.key;
+                            state.capInit = q.defaultVal;
+                        } else {
+                            state.radQty = q.key;
+                            state.radInit = q.defaultVal;
+                            if (q.bgRate === 0) {
+                                state.includeBackground = false;
+                                dom.toggleBackground.checked = false;
+                            }
+                        }
+                        syncSliderBounds();
+                        updateAll();
+                    });
+                    dom.quantitySelector.appendChild(btn);
+                });
+            }
+
+            function syncSliderBounds() {
+                if (state.mode === 'capacitor') {
+                    const q = QUANTITIES.capacitor[state.capQty];
+                    dom.sliderCapInit.min = q.min;
+                    dom.sliderCapInit.max = q.max;
+                    dom.sliderCapInit.step = q.step;
+                    dom.sliderCapInit.value = state.capInit;
+                    dom.labelCapInit.innerHTML = `Initial ${q.name}, <span class="font-mono-math">${q.initSymbol}</span>`;
+                    dom.rangeCapInit.innerHTML = `<span>${q.min} ${q.unit}</span><span>${q.max} ${q.unit}</span>`;
+                } else {
+                    const q = QUANTITIES.radioactive[state.radQty];
+                    dom.sliderRadInit.min = q.min;
+                    dom.sliderRadInit.max = q.max;
+                    dom.sliderRadInit.step = q.step;
+                    dom.sliderRadInit.value = state.radInit;
+                    dom.labelRadInit.innerHTML = `Initial ${q.name}, <span class="font-mono-math">${q.initSymbol}</span>`;
+                    dom.rangeRadInit.innerHTML = `<span>${q.min} ${q.unit}</span><span>${q.max} ${q.unit}</span>`;
+
+                    // Background toggle availability (N has no background count rate)
+                    const bgRow = dom.toggleBackground.closest('div');
+                    if (q.bgRate === 0) {
+                        bgRow.classList.add('opacity-50', 'pointer-events-none');
+                        dom.bgValueLabel.textContent = 'N/A for Nuclei';
+                    } else {
+                        bgRow.classList.remove('opacity-50', 'pointer-events-none');
+                        dom.bgValueLabel.textContent = `+${q.bgRate} ${q.unit}`;
+                    }
+                }
+            }
+
+            function updateAll() {
+                const model = getPhysicsModel();
+                const { qMeta, x0, k, tau, halfLife, tMax, bg } = model;
+
+                // Update Slider Readouts
+                if (state.mode === 'capacitor') {
+                    dom.valR.textContent = `${state.R_kOhm} kΩ`;
+                    dom.valC.textContent = `${state.C_uF} µF`;
+                    dom.valCapInit.textContent = `${formatNum(x0, 1)} ${qMeta.unit}`;
+
+                    dom.stat1Title.textContent = 'Time Constant (τ = RC)';
+                    dom.stat1Value.textContent = `${formatNum(tau, 2)} s`;
+                    dom.stat1Sub.textContent = `Falls to ${formatNum(x0 * Math.exp(-1), 2)} ${qMeta.unit}`;
+
+                    dom.stat2Title.textContent = 'Half-Life (T½ = τ ln 2)';
+                    dom.stat2Value.textContent = `${formatNum(halfLife, 2)} s`;
+                    dom.stat2Sub.textContent = `Falls to ${formatNum(x0 * 0.5, 2)} ${qMeta.unit}`;
+
+                    dom.expGraphTitle.textContent = `Exponential Decay: ${qMeta.symbol} against t`;
+                    dom.expEquationPill.innerHTML = `${qMeta.symbol} = ${qMeta.initSymbol} e<sup>-t/RC</sup>`;
+                    dom.lnGraphTitle.textContent = `Linearised Plot: ln(${qMeta.symbol}) against t`;
+                    dom.lnEquationPill.textContent = `ln(${qMeta.symbol}) = -(1/RC)t + ln(${qMeta.initSymbol})`;
+                } else {
+                    dom.valLambda.textContent = `${state.lambda.toFixed(2)} s⁻¹`;
+                    dom.valRadInit.textContent = `${formatNum(x0, 0)} ${qMeta.unit}`;
+
+                    dom.stat1Title.textContent = 'Mean Lifetime (τ = 1/λ)';
+                    dom.stat1Value.textContent = `${formatNum(tau, 2)} s`;
+                    dom.stat1Sub.textContent = `Falls to ${formatNum(x0 * Math.exp(-1), 1)} ${qMeta.unit}`;
+
+                    dom.stat2Title.textContent = 'Half-Life (T½ = ln 2 / λ)';
+                    dom.stat2Value.textContent = `${formatNum(halfLife, 2)} s`;
+                    dom.stat2Sub.textContent = `Falls to ${formatNum(x0 * 0.5, 1)} ${qMeta.unit}`;
+
+                    const rawSym = bg > 0 ? `${qMeta.symbol}<sub>raw</sub>` : qMeta.symbol;
+                    dom.expGraphTitle.innerHTML = `Exponential Decay: ${rawSym} against t`;
+                    dom.expEquationPill.innerHTML = bg > 0
+                        ? `${qMeta.symbol}<sub>raw</sub> = ${qMeta.initSymbol} e<sup>-λt</sup> + ${bg}`
+                        : `${qMeta.symbol} = ${qMeta.initSymbol} e<sup>-λt</sup>`;
+                    dom.lnGraphTitle.textContent = bg > 0
+                        ? `Linearised Corrected Plot: ln(${qMeta.symbol}) against t`
+                        : `Linearised Plot: ln(${qMeta.symbol}) against t`;
+                    dom.lnEquationPill.textContent = `ln(${qMeta.symbol}) = -λt + ln(${qMeta.initSymbol})`;
+                }
+
+                // Background warning banner
+                if (state.mode === 'radioactive' && bg > 0) {
+                    dom.bgWarningBadge.classList.remove('hidden');
+                } else {
+                    dom.bgWarningBadge.classList.add('hidden');
+                }
+
+                // Determine active inspect time t
+                const inspectT = state.hoverTime !== null
+                    ? Math.max(0, Math.min(tMax, state.hoverTime))
+                    : (state.mode === 'capacitor' ? Math.min(tMax, tau) : Math.min(tMax, halfLife));
+
+                // Update Hover Readout Bars
+                const pureVal = x0 * Math.exp(-k * inspectT);
+                const measuredVal = pureVal + bg;
+                const pctRemaining = (pureVal / x0) * 100;
+                const lnVal = Math.log(pureVal);
+
+                dom.hoverReadoutLeft.textContent = bg > 0
+                    ? `t = ${formatNum(inspectT, 2)} s • ${qMeta.symbol}_raw = ${formatNum(measuredVal, 1)} ${qMeta.unit} (Net: ${formatNum(pureVal, 1)})`
+                    : `t = ${formatNum(inspectT, 2)} s • ${qMeta.symbol} = ${formatNum(pureVal, qMeta.decimals)} ${qMeta.unit} (${pctRemaining.toFixed(1)}%)`;
+
+                dom.hoverReadoutRight.textContent = `t = ${formatNum(inspectT, 2)} s • ln(${qMeta.symbol}) = ${lnVal.toFixed(2)}`;
+                dom.miniGradReadout.textContent = `${(-k).toFixed(3)} s⁻¹`;
+                dom.miniInterceptReadout.textContent = `${Math.log(x0).toFixed(2)}`;
+
+                // Update Exam-Technique Derivation Cards
+                updateDerivationPanel(model);
+
+                // Render Both Canvases
+                drawExponentialGraph(model, inspectT);
+                drawLinearisedGraph(model, inspectT);
+            }
+
+            function updateDerivationPanel(model) {
+                const { qMeta, x0, k, tau, halfLife, bg } = model;
+                const sym = qMeta.symbol;
+                const initSym = qMeta.initSymbol;
+                const lnX0 = Math.log(x0);
+
+                if (state.mode === 'capacitor') {
+                    dom.step1Body.innerHTML = `
+                        <div>Start: <span class="font-bold text-blue-700">${sym} = ${initSym} e<sup>−t/RC</sup></span></div>
+                        <div>Divide by ${initSym}: <span class="text-slate-600">${sym}/${initSym} = e<sup>−t/RC</sup></span></div>
+                        <div>Take ln: <span class="font-bold text-emerald-700">ln(${sym}) = −(1/RC)t + ln(${initSym})</span></div>
+                    `;
+                    dom.step2Body.innerHTML = `
+                        <div>Compare with <span class="font-bold">y = mx + c</span>:</div>
+                        <div>• Gradient <span class="font-bold text-emerald-700">m = −1/RC = ${(-k).toFixed(3)} s⁻¹</span></div>
+                        <div>• y-intercept <span class="font-bold text-slate-900">c = ln(${initSym}) = ${lnX0.toFixed(2)}</span></div>
+                    `;
+                    dom.step3Header.textContent = 'Calculate τ & C from Gradient';
+                    dom.step3Body.innerHTML = `
+                        <div>τ = RC = −1 / gradient</div>
+                        <div>τ = −1 / (${(-k).toFixed(3)}) = <span class="font-bold text-amber-700">${formatNum(tau, 2)} s</span></div>
+                        <div>Initial value: ${initSym} = e<sup>${lnX0.toFixed(2)}</sup> = <span class="font-bold text-blue-700">${formatNum(x0, 2)} ${qMeta.unit}</span></div>
+                    `;
+                } else {
+                    const bgNote = bg > 0
+                        ? `<div class="text-rose-700 font-semibold">First subtract background: ${sym} = ${sym}<sub>raw</sub> − ${bg}</div>`
+                        : '';
+                    dom.step1Body.innerHTML = `
+                        ${bgNote}
+                        <div>Start: <span class="font-bold text-blue-700">${sym} = ${initSym} e<sup>−λt</sup></span></div>
+                        <div>Take ln: <span class="font-bold text-emerald-700">ln(${sym}) = −λt + ln(${initSym})</span></div>
+                    `;
+                    dom.step2Body.innerHTML = `
+                        <div>Compare with <span class="font-bold">y = mx + c</span>:</div>
+                        <div>• Gradient <span class="font-bold text-emerald-700">m = −λ = ${(-k).toFixed(3)} s⁻¹</span></div>
+                        <div>• y-intercept <span class="font-bold text-slate-900">c = ln(${initSym}) = ${lnX0.toFixed(2)}</span></div>
+                    `;
+                    dom.step3Header.textContent = 'Calculate λ & T½ from Gradient';
+                    dom.step3Body.innerHTML = `
+                        <div>λ = −gradient = <span class="font-bold text-blue-700">${k.toFixed(3)} s⁻¹</span></div>
+                        <div>T½ = ln(2) / λ = 0.693 / ${k.toFixed(3)} = <span class="font-bold text-rose-700">${formatNum(halfLife, 2)} s</span></div>
+                        <div>Initial value: ${initSym} = e<sup>${lnX0.toFixed(2)}</sup> = <span class="font-bold text-slate-900">${formatNum(x0, 1)} ${qMeta.unit}</span></div>
+                    `;
+                }
+            }
+
+            // -------------------------------------------------------------------------
+            // 6. HIGH-DPI CANVAS GRAPH RENDERERS
+            // -------------------------------------------------------------------------
+            function setupCanvas(canvas) {
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return null;
+                if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+                    canvas.width = Math.round(rect.width * dpr);
+                    canvas.height = Math.round(rect.height * dpr);
+                }
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { ctx, width: rect.width, height: rect.height };
+            }
+
+            // Left Graph: Exponential Decay Curve (x vs. t)
+            function drawExponentialGraph(model, inspectT) {
+                const setup = setupCanvas(dom.expCanvas);
+                if (!setup) return;
+                const { ctx, width, height } = setup;
+                const { qMeta, x0, k, tau, halfLife, tMax, bg, yMaxExp } = model;
+
+                const pad = { top: 24, right: 24, bottom: 44, left: 58 };
+                const plotW = width - pad.left - pad.right;
+                const plotH = height - pad.top - pad.bottom;
+
+                const toX = (t) => pad.left + (t / tMax) * plotW;
+                const toY = (val) => pad.top + plotH - (val / yMaxExp) * plotH;
+
+                // Clear background
+                ctx.clearRect(0, 0, width, height);
+
+                // Grid lines & Ticks
+                drawGridAndAxes(ctx, {
+                    pad, plotW, plotH, width, height,
+                    xMax: tMax,
+                    yMin: 0,
+                    yMax: yMaxExp,
+                    xLabel: 'Time, t (s)',
+                    yLabel: `${qMeta.symbol} (${qMeta.unit})`
+                });
+
+                // Background Radiation Asymptote (if active)
+                if (bg > 0) {
+                    const yBg = toY(bg);
+                    ctx.save();
+                    ctx.strokeStyle = '#E11D48';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, yBg);
+                    ctx.lineTo(pad.left + plotW, yBg);
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#BE123C';
+                    ctx.font = '600 11px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`Background = ${bg} ${qMeta.unit}`, pad.left + plotW - 6, yBg - 6);
+                    ctx.restore();
+                }
+
+                // Optional: Equal-Interval Stepped Ratio Markers (every 1 Half-Life)
+                if (state.showSteps) {
+                    ctx.save();
+                    for (let n = 1; n <= 4; n++) {
+                        const tStep = n * halfLife;
+                        if (tStep > tMax) break;
+                        const tPrev = (n - 1) * halfLife;
+                        const yPrev = toY(x0 * Math.pow(0.5, n - 1) + bg);
+                        const yCurr = toY(x0 * Math.pow(0.5, n) + bg);
+                        const xPrev = toX(tPrev);
+                        const xCurr = toX(tStep);
+
+                        // Horizontal step right, vertical drop down
+                        ctx.strokeStyle = '#6366F1';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([3, 3]);
+                        ctx.beginPath();
+                        ctx.moveTo(xPrev, yPrev);
+                        ctx.lineTo(xCurr, yPrev);
+                        ctx.lineTo(xCurr, yCurr);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#4338CA';
+                        ctx.font = '600 10px JetBrains Mono, monospace';
+                        ctx.textAlign = 'left';
+                        if (n <= 3) {
+                            ctx.fillText(`×½`, xCurr + 4, (yPrev + yCurr) / 2 + 3);
+                        }
+                    }
+                    ctx.restore();
+                }
+
+                // Key Markers: Time Constant τ (36.8%) and Half-Life T1/2 (50%)
+                if (state.showMarkers) {
+                    // 1. Half-life T1/2 (Rose)
+                    if (halfLife <= tMax) {
+                        const xHalf = toX(halfLife);
+                        const yHalf = toY(x0 * 0.5 + bg);
+                        drawDashedDropLines(ctx, pad, xHalf, yHalf, '#E11D48', `T½ = ${formatNum(halfLife, 2)}s`, '50%');
+                    }
+                    // 2. Time constant τ (Amber)
+                    if (tau <= tMax) {
+                        const xTau = toX(tau);
+                        const yTau = toY(x0 * Math.exp(-1) + bg);
+                        drawDashedDropLines(ctx, pad, xTau, yTau, '#D97706', `τ = ${formatNum(tau, 2)}s`, '36.8%');
+                    }
+                }
+
+                // Main Exponential Decay Curve
+                ctx.save();
+                ctx.strokeStyle = '#2563EB';
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                const steps = 160;
+                for (let i = 0; i <= steps; i++) {
+                    const t = (i / steps) * tMax;
+                    const val = x0 * Math.exp(-k * t) + bg;
+                    const px = toX(t);
+                    const py = toY(val);
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Subtle area fill under curve
+                ctx.lineTo(toX(tMax), toY(0));
+                ctx.lineTo(toX(0), toY(0));
+                ctx.closePath();
+                const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+                grad.addColorStop(0, 'rgba(37, 99, 235, 0.12)');
+                grad.addColorStop(1, 'rgba(37, 99, 235, 0.0)');
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.restore();
+
+                // Interactive Hover Cursor
+                const hx = toX(inspectT);
+                const hy = toY(x0 * Math.exp(-k * inspectT) + bg);
+                drawCursorCrosshair(ctx, pad, plotW, plotH, hx, hy, '#2563EB');
+
+                // Store coordinate mapping for pointer interaction
+                dom.expCanvas._plotBounds = { pad, plotW, tMax };
+            }
+
+            // Right Graph: Linearised Natural Logarithm Plot (ln(x) vs. t)
+            function drawLinearisedGraph(model, inspectT) {
+                const setup = setupCanvas(dom.lnCanvas);
+                if (!setup) return;
+                const { ctx, width, height } = setup;
+                const { qMeta, x0, k, tMax, bg } = model;
+
+                const pad = { top: 24, right: 24, bottom: 44, left: 58 };
+                const plotW = width - pad.left - pad.right;
+                const plotH = height - pad.top - pad.bottom;
+
+                const yStart = Math.log(x0);
+                const yEnd = Math.log(x0) - k * tMax;
+
+                // Give neat vertical headroom and footroom
+                const rawSpan = Math.max(1.5, yStart - yEnd);
+                const yMaxLn = Math.ceil((yStart + rawSpan * 0.15) * 2) / 2;
+                const yMinLn = Math.floor((yEnd - rawSpan * 0.15) * 2) / 2;
+
+                const toX = (t) => pad.left + (t / tMax) * plotW;
+                const toY = (lnVal) => pad.top + plotH - ((lnVal - yMinLn) / (yMaxLn - yMinLn)) * plotH;
+
+                ctx.clearRect(0, 0, width, height);
+
+                drawGridAndAxes(ctx, {
+                    pad, plotW, plotH, width, height,
+                    xMax: tMax,
+                    yMin: yMinLn,
+                    yMax: yMaxLn,
+                    xLabel: 'Time, t (s)',
+                    yLabel: `ln(${qMeta.symbol})`
+                });
+
+                // Optional: Uncorrected curve when background radiation is toggled ON
+                // Shows students why forgetting to subtract background bends the ln graph upward!
+                if (bg > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#E11D48';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    const steps = 120;
+                    for (let i = 0; i <= steps; i++) {
+                        const t = (i / steps) * tMax;
+                        const rawVal = x0 * Math.exp(-k * t) + bg;
+                        const lnRaw = Math.log(rawVal);
+                        const px = toX(t);
+                        const py = toY(lnRaw);
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+
+                    // Label the upward curve near the right side
+                    const tLabel = tMax * 0.72;
+                    const pyLabel = toY(Math.log(x0 * Math.exp(-k * tLabel) + bg));
+                    ctx.fillStyle = '#BE123C';
+                    ctx.font = '600 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`Uncorrected ln(${qMeta.symbol}_raw) curves!`, toX(tLabel), pyLabel - 10);
+                    ctx.restore();
+                }
+
+                // Gradient Triangle (Right-angled triangle drawn directly under the straight line)
+                if (state.showMarkers) {
+                    const t1 = tMax * 0.18;
+                    const t2 = tMax * 0.78;
+                    const ln1 = yStart - k * t1;
+                    const ln2 = yStart - k * t2;
+
+                    const x1 = toX(t1);
+                    const y1 = toY(ln1);
+                    const x2 = toX(t2);
+                    const y2 = toY(ln2);
+
+                    ctx.save();
+                    // Shaded triangle
+                    ctx.fillStyle = 'rgba(5, 150, 105, 0.10)';
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x1, y2);
+                    ctx.lineTo(x2, y2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Dashed legs
+                    ctx.strokeStyle = '#059669';
+                    ctx.lineWidth = 1.6;
+                    ctx.setLineDash([4, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x1, y2);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+
+                    // Labels for Δ(ln x) and Δt
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#065F46';
+                    ctx.font = '700 11px JetBrains Mono, monospace';
+                    ctx.textAlign = 'right';
+                    const dLn = (ln2 - ln1).toFixed(2);
+                    ctx.fillText(`Δln(${qMeta.symbol}) = ${dLn}`, x1 - 6, (y1 + y2) / 2 + 4);
+
+                    ctx.textAlign = 'center';
+                    const dT = (t2 - t1).toFixed(2);
+                    ctx.fillText(`Δt = ${dT} s`, (x1 + x2) / 2, y2 + 15);
+                    ctx.restore();
+                }
+
+                // Main Linearised Straight Line: ln(x) = -kt + ln(x0)
+                ctx.save();
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(toX(0), toY(yStart));
+                ctx.lineTo(toX(tMax), toY(yEnd));
+                ctx.stroke();
+
+                // Highlight y-intercept dot
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                ctx.arc(toX(0), toY(yStart), 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // y-intercept pill label
+                ctx.fillStyle = '#064E3B';
+                ctx.font = '700 11px JetBrains Mono, monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText(`c = ${yStart.toFixed(2)}`, toX(0) + 8, toY(yStart) - 6);
+                ctx.restore();
+
+                // Synchronised Hover Cursor
+                const hx = toX(inspectT);
+                const hy = toY(yStart - k * inspectT);
+                drawCursorCrosshair(ctx, pad, plotW, plotH, hx, hy, '#059669');
+
+                dom.lnCanvas._plotBounds = { pad, plotW, tMax };
+            }
+
+            // Shared Helper: Gridlines, Ticks & Axis Titles
+            function drawGridAndAxes(ctx, opts) {
+                const { pad, plotW, plotH, width, height, xMax, yMin, yMax, xLabel, yLabel } = opts;
+
+                ctx.save();
+                ctx.font = '500 11px JetBrains Mono, monospace';
+                ctx.fillStyle = '#64748B';
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1;
+
+                // Horizontal grid lines (5 divisions)
+                const ySteps = 5;
+                for (let i = 0; i <= ySteps; i++) {
+                    const frac = i / ySteps;
+                    const val = yMin + frac * (yMax - yMin);
+                    const y = pad.top + plotH - frac * plotH;
+
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, y);
+                    ctx.lineTo(pad.left + plotW, y);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'right';
+                    ctx.fillText(formatAxisTick(val), pad.left - 8, y + 3.5);
+                }
+
+                // Vertical grid lines (5 divisions)
+                const xSteps = 5;
+                for (let i = 0; i <= xSteps; i++) {
+                    const frac = i / xSteps;
+                    const val = frac * xMax;
+                    const x = pad.left + frac * plotW;
+
+                    ctx.beginPath();
+                    ctx.moveTo(x, pad.top);
+                    ctx.lineTo(x, pad.top + plotH);
+                    ctx.stroke();
+
+                    ctx.textAlign = 'center';
+                    ctx.fillText(formatAxisTick(val), x, pad.top + plotH + 16);
+                }
+
+                // Main Axes Border
+                ctx.strokeStyle = '#94A3B8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(pad.left, pad.top);
+                ctx.lineTo(pad.left, pad.top + plotH);
+                ctx.lineTo(pad.left + plotW, pad.top + plotH);
+                ctx.stroke();
+
+                // Axis Labels
+                ctx.fillStyle = '#1E293B';
+                ctx.font = '700 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(xLabel, pad.left + plotW / 2, height - 8);
+
+                ctx.save();
+                ctx.translate(16, pad.top + plotH / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText(yLabel, 0, 0);
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            function formatAxisTick(val) {
+                if (Math.abs(val) < 1e-9) return '0';
+                if (Math.abs(val) >= 100) return Math.round(val).toString();
+                if (Math.abs(val) >= 10) return val.toFixed(1).replace(/\.0$/, '');
+                return val.toFixed(2).replace(/\.?0+$/, '');
+            }
+
+            // Shared Helper: Dashed Reference Guidelines for τ and T1/2
+            function drawDashedDropLines(ctx, pad, px, py, color, xTag, yTag) {
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+
+                // Horizontal line to y-axis
+                ctx.beginPath();
+                ctx.moveTo(pad.left, py);
+                ctx.lineTo(px, py);
+                // Vertical line to x-axis
+                ctx.lineTo(px, pad.top + (ctx.canvas.height / (window.devicePixelRatio || 1)) - pad.top - pad.bottom);
+                ctx.stroke();
+
+                // Point dot
+                ctx.setLineDash([]);
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(px, py, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tag near point
+                ctx.font = '700 10.5px Inter, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`${xTag} (${yTag})`, px + 6, py - 6);
+                ctx.restore();
+            }
+
+            // Shared Helper: Interactive Crosshair & Point Marker
+            function drawCursorCrosshair(ctx, pad, plotW, plotH, hx, hy, color) {
+                if (hx < pad.left || hx > pad.left + plotW) return;
+                ctx.save();
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 1.25;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(hx, pad.top);
+                ctx.lineTo(hx, pad.top + plotH);
+                ctx.stroke();
+
+                // Outer glow ring
+                ctx.setLineDash([]);
+                ctx.fillStyle = color + '33';
+                ctx.beginPath();
+                ctx.arc(hx, hy, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Inner dot
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // -------------------------------------------------------------------------
+            // 7. POINTER / TOUCH SCRUBBING FOR SYNCHRONISED GRAPHS
+            // -------------------------------------------------------------------------
+            function attachScrubbing(canvas) {
+                const handlePointer = (clientX) => {
+                    const bounds = canvas._plotBounds;
+                    if (!bounds) return;
+                    const rect = canvas.getBoundingClientRect();
+                    const relX = clientX - rect.left;
+                    const clampedX = Math.max(bounds.pad.left, Math.min(bounds.pad.left + bounds.plotW, relX));
+                    const frac = (clampedX - bounds.pad.left) / bounds.plotW;
+                    state.hoverTime = frac * bounds.tMax;
+                    updateAll();
+                };
+
+                canvas.addEventListener('pointerdown', (e) => {
+                    state.isDragging = true;
+                    canvas.setPointerCapture(e.pointerId);
+                    handlePointer(e.clientX);
+                });
+
+                canvas.addEventListener('pointermove', (e) => {
+                    if (state.isDragging || e.pointerType === 'mouse') {
+                        handlePointer(e.clientX);
+                    }
+                });
+
+                canvas.addEventListener('pointerup', (e) => {
+                    state.isDragging = false;
+                    if (canvas.hasPointerCapture(e.pointerId)) {
+                        canvas.releasePointerCapture(e.pointerId);
+                    }
+                });
+            }
+
+            // -------------------------------------------------------------------------
+            // 8. EVENT LISTENERS & INITIALISATION
+            // -------------------------------------------------------------------------
+            function switchMode(newMode) {
+                if (state.mode === newMode) return;
+                state.mode = newMode;
+                state.hoverTime = null;
+
+                if (newMode === 'capacitor') {
+                    dom.tabCapacitor.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-xs border border-slate-200/80 flex items-center gap-2';
+                    dom.tabRadioactive.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2';
+                    dom.moduleBadge.textContent = 'Module 6.1 • Capacitors';
+                    dom.capacitorControls.classList.remove('hidden');
+                    dom.radioactiveControls.classList.add('hidden');
+                } else {
+                    dom.tabRadioactive.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white text-blue-700 shadow-xs border border-slate-200/80 flex items-center gap-2';
+                    dom.tabCapacitor.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-2';
+                    dom.moduleBadge.textContent = 'Module 6.4 • Nuclear Physics';
+                    dom.radioactiveControls.classList.remove('hidden');
+                    dom.capacitorControls.classList.add('hidden');
+                }
+
+                renderQuantityButtons();
+                syncSliderBounds();
+                updateAll();
+            }
+
+            dom.tabCapacitor.addEventListener('click', () => switchMode('capacitor'));
+            dom.tabRadioactive.addEventListener('click', () => switchMode('radioactive'));
+
+            dom.sliderR.addEventListener('input', (e) => {
+                state.R_kOhm = parseFloat(e.target.value);
+                state.hoverTime = null;
+                updateAll();
+            });
+
+            dom.sliderC.addEventListener('input', (e) => {
+                state.C_uF = parseFloat(e.target.value);
+                state.hoverTime = null;
+                updateAll();
+            });
+
+            dom.sliderCapInit.addEventListener('input', (e) => {
+                state.capInit = parseFloat(e.target.value);
+                updateAll();
+            });
+
+            dom.sliderLambda.addEventListener('input', (e) => {
+                state.lambda = parseFloat(e.target.value);
+                state.hoverTime = null;
+                updateAll();
+            });
+
+            dom.sliderRadInit.addEventListener('input', (e) => {
+                state.radInit = parseFloat(e.target.value);
+                updateAll();
+            });
+
+            dom.toggleBackground.addEventListener('change', (e) => {
+                state.includeBackground = e.target.checked;
+                updateAll();
+            });
+
+            dom.toggleMarkersBtn.addEventListener('click', () => {
+                state.showMarkers = !state.showMarkers;
+                dom.toggleMarkersText.textContent = state.showMarkers
+                    ? 'Hide Key Markers (τ, T½, Δ)'
+                    : 'Show Key Markers (τ, T½, Δ)';
+                dom.toggleMarkersBtn.className = state.showMarkers
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                updateAll();
+            });
+
+            dom.toggleStepsBtn.addEventListener('click', () => {
+                state.showSteps = !state.showSteps;
+                dom.toggleStepsText.textContent = state.showSteps
+                    ? 'Hide Equal-Interval Steps'
+                    : 'Show Equal-Interval Steps';
+                dom.toggleStepsBtn.className = state.showSteps
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+                updateAll();
+            });
+
+            attachScrubbing(dom.expCanvas);
+            attachScrubbing(dom.lnCanvas);
+
+            window.addEventListener('resize', () => {
+                updateAll();
+            });
+
+            // Boot on load
+            window.addEventListener('load', () => {
+                renderQuantityButtons();
+                syncSliderBounds();
+                updateAll();
+            });
+        })();
+    </script>
+</body>
+</html>

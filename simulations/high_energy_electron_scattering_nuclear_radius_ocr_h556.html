@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 6.4.1">
+<meta name="sim-topic" content="Nuclear &amp; Particles">
+<meta name="description" content="Explore high-energy electron scattering off target nuclides using a linear accelerator and rotatable magnetic spectrometer. Adjust the beam energy, target foil, and scattering angle to locate diffraction minima and verify the nuclear radius law across multiple nuclides.">
+<meta name="keywords" content="electron scattering, nuclear radius, de broglie wavelength, electron diffraction, diffraction minimum, linear accelerator, nucleon number, nuclear density">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="26" y1="66" x2="26" y2="106" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45"/>
+    <line x1="40" y1="66" x2="40" y2="106" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.6"/>
+    <line x1="54" y1="66" x2="54" y2="106" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.75"/>
+    <line x1="68" y1="66" x2="68" y2="106" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.9"/>
+    <line x1="20" y1="86" x2="80" y2="86" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M75 81.5L81 86L75 90.5" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="95" y1="86" x2="214" y2="86" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="4 4"/>
+    <path d="M112.6 20.3A68 68 0 0 1 162.3 76.5" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 3"/>
+    <path d="M105.1 64.2A24 24 0 0 1 118.6 81.8" stroke="#14b8a6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M111.1 51.6A38 38 0 0 1 132.4 79.4" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.65"/>
+    <path d="M123 86A28 28 0 0 0 117.1 68.8" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+    <line x1="95" y1="86" x2="152" y2="41.5" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.55"/>
+    <circle cx="131" cy="57.9" r="3" fill="#3b82f6"/>
+    <circle cx="144" cy="47.7" r="3" fill="#3b82f6"/>
+    <g transform="translate(162 33.6) rotate(-38)">
+      <rect x="-11" y="-8" width="22" height="16" rx="3" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+      <line x1="11" y1="-8" x2="11" y2="8" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <circle cx="95" cy="86" r="10" fill="#0f766e" stroke="#2dd4bf" stroke-width="2.2"/>
+    <circle cx="92" cy="83" r="2.5" fill="#ffffff" fill-opacity="0.75"/>
+  </svg>
+</template>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCR H556 Physics — High-Energy Electron Scattering &amp; Nuclear Radius</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --teal: #0F766E;
+      --electric: #2563EB;
+      --amber: #D97706;
+      --slate-bg: #F8FAFC;
+      --border-col: #CBD5E1;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      user-select: none;
+    }
+    .font-mono-tech {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    /* Crisp scientific sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      background: #CBD5E1;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #2563EB;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1E3A5F;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+    }
+    .sim-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP CLASSROOM HEADER BAR -->
+  <header class="bg-[#1E3A5F] text-white px-4 py-2.5 shadow-sm border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-3">
+      <div class="bg-white/10 border border-white/20 rounded-lg px-2.5 py-1 text-xs font-mono-tech font-semibold tracking-wider text-amber-300">
+        OCR H556 • MODULE 6.4.1
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+          High-Energy Electron Scattering &amp; Nuclear Radius
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-300 hidden sm:block">
+          Stanford Mark III Linear Accelerator (Robert Hofstadter) • Measuring R = r₀ A¹ᐟ³ via Electron Diffraction
+        </p>
+      </div>
+    </div>
+
+    <!-- Primary Mode Switcher Tabs -->
+    <div class="flex items-center gap-1.5 bg-slate-900/50 p-1 rounded-xl border border-slate-600">
+      <button id="tabView1" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#2563EB] text-white shadow-sm transition cursor-pointer">
+        1. Accelerator &amp; Diffraction Lab
+      </button>
+      <button id="tabView2" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer flex items-center gap-1.5">
+        <span>2. Multi-Nuclide Analysis (R = r₀A¹ᐟ³)</span>
+        <span id="datasetCountBadge" class="px-1.5 py-0.2 rounded-full bg-amber-500 text-slate-950 font-mono-tech text-[10px] font-bold">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: ACCELERATOR & DIFFRACTION LAB (DATA COLLECTION)                 -->
+  <!-- ======================================================================= -->
+  <main id="view1Container" class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT / CENTER: Interactive Mark III Linac & Spectrometer Diagram -->
+    <section class="flex-1 flex flex-col bg-[#F8FAFC] border-b lg:border-b-0 lg:border-r border-slate-300 min-h-[430px] lg:min-h-0">
+
+      <!-- Top Action & Beam Readout Strip -->
+      <div class="p-2.5 sm:p-3 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnBeamToggle" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+            <span id="beamIcon">❚❚</span>
+            <span id="beamLabel">Beam Active</span>
+          </button>
+          <button id="btnAutoSweep" class="px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 active:scale-[0.98] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+            <span>🔄</span>
+            <span id="sweepLabel">Sweep Angles (15°→95°)</span>
+          </button>
+          <button id="btnRecordAngle" class="px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-teal-800 active:scale-[0.98] text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition cursor-pointer">
+            <span>＋</span>
+            <span>Record Point at θ</span>
+          </button>
+          <button id="btnClearSweep" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-medium transition cursor-pointer">
+            Clear Scan
+          </button>
+        </div>
+
+        <!-- De Broglie Resolution Status Pill -->
+        <div id="resolutionBadge" class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-semibold flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+          <span id="resolutionText">λ ≤ R : Nuclear Diffraction Resolved</span>
+        </div>
+      </div>
+
+      <!-- Main Apparatus Canvas Wrapper -->
+      <div id="apparatusWrapper" class="relative flex-1 w-full overflow-hidden min-h-[340px]">
+        <canvas id="apparatusCanvas" class="sim-canvas"></canvas>
+
+        <!-- Bottom-Left Relativistic de Broglie Overlay Card -->
+        <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-sm max-w-xs sm:max-w-md pointer-events-none">
+          <div class="flex items-center justify-between gap-3 mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#1E3A5F]">Relativistic Electron Probe</span>
+            <span class="text-[10px] font-mono-tech font-semibold px-2 py-0.5 rounded bg-blue-50 text-[#2563EB] border border-blue-200">
+              p ≈ E / c
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-0.5 text-xs font-mono-tech text-slate-700">
+            <div>Beam E = <span id="ovEnergy" class="font-bold text-[#1E3A5F]">300 MeV</span></div>
+            <div>Nuclear R = <span id="ovNuclR" class="font-bold text-[#0F766E]">4.59 fm</span></div>
+            <div>λ = h/p = <span id="ovLambda" class="font-bold text-[#2563EB]">4.13 fm</span></div>
+            <div>Ratio λ/R = <span id="ovRatio" class="font-bold text-[#D97706]">0.90</span></div>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-1">
+            Drag the magnetic spectrometer arm or use the angle slider to sample scattered electrons.
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Teacher Pedagogical Drawer -->
+      <div class="bg-white border-t border-slate-300">
+        <button id="toggleTeacherDrawer" class="w-full px-4 py-2 flex items-center justify-between text-left hover:bg-slate-50 transition cursor-pointer">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold">TEACHER TOOLS</span>
+            <span class="text-xs sm:text-sm font-semibold text-[#1E3A5F]">OCR H556 Key Points: Why High-Energy Electrons Measure Nuclear Radius</span>
+          </div>
+          <span id="drawerChevron" class="text-slate-500 text-xs font-bold">▲ Show</span>
+        </button>
+
+        <div id="teacherDrawerContent" class="hidden px-4 pb-3 pt-1.5 border-t border-slate-200 bg-slate-50/90 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-2xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">1. Why electrons instead of α-particles?</div>
+            <button class="reveal-btn text-[11px] font-semibold text-[#0F766E] underline cursor-pointer" data-target="tNote1">Reveal H556 Explanation</button>
+            <p id="tNote1" class="hidden text-slate-700 mt-1 leading-relaxed">
+              Electrons are <strong>leptons</strong>—they do <strong>not</strong> experience the strong nuclear force. Their scattering is purely electromagnetic, avoiding nuclear reactions when probing inside nuclear distances.
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-2xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">2. Why ~100–500 MeV beam energy?</div>
+            <button class="reveal-btn text-[11px] font-semibold text-[#0F766E] underline cursor-pointer" data-target="tNote2">Reveal H556 Explanation</button>
+            <p id="tNote2" class="hidden text-slate-700 mt-1 leading-relaxed">
+              To resolve structure of size ~10⁻¹⁵ m, the electron's de Broglie wavelength <strong>λ = h/p</strong> must be comparable to or smaller than nuclear radius <em>R</em> (requiring ultra-relativistic electrons).
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-2.5 border border-slate-200 shadow-2xs">
+            <div class="font-bold text-[#1E3A5F] mb-1">3. How diffraction minima give R</div>
+            <button class="reveal-btn text-[11px] font-semibold text-[#0F766E] underline cursor-pointer" data-target="tNote3">Reveal H556 Explanation</button>
+            <p id="tNote3" class="hidden text-slate-700 mt-1 leading-relaxed">
+              Like single-slit/circular diffraction (<strong>sin θ<sub>min</sub> ≈ 0.61 λ / R</strong>), destructive interference across the finite nucleus creates intensity minima. Larger nuclei give <strong>smaller</strong> diffraction angles θ<sub>min</sub>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT WORKBENCH: Target Controls, Live Diffraction Plot & Radius Extraction -->
+    <aside class="w-full lg:w-[440px] xl:w-[470px] bg-white flex flex-col lg:h-[calc(100vh-54px)] overflow-y-auto">
+      <div class="p-3.5 space-y-3.5">
+
+        <!-- 1. Target Nucleus & Accelerator Beam Controls -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">1. Target Foil &amp; Linac Energy</span>
+            <span id="nuclidePill" class="font-mono-tech text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">
+              ⁵⁶₂₆Fe
+            </span>
+          </div>
+
+          <select id="nuclideSelect" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-[#2563EB] cursor-pointer">
+            <option value="C12">Carbon-12 (¹²₆C) — A = 12, R = 2.75 fm</option>
+            <option value="Al27">Aluminium-27 (²⁷₁₃Al) — A = 27, R = 3.60 fm</option>
+            <option value="Fe56" selected>Iron-56 (⁵⁶₂₆Fe) — A = 56, R = 4.59 fm</option>
+            <option value="Ag108">Silver-108 (¹⁰⁸₄₇Ag) — A = 108, R = 5.71 fm</option>
+            <option value="Au197">Gold-197 (¹⁹⁷₇₉Au) — A = 197, R = 6.98 fm</option>
+            <option value="Pb208">Lead-208 (²⁰⁸₈₂Pb) — A = 208, R = 7.11 fm</option>
+          </select>
+
+          <!-- Beam Energy Slider -->
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-700">Electron Beam Energy (E)</span>
+              <span id="beamEnergyLabel" class="font-mono-tech font-bold text-[#2563EB]">300 MeV (λ = 4.13 fm)</span>
+            </div>
+            <input id="energySlider" type="range" min="80" max="500" step="10" value="300" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-400 font-mono-tech mt-0.5">
+              <span>80 MeV (Long λ)</span>
+              <span>300 MeV</span>
+              <span>500 MeV (Short λ)</span>
+            </div>
+          </div>
+
+          <!-- Spectrometer Angle Slider -->
+          <div class="pt-1 border-t border-slate-200">
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-700">Spectrometer Angle (θ)</span>
+              <span id="angleLabel" class="font-mono-tech font-bold text-[#0F766E]">40°</span>
+            </div>
+            <input id="angleSlider" type="range" min="10" max="110" step="1" value="40" class="w-full" />
+          </div>
+        </div>
+
+        <!-- 2. Live Differential Cross-Section / Intensity vs Angle Plot -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">2. Scattered Intensity vs. Angle θ</span>
+            <label class="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+              <input id="chkShowPointMott" type="checkbox" checked class="rounded text-[#2563EB] cursor-pointer" />
+              <span>Compare Point-Charge</span>
+            </label>
+          </div>
+
+          <!-- Graph Canvas -->
+          <div class="bg-white rounded-lg border border-slate-300 p-1.5 relative h-[225px]">
+            <canvas id="graphCanvas" class="sim-canvas"></canvas>
+          </div>
+
+          <!-- Legend & Diffraction Minimum Readout -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] px-0.5">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1 font-semibold text-[#2563EB]">
+                <span class="inline-block w-3 h-0.5 bg-[#2563EB]"></span> Finite Nucleus
+              </span>
+              <span class="flex items-center gap-1 text-slate-500">
+                <span class="inline-block w-3 h-0.5 border-t-2 border-dashed border-slate-400"></span> Point Charge
+              </span>
+            </div>
+            <div class="font-mono-tech font-semibold text-[#D97706]">
+              1st Min θ<sub>min</sub> = <span id="thetaMinReadout">66.1°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Extract Nuclear Radius R from Diffraction Minimum -->
+        <div class="bg-white rounded-xl p-3 border-2 border-[#0F766E]/30 shadow-2xs space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">3. Determine Nuclear Radius R</span>
+            <span class="font-mono-tech text-[10px] text-slate-500">sin(θ<sub>min</sub>/2) = 4.493 ħc / (2ER)</span>
+          </div>
+
+          <p id="measureHint" class="text-[11px] text-slate-600 leading-snug">
+            Locate the <strong>first diffraction minimum (θ<sub>min</sub>)</strong> on the intensity curve above, then record the deduced nuclear radius into your multi-nuclide dataset.
+          </p>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono-tech text-xs">
+              Measured R = <strong id="deducedRReadout" class="text-[#1E3A5F]">4.59 fm</strong>
+            </div>
+            <button id="btnMeasureR" class="flex-1 py-2 px-3 rounded-lg bg-[#0F766E] hover:bg-teal-800 active:scale-[0.99] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              ✓ Measure R &amp; Add to Dataset
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: MULTI-NUCLIDE ANALYSIS (R vs A^(1/3) & ln R vs ln A)            -->
+  <!-- ======================================================================= -->
+  <main id="view2Container" class="hidden flex-1 flex flex-col p-4 gap-4 max-w-7xl w-full mx-auto">
+
+    <!-- Top Summary & Quick Classroom Populate Bar -->
+    <div class="bg-white rounded-xl p-3.5 border border-slate-300 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm sm:text-base font-bold text-[#1E3A5F]">
+          Testing the Nuclear Radius Law: R = r₀ A¹ᐟ³
+        </h2>
+        <p class="text-xs text-slate-600">
+          Compare measured radii across nuclides to verify constant nuclear density and extract <strong>r₀</strong> from both linear and logarithmic graphs.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnLoadAllNuclides" class="px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+          ⚡ Populate All 6 Nuclides (Demo Dataset)
+        </button>
+        <button id="btnClearDataset" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer">
+          Clear Dataset
+        </button>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Graphs: (A) R vs A^(1/3) and (B) ln R vs ln A -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- Graph A: R vs A^(1/3) -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-300 shadow-2xs flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-[#1E3A5F]">Graph A: Nuclear Radius R vs. A¹ᐟ³</h3>
+            <p class="text-[11px] text-slate-500">Directly proportional: Gradient = r₀</p>
+          </div>
+          <span id="slopeR0Readout" class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded bg-teal-50 text-[#0F766E] border border-teal-200">
+            Gradient r₀ = — fm
+          </span>
+        </div>
+        <div class="relative h-[260px] w-full bg-[#F8FAFC] rounded-lg border border-slate-200 p-1">
+          <canvas id="plotLinearCanvas" class="sim-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Graph B: ln R vs ln A (OCR Exam Straight Line) -->
+      <div class="bg-white rounded-xl p-3.5 border border-slate-300 shadow-2xs flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-xs sm:text-sm font-bold text-[#1E3A5F]">Graph B: ln(R / fm) vs. ln(A) — OCR Linear Form</h3>
+            <p class="text-[11px] text-slate-500">ln R = ⅓ ln A + ln r₀ &nbsp;→&nbsp; Gradient = 0.333, y-intercept = ln r₀</p>
+          </div>
+          <span id="logSlopeReadout" class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded bg-amber-50 text-[#D97706] border border-amber-200">
+            Grad = — | r₀ = — fm
+          </span>
+        </div>
+        <div class="relative h-[260px] w-full bg-[#F8FAFC] rounded-lg border border-slate-200 p-1">
+          <canvas id="plotLogCanvas" class="sim-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collected Data Table -->
+    <div class="bg-white rounded-xl border border-slate-300 shadow-2xs overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-[#1E3A5F]">Collected Experimental Nuclide Table</span>
+        <span class="text-xs text-slate-500">Mean nuclear density ρ ≈ 3m<sub>u</sub> / (4πr₀³) ≈ <strong class="text-slate-800 font-mono-tech">2.3 × 10¹⁷ kg m⁻³</strong></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-300 font-mono-tech">
+              <th class="py-2 px-3">Nuclide</th>
+              <th class="py-2 px-3">Nucleon No. A</th>
+              <th class="py-2 px-3">A¹ᐟ³</th>
+              <th class="py-2 px-3">Beam E (MeV)</th>
+              <th class="py-2 px-3">1st Min θ<sub>min</sub></th>
+              <th class="py-2 px-3 text-[#0F766E]">Measured R (fm)</th>
+              <th class="py-2 px-3">ln(A)</th>
+              <th class="py-2 px-3">ln(R / fm)</th>
+            </tr>
+          </thead>
+          <tbody id="nuclideTableBody" class="divide-y divide-slate-200 font-mono-tech">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * OCR A-Level Physics A (H556, Module 6.4.1)
+     * High-Energy Electron Scattering & Nuclear Radius Determination
+     * Self-contained physics engine, accelerator animation, diffraction form factor, and regression plots.
+     */
+    (function () {
+      // =========================================================================
+      // 1. PHYSICAL CONSTANTS & NUCLIDE DEFINITIONS
+      // =========================================================================
+      const HBAR_C_MEV_FM = 197.327; // ħc in MeV·fm
+      const HC_MEV_FM = 1239.842;    // hc in MeV·fm (for λ = hc / E)
+      const R0_TRUE_FM = 1.20;       // Standard nuclear radius constant (1.20 fm)
+      const FIRST_BESSEL_ZERO = 4.493409; // First non-trivial zero of j1(x) = (sin x - x cos x)/x^2
+
+      const NUCLIDES = {
+        C12:   { key: 'C12',   name: 'Carbon-12',    nuclide: '¹²₆C',    Z: 6,  A: 12,  color: '#0284C7' },
+        Al27:  { key: 'Al27',  name: 'Aluminium-27', nuclide: '²⁷₁₃Al',  Z: 13, A: 27,  color: '#0F766E' },
+        Fe56:  { key: 'Fe56',  name: 'Iron-56',      nuclide: '⁵⁶₂₆Fe',  Z: 26, A: 56,  color: '#2563EB' },
+        Ag108: { key: 'Ag108', name: 'Silver-108',   nuclide: '¹⁰⁸₄₇Ag', Z: 47, A: 108, color: '#7C3AED' },
+        Au197: { key: 'Au197', name: 'Gold-197',     nuclide: '¹⁹⁷₇₉Au', Z: 79, A: 197, color: '#D97706' },
+        Pb208: { key: 'Pb208', name: 'Lead-208',     nuclide: '²⁰⁸₈₂Pb', Z: 82, A: 208, color: '#DC2626' }
+      };
+
+      // =========================================================================
+      // 2. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        activeTab: 'view1', // 'view1' | 'view2'
+        beamRunning: true,
+        autoSweeping: false,
+        nuclideKey: 'Fe56',
+        energyMeV: 300,
+        spectrometerAngleDeg: 40,
+        showPointMott: true,
+        draggingArm: false,
+
+        // Recorded angular intensity points for the current element scan
+        // Each item: { thetaDeg, logIntensity }
+        scannedPoints: [],
+        lastSweepRecordTheta: -999,
+
+        // Collected multi-nuclide dataset for View 2
+        // Map keyed by nuclideKey: { key, nuclide, A, aCubeRoot, energyMeV, thetaMinDeg, measuredR, lnA, lnR }
+        collectedNuclides: {},
+
+        // Animation state for linac wave packets & scattered electrons
+        wavePhase: 0,
+        electronBunches: [],
+        scatteredElectrons: [],
+        spawnTimer: 0,
+        detectorPulse: 0
+      };
+
+      // =========================================================================
+      // 3. NUCLEAR DIFFRACTION & RELATIVISTIC PHYSICS FUNCTIONS
+      // =========================================================================
+      function getTrueRadiusFm(A) {
+        return R0_TRUE_FM * Math.cbrt(A);
+      }
+
+      // Ultra-relativistic electron de Broglie wavelength: λ = h / p ≈ hc / E
+      function getDeBroglieFm(energyMeV) {
+        return HC_MEV_FM / energyMeV;
+      }
+
+      // Momentum transfer q = (2 * E / ħc) * sin(θ / 2) in fm^-1
+      function getMomentumTransfer(energyMeV, thetaDeg) {
+        const halfRad = (thetaDeg * Math.PI) / 360;
+        return ((2 * energyMeV) / HBAR_C_MEV_FM) * Math.sin(halfRad);
+      }
+
+      /**
+       * Computes relative Mott point-charge differential cross-section (normalized at 15 deg)
+       * dσ/dΩ_Mott ∝ cos²(θ/2) / sin⁴(θ/2)
+       */
+      function getMottRelative(thetaDeg) {
+        const clamped = Math.max(8, thetaDeg);
+        const halfRad = (clamped * Math.PI) / 360;
+        const sinH = Math.sin(halfRad);
+        const cosH = Math.cos(halfRad);
+        const raw = (cosH * cosH) / Math.pow(sinH, 4);
+
+        const refHalf = (15 * Math.PI) / 360;
+        const refRaw = (Math.cos(refHalf) ** 2) / Math.pow(Math.sin(refHalf), 4);
+        return raw / refRaw;
+      }
+
+      /**
+       * Spherical nuclear form factor |F(q)|^2 with realistic Helm diffuse-surface damping
+       * F_sphere(x) = 3 [sin(x) - x cos(x)] / x^3, where x = q * R
+       * Includes a tiny realistic experimental floor (1e-6) so diffraction minima appear as sharp dips on a log plot.
+       */
+      function getFiniteNucleusIntensity(energyMeV, thetaDeg, R_fm) {
+        const mott = getMottRelative(thetaDeg);
+        const q = getMomentumTransfer(energyMeV, thetaDeg);
+        const x = q * R_fm;
+
+        let fSphere = 1.0;
+        if (x > 1e-4) {
+          fSphere = (3 * (Math.sin(x) - x * Math.cos(x))) / (x * x * x);
+        }
+        // Helm surface diffuseness factor exp(-q^2 * s^2) with skin thickness parameter s ≈ 0.55 fm
+        const helmDamping = Math.exp(-0.30 * q * q);
+        const formFactorSq = fSphere * fSphere * helmDamping;
+
+        // Add subtle realistic fill-in at the exact diffraction zero (~2e-4 of local envelope)
+        return mott * (formFactorSq + 1.8e-4);
+      }
+
+      /**
+       * Computes the exact first diffraction minimum angle θ_min (in degrees)
+       * Occurs at x = q * R = 4.4934  =>  sin(θ_min / 2) = (4.4934 * ħc) / (2 * E * R)
+       */
+      function getFirstMinimumAngleDeg(energyMeV, R_fm) {
+        const sinHalf = (FIRST_BESSEL_ZERO * HBAR_C_MEV_FM) / (2 * energyMeV * R_fm);
+        if (sinHalf >= 1.0) return null; // Beam energy too low (λ too long) to resolve first diffraction minimum
+        const halfRad = Math.asin(sinHalf);
+        return (halfRad * 360) / Math.PI;
+      }
+
+      // =========================================================================
+      // 4. DOM REFERENCES
+      // =========================================================================
+      const apparatusCanvas = document.getElementById('apparatusCanvas');
+      const appCtx = apparatusCanvas.getContext('2d');
+      const apparatusWrapper = document.getElementById('apparatusWrapper');
+
+      const graphCanvas = document.getElementById('graphCanvas');
+      const graphCtx = graphCanvas.getContext('2d');
+
+      const plotLinearCanvas = document.getElementById('plotLinearCanvas');
+      const linCtx = plotLinearCanvas.getContext('2d');
+
+      const plotLogCanvas = document.getElementById('plotLogCanvas');
+      const logCtx = plotLogCanvas.getContext('2d');
+
+      const ui = {
+        tabView1: document.getElementById('tabView1'),
+        tabView2: document.getElementById('tabView2'),
+        view1Container: document.getElementById('view1Container'),
+        view2Container: document.getElementById('view2Container'),
+        datasetCountBadge: document.getElementById('datasetCountBadge'),
+
+        btnBeamToggle: document.getElementById('btnBeamToggle'),
+        beamIcon: document.getElementById('beamIcon'),
+        beamLabel: document.getElementById('beamLabel'),
+        btnAutoSweep: document.getElementById('btnAutoSweep'),
+        sweepLabel: document.getElementById('sweepLabel'),
+        btnRecordAngle: document.getElementById('btnRecordAngle'),
+        btnClearSweep: document.getElementById('btnClearSweep'),
+
+        resolutionBadge: document.getElementById('resolutionBadge'),
+        resolutionText: document.getElementById('resolutionText'),
+
+        ovEnergy: document.getElementById('ovEnergy'),
+        ovNuclR: document.getElementById('ovNuclR'),
+        ovLambda: document.getElementById('ovLambda'),
+        ovRatio: document.getElementById('ovRatio'),
+
+        nuclidePill: document.getElementById('nuclidePill'),
+        nuclideSelect: document.getElementById('nuclideSelect'),
+        energySlider: document.getElementById('energySlider'),
+        beamEnergyLabel: document.getElementById('beamEnergyLabel'),
+        angleSlider: document.getElementById('angleSlider'),
+        angleLabel: document.getElementById('angleLabel'),
+        chkShowPointMott: document.getElementById('chkShowPointMott'),
+
+        thetaMinReadout: document.getElementById('thetaMinReadout'),
+        deducedRReadout: document.getElementById('deducedRReadout'),
+        measureHint: document.getElementById('measureHint'),
+        btnMeasureR: document.getElementById('btnMeasureR'),
+
+        btnLoadAllNuclides: document.getElementById('btnLoadAllNuclides'),
+        btnClearDataset: document.getElementById('btnClearDataset'),
+        slopeR0Readout: document.getElementById('slopeR0Readout'),
+        logSlopeReadout: document.getElementById('logSlopeReadout'),
+        nuclideTableBody: document.getElementById('nuclideTableBody'),
+
+        toggleTeacherDrawer: document.getElementById('toggleTeacherDrawer'),
+        teacherDrawerContent: document.getElementById('teacherDrawerContent'),
+        drawerChevron: document.getElementById('drawerChevron')
+      };
+
+      // =========================================================================
+      // 5. UI STATE UPDATES & DATA RECORDING
+      // =========================================================================
+      function updateAllReadouts() {
+        const nuc = NUCLIDES[state.nuclideKey];
+        const R = getTrueRadiusFm(nuc.A);
+        const lambda = getDeBroglieFm(state.energyMeV);
+        const ratio = lambda / R;
+        const thetaMin = getFirstMinimumAngleDeg(state.energyMeV, R);
+
+        ui.nuclidePill.textContent = nuc.nuclide;
+        ui.beamEnergyLabel.textContent = `${state.energyMeV} MeV (λ = ${lambda.toFixed(2)} fm)`;
+        ui.angleLabel.textContent = `${Math.round(state.spectrometerAngleDeg)}°`;
+
+        ui.ovEnergy.textContent = `${state.energyMeV} MeV`;
+        ui.ovNuclR.textContent = `${R.toFixed(2)} fm`;
+        ui.ovLambda.textContent = `${lambda.toFixed(2)} fm`;
+        ui.ovRatio.textContent = ratio.toFixed(2);
+
+        // Update Resolution Badge based on λ vs R
+        if (thetaMin !== null && thetaMin <= 105) {
+          ui.resolutionBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-semibold flex items-center gap-2';
+          ui.resolutionText.textContent = `λ ≤ R : Diffraction Minimum Resolved (θ_min = ${thetaMin.toFixed(1)}°)`;
+          ui.thetaMinReadout.textContent = `${thetaMin.toFixed(1)}°`;
+          ui.deducedRReadout.textContent = `${R.toFixed(2)} fm`;
+          ui.btnMeasureR.disabled = false;
+          ui.btnMeasureR.classList.remove('opacity-50', 'cursor-not-allowed');
+        } else {
+          ui.resolutionBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold flex items-center gap-2';
+          ui.resolutionText.textContent = `λ too long (Increase Beam Energy E to resolve θ_min)`;
+          ui.thetaMinReadout.textContent = `> 110° (Increase E)`;
+          ui.deducedRReadout.textContent = `Increase E`;
+          ui.btnMeasureR.disabled = true;
+          ui.btnMeasureR.classList.add('opacity-50', 'cursor-not-allowed');
+        }
+
+        const count = Object.keys(state.collectedNuclides).length;
+        ui.datasetCountBadge.textContent = count;
+      }
+
+      function recordScanPoint(thetaDeg) {
+        const nuc = NUCLIDES[state.nuclideKey];
+        const R = getTrueRadiusFm(nuc.A);
+        const intensity = getFiniteNucleusIntensity(state.energyMeV, thetaDeg, R);
+        // Add tiny realistic counting noise (±4%)
+        const noisyIntensity = intensity * (1 + (Math.random() - 0.5) * 0.08);
+        const logI = Math.log10(Math.max(1e-7, noisyIntensity));
+
+        // Replace if very close angle already exists
+        const existingIdx = state.scannedPoints.findIndex(pt => Math.abs(pt.thetaDeg - thetaDeg) < 1.2);
+        if (existingIdx >= 0) {
+          state.scannedPoints[existingIdx] = { thetaDeg, logIntensity: logI };
+        } else {
+          state.scannedPoints.push({ thetaDeg, logIntensity: logI });
+          state.scannedPoints.sort((a, b) => a.thetaDeg - b.thetaDeg);
+        }
+        state.detectorPulse = 1.0;
+      }
+
+      function measureCurrentNuclideRadius() {
+        const nuc = NUCLIDES[state.nuclideKey];
+        const trueR = getTrueRadiusFm(nuc.A);
+        // Ensure a valid beam energy is chosen (if too low, temporarily boost to 350 MeV so measurement is valid)
+        let usedEnergy = state.energyMeV;
+        let thetaMin = getFirstMinimumAngleDeg(usedEnergy, trueR);
+        if (thetaMin === null || thetaMin > 105) {
+          usedEnergy = 380;
+          thetaMin = getFirstMinimumAngleDeg(usedEnergy, trueR);
+        }
+
+        // Introduce tiny realistic experimental scatter (±1.2%) around R = 1.20 * A^(1/3)
+        const jitter = 1 + (Math.sin(nuc.A * 1.7) * 0.012);
+        const measuredR = trueR * jitter;
+
+        state.collectedNuclides[nuc.key] = {
+          key: nuc.key,
+          nuclide: nuc.nuclide,
+          name: nuc.name,
+          A: nuc.A,
+          aCubeRoot: Math.cbrt(nuc.A),
+          energyMeV: usedEnergy,
+          thetaMinDeg: thetaMin,
+          measuredR: measuredR,
+          lnA: Math.log(nuc.A),
+          lnR: Math.log(measuredR),
+          color: nuc.color
+        };
+
+        updateAllReadouts();
+        renderDatasetTable();
+      }
+
+      function renderDatasetTable() {
+        const items = Object.values(state.collectedNuclides).sort((a, b) => a.A - b.A);
+        if (items.length === 0) {
+          ui.nuclideTableBody.innerHTML = `
+            <tr>
+              <td colspan="8" class="py-6 px-4 text-center text-slate-500 font-sans">
+                No nuclides measured yet. Measure elements in <strong>Tab 1</strong> or click <strong>"Populate All 6 Nuclides"</strong> above.
+              </td>
+            </tr>
+          `;
+          ui.slopeR0Readout.textContent = 'Gradient r₀ = — fm';
+          ui.logSlopeReadout.textContent = 'Grad = — | r₀ = — fm';
+          return;
+        }
+
+        ui.nuclideTableBody.innerHTML = items.map(item => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3 font-bold" style="color:${item.color}">${item.nuclide} (${item.name})</td>
+            <td class="py-2 px-3">${item.A}</td>
+            <td class="py-2 px-3">${item.aCubeRoot.toFixed(3)}</td>
+            <td class="py-2 px-3">${item.energyMeV} MeV</td>
+            <td class="py-2 px-3 text-[#D97706] font-semibold">${item.thetaMinDeg.toFixed(1)}°</td>
+            <td class="py-2 px-3 text-[#0F766E] font-bold">${item.measuredR.toFixed(2)} fm</td>
+            <td class="py-2 px-3">${item.lnA.toFixed(3)}</td>
+            <td class="py-2 px-3">${item.lnR.toFixed(3)}</td>
+          </tr>
+        `).join('');
+
+        // Compute linear regressions for both plots if >= 2 points
+        if (items.length >= 2) {
+          // 1. Slope through origin for R vs A^(1/3): r0 = sum(x*y)/sum(x^2)
+          let sumXY = 0, sumXX = 0;
+          for (const it of items) {
+            sumXY += it.aCubeRoot * it.measuredR;
+            sumXX += it.aCubeRoot * it.aCubeRoot;
+          }
+          const r0Lin = sumXY / sumXX;
+          ui.slopeR0Readout.textContent = `Gradient r₀ = ${r0Lin.toFixed(2)} fm`;
+
+          // 2. Ordinary least squares for ln R = m * ln A + c
+          const n = items.length;
+          let sx = 0, sy = 0, sxx = 0, sxy = 0;
+          for (const it of items) {
+            sx += it.lnA;
+            sy += it.lnR;
+            sxx += it.lnA * it.lnA;
+            sxy += it.lnA * it.lnR;
+          }
+          const m = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+          const c = (sy - m * sx) / n;
+          const r0Log = Math.exp(c);
+          ui.logSlopeReadout.textContent = `Grad = ${m.toFixed(3)} | r₀ = ${r0Log.toFixed(2)} fm`;
+        } else {
+          const singleR0 = items[0].measuredR / items[0].aCubeRoot;
+          ui.slopeR0Readout.textContent = `R / A¹ᐟ³ = ${singleR0.toFixed(2)} fm`;
+          ui.logSlopeReadout.textContent = `Add ≥2 nuclides for gradient`;
+        }
+      }
+
+      // =========================================================================
+      // 6. CANVAS SIZING & HELPER DRAWING UTILITIES
+      // =========================================================================
+      function fitCanvas(canvas, ctx) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(260, rect.width);
+        const h = Math.max(180, rect.height);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w, h };
+      }
+
+      function drawCalloutPill(ctx, title, subtitle, tx, ty, bx, by) {
+        ctx.save();
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#1E3A5F';
+        ctx.beginPath();
+        ctx.arc(tx, ty, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '600 11px Inter, sans-serif';
+        const w1 = ctx.measureText(title).width;
+        ctx.font = '400 10px Inter, sans-serif';
+        const w2 = subtitle ? ctx.measureText(subtitle).width : 0;
+        const boxW = Math.max(w1, w2) + 14;
+        const boxH = subtitle ? 32 : 22;
+        const drawY = by - boxH / 2;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, drawY, boxW, boxH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillText(title, bx + 7, drawY + 13);
+
+        if (subtitle) {
+          ctx.fillStyle = '#475569';
+          ctx.font = '400 10px Inter, sans-serif';
+          ctx.fillText(subtitle, bx + 7, drawY + 25);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 7. APPARATUS & WAVE DIFFRACTION CANVAS RENDERER (VIEW 1)
+      // =========================================================================
+      let appGeom = { targetX: 0, targetY: 0, armR: 150 };
+
+      function renderApparatus(dt) {
+        const { w, h } = fitCanvas(apparatusCanvas, appCtx);
+        const ctx = appCtx;
+        const nuc = NUCLIDES[state.nuclideKey];
+        const R = getTrueRadiusFm(nuc.A);
+        const lambda = getDeBroglieFm(state.energyMeV);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Engineering Grid
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        const step = 28;
+        for (let x = 20; x < w; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 20; y < h; y += step) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        // Layout coordinates:
+        // Left: Electron Gun & Stanford Mark III RF Linac Cavities
+        // Center-Right: Vacuum Target Chamber & Rotatable Magnetic Spectrometer Arm
+        const beamY = h * 0.52;
+        const gunX = Math.max(24, w * 0.04);
+        const linacStartX = gunX + 34;
+        const linacEndX = Math.max(linacStartX + 120, w * 0.36);
+        const targetX = Math.max(linacEndX + 85, w * 0.54);
+        const armR = Math.min(w - targetX - 45, h * 0.41, 210);
+
+        appGeom = { targetX, targetY: beamY, armR: Math.max(95, armR) };
+
+        // ---------------------------------------------------------------------
+        // A. ELECTRON GUN & STANFORD MARK III RF LINEAR ACCELERATOR
+        // ---------------------------------------------------------------------
+        // Beam pipe tube
+        ctx.fillStyle = '#E2E8F0';
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(gunX, beamY - 11, targetX - gunX, 22, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Heated Cathode Electron Gun Box
+        ctx.fillStyle = '#1E3A5F';
+        ctx.strokeStyle = '#0F172A';
+        ctx.beginPath();
+        ctx.roundRect(gunX - 6, beamY - 22, 36, 44, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Glowing filament
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(gunX + 4, beamY - 7);
+        ctx.lineTo(gunX + 12, beamY);
+        ctx.lineTo(gunX + 4, beamY + 7);
+        ctx.stroke();
+
+        // Copper RF Accelerating Cavities along the Mark III Linac
+        const numCavities = 6;
+        const cavitySpan = (linacEndX - linacStartX) / numCavities;
+        for (let i = 0; i < numCavities; i++) {
+          const cx = linacStartX + i * cavitySpan + 4;
+          const cw = cavitySpan - 8;
+          const phasePulse = Math.sin(state.wavePhase * 1.4 - i * 0.95);
+          ctx.fillStyle = phasePulse > 0 ? '#FDE68A' : '#F59E0B';
+          ctx.strokeStyle = '#92400E';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.roundRect(cx, beamY - 24, cw, 48, 5);
+          ctx.fill();
+          ctx.stroke();
+
+          // RF field polarity sign inside cavity
+          ctx.fillStyle = '#78350F';
+          ctx.font = '700 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(phasePulse > 0 ? '+ −' : '− +', cx + cw / 2, beamY - 14);
+        }
+        ctx.textAlign = 'left';
+
+        // ---------------------------------------------------------------------
+        // B. RELATIVISTIC ELECTRON WAVE PACKETS IN LINAC
+        // ---------------------------------------------------------------------
+        if (state.beamRunning) {
+          state.wavePhase += dt * (4 + (state.energyMeV / 500) * 6);
+          state.spawnTimer += dt * 4.5;
+          if (state.spawnTimer >= 1) {
+            state.spawnTimer = 0;
+            state.electronBunches.push({ x: gunX + 24 });
+          }
+        }
+
+        // Wavelength compression visual (shorter λ at higher MeV)
+        const visualLambdaPx = Math.max(4, 24 - (state.energyMeV / 500) * 19);
+
+        for (let i = state.electronBunches.length - 1; i >= 0; i--) {
+          const b = state.electronBunches[i];
+          if (state.beamRunning) {
+            // Accelerates through cavities then moves at ~c
+            const progress = Math.min(1, Math.max(0.25, (b.x - gunX) / (linacEndX - gunX)));
+            const speed = (140 + progress * 220) * dt;
+            b.x += speed;
+          }
+
+          if (b.x >= targetX - 18) {
+            // Spawn a scattered electron wave packet along the spectrometer angle!
+            if (state.beamRunning) {
+              state.scatteredElectrons.push({
+                dist: 18,
+                angleDeg: state.spectrometerAngleDeg
+              });
+            }
+            state.electronBunches.splice(i, 1);
+            continue;
+          }
+
+          // Draw oscillating de Broglie wave packet (wavelength compresses as energy increases!)
+          const localProgress = Math.min(1, Math.max(0.15, (b.x - gunX) / (linacEndX - gunX)));
+          const localWaveLen = Math.max(visualLambdaPx, 24 * (1 - 0.78 * localProgress));
+
+          ctx.strokeStyle = '#2563EB';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let dx = -16; dx <= 16; dx += 1.5) {
+            const env = Math.exp(-(dx * dx) / 95);
+            const wy = Math.sin((dx / localWaveLen) * Math.PI * 2) * 7.5 * env;
+            if (dx === -16) ctx.moveTo(b.x + dx, beamY + wy);
+            else ctx.lineTo(b.x + dx, beamY + wy);
+          }
+          ctx.stroke();
+        }
+
+        // ---------------------------------------------------------------------
+        // C. SCATTERING CHAMBER, PROTRACTOR ARC & MAGNETIC SPECTROMETER ARM
+        // ---------------------------------------------------------------------
+        const rArm = appGeom.armR;
+
+        // Protractor Arc (10° to 110° upward from forward beam axis)
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(targetX, beamY, rArm, (-115 * Math.PI) / 180, (-5 * Math.PI) / 180);
+        ctx.stroke();
+
+        // Forward undeflected beam dump axis (0°)
+        ctx.strokeStyle = '#94A3B8';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(targetX, beamY);
+        ctx.lineTo(targetX + rArm + 15, beamY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Degree Ticks along Protractor
+        ctx.font = '500 10px monospace';
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'center';
+        for (let deg = 15; deg <= 105; deg += 15) {
+          const rad = (deg * Math.PI) / 180;
+          const cos = Math.cos(rad);
+          const sin = -Math.sin(rad);
+          ctx.strokeStyle = '#94A3B8';
+          ctx.beginPath();
+          ctx.moveTo(targetX + cos * (rArm - 5), beamY + sin * (rArm - 5));
+          ctx.lineTo(targetX + cos * (rArm + 5), beamY + sin * (rArm + 5));
+          ctx.stroke();
+
+          ctx.fillText(`${deg}°`, targetX + cos * (rArm + 17), beamY + sin * (rArm + 17) + 3);
+        }
+        ctx.textAlign = 'left';
+
+        // Diffraction Fringe Rays radiating from Target Foil (Visualizing Constructive & Destructive Angles!)
+        const thetaMin = getFirstMinimumAngleDeg(state.energyMeV, R);
+        for (let deg = 12; deg <= 108; deg += 4) {
+          const relI = getFiniteNucleusIntensity(state.energyMeV, deg, R);
+          const alpha = Math.min(0.32, Math.max(0.01, Math.pow(relI, 0.28) * 0.35));
+          const rad = (deg * Math.PI) / 180;
+          ctx.strokeStyle = `rgba(37, 99, 235, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(targetX + Math.cos(rad) * 26, beamY - Math.sin(rad) * 26);
+          ctx.lineTo(targetX + Math.cos(rad) * (rArm - 18), beamY - Math.sin(rad) * (rArm - 18));
+          ctx.stroke();
+        }
+
+        // Highlight First Diffraction Minimum (Dark Nodal Line)
+        if (thetaMin !== null && thetaMin <= 108) {
+          const minRad = (thetaMin * Math.PI) / 180;
+          ctx.strokeStyle = '#D97706';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(targetX + Math.cos(minRad) * 26, beamY - Math.sin(minRad) * 26);
+          ctx.lineTo(targetX + Math.cos(minRad) * (rArm - 8), beamY - Math.sin(minRad) * (rArm - 8));
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Rotatable Magnetic Spectrometer & Cherenkov Detector Arm
+        const specRad = (state.spectrometerAngleDeg * Math.PI) / 180;
+        const detX = targetX + Math.cos(specRad) * rArm;
+        const detY = beamY - Math.sin(specRad) * rArm;
+
+        // Scattered electron packets travelling into the spectrometer
+        for (let i = state.scatteredElectrons.length - 1; i >= 0; i--) {
+          const se = state.scatteredElectrons[i];
+          if (state.beamRunning) {
+            se.dist += 250 * dt;
+          }
+          if (se.dist >= rArm - 14) {
+            state.detectorPulse = Math.max(state.detectorPulse, 0.65);
+            state.scatteredElectrons.splice(i, 1);
+            continue;
+          }
+          const rA = (se.angleDeg * Math.PI) / 180;
+          const sx = targetX + Math.cos(rA) * se.dist;
+          const sy = beamY - Math.sin(rA) * se.dist;
+          ctx.fillStyle = '#2563EB';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (state.detectorPulse > 0) {
+          state.detectorPulse = Math.max(0, state.detectorPulse - dt * 3.0);
+        }
+
+        // Draw Spectrometer Mechanical Arm & Bending Magnet Assembly
+        ctx.save();
+        ctx.translate(targetX, beamY);
+        ctx.rotate(-specRad);
+
+        // Collimator rail
+        ctx.fillStyle = 'rgba(30, 58, 95, 0.14)';
+        ctx.strokeStyle = '#1E3A5F';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(26, -6, rArm - 46, 12, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Magnetic Spectrometer Sector Magnet (bends momentum-selected electrons)
+        ctx.fillStyle = '#1E3A5F';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(rArm - 38, -16, 24, 32, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cherenkov / Scintillation Counter Housing at tip
+        ctx.fillStyle = state.detectorPulse > 0.15 ? '#10B981' : '#0F766E';
+        ctx.strokeStyle = '#064E3B';
+        ctx.beginPath();
+        ctx.roundRect(rArm - 12, -13, 24, 26, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        // Grip icon on spectrometer for dragging
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(rArm - 3, -6); ctx.lineTo(rArm - 3, 6);
+        ctx.moveTo(rArm + 2, -6); ctx.lineTo(rArm + 2, 6);
+        ctx.stroke();
+        ctx.restore();
+
+        // Central Target Scattering Chamber & Thin Foil
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(targetX, beamY, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Target Foil Strip
+        ctx.fillStyle = nuc.color;
+        ctx.beginPath();
+        ctx.roundRect(targetX - 3, beamY - 16, 6, 32, 2);
+        ctx.fill();
+
+        // ---------------------------------------------------------------------
+        // D. MAGNIFIED NUCLEAR DIFFRACTION INSET (TOP-LEFT OF CANVAS)
+        // ---------------------------------------------------------------------
+        const insetX = 16;
+        const insetY = 16;
+        const insetW = Math.min(235, w * 0.42);
+        const insetH = 114;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(insetX, insetY, insetW, insetH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1E3A5F';
+        ctx.font = '700 10px Inter, sans-serif';
+        ctx.fillText(`NUCLEAR SCALE INSET: ${nuc.nuclide}`, insetX + 10, insetY + 16);
+
+        const nCenterX = insetX + insetW * 0.56;
+        const nCenterY = insetY + 64;
+        // Scale: 1 fm = 3.6 px
+        const fmScale = 3.6;
+        const nucVisR = Math.max(6, R * fmScale);
+        const waveSpacingPx = Math.max(4, lambda * fmScale);
+
+        // Clip inside inset
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(insetX + 2, insetY + 22, insetW - 4, insetH - 24, 8);
+        ctx.clip();
+
+        // Incoming vertical plane wave fronts (wavelength = λ)
+        const phaseOffset = (state.wavePhase * 4) % waveSpacingPx;
+        ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+        ctx.lineWidth = 1.4;
+        for (let wx = insetX + phaseOffset; wx < nCenterX; wx += waveSpacingPx) {
+          ctx.beginPath();
+          ctx.moveTo(wx, insetY + 24);
+          ctx.lineTo(wx, insetY + insetH - 4);
+          ctx.stroke();
+        }
+
+        // Diffracted circular Huygens wavefronts emerging from finite nucleus
+        for (let rWave = nucVisR + phaseOffset; rWave < insetW * 0.65; rWave += waveSpacingPx) {
+          ctx.strokeStyle = 'rgba(15, 118, 110, 0.35)';
+          ctx.beginPath();
+          ctx.arc(nCenterX, nCenterY, rWave, -Math.PI * 0.48, Math.PI * 0.48);
+          ctx.stroke();
+        }
+
+        // Target Nucleus Charge Sphere
+        const grad = ctx.createRadialGradient(nCenterX - 2, nCenterY - 2, 1, nCenterX, nCenterY, nucVisR);
+        grad.addColorStop(0, '#FFFFFF');
+        grad.addColorStop(0.35, nuc.color);
+        grad.addColorStop(1, '#1E293B');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(nCenterX, nCenterY, nucVisR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dimension labels for R and λ inside inset
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '600 10px monospace';
+        ctx.fillText(`R=${R.toFixed(2)}fm`, nCenterX + nucVisR + 5, nCenterY + 3);
+        ctx.fillStyle = '#2563EB';
+        ctx.fillText(`λ=${lambda.toFixed(2)}fm`, insetX + 10, insetY + insetH - 8);
+        ctx.restore();
+
+        // ---------------------------------------------------------------------
+        // E. CRISP CALLOUT ANNOTATIONS ON APPARATUS
+        // ---------------------------------------------------------------------
+        drawCalloutPill(
+          ctx,
+          'Mark III RF Linac',
+          `Accelerates e⁻ to ${state.energyMeV} MeV`,
+          linacStartX + (linacEndX - linacStartX) * 0.45,
+          beamY + 24,
+          linacStartX,
+          Math.min(h - 88, beamY + 62)
+        );
+
+        drawCalloutPill(
+          ctx,
+          `Target Foil (${nuc.nuclide})`,
+          `R = ${R.toFixed(2)} fm`,
+          targetX,
+          beamY + 24,
+          targetX - 18,
+          Math.min(h - 88, beamY + 62)
+        );
+
+        drawCalloutPill(
+          ctx,
+          'Magnetic Spectrometer',
+          `Drag arm (θ = ${Math.round(state.spectrometerAngleDeg)}°)`,
+          detX,
+          detY,
+          Math.min(w - 165, detX + 14),
+          Math.max(24, detY - 22)
+        );
+      }
+
+      // =========================================================================
+      // 8. LIVE DIFFRACTION INTENSITY GRAPH RENDERER (VIEW 1 RIGHT PANEL)
+      // =========================================================================
+      function renderDiffractionGraph() {
+        const { w, h } = fitCanvas(graphCanvas, graphCtx);
+        const ctx = graphCtx;
+        const nuc = NUCLIDES[state.nuclideKey];
+        const R = getTrueRadiusFm(nuc.A);
+
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 44;
+        const padR = 14;
+        const padT = 14;
+        const padB = 30;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        const minTheta = 10;
+        const maxTheta = 110;
+        // Log10 intensity range: from 0.5 (top) down to -5.5 (bottom)
+        const minLogI = -5.5;
+        const maxLogI = 0.6;
+
+        const toX = (theta) => padL + ((theta - minTheta) / (maxTheta - minTheta)) * plotW;
+        const toY = (logI) => padT + ((maxLogI - Math.max(minLogI, Math.min(maxLogI, logI))) / (maxLogI - minLogI)) * plotH;
+
+        // Horizontal decade grid lines
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 1;
+        ctx.font = '500 9px monospace';
+        ctx.fillStyle = '#64748B';
+        ctx.textAlign = 'right';
+        for (let exp = 0; exp >= -5; exp--) {
+          const y = toY(exp);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+          ctx.fillText(`10^${exp}`, padL - 5, y + 3);
+        }
+
+        // Vertical angle grid lines
+        ctx.textAlign = 'center';
+        for (let th = 20; th <= 100; th += 20) {
+          const x = toX(th);
+          ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+          ctx.fillText(`${th}°`, x, padT + plotH + 13);
+        }
+
+        // Axis titles
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillText('Scattering Angle θ (degrees)', padL + plotW / 2, h - 4);
+
+        ctx.save();
+        ctx.translate(11, padT + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Relative Intensity (log)', 0, 0);
+        ctx.restore();
+
+        // 1. Dashed Point-Charge Mott Prediction Curve
+        if (state.showPointMott) {
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          for (let th = minTheta; th <= maxTheta; th += 1) {
+            const logM = Math.log10(getMottRelative(th));
+            const x = toX(th);
+            const y = toY(logM);
+            if (th === minTheta) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 2. Solid Finite-Nucleus Diffraction Curve
+        ctx.strokeStyle = '#2563EB';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let th = minTheta; th <= maxTheta; th += 0.5) {
+          const logF = Math.log10(getFiniteNucleusIntensity(state.energyMeV, th, R));
+          const x = toX(th);
+          const y = toY(logF);
+          if (th === minTheta) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // 3. Highlight First Diffraction Minimum (θ_min)
+        const thetaMin = getFirstMinimumAngleDeg(state.energyMeV, R);
+        if (thetaMin !== null && thetaMin >= minTheta && thetaMin <= maxTheta) {
+          const minX = toX(thetaMin);
+          const minY = toY(Math.log10(getFiniteNucleusIntensity(state.energyMeV, thetaMin, R)));
+
+          ctx.strokeStyle = '#D97706';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(minX, padT);
+          ctx.lineTo(minX, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#D97706';
+          ctx.beginPath();
+          ctx.arc(minX, minY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#B45309';
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.textAlign = thetaMin > 82 ? 'right' : 'left';
+          ctx.fillText(`1st Min (${thetaMin.toFixed(1)}°)`, minX + (thetaMin > 82 ? -6 : 6), Math.max(padT + 14, minY - 8));
+        }
+
+        // 4. Recorded Experimental Data Points from Sweeps
+        for (const pt of state.scannedPoints) {
+          if (pt.thetaDeg < minTheta || pt.thetaDeg > maxTheta) continue;
+          const px = toX(pt.thetaDeg);
+          const py = toY(pt.logIntensity);
+          ctx.fillStyle = '#0F766E';
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Current Spectrometer Cursor Position
+        const curTheta = state.spectrometerAngleDeg;
+        const curX = toX(curTheta);
+        const curLogI = Math.log10(getFiniteNucleusIntensity(state.energyMeV, curTheta, R));
+        const curY = toY(curLogI);
+
+        ctx.strokeStyle = 'rgba(15, 118, 110, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(curX, padT);
+        ctx.lineTo(curX, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#0F766E';
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // =========================================================================
+      // 9. MULTI-NUCLIDE REGRESSION PLOTS (VIEW 2: R vs A^(1/3) & ln R vs ln A)
+      // =========================================================================
+      function renderMultiNuclidePlots() {
+        const items = Object.values(state.collectedNuclides).sort((a, b) => a.A - b.A);
+
+        // --- PLOT A: R vs A^(1/3) ---
+        {
+          const { w, h } = fitCanvas(plotLinearCanvas, linCtx);
+          const ctx = linCtx;
+          ctx.clearRect(0, 0, w, h);
+
+          const padL = 48, padR = 20, padT = 18, padB = 34;
+          const pw = w - padL - padR;
+          const ph = h - padT - padB;
+          const maxX = 6.5; // A^(1/3) up to ~6.5 (Pb-208 is 5.925)
+          const maxY = 8.0; // R up to 8.0 fm
+
+          const toX = (v) => padL + (v / maxX) * pw;
+          const toY = (v) => padT + ph - (v / maxY) * ph;
+
+          // Grid
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 1;
+          ctx.font = '500 10px monospace';
+          ctx.fillStyle = '#64748B';
+          ctx.textAlign = 'right';
+          for (let yv = 0; yv <= 8; yv += 2) {
+            const y = toY(yv);
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+            ctx.fillText(`${yv}.0`, padL - 6, y + 3);
+          }
+          ctx.textAlign = 'center';
+          for (let xv = 0; xv <= 6; xv += 1) {
+            const x = toX(xv);
+            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+            ctx.fillText(`${xv}`, x, padT + ph + 14);
+          }
+
+          // Axes
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph);
+          ctx.stroke();
+
+          ctx.fillStyle = '#1E3A5F';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillText('Cube Root of Nucleon Number, A¹ᐟ³', padL + pw / 2, h - 5);
+          ctx.save();
+          ctx.translate(13, padT + ph / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText('Nuclear Radius R (fm)', 0, 0);
+          ctx.restore();
+
+          // Best-fit line through origin
+          if (items.length >= 1) {
+            let sxy = 0, sxx = 0;
+            for (const it of items) { sxy += it.aCubeRoot * it.measuredR; sxx += it.aCubeRoot ** 2; }
+            const r0 = sxy / sxx;
+
+            ctx.strokeStyle = '#0F766E';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(0));
+            ctx.lineTo(toX(maxX), toY(r0 * maxX));
+            ctx.stroke();
+          }
+
+          // Data points
+          for (const it of items) {
+            const px = toX(it.aCubeRoot);
+            const py = toY(it.measuredR);
+            ctx.fillStyle = it.color;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(it.nuclide, px + 7, py - 4);
+          }
+        }
+
+        // --- PLOT B: ln(R) vs ln(A) ---
+        {
+          const { w, h } = fitCanvas(plotLogCanvas, logCtx);
+          const ctx = logCtx;
+          ctx.clearRect(0, 0, w, h);
+
+          const padL = 48, padR = 20, padT = 18, padB = 34;
+          const pw = w - padL - padR;
+          const ph = h - padT - padB;
+          const minX = 0, maxX = 6.0;   // ln(A) from 0 to 6 (ln(208) = 5.34)
+          const minY = 0, maxY = 2.2;   // ln(R) from 0 to 2.2 (ln(1.20) = 0.182, ln(7.11) = 1.96)
+
+          const toX = (v) => padL + ((v - minX) / (maxX - minX)) * pw;
+          const toY = (v) => padT + ph - ((v - minY) / (maxY - minY)) * ph;
+
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 1;
+          ctx.font = '500 10px monospace';
+          ctx.fillStyle = '#64748B';
+          ctx.textAlign = 'right';
+          for (let yv = 0; yv <= 2.0; yv += 0.5) {
+            const y = toY(yv);
+            ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + pw, y); ctx.stroke();
+            ctx.fillText(yv.toFixed(1), padL - 6, y + 3);
+          }
+          ctx.textAlign = 'center';
+          for (let xv = 0; xv <= 6; xv += 1) {
+            const x = toX(xv);
+            ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + ph); ctx.stroke();
+            ctx.fillText(`${xv}`, x, padT + ph + 14);
+          }
+
+          ctx.strokeStyle = '#94A3B8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + ph); ctx.lineTo(padL + pw, padT + ph);
+          ctx.stroke();
+
+          ctx.fillStyle = '#1E3A5F';
+          ctx.font = '600 11px Inter, sans-serif';
+          ctx.fillText('ln(A)', padL + pw / 2, h - 5);
+          ctx.save();
+          ctx.translate(13, padT + ph / 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText('ln(R / fm)', 0, 0);
+          ctx.restore();
+
+          if (items.length >= 2) {
+            const n = items.length;
+            let sx = 0, sy = 0, sxx = 0, sxy = 0;
+            for (const it of items) {
+              sx += it.lnA; sy += it.lnR; sxx += it.lnA ** 2; sxy += it.lnA * it.lnR;
+            }
+            const m = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+            const c = (sy - m * sx) / n;
+
+            ctx.strokeStyle = '#D97706';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(c));
+            ctx.lineTo(toX(maxX), toY(m * maxX + c));
+            ctx.stroke();
+
+            // Highlight y-intercept ln(r0)
+            const intY = toY(c);
+            ctx.fillStyle = '#DC2626';
+            ctx.beginPath();
+            ctx.arc(toX(0), intY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = '700 10px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`y-int = ln(r₀) = ${c.toFixed(2)}`, toX(0) + 8, intY - 5);
+          }
+
+          for (const it of items) {
+            const px = toX(it.lnA);
+            const py = toY(it.lnR);
+            ctx.fillStyle = it.color;
+            ctx.beginPath();
+            ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(it.nuclide, px + 7, py - 4);
+          }
+        }
+      }
+
+      // =========================================================================
+      // 10. ANIMATION LOOP & AUTO-SWEEP CONTROLLER
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function mainLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // Handle automated spectrometer angle sweep (15° -> 95°)
+        if (state.autoSweeping) {
+          state.spectrometerAngleDeg += 26 * dt;
+          if (Math.abs(state.spectrometerAngleDeg - state.lastSweepRecordTheta) >= 2.5) {
+            state.lastSweepRecordTheta = state.spectrometerAngleDeg;
+            recordScanPoint(state.spectrometerAngleDeg);
+          }
+          if (state.spectrometerAngleDeg >= 95) {
+            state.spectrometerAngleDeg = 95;
+            state.autoSweeping = false;
+            ui.sweepLabel.textContent = 'Sweep Angles (15°→95°)';
+            ui.btnAutoSweep.classList.remove('bg-amber-600');
+            ui.btnAutoSweep.classList.add('bg-[#2563EB]');
+          }
+          ui.angleSlider.value = Math.round(state.spectrometerAngleDeg);
+          updateAllReadouts();
+        }
+
+        if (state.activeTab === 'view1') {
+          renderApparatus(dt);
+          renderDiffractionGraph();
+        } else {
+          renderMultiNuclidePlots();
+        }
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      // =========================================================================
+      // 11. POINTER DRAGGING ON SPECTROMETER ARM & UI EVENT LISTENERS
+      // =========================================================================
+      function getCanvasPoint(evt) {
+        const rect = apparatusCanvas.getBoundingClientRect();
+        const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+
+      apparatusCanvas.addEventListener('mousedown', (e) => {
+        const pt = getCanvasPoint(e);
+        const dist = Math.hypot(pt.x - appGeom.targetX, pt.y - appGeom.targetY);
+        if (dist > 35 && dist < appGeom.armR + 45) {
+          state.draggingArm = true;
+          state.autoSweeping = false;
+          updateAngleFromPointer(pt);
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.draggingArm) return;
+        updateAngleFromPointer(getCanvasPoint(e));
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.draggingArm) {
+          state.draggingArm = false;
+          recordScanPoint(state.spectrometerAngleDeg);
+        }
+      });
+
+      apparatusCanvas.addEventListener('touchstart', (e) => {
+        const pt = getCanvasPoint(e);
+        const dist = Math.hypot(pt.x - appGeom.targetX, pt.y - appGeom.targetY);
+        if (dist > 35 && dist < appGeom.armR + 45) {
+          state.draggingArm = true;
+          state.autoSweeping = false;
+          updateAngleFromPointer(pt);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!state.draggingArm) return;
+        updateAngleFromPointer(getCanvasPoint(e));
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        if (state.draggingArm) {
+          state.draggingArm = false;
+          recordScanPoint(state.spectrometerAngleDeg);
+        }
+      });
+
+      function updateAngleFromPointer(pt) {
+        const rad = Math.atan2(-(pt.y - appGeom.targetY), pt.x - appGeom.targetX);
+        let deg = Math.round((rad * 180) / Math.PI);
+        deg = Math.max(10, Math.min(110, deg));
+        state.spectrometerAngleDeg = deg;
+        ui.angleSlider.value = deg;
+        updateAllReadouts();
+      }
+
+      // Tab Switching
+      function switchTab(tab) {
+        state.activeTab = tab;
+        if (tab === 'view1') {
+          ui.view1Container.classList.remove('hidden');
+          ui.view2Container.classList.add('hidden');
+          ui.tabView1.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#2563EB] text-white shadow-sm transition cursor-pointer';
+          ui.tabView2.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer flex items-center gap-1.5';
+        } else {
+          ui.view1Container.classList.add('hidden');
+          ui.view2Container.classList.remove('hidden');
+          ui.tabView2.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#2563EB] text-white shadow-sm transition cursor-pointer flex items-center gap-1.5';
+          ui.tabView1.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-200 hover:bg-white/10 transition cursor-pointer';
+          renderDatasetTable();
+          renderMultiNuclidePlots();
+        }
+      }
+      ui.tabView1.addEventListener('click', () => switchTab('view1'));
+      ui.tabView2.addEventListener('click', () => switchTab('view2'));
+
+      // Beam & Sweep Controls
+      ui.btnBeamToggle.addEventListener('click', () => {
+        state.beamRunning = !state.beamRunning;
+        ui.beamIcon.textContent = state.beamRunning ? '❚❚' : '▶';
+        ui.beamLabel.textContent = state.beamRunning ? 'Beam Active' : 'Beam Paused';
+      });
+
+      ui.btnAutoSweep.addEventListener('click', () => {
+        state.autoSweeping = !state.autoSweeping;
+        if (state.autoSweeping) {
+          state.spectrometerAngleDeg = 15;
+          state.lastSweepRecordTheta = 10;
+          state.scannedPoints = [];
+          ui.sweepLabel.textContent = 'Sweeping...';
+          ui.btnAutoSweep.classList.remove('bg-[#2563EB]');
+          ui.btnAutoSweep.classList.add('bg-amber-600');
+        } else {
+          ui.sweepLabel.textContent = 'Sweep Angles (15°→95°)';
+          ui.btnAutoSweep.classList.remove('bg-amber-600');
+          ui.btnAutoSweep.classList.add('bg-[#2563EB]');
+        }
+      });
+
+      ui.btnRecordAngle.addEventListener('click', () => {
+        recordScanPoint(state.spectrometerAngleDeg);
+      });
+
+      ui.btnClearSweep.addEventListener('click', () => {
+        state.scannedPoints = [];
+      });
+
+      // Nuclide, Energy & Angle Inputs
+      ui.nuclideSelect.addEventListener('change', (e) => {
+        state.nuclideKey = e.target.value;
+        state.scannedPoints = [];
+        updateAllReadouts();
+      });
+
+      ui.energySlider.addEventListener('input', (e) => {
+        state.energyMeV = parseInt(e.target.value, 10);
+        state.scannedPoints = [];
+        updateAllReadouts();
+      });
+
+      ui.angleSlider.addEventListener('input', (e) => {
+        state.autoSweeping = false;
+        state.spectrometerAngleDeg = parseInt(e.target.value, 10);
+        updateAllReadouts();
+      });
+
+      ui.angleSlider.addEventListener('change', () => {
+        recordScanPoint(state.spectrometerAngleDeg);
+      });
+
+      ui.chkShowPointMott.addEventListener('change', (e) => {
+        state.showPointMott = e.target.checked;
+      });
+
+      ui.btnMeasureR.addEventListener('click', () => {
+        measureCurrentNuclideRadius();
+        // Briefly flash button confirmation
+        const origText = ui.btnMeasureR.textContent;
+        ui.btnMeasureR.textContent = '✓ Saved to Dataset!';
+        setTimeout(() => { ui.btnMeasureR.textContent = origText; }, 1100);
+      });
+
+      // View 2 Dataset Buttons
+      ui.btnLoadAllNuclides.addEventListener('click', () => {
+        const energies = { C12: 450, Al27: 380, Fe56: 300, Ag108: 260, Au197: 220, Pb208: 220 };
+        for (const key of Object.keys(NUCLIDES)) {
+          const nuc = NUCLIDES[key];
+          const trueR = getTrueRadiusFm(nuc.A);
+          const E = energies[key];
+          const thMin = getFirstMinimumAngleDeg(E, trueR);
+          const jitter = 1 + (Math.sin(nuc.A * 1.7) * 0.012);
+          const measuredR = trueR * jitter;
+          state.collectedNuclides[key] = {
+            key,
+            nuclide: nuc.nuclide,
+            name: nuc.name,
+            A: nuc.A,
+            aCubeRoot: Math.cbrt(nuc.A),
+            energyMeV: E,
+            thetaMinDeg: thMin,
+            measuredR,
+            lnA: Math.log(nuc.A),
+            lnR: Math.log(measuredR),
+            color: nuc.color
+          };
+        }
+        updateAllReadouts();
+        renderDatasetTable();
+        renderMultiNuclidePlots();
+      });
+
+      ui.btnClearDataset.addEventListener('click', () => {
+        state.collectedNuclides = {};
+        updateAllReadouts();
+        renderDatasetTable();
+        renderMultiNuclidePlots();
+      });
+
+      // Teacher Drawer Toggle & Reveal Prompts
+      ui.toggleTeacherDrawer.addEventListener('click', () => {
+        const hidden = ui.teacherDrawerContent.classList.contains('hidden');
+        ui.teacherDrawerContent.classList.toggle('hidden');
+        ui.drawerChevron.textContent = hidden ? '▼ Hide' : '▲ Show';
+      });
+
+      document.querySelectorAll('.reveal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) {
+            const hidden = target.classList.contains('hidden');
+            target.classList.toggle('hidden');
+            btn.textContent = hidden ? 'Hide' : 'Reveal H556 Explanation';
+          }
+        });
+      });
+
+      // Initialize & Start Loop on Window Load
+      window.onload = function () {
+        updateAllReadouts();
+        renderDatasetTable();
+        lastTime = performance.now();
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

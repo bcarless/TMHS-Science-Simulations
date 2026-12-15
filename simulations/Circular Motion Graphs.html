@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="sim-level" content="A-Level">
+<meta name="sim-spec" content="H556 5.2.1">
+<meta name="sim-topic" content="Forces &amp; Motion">
+<meta name="description" content="Explore uniform circular motion using an interactive bung-on-a-string apparatus by adjusting the orbital radius and angular velocity. Observe real-time changes to linear speed, frequency, period, angular displacement, and the tangential velocity vector.">
+<meta name="keywords" content="circular motion, angular velocity, linear speed, period, frequency, radians, bung on a string">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="120" cy="60" r="22" stroke="#64748b" stroke-width="1.5" stroke-opacity="0.35"/>
+    <circle cx="120" cy="60" r="42" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5"/>
+    <line x1="120" y1="60" x2="153.6" y2="34.8" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M131 44A18 18 0 0 1 138 60" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M134.5 56L138 61.5L141.5 56" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="153.6" y1="34.8" x2="177.6" y2="66.8" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+    <path d="M169.2 63.4L178.2 67.6L176.6 57.8" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="120" cy="60" r="6.5" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+    <circle cx="120" cy="60" r="2.2" fill="#ffffff"/>
+    <circle cx="153.6" cy="34.8" r="8.5" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Lab: Circular Motion (Bung on a String)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-vector: #0284c7;
+            --radius-vector: #dc2626;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        h1 {
+            color: var(--text-main);
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Simulation Viewport Card */
+        .viewport-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        canvas {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .viewport-footer {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 700px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Control Panel Card */
+        .control-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+            margin: 0;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-main);
+        }
+
+        input[type="range"] {
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* Toggle Buttons */
+        .toggle-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .lab-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .lab-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .lab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        /* Readout Displays */
+        .readout-box {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .readout-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .readout-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        /* Challenge Box */
+        .challenge-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .challenge-box h3 {
+            color: #1e40af;
+            margin: 0 0 6px 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .challenge-box p {
+            margin: 0 0 10px 0;
+            color: #1e3a8a;
+            line-height: 1.4;
+        }
+
+        .challenge-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .challenge-input-row input {
+            flex: 1;
+            background: #ffffff;
+            border: 1px solid #93c5fd;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .submit-btn {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .status-msg {
+            margin-top: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>OCR A-Level Physics Lab</h1>
+        <div class="subtitle">Experiment Simulation: Circular Motion (Bung on a String)</div>
+    </header>
+
+    <div class="main-container">
+        <!-- Simulation Viewport -->
+        <div class="viewport-card">
+            <canvas id="labCanvas" width="700" height="460"></canvas>
+            <div class="viewport-footer">
+                <span>Status: <strong id="systemStatus" style="color: #16a34a;">Active Setup</strong></span>
+                <span>Angular Displacement ($\theta$): <strong id="displayTheta">0.00</strong> rad</span>
+            </div>
+        </div>
+
+        <!-- Controls & Metrics -->
+        <div class="control-card">
+            <h2 class="panel-title">Variable Controls</h2>
+
+            <div class="control-group">
+                <label>Radius ($r$): <span id="valRadius">1.5</span> m</label>
+                <input type="range" id="sliderRadius" min="0.5" max="2.5" step="0.1" value="1.5">
+            </div>
+
+            <div class="control-group">
+                <label>Angular Velocity ($\omega$): <span id="valOmega">2.0</span> rad s⁻¹</label>
+                <input type="range" id="sliderOmega" min="-4.0" max="4.0" step="0.1" value="2.0">
+            </div>
+
+            <h2 class="panel-title" style="margin-top: 4px;">Calculated Parameters</h2>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="readout-box">
+                    <span class="readout-label">Frequency ($f$)</span>
+                    <span id="valFreq" class="readout-value">0.32</span> Hz
+                </div>
+                <div class="readout-box">
+                    <span class="readout-label">Period ($T$)</span>
+                    <span id="valPeriod" class="readout-value">3.14</span> s
+                </div>
+            </div>
+
+            <div class="readout-box">
+                <span class="readout-label">Linear Speed ($v = \omega r$)</span>
+                <span id="readoutV" class="readout-value">3.00</span> m s⁻¹
+            </div>
+
+            <h2 class="panel-title" style="margin-top: 4px;">Diagram Overlays</h2>
+            <div class="toggle-container">
+                <button id="btnVectors" class="lab-btn active">Velocity Vector ($v$)</button>
+                <button id="btnGrid" class="lab-btn active">Guideline Grid</button>
+            </div>
+
+            <div class="challenge-box">
+                <h3>Quick Lab Check</h3>
+                <p>Set radius $r = 1.0\text{ m}$ and angular velocity $\omega = 3.0\text{ rad s}^{-1}$. Calculate and enter the linear speed ($v$).</p>
+                <div class="challenge-input-row">
+                    <input type="number" id="answerInput" placeholder="e.g. 3.0">
+                    <button class="submit-btn" onclick="checkChallenge()">Check</button>
+                </div>
+                <div id="challengeFeedback" class="status-msg"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('labCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Physics State
+    let state = {
+        radiusVal: 1.5,   // meters
+        omegaVal: 2.0,    // rad s^-1
+        theta: 0.0,       // radians
+        showVectors: true,
+        showGrid: true
+    };
+
+    const scaleFactor = 120; // pixels per meter
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+
+    // DOM Elements
+    const sliderRadius = document.getElementById('sliderRadius');
+    const sliderOmega = document.getElementById('sliderOmega');
+    const valRadius = document.getElementById('valRadius');
+    const valOmega = document.getElementById('valOmega');
+    const valFreq = document.getElementById('valFreq');
+    const valPeriod = document.getElementById('valPeriod');
+    const readoutV = document.getElementById('readoutV');
+    const displayTheta = document.getElementById('displayTheta');
+    const btnVectors = document.getElementById('btnVectors');
+    const btnGrid = document.getElementById('btnGrid');
+
+    sliderRadius.addEventListener('input', (e) => {
+        state.radiusVal = parseFloat(e.target.value);
+        valRadius.textContent = state.radiusVal.toFixed(1);
+    });
+
+    sliderOmega.addEventListener('input', (e) => {
+        state.omegaVal = parseFloat(e.target.value);
+        valOmega.textContent = state.omegaVal.toFixed(1);
+    });
+
+    btnVectors.addEventListener('click', () => {
+        state.showVectors = !state.showVectors;
+        btnVectors.classList.toggle('active', state.showVectors);
+    });
+
+    btnGrid.addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        btnGrid.classList.toggle('active', state.showGrid);
+    });
+
+    let lastTime = performance.now();
+
+    function animate(currentTime) {
+        const dt = (currentTime - lastTime) / 1000;
+        lastTime = currentTime;
+
+        state.theta += state.omegaVal * dt;
+        let normalizedTheta = state.theta % (2 * Math.PI);
+        if (normalizedTheta < 0) normalizedTheta += 2 * Math.PI;
+
+        const f = Math.abs(state.omegaVal) / (2 * Math.PI);
+        const T = f > 0 ? 1 / f : Infinity;
+        const v = Math.abs(state.omegaVal) * state.radiusVal;
+
+        valFreq.textContent = f.toFixed(2);
+        valPeriod.textContent = isFinite(T) ? T.toFixed(2) : "∞";
+        readoutV.textContent = v.toFixed(2);
+        displayTheta.textContent = normalizedTheta.toFixed(2);
+
+        drawLabScene(normalizedTheta, v);
+
+        requestAnimationFrame(animate);
+    }
+
+    function drawLabScene(theta, v) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const radiusPx = state.radiusVal * scaleFactor;
+
+        // 1. Grid & Guidelines (Save My Exams clean diagram style)
+        if (state.showGrid) {
+            ctx.strokeStyle = '#f1f5f9';
+            ctx.lineWidth = 1;
+            for (let r = 0.5; r <= 2.5; r += 0.5) {
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, r * scaleFactor, 0, 2 * Math.PI);
+                ctx.stroke();
+            }
+
+            // Axis crosshairs
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(centerX - 320, centerY); ctx.lineTo(centerX + 320, centerY);
+            ctx.moveTo(centerX, centerY - 200); ctx.lineTo(centerX, centerY + 200);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        // 2. Circular Path
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radiusPx, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Object coordinates (Bung)
+        const bungX = centerX + radiusPx * Math.cos(state.theta);
+        const bungY = centerY + radiusPx * Math.sin(state.theta);
+
+        // 3. String (line from center pivot to bung)
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(bungX, bungY);
+        ctx.stroke();
+
+        // Radius label on the string
+        if (state.showGrid) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = '500 12px Inter, sans-serif';
+            ctx.fillText(`r = ${state.radiusVal.toFixed(1)}m`, centerX + (bungX - centerX)/2 - 25, centerY + (bungY - centerY)/2 - 10);
+        }
+
+        // 4. Center Glass Tube / Pivot representation
+        ctx.fillStyle = '#94a3b8';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 10, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner hole of tube
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // 5. Velocity Vector (Tangent)
+        if (state.showVectors && Math.abs(state.omegaVal) > 0.01) {
+            const tangentAngle = state.theta + (state.omegaVal >= 0 ? Math.PI / 2 : -Math.PI / 2);
+            const vectorScale = 18; // px per (m/s)
+            const vLen = v * vectorScale;
+
+            const endVecX = bungX + vLen * Math.cos(tangentAngle);
+            const endVecY = bungY + vLen * Math.sin(tangentAngle);
+
+            // Vector line
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(bungX, bungY);
+            ctx.lineTo(endVecX, endVecY);
+            ctx.stroke();
+
+            // Arrowhead
+            const headLen = 8;
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.moveTo(endVecX, endVecY);
+            ctx.lineTo(
+                endVecX - headLen * Math.cos(tangentAngle - Math.PI / 6),
+                endVecY - headLen * Math.sin(tangentAngle - Math.PI / 6)
+            );
+            ctx.lineTo(
+                endVecX - headLen * Math.cos(tangentAngle + Math.PI / 6),
+                endVecY - headLen * Math.sin(tangentAngle + Math.PI / 6)
+            );
+            ctx.fill();
+
+            // Label vector
+            ctx.fillStyle = '#2563eb';
+            ctx.font = '600 12px Inter, sans-serif';
+            ctx.fillText(`v = ${v.toFixed(1)} m s⁻¹`, endVecX + 8, endVecY + 4);
+        }
+
+        // 6. Rubber Bung (Laboratory Object - hexagonal / shaded representation)
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(bungX, bungY, 12, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.stroke();
+
+        // Highlight ring on bung for 3D diagram look
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(bungX - 3, bungY - 3, 4, 0, 2 * Math.PI);
+        ctx.stroke();
+    }
+
+    function checkChallenge() {
+        const userAns = parseFloat(document.getElementById('answerInput').value);
+        // Challenge target: r = 1.0, omega = 3.0 -> v = 3.0
+        const expectedV = 3.0;
+        const feedback = document.getElementById('challengeFeedback');
+
+        if (isNaN(userAns)) {
+            feedback.style.color = "#dc2626";
+            feedback.textContent = "Please enter a valid numerical value.";
+            return;
+        }
+
+        if (Math.abs(userAns - expectedV) <= 0.05) {
+            feedback.style.color = "#16a34a";
+            feedback.textContent = "Correct! v = 3.0 m s⁻¹ (1.0 m × 3.0 rad s⁻¹).";
+        } else {
+            feedback.style.color = "#dc2626";
+            feedback.textContent = "Incorrect. Use v = ωr. Try again!";
+        }
+    }
+
+    requestAnimationFrame(animate);
+</script>
+
+</body>
+</html>
