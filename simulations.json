@@ -1,5 +1,28 @@
 [
   {
+    "id": "circular-motion-graphs",
+    "title": "Physics Lab: Circular Motion (Bung on a String)",
+    "level": "A-Level",
+    "specCode": "H556 5.2.1",
+    "topic": "Forces & Motion",
+    "topics": [
+      "Forces & Motion"
+    ],
+    "description": "Explore uniform circular motion using an interactive bung-on-a-string apparatus by adjusting the orbital radius and angular velocity. Observe real-time changes to linear speed, frequency, period, angular displacement, and the tangential velocity vector.",
+    "file": "./simulations/Circular Motion Graphs.html",
+    "keywords": [
+      "circular motion",
+      "angular velocity",
+      "linear speed",
+      "period",
+      "frequency",
+      "radians",
+      "bung on a string"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\r\n    <circle cx=\"120\" cy=\"60\" r=\"22\" stroke=\"#64748b\" stroke-width=\"1.5\" stroke-opacity=\"0.35\"/>\r\n    <circle cx=\"120\" cy=\"60\" r=\"42\" stroke=\"#94a3b8\" stroke-width=\"2\" stroke-dasharray=\"5 5\"/>\r\n    <line x1=\"120\" y1=\"60\" x2=\"153.6\" y2=\"34.8\" stroke=\"#64748b\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\r\n    <path d=\"M131 44A18 18 0 0 1 138 60\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\r\n    <path d=\"M134.5 56L138 61.5L141.5 56\" stroke=\"#f59e0b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n    <line x1=\"153.6\" y1=\"34.8\" x2=\"177.6\" y2=\"66.8\" stroke=\"#3b82f6\" stroke-width=\"3\" stroke-linecap=\"round\"/>\r\n    <path d=\"M169.2 63.4L178.2 67.6L176.6 57.8\" stroke=\"#3b82f6\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\r\n    <circle cx=\"120\" cy=\"60\" r=\"6.5\" fill=\"#94a3b8\" stroke=\"#475569\" stroke-width=\"2\"/>\r\n    <circle cx=\"120\" cy=\"60\" r=\"2.2\" fill=\"#ffffff\"/>\r\n    <circle cx=\"153.6\" cy=\"34.8\" r=\"8.5\" fill=\"#334155\" stroke=\"#94a3b8\" stroke-width=\"2\"/>\r\n  </svg>"
+  },
+  {
     "id": "electric-field-viewer",
     "title": "A-Level Physics: Electric Field & Potential Viewer",
     "level": "A-Level, GCSE",
@@ -18,6 +41,78 @@
     ],
     "icon": null,
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <!-- Zero-potential bisector & equipotential rings -->\n    <line x1=\"120\" y1=\"10\" x2=\"120\" y2=\"110\" stroke=\"#94A3B8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\" stroke-opacity=\"0.65\"/>\n    <circle cx=\"64\" cy=\"60\" r=\"24\" stroke=\"#FB7185\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\" stroke-opacity=\"0.55\"/>\n    <circle cx=\"176\" cy=\"60\" r=\"24\" stroke=\"#38BDF8\" stroke-width=\"1.4\" stroke-dasharray=\"3 3\" stroke-opacity=\"0.55\"/>\n\n    <!-- Dipole electric field lines -->\n    <line x1=\"78\" y1=\"60\" x2=\"162\" y2=\"60\" stroke=\"#94A3B8\" stroke-width=\"2\"/>\n    <path d=\"M74 50 C96 26, 144 26, 166 50\" stroke=\"#94A3B8\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M74 70 C96 94, 144 94, 166 70\" stroke=\"#94A3B8\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M68 46 C86 10, 154 10, 172 46\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.8\"/>\n    <path d=\"M68 74 C86 110, 154 110, 172 74\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.8\"/>\n\n    <!-- Outer radial field lines -->\n    <path d=\"M50 60 L20 60\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.7\"/>\n    <path d=\"M54 50 C40 36, 30 28, 22 20\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <path d=\"M54 70 C40 84, 30 92, 22 100\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <path d=\"M190 60 L220 60\" stroke=\"#94A3B8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-opacity=\"0.7\"/>\n    <path d=\"M186 50 C200 36, 210 28, 218 20\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <path d=\"M186 70 C200 84, 210 92, 218 100\" stroke=\"#94A3B8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n\n    <!-- Directional arrowheads (pointing + to -) -->\n    <path d=\"M117 56 L125 60 L117 64\" fill=\"#94A3B8\"/>\n    <path d=\"M117 28 L125 32 L117 36\" fill=\"#94A3B8\"/>\n    <path d=\"M117 84 L125 88 L117 92\" fill=\"#94A3B8\"/>\n\n    <!-- Positive charge (+Q) -->\n    <circle cx=\"64\" cy=\"60\" r=\"14\" fill=\"#F43F5E\" stroke=\"#FFE4E6\" stroke-width=\"2\"/>\n    <path d=\"M64 54 V66 M58 60 H70\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n\n    <!-- Negative charge (-Q) -->\n    <circle cx=\"176\" cy=\"60\" r=\"14\" fill=\"#06B6D4\" stroke=\"#CFFAFE\" stroke-width=\"2\"/>\n    <path d=\"M170 60 H182\" stroke=\"#FFFFFF\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n  </svg>"
+  },
+  {
+    "id": "exponential-decay-linearisation-explorer",
+    "title": "OCR A-Level Physics (H556) — Exponential Decay & Log Linearisation",
+    "level": "A-Level",
+    "specCode": "H556 6.1.3 / 6.4.3",
+    "topic": "Capacitors & Radioactivity",
+    "topics": [
+      "Capacitors & Radioactivity"
+    ],
+    "description": "Explore exponential decay across capacitor discharge and radioactive decay using synchronised decay curves and natural logarithm linearisation plots. Adjust resistance, capacitance, decay constant, and background radiation to determine time constants, half-lives, and gradients.",
+    "file": "./simulations/Exponential_decay_linearisation_explorer.html",
+    "keywords": [
+      "exponential decay",
+      "natural logarithm",
+      "linearisation",
+      "time constant",
+      "half-life",
+      "capacitor discharge",
+      "radioactive decay",
+      "decay constant"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <path d=\"M24 22V98H106\" stroke=\"#64748b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M24 66H46V98\" stroke=\"#f59e0b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"/>\n    <path d=\"M24 28C36 62 58 84 104 92\" stroke=\"#2563eb\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <circle cx=\"46\" cy=\"66\" r=\"4\" fill=\"#f59e0b\"/>\n    <path d=\"M134 22V98H216\" stroke=\"#64748b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M150 38V74H198Z\" fill=\"#10b981\" fill-opacity=\"0.16\"/>\n    <path d=\"M150 38V74H198\" stroke=\"#10b981\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"/>\n    <line x1=\"134\" y1=\"26\" x2=\"214\" y2=\"86\" stroke=\"#059669\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <circle cx=\"134\" cy=\"26\" r=\"4.5\" fill=\"#059669\"/>\n  </svg>"
+  },
+  {
+    "id": "beta-minus-decay-elevator",
+    "title": "OCR H556 Beta-Minus Decay Elevator | Revision & Classroom Tool",
+    "level": "A-Level",
+    "specCode": "H556 6.4.2",
+    "topic": "Nuclear & Particles",
+    "topics": [
+      "Nuclear & Particles"
+    ],
+    "description": "Explore beta-minus and beta-plus decay across four progressive revision levels, from nucleon equations and lepton conservation to quark flavour changes and W boson Feynman diagrams. Switch between decay modes, inspect real radioisotopes, and compare continuous beta energy spectra.",
+    "file": "./simulations/beta_minus_decay_elevator.html",
+    "keywords": [
+      "beta decay",
+      "beta-minus",
+      "beta-plus",
+      "quarks",
+      "feynman diagram",
+      "weak interaction",
+      "w boson",
+      "lepton number"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <line x1=\"34\" y1=\"20\" x2=\"34\" y2=\"100\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-dasharray=\"3 4\"/>\n    <path d=\"M29 22L34 15L39 22\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"34\" cy=\"94\" r=\"4.5\" fill=\"#0ea5e9\"/>\n    <circle cx=\"34\" cy=\"72\" r=\"4.5\" fill=\"#f59e0b\"/>\n    <circle cx=\"34\" cy=\"50\" r=\"4.5\" fill=\"#10b981\"/>\n    <circle cx=\"34\" cy=\"28\" r=\"5.5\" fill=\"#6366f1\"/>\n    <line x1=\"96\" y1=\"102\" x2=\"96\" y2=\"62\" stroke=\"#64748b\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <path d=\"M91 84L96 76L101 84\" stroke=\"#64748b\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"96\" y1=\"62\" x2=\"80\" y2=\"18\" stroke=\"#f43f5e\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <path d=\"M84.8 45.7L86.5 36L94.2 42.3\" stroke=\"#f43f5e\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M96 62Q103 52 111 60T126 58T141 56T156 54\" stroke=\"#6366f1\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <line x1=\"156\" y1=\"54\" x2=\"206\" y2=\"22\" stroke=\"#0ea5e9\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <path d=\"M174.3 36.3L184 36L179.7 44.7\" stroke=\"#0ea5e9\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"206\" cy=\"22\" r=\"6\" fill=\"#0ea5e9\"/>\n    <line x1=\"156\" y1=\"54\" x2=\"206\" y2=\"86\" stroke=\"#10b981\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-dasharray=\"6 4\"/>\n    <path d=\"M186.7 67.8L177 67.5L181.3 76.2\" stroke=\"#10b981\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"206\" cy=\"86\" r=\"5\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n    <circle cx=\"96\" cy=\"62\" r=\"5\" fill=\"#6366f1\"/>\n    <circle cx=\"156\" cy=\"54\" r=\"5\" fill=\"#6366f1\"/>\n  </svg>"
+  },
+  {
+    "id": "electron-positron-annihilation-pair-production-ocr-h556",
+    "title": "OCR H556 Physics — Electron–Positron Annihilation & Pair Production",
+    "level": "A-Level",
+    "specCode": "H556 6.4.2",
+    "topic": "Nuclear & Particles",
+    "topics": [
+      "Nuclear & Particles"
+    ],
+    "description": "Explore electron-positron pair annihilation and gamma-ray pair production with interactive timelines, momentum vectors, magnetic field deflection, and forbidden interaction modes. Investigate mass-energy equivalence, the 1.022 MeV threshold energy, and photon frequency calculations in the built-in calculation lab.",
+    "file": "./simulations/electron_positron_annihilation_pair_production_ocr_h556.html",
+    "keywords": [
+      "pair annihilation",
+      "pair production",
+      "positron",
+      "gamma photon",
+      "mass-energy equivalence",
+      "threshold energy",
+      "momentum conservation",
+      "pet scan"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <line x1=\"22\" y1=\"60\" x2=\"96\" y2=\"60\" stroke=\"#0d9488\" stroke-width=\"2\" stroke-dasharray=\"4 4\" stroke-opacity=\"0.5\"/>\n    <line x1=\"218\" y1=\"60\" x2=\"144\" y2=\"60\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"4 4\" stroke-opacity=\"0.5\"/>\n    <line x1=\"68\" y1=\"60\" x2=\"96\" y2=\"60\" stroke=\"#0d9488\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\n    <path d=\"M90 55L98 60L90 65\" stroke=\"#0d9488\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"172\" y1=\"60\" x2=\"144\" y2=\"60\" stroke=\"#ef4444\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\n    <path d=\"M150 55L142 60L150 65\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <g transform=\"translate(120 60) rotate(-55)\">\n      <path d=\"M14 0Q18 -7 22 0T30 0T38 0T46 0T54 0\" stroke=\"#3b82f6\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\n      <path d=\"M51 -4.5L58 0L51 4.5\" stroke=\"#3b82f6\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    </g>\n    <g transform=\"translate(120 60) rotate(125)\">\n      <path d=\"M14 0Q18 -7 22 0T30 0T38 0T46 0T54 0\" stroke=\"#3b82f6\" stroke-width=\"2.8\" stroke-linecap=\"round\"/>\n      <path d=\"M51 -4.5L58 0L51 4.5\" stroke=\"#3b82f6\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    </g>\n    <circle cx=\"120\" cy=\"60\" r=\"13\" stroke=\"#f59e0b\" stroke-width=\"2\" stroke-opacity=\"0.45\"/>\n    <circle cx=\"120\" cy=\"60\" r=\"6\" fill=\"#f59e0b\"/>\n    <circle cx=\"50\" cy=\"60\" r=\"12\" fill=\"#0f766e\" stroke=\"#2dd4bf\" stroke-width=\"2\"/>\n    <line x1=\"45\" y1=\"60\" x2=\"55\" y2=\"60\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <circle cx=\"190\" cy=\"60\" r=\"12\" fill=\"#dc2626\" stroke=\"#f87171\" stroke-width=\"2\"/>\n    <line x1=\"185\" y1=\"60\" x2=\"195\" y2=\"60\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <line x1=\"190\" y1=\"55\" x2=\"190\" y2=\"65\" stroke=\"#ffffff\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n  </svg>"
   },
   {
     "id": "energy-levels-spectra",
@@ -42,6 +137,30 @@
     ],
     "icon": null,
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <defs>\n      <linearGradient id=\"spec-grad\" x1=\"132\" y1=\"0\" x2=\"224\" y2=\"0\" gradientUnits=\"userSpaceOnUse\">\n        <stop offset=\"0%\" stop-color=\"#7C3AED\"/>\n        <stop offset=\"22%\" stop-color=\"#3B82F6\"/>\n        <stop offset=\"44%\" stop-color=\"#06B6D4\"/>\n        <stop offset=\"62%\" stop-color=\"#22C55E\"/>\n        <stop offset=\"78%\" stop-color=\"#EAB308\"/>\n        <stop offset=\"100%\" stop-color=\"#EF4444\"/>\n      </linearGradient>\n    </defs>\n\n    <!-- Energy level diagram -->\n    <line x1=\"16\" y1=\"18\" x2=\"94\" y2=\"18\" stroke=\"#94A3B8\" stroke-width=\"1.5\" stroke-dasharray=\"4 4\"/>\n    <line x1=\"16\" y1=\"30\" x2=\"94\" y2=\"30\" stroke=\"#64748B\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"16\" y1=\"46\" x2=\"94\" y2=\"46\" stroke=\"#64748B\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"16\" y1=\"68\" x2=\"94\" y2=\"68\" stroke=\"#64748B\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <line x1=\"16\" y1=\"102\" x2=\"94\" y2=\"102\" stroke=\"#64748B\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n\n    <!-- Upward excitation transition -->\n    <line x1=\"34\" y1=\"98\" x2=\"34\" y2=\"52\" stroke=\"#8B5CF6\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M29.5 56.5L34 50.5L38.5 56.5\" stroke=\"#8B5CF6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"34\" cy=\"102\" r=\"4\" fill=\"#8B5CF6\"/>\n\n    <!-- Downward de-excitation transition -->\n    <line x1=\"60\" y1=\"50\" x2=\"60\" y2=\"62\" stroke=\"#F43F5E\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <path d=\"M55.5 58.5L60 64.5L64.5 58.5\" stroke=\"#F43F5E\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"60\" cy=\"46\" r=\"4.5\" fill=\"#38BDF8\"/>\n\n    <!-- Emitted sinusoidal photon wave -->\n    <path d=\"M68 57 Q73 48 78 57 T88 57 T98 57 T108 57\" stroke=\"#F43F5E\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M107 52.5L114 57L107 61.5\" stroke=\"#F43F5E\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Alignment guides between emission and absorption spectra -->\n    <line x1=\"146\" y1=\"54\" x2=\"146\" y2=\"66\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\"/>\n    <line x1=\"160\" y1=\"54\" x2=\"160\" y2=\"66\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\"/>\n    <line x1=\"178\" y1=\"54\" x2=\"178\" y2=\"66\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\"/>\n    <line x1=\"210\" y1=\"54\" x2=\"210\" y2=\"66\" stroke=\"#94A3B8\" stroke-width=\"1.2\" stroke-dasharray=\"2 2\"/>\n\n    <!-- Emission line spectrum (top strip) -->\n    <rect x=\"132\" y=\"24\" width=\"92\" height=\"28\" rx=\"4\" fill=\"#0F172A\" stroke=\"#64748B\" stroke-width=\"1.5\"/>\n    <line x1=\"146\" y1=\"26\" x2=\"146\" y2=\"50\" stroke=\"#A78BFA\" stroke-width=\"2.5\"/>\n    <line x1=\"160\" y1=\"26\" x2=\"160\" y2=\"50\" stroke=\"#60A5FA\" stroke-width=\"2.5\"/>\n    <line x1=\"178\" y1=\"26\" x2=\"178\" y2=\"50\" stroke=\"#22D3EE\" stroke-width=\"2.5\"/>\n    <line x1=\"210\" y1=\"26\" x2=\"210\" y2=\"50\" stroke=\"#FB7185\" stroke-width=\"2.5\"/>\n\n    <!-- Absorption line spectrum (bottom strip) -->\n    <rect x=\"132\" y=\"68\" width=\"92\" height=\"28\" rx=\"4\" fill=\"url(#spec-grad)\" stroke=\"#64748B\" stroke-width=\"1.5\"/>\n    <line x1=\"146\" y1=\"70\" x2=\"146\" y2=\"94\" stroke=\"#0F172A\" stroke-width=\"2.5\"/>\n    <line x1=\"160\" y1=\"70\" x2=\"160\" y2=\"94\" stroke=\"#0F172A\" stroke-width=\"2.5\"/>\n    <line x1=\"178\" y1=\"70\" x2=\"178\" y2=\"94\" stroke=\"#0F172A\" stroke-width=\"2.5\"/>\n    <line x1=\"210\" y1=\"70\" x2=\"210\" y2=\"94\" stroke=\"#0F172A\" stroke-width=\"2.5\"/>\n  </svg>"
+  },
+  {
+    "id": "gcse-physics-atmospheric-pressure-weather-balloon-simulation-1",
+    "title": "GCSE Physics: Atmospheric Pressure & Weather Balloon Simulation",
+    "level": "GCSE",
+    "specCode": "J249 P1.3",
+    "topic": "Pressure & Fluids",
+    "topics": [
+      "Pressure & Fluids"
+    ],
+    "description": "Explore how atmospheric pressure and air density decrease with altitude from sea level to 40 km as a weather balloon ascends. Adjust the altitude, observe particle collisions and force balance vectors, and investigate volume expansion up to the elastic burst limit.",
+    "file": "./simulations/gcse_physics_atmospheric_pressure_weather_balloon_simulation_1.html",
+    "keywords": [
+      "atmospheric pressure",
+      "weather balloon",
+      "altitude",
+      "air density",
+      "particle model",
+      "boyles law",
+      "fluids",
+      "forces"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <line x1=\"24\" y1=\"106\" x2=\"216\" y2=\"106\" stroke=\"#16a34a\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <line x1=\"36\" y1=\"16\" x2=\"36\" y2=\"106\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"31\" y1=\"22\" x2=\"36\" y2=\"22\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"31\" y1=\"43\" x2=\"36\" y2=\"43\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"31\" y1=\"64\" x2=\"36\" y2=\"64\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"31\" y1=\"85\" x2=\"36\" y2=\"85\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <circle cx=\"74\" cy=\"80\" r=\"9\" fill=\"#f97316\" fill-opacity=\"0.25\" stroke=\"#f97316\" stroke-width=\"2.2\"/>\n    <line x1=\"74\" y1=\"89\" x2=\"74\" y2=\"96\" stroke=\"#64748b\" stroke-width=\"1.6\" stroke-linecap=\"round\"/>\n    <rect x=\"70.5\" y=\"96\" width=\"7\" height=\"5\" rx=\"1\" fill=\"#64748b\"/>\n    <path d=\"M84 72Q95 60 107 50\" stroke=\"#38bdf8\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-dasharray=\"4 4\"/>\n    <path d=\"M101 49L108 49L106 56\" stroke=\"#38bdf8\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"136\" cy=\"38\" r=\"22\" fill=\"#f97316\" fill-opacity=\"0.22\" stroke=\"#f97316\" stroke-width=\"2.6\"/>\n    <path d=\"M124 27A16 16 0 0 1 138 22\" stroke=\"#fb923c\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <line x1=\"136\" y1=\"60\" x2=\"136\" y2=\"71\" stroke=\"#64748b\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <rect x=\"131\" y=\"71\" width=\"10\" height=\"7\" rx=\"1.5\" fill=\"#64748b\"/>\n    <line x1=\"158\" y1=\"34\" x2=\"178\" y2=\"34\" stroke=\"#0ea5e9\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M174 30.5L179 34L174 37.5\" stroke=\"#0ea5e9\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"173\" y1=\"42\" x2=\"161\" y2=\"42\" stroke=\"#f59e0b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M165 38.5L160 42L165 45.5\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"114\" y1=\"34\" x2=\"94\" y2=\"34\" stroke=\"#0ea5e9\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M98 30.5L93 34L98 37.5\" stroke=\"#0ea5e9\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"99\" y1=\"42\" x2=\"111\" y2=\"42\" stroke=\"#f59e0b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M107 38.5L112 42L107 45.5\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"194\" cy=\"98\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"204\" cy=\"95\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"212\" cy=\"99\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"198\" cy=\"88\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"209\" cy=\"86\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"192\" cy=\"79\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"204\" cy=\"77\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"196\" cy=\"64\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"208\" cy=\"60\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"201\" cy=\"50\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"205\" cy=\"34\" r=\"2.5\" fill=\"#eab308\"/>\n    <circle cx=\"195\" cy=\"20\" r=\"2.5\" fill=\"#eab308\"/>\n  </svg>"
   },
   {
     "id": "gcse-physics-density-floating-sinking-simulation",
@@ -136,6 +255,30 @@
     ],
     "icon": null,
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <!-- Overhead Lamp -->\n    <rect x=\"86\" y=\"6\" width=\"68\" height=\"10\" rx=\"3\" fill=\"#475569\" stroke=\"#94A3B8\" stroke-width=\"1.5\"/>\n    <rect x=\"96\" y=\"15\" width=\"48\" height=\"3.5\" rx=\"1.5\" fill=\"#FDE047\"/>\n    <!-- Subtle Light Rays -->\n    <line x1=\"98\" y1=\"19\" x2=\"72\" y2=\"96\" stroke=\"#FDE047\" stroke-opacity=\"0.25\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/>\n    <line x1=\"120\" y1=\"19\" x2=\"120\" y2=\"96\" stroke=\"#FDE047\" stroke-opacity=\"0.25\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/>\n    <line x1=\"142\" y1=\"19\" x2=\"168\" y2=\"96\" stroke=\"#FDE047\" stroke-opacity=\"0.25\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\"/>\n\n    <!-- Water Body Fill -->\n    <path d=\"M 36 58 Q 52 38, 68 58 T 100 58 T 132 58 T 164 58 T 196 58 L 204 58 L 204 82 L 36 82 Z\" fill=\"#38BDF8\" fill-opacity=\"0.28\"/>\n\n    <!-- Equilibrium Dashed Line -->\n    <line x1=\"36\" y1=\"58\" x2=\"204\" y2=\"58\" stroke=\"#94A3B8\" stroke-opacity=\"0.6\" stroke-width=\"1.2\" stroke-dasharray=\"4 4\"/>\n\n    <!-- Transverse Wave Surface -->\n    <path d=\"M 36 58 Q 52 38, 68 58 T 100 58 T 132 58 T 164 58 T 196 58\" stroke=\"#0EA5E9\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Glass Ripple Tank Walls -->\n    <path d=\"M 36 32 L 36 82 L 204 82 L 204 32\" stroke=\"#64748B\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Oscillating Dipper -->\n    <rect x=\"20\" y=\"34\" width=\"12\" height=\"16\" rx=\"2.5\" fill=\"#334155\" stroke=\"#94A3B8\" stroke-width=\"1.2\"/>\n    <path d=\"M 32 42 L 38 42 L 38 56\" stroke=\"#CBD5E1\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <rect x=\"35\" y=\"54\" width=\"6\" height=\"8\" rx=\"1.5\" fill=\"#38BDF8\"/>\n\n    <!-- Wavelength Bracket (Crest to Crest) -->\n    <line x1=\"52\" y1=\"30\" x2=\"116\" y2=\"30\" stroke=\"#38BDF8\" stroke-width=\"1.8\"/>\n    <line x1=\"52\" y1=\"26\" x2=\"52\" y2=\"34\" stroke=\"#38BDF8\" stroke-width=\"1.8\"/>\n    <line x1=\"116\" y1=\"26\" x2=\"116\" y2=\"34\" stroke=\"#38BDF8\" stroke-width=\"1.8\"/>\n\n    <!-- Red Dashed Counting Line -->\n    <line x1=\"148\" y1=\"26\" x2=\"148\" y2=\"88\" stroke=\"#F43F5E\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/>\n    <circle cx=\"148\" cy=\"26\" r=\"3\" fill=\"#F43F5E\"/>\n\n    <!-- Bottom Shadow Projection Screen -->\n    <rect x=\"32\" y=\"96\" width=\"176\" height=\"14\" rx=\"3\" fill=\"#CBD5E1\" stroke=\"#64748B\" stroke-width=\"1.5\"/>\n    <!-- Bright Bands (Under Crests) -->\n    <rect x=\"46\" y=\"97.5\" width=\"12\" height=\"11\" rx=\"1.5\" fill=\"#FEF08A\"/>\n    <rect x=\"110\" y=\"97.5\" width=\"12\" height=\"11\" rx=\"1.5\" fill=\"#FEF08A\"/>\n    <rect x=\"174\" y=\"97.5\" width=\"12\" height=\"11\" rx=\"1.5\" fill=\"#FEF08A\"/>\n    <!-- Dark Bands (Under Troughs) -->\n    <rect x=\"78\" y=\"97.5\" width=\"12\" height=\"11\" rx=\"1.5\" fill=\"#334155\" fill-opacity=\"0.7\"/>\n    <rect x=\"142\" y=\"97.5\" width=\"12\" height=\"11\" rx=\"1.5\" fill=\"#334155\" fill-opacity=\"0.7\"/>\n  </svg>"
+  },
+  {
+    "id": "high-energy-electron-scattering-nuclear-radius-ocr-h556",
+    "title": "OCR H556 Physics — High-Energy Electron Scattering & Nuclear Radius",
+    "level": "A-Level",
+    "specCode": "H556 6.4.1",
+    "topic": "Nuclear & Particles",
+    "topics": [
+      "Nuclear & Particles"
+    ],
+    "description": "Explore high-energy electron scattering off target nuclides using a linear accelerator and rotatable magnetic spectrometer. Adjust the beam energy, target foil, and scattering angle to locate diffraction minima and verify the nuclear radius law across multiple nuclides.",
+    "file": "./simulations/high_energy_electron_scattering_nuclear_radius_ocr_h556.html",
+    "keywords": [
+      "electron scattering",
+      "nuclear radius",
+      "de broglie wavelength",
+      "electron diffraction",
+      "diffraction minimum",
+      "linear accelerator",
+      "nucleon number",
+      "nuclear density"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <line x1=\"26\" y1=\"66\" x2=\"26\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.45\"/>\n    <line x1=\"40\" y1=\"66\" x2=\"40\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <line x1=\"54\" y1=\"66\" x2=\"54\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.75\"/>\n    <line x1=\"68\" y1=\"66\" x2=\"68\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.9\"/>\n    <line x1=\"20\" y1=\"86\" x2=\"80\" y2=\"86\" stroke=\"#3b82f6\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <path d=\"M75 81.5L81 86L75 90.5\" stroke=\"#3b82f6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"95\" y1=\"86\" x2=\"214\" y2=\"86\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"4 4\"/>\n    <path d=\"M112.6 20.3A68 68 0 0 1 162.3 76.5\" stroke=\"#94a3b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"/>\n    <path d=\"M105.1 64.2A24 24 0 0 1 118.6 81.8\" stroke=\"#14b8a6\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M111.1 51.6A38 38 0 0 1 132.4 79.4\" stroke=\"#14b8a6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.65\"/>\n    <path d=\"M123 86A28 28 0 0 0 117.1 68.8\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <line x1=\"95\" y1=\"86\" x2=\"152\" y2=\"41.5\" stroke=\"#3b82f6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-opacity=\"0.55\"/>\n    <circle cx=\"131\" cy=\"57.9\" r=\"3\" fill=\"#3b82f6\"/>\n    <circle cx=\"144\" cy=\"47.7\" r=\"3\" fill=\"#3b82f6\"/>\n    <g transform=\"translate(162 33.6) rotate(-38)\">\n      <rect x=\"-11\" y=\"-8\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#1e3a5f\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n      <line x1=\"11\" y1=\"-8\" x2=\"11\" y2=\"8\" stroke=\"#10b981\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    </g>\n    <circle cx=\"95\" cy=\"86\" r=\"10\" fill=\"#0f766e\" stroke=\"#2dd4bf\" stroke-width=\"2.2\"/>\n    <circle cx=\"92\" cy=\"83\" r=\"2.5\" fill=\"#ffffff\" fill-opacity=\"0.75\"/>\n  </svg>"
   },
   {
     "id": "lifecycle-of-a-star-gcse-physics-j249",
@@ -303,6 +446,30 @@
     ],
     "icon": null,
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <!-- Incident plane wavefronts below barrier -->\n    <line x1=\"28\" y1=\"101\" x2=\"212\" y2=\"101\" stroke=\"#38bdf8\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.6\"/>\n    <line x1=\"28\" y1=\"111\" x2=\"212\" y2=\"111\" stroke=\"#38bdf8\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\"0.4\"/>\n\n    <!-- Circular diffracted wavefronts from Slit 1 (86, 88) -->\n    <path d=\"M66 88 A20 20 0 0 1 106 88\" stroke=\"#38bdf8\" stroke-width=\"1.6\" opacity=\"0.75\"/>\n    <path d=\"M46 88 A40 40 0 0 1 126 88\" stroke=\"#38bdf8\" stroke-width=\"1.6\" opacity=\"0.6\"/>\n    <path d=\"M26 88 A60 60 0 0 1 146 88\" stroke=\"#38bdf8\" stroke-width=\"1.6\" opacity=\"0.45\"/>\n    <path d=\"M6 88 A80 80 0 0 1 166 88\" stroke=\"#38bdf8\" stroke-width=\"1.4\" opacity=\"0.28\"/>\n\n    <!-- Circular diffracted wavefronts from Slit 2 (154, 88) -->\n    <path d=\"M134 88 A20 20 0 0 1 174 88\" stroke=\"#38bdf8\" stroke-width=\"1.6\" opacity=\"0.75\"/>\n    <path d=\"M114 88 A40 40 0 0 1 194 88\" stroke=\"#38bdf8\" stroke-width=\"1.6\" opacity=\"0.6\"/>\n    <path d=\"M94 88 A60 60 0 0 1 214 88\" stroke=\"#38bdf8\" stroke-width=\"1.6\" opacity=\"0.45\"/>\n    <path d=\"M74 88 A80 80 0 0 1 234 88\" stroke=\"#38bdf8\" stroke-width=\"1.4\" opacity=\"0.28\"/>\n\n    <!-- Derivation triangle shading -->\n    <polygon points=\"86,88 154,88 91.9,68.9\" fill=\"#10b981\" fill-opacity=\"0.24\"/>\n\n    <!-- Parallel n = 1 order rays -->\n    <line x1=\"86\" y1=\"88\" x2=\"108.9\" y2=\"13.4\" stroke=\"#10b981\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" stroke-linecap=\"round\"/>\n    <line x1=\"154\" y1=\"88\" x2=\"176.9\" y2=\"13.4\" stroke=\"#10b981\" stroke-width=\"1.8\" stroke-dasharray=\"4 3\" stroke-linecap=\"round\"/>\n\n    <!-- Perpendicular wavefront & Huygens tangent wavefront -->\n    <line x1=\"154\" y1=\"88\" x2=\"91.9\" y2=\"68.9\" stroke=\"#10b981\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <line x1=\"94\" y1=\"27.6\" x2=\"175.4\" y2=\"52.8\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <circle cx=\"103.6\" cy=\"30.6\" r=\"2.8\" fill=\"#f59e0b\"/>\n    <circle cx=\"165.8\" cy=\"49.8\" r=\"2.8\" fill=\"#f59e0b\"/>\n\n    <!-- Path difference segment (nλ) -->\n    <line x1=\"86\" y1=\"88\" x2=\"91.9\" y2=\"68.9\" stroke=\"#f59e0b\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n\n    <!-- Right-angle marker at foot of perpendicular -->\n    <polyline points=\"90.1,74.6 95.8,76.4 97.6,70.7\" stroke=\"#10b981\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/>\n\n    <!-- Barrier segments with two slits -->\n    <line x1=\"20\" y1=\"88\" x2=\"77\" y2=\"88\" stroke=\"#64748b\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n    <line x1=\"95\" y1=\"88\" x2=\"145\" y2=\"88\" stroke=\"#64748b\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n    <line x1=\"163\" y1=\"88\" x2=\"220\" y2=\"88\" stroke=\"#64748b\" stroke-width=\"6\" stroke-linecap=\"round\"/>\n\n    <!-- Slit centre markers -->\n    <circle cx=\"86\" cy=\"88\" r=\"2.6\" fill=\"#38bdf8\"/>\n    <circle cx=\"154\" cy=\"88\" r=\"2.6\" fill=\"#38bdf8\"/>\n  </svg>"
+  },
+  {
+    "id": "rutherford-alpha-particle-scattering-simulation-ocr-h556",
+    "title": "OCR H556 Physics — Rutherford Alpha-Particle Scattering Simulation",
+    "level": "A-Level",
+    "specCode": "H556 6.4.1",
+    "topic": "Nuclear & Particles",
+    "topics": [
+      "Nuclear & Particles"
+    ],
+    "description": "Explore the Geiger-Marsden alpha-particle scattering experiment across both the apparatus overview and atomic lattice zoom. Compare the Rutherford nuclear model with the Thomson plum-pudding model by adjusting target nuclei, alpha kinetic energy, impact parameter, and detector angle.",
+    "file": "./simulations/rutherford_alpha_particle_scattering_simulation_ocr_h556.html",
+    "keywords": [
+      "rutherford scattering",
+      "alpha particles",
+      "geiger-marsden",
+      "nuclear model",
+      "plum-pudding model",
+      "impact parameter",
+      "closest approach",
+      "scattering angle"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <circle cx=\"148\" cy=\"60\" r=\"24\" stroke=\"#f59e0b\" stroke-width=\"1.6\" stroke-dasharray=\"3 3\" stroke-opacity=\"0.75\"/>\n    <path d=\"M24 22H138Q152 22 166 20L214 14\" stroke=\"#14b8a6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M207 11L215 14L208 18\" stroke=\"#14b8a6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M24 98H138Q152 98 166 100L214 106\" stroke=\"#14b8a6\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M208 102L215 106L207 109\" stroke=\"#14b8a6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M24 42H116Q140 42 156 26L176 10\" stroke=\"#f59e0b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M168.5 10.6L177 9.2L173.7 17.2\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M24 78H116Q140 78 156 94L176 110\" stroke=\"#f59e0b\" stroke-width=\"2.4\" stroke-linecap=\"round\"/>\n    <path d=\"M173.7 102.8L177 110.8L168.5 109.4\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M24 54H110C132 54 130 43 112 39L52 25\" stroke=\"#ef4444\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>\n    <path d=\"M59.3 22.4L51 24.8L57.3 30.6\" stroke=\"#ef4444\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <circle cx=\"24\" cy=\"22\" r=\"3\" fill=\"#14b8a6\"/>\n    <circle cx=\"24\" cy=\"42\" r=\"3\" fill=\"#f59e0b\"/>\n    <circle cx=\"24\" cy=\"54\" r=\"3\" fill=\"#ef4444\"/>\n    <circle cx=\"24\" cy=\"78\" r=\"3\" fill=\"#f59e0b\"/>\n    <circle cx=\"24\" cy=\"98\" r=\"3\" fill=\"#14b8a6\"/>\n    <circle cx=\"148\" cy=\"60\" r=\"10\" fill=\"#d97706\" stroke=\"#fbbf24\" stroke-width=\"2\"/>\n    <circle cx=\"145\" cy=\"57\" r=\"2.5\" fill=\"#ffffff\" fill-opacity=\"0.75\"/>\n  </svg>"
   },
   {
     "id": "stability-centre-of-mass-simulation",
