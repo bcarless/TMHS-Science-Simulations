@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta name="sim-level" content="A-Level">
-<meta name="sim-spec" content="H556 5.2.1">
+<meta name="sim-spec" content="H556 5.2.1 &amp; 5.2.2">
 <meta name="sim-topic" content="Forces &amp; Motion">
-<meta name="description" content="Explore uniform circular motion using an interactive bung-on-a-string apparatus by adjusting the orbital radius and angular velocity. Observe real-time changes to linear speed, frequency, period, angular displacement, and the tangential velocity vector.">
-<meta name="keywords" content="circular motion, angular velocity, linear speed, period, frequency, radians, bung on a string">
+<meta name="description" content="Explore uniform circular motion using an interactive bung-on-a-string apparatus by adjusting orbital radius, angular velocity, and bung mass. Observe real-time velocity and centripetal force vectors, cut the string to test Newton's first law, and analyse live kinematic and centripetal force graphs.">
+<meta name="keywords" content="circular motion, angular velocity, linear speed, centripetal acceleration, centripetal force, period, frequency, radians, bung on a string, H556">
 <template id="sim-icon">
   <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <circle cx="120" cy="60" r="22" stroke="#64748b" stroke-width="1.5" stroke-opacity="0.35"/>
@@ -20,538 +20,1367 @@
     <circle cx="153.6" cy="34.8" r="8.5" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
   </svg>
 </template>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Physics Lab: Circular Motion (Bung on a String)</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-        :root {
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
-            --bg-color: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --accent-vector: #0284c7;
-            --radius-vector: #dc2626;
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Ccircle cx='32' cy='32' r='24' stroke='%2394a3b8' stroke-width='3' stroke-dasharray='5 5'/%3E%3Cline x1='32' y1='32' x2='50' y2='18' stroke='%23475569' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='50' y1='18' x2='60' y2='34' stroke='%232563eb' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%2394a3b8' stroke='%23334155' stroke-width='2'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%23ffffff'/%3E%3Ccircle cx='50' cy='18' r='6.5' fill='%23334155' stroke='%2394a3b8' stroke-width='2'/%3E%3C/svg%3E">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCR A-Level Physics Lab: Circular Motion (Bung on a String)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
         }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        header {
-            text-align: center;
-            margin-bottom: 24px;
-            width: 100%;
-            max-width: 1100px;
-        }
-
-        h1 {
-            color: var(--text-main);
-            font-size: 1.75rem;
-            font-weight: 700;
-            margin: 0 0 4px 0;
-        }
-
-        .subtitle {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .main-container {
-            display: grid;
-            grid-template-columns: 1fr 360px;
-            gap: 24px;
-            width: 100%;
-            max-width: 1100px;
-        }
-
-        @media (max-width: 900px) {
-            .main-container {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Simulation Viewport Card */
-        .viewport-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-        }
-
-        canvas {
-            background: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-        }
-
-        .viewport-footer {
-            margin-top: 14px;
-            display: flex;
-            justify-content: space-between;
-            width: 100%;
-            max-width: 700px;
-            font-size: 0.9rem;
-            color: var(--text-muted);
-        }
-
-        /* Control Panel Card */
-        .control-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .panel-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-main);
-            border-bottom: 2px solid var(--bg-color);
-            padding-bottom: 8px;
-            margin: 0;
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        label {
-            font-size: 0.85rem;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            color: var(--text-main);
-        }
-
-        input[type="range"] {
-            accent-color: var(--primary);
-            cursor: pointer;
-        }
-
-        /* Toggle Buttons */
-        .toggle-container {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-        }
-
-        .lab-btn {
-            background: #f1f5f9;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            font-family: 'Inter', sans-serif;
-            font-weight: 500;
-            font-size: 0.85rem;
-            padding: 8px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .lab-btn:hover {
-            background: #e2e8f0;
-        }
-
-        .lab-btn.active {
-            background: var(--primary);
-            color: #ffffff;
-            border-color: var(--primary);
-        }
-
-        /* Readout Displays */
-        .readout-box {
-            background: #f8fafc;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 12px;
-        }
-
-        .readout-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .readout-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--primary);
-            font-family: monospace;
-        }
-
-        /* Challenge Box */
-        .challenge-box {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            padding: 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-        }
-
-        .challenge-box h3 {
-            color: #1e40af;
-            margin: 0 0 6px 0;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .challenge-box p {
-            margin: 0 0 10px 0;
-            color: #1e3a8a;
-            line-height: 1.4;
-        }
-
-        .challenge-input-row {
-            display: flex;
-            gap: 8px;
-        }
-
-        .challenge-input-row input {
-            flex: 1;
-            background: #ffffff;
-            border: 1px solid #93c5fd;
-            border-radius: 6px;
-            padding: 6px 10px;
-            font-family: monospace;
-            font-size: 0.9rem;
-        }
-
-        .submit-btn {
-            background: #2563eb;
-            color: #fff;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-
-        .submit-btn:hover {
-            background: #1d4ed8;
-        }
-
-        .status-msg {
-            margin-top: 8px;
-            font-size: 0.8rem;
-            font-weight: 600;
-        }
-    </style>
+      }
+    }
+  };
+</script>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col">
 
-    <header>
-        <h1>OCR A-Level Physics Lab</h1>
-        <div class="subtitle">Experiment Simulation: Circular Motion (Bung on a String)</div>
-    </header>
-
-    <div class="main-container">
-        <!-- Simulation Viewport -->
-        <div class="viewport-card">
-            <canvas id="labCanvas" width="700" height="460"></canvas>
-            <div class="viewport-footer">
-                <span>Status: <strong id="systemStatus" style="color: #16a34a;">Active Setup</strong></span>
-                <span>Angular Displacement ($\theta$): <strong id="displayTheta">0.00</strong> rad</span>
-            </div>
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Circular Motion: Bung on a String</h1>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">OCR H556 · 5.2.1 &amp; 5.2.2</span>
         </div>
-
-        <!-- Controls & Metrics -->
-        <div class="control-card">
-            <h2 class="panel-title">Variable Controls</h2>
-
-            <div class="control-group">
-                <label>Radius ($r$): <span id="valRadius">1.5</span> m</label>
-                <input type="range" id="sliderRadius" min="0.5" max="2.5" step="0.1" value="1.5">
-            </div>
-
-            <div class="control-group">
-                <label>Angular Velocity ($\omega$): <span id="valOmega">2.0</span> rad s⁻¹</label>
-                <input type="range" id="sliderOmega" min="-4.0" max="4.0" step="0.1" value="2.0">
-            </div>
-
-            <h2 class="panel-title" style="margin-top: 4px;">Calculated Parameters</h2>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <div class="readout-box">
-                    <span class="readout-label">Frequency ($f$)</span>
-                    <span id="valFreq" class="readout-value">0.32</span> Hz
-                </div>
-                <div class="readout-box">
-                    <span class="readout-label">Period ($T$)</span>
-                    <span id="valPeriod" class="readout-value">3.14</span> s
-                </div>
-            </div>
-
-            <div class="readout-box">
-                <span class="readout-label">Linear Speed ($v = \omega r$)</span>
-                <span id="readoutV" class="readout-value">3.00</span> m s⁻¹
-            </div>
-
-            <h2 class="panel-title" style="margin-top: 4px;">Diagram Overlays</h2>
-            <div class="toggle-container">
-                <button id="btnVectors" class="lab-btn active">Velocity Vector ($v$)</button>
-                <button id="btnGrid" class="lab-btn active">Guideline Grid</button>
-            </div>
-
-            <div class="challenge-box">
-                <h3>Quick Lab Check</h3>
-                <p>Set radius $r = 1.0\text{ m}$ and angular velocity $\omega = 3.0\text{ rad s}^{-1}$. Calculate and enter the linear speed ($v$).</p>
-                <div class="challenge-input-row">
-                    <input type="number" id="answerInput" placeholder="e.g. 3.0">
-                    <button class="submit-btn" onclick="checkChallenge()">Check</button>
-                </div>
-                <div id="challengeFeedback" class="status-msg"></div>
-            </div>
-        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Top-down apparatus visualisation, vector analysis &amp; live kinematic graphs</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-medium text-slate-600">
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="statusText">Uniform Circular Motion</span>
+        </span>
+      </div>
     </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Simulation Viewport + Live Graphs -->
+      <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-5">
+
+        <!-- Simulation Viewport Card -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-sm font-semibold text-slate-800">Top-Down Apparatus View</h2>
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-blue-600 inline-block rounded"></span> Velocity (<i>v</i>)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-rose-600 inline-block rounded"></span> Force (<i>F</i>) / Accel. (<i>a</i>)</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-500 inline-block rounded"></span> Angular vel. (<i>ω</i>)</span>
+            </div>
+          </div>
+
+          <!-- Responsive Canvas Container -->
+          <div id="simContainer" class="relative w-full h-[360px] sm:h-[430px] bg-white">
+            <canvas id="simCanvas" class="block w-full h-full"></canvas>
+            <!-- Floating Reattach Banner when string is snapped -->
+            <div id="snappedBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 bg-rose-50/95 backdrop-blur border border-rose-200 text-rose-800 px-3.5 py-2 rounded-lg shadow-sm flex items-center gap-3 text-xs sm:text-sm">
+              <span class="font-medium">String snapped! <i>F</i> = 0 N &mdash; Bung moves at constant velocity along tangent (Newton&rsquo;s 1st Law).</span>
+              <button id="btnBannerReattach" type="button" class="shrink-0 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-2.5 py-1 rounded-md transition-colors">Reattach Bung</button>
+            </div>
+          </div>
+
+          <!-- Playback & Angular Displacement Bar -->
+          <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btnPlayPause" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors">
+                <span id="playPauseIcon">&#10074;&#10074;</span>
+                <span id="playPauseLabel">Pause</span>
+              </button>
+              <button id="btnSlowMo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors">
+                Slow Mo (0.25&times;)
+              </button>
+              <button id="btnSnap" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 transition-colors">
+                Snap String
+              </button>
+              <button id="btnResetAngle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors">
+                Reset Angle
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs sm:text-sm bg-white px-3 py-1.5 rounded-lg border border-slate-200 self-start sm:self-auto">
+              <span class="text-slate-500 font-medium"><i>θ</i>:</span>
+              <span id="thetaRad" class="font-mono font-semibold text-slate-800">0.00 rad</span>
+              <span class="text-slate-300">|</span>
+              <span id="thetaPi" class="font-mono font-medium text-blue-700">0.00 π rad</span>
+              <span class="text-slate-300">|</span>
+              <span id="thetaDeg" class="font-mono font-medium text-slate-600">0&deg;</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Graphs Panel (Tabbed) -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+          <div class="px-4 pt-3 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <!-- Tabs -->
+            <div class="flex items-center gap-1 overflow-x-auto" role="tablist">
+              <button id="tabKinematics" type="button" role="tab" aria-selected="true" class="px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-700 whitespace-nowrap transition-colors">
+                Kinematics vs Time
+              </button>
+              <button id="tabForce" type="button" role="tab" aria-selected="false" class="px-3 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors">
+                Centripetal Force (<i>F</i> vs <i>ω</i>&sup2;)
+              </button>
+              <button id="tabSpeed" type="button" role="tab" aria-selected="false" class="px-3 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors">
+                Speed vs Radius (<i>v</i> vs <i>r</i>)
+              </button>
+            </div>
+
+            <!-- Graph-specific Controls (Visible on F vs w^2 tab) -->
+            <div id="forceGraphControls" class="hidden flex items-center gap-2 pb-2 sm:pb-1">
+              <button id="btnLogPoint" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors">
+                Log Point
+              </button>
+              <button id="btnClearPoints" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-colors">
+                Clear Points
+              </button>
+            </div>
+          </div>
+
+          <div id="graphContainer" class="relative w-full h-[250px] sm:h-[270px] bg-white">
+            <canvas id="graphCanvas" class="block w-full h-full"></canvas>
+          </div>
+
+          <div id="graphCaption" class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
+            <span>Showing horizontal displacement <i>x</i>(<i>t</i>) and horizontal velocity <i>v</i><sub>x</sub>(<i>t</i>) &mdash; notice the π/2 rad (90&deg;) phase difference.</span>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Controls, Live Readouts & Formulae -->
+      <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-5">
+
+        <!-- Variable Controls -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 sm:p-5 flex flex-col gap-4">
+          <h2 class="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">Apparatus Variables</h2>
+
+          <!-- Radius Slider -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderRadius" class="font-medium text-slate-700">Orbital Radius (<i>r</i>)</label>
+              <span class="font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded"><span id="valRadius">0.80</span> m</span>
+            </div>
+            <input id="sliderRadius" type="range" min="0.30" max="1.50" step="0.05" value="0.80" class="w-full accent-blue-600 cursor-pointer">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0.30 m</span>
+              <span>0.90 m</span>
+              <span>1.50 m</span>
+            </div>
+          </div>
+
+          <!-- Angular Velocity Slider -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderOmega" class="font-medium text-slate-700">Angular Velocity (<i>ω</i>)</label>
+              <span class="font-mono font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded"><span id="valOmega">3.0</span> rad s&#8315;&#185;</span>
+            </div>
+            <input id="sliderOmega" type="range" min="-6.0" max="6.0" step="0.1" value="3.0" class="w-full accent-amber-500 cursor-pointer">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>&minus;6.0 (CW)</span>
+              <span>0.0</span>
+              <span>+6.0 (ACW)</span>
+            </div>
+          </div>
+
+          <!-- Bung Mass Slider -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs sm:text-sm">
+              <label for="sliderMass" class="font-medium text-slate-700">Bung Mass (<i>m</i>)</label>
+              <span class="font-mono font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded"><span id="valMassKg">0.030</span> kg (<span id="valMassG">30</span> g)</span>
+            </div>
+            <input id="sliderMass" type="range" min="0.010" max="0.100" step="0.005" value="0.030" class="w-full accent-slate-700 cursor-pointer">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>10 g</span>
+              <span>55 g</span>
+              <span>100 g</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calculated Parameters Grid -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+          <h2 class="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">Calculated Parameters</h2>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- Linear Speed -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Linear Speed (<i>v</i>)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="outV" class="text-lg font-bold font-mono text-blue-700">2.40</span>
+                <span class="text-xs text-slate-500 font-medium">m s&#8315;&#185;</span>
+              </div>
+            </div>
+
+            <!-- Centripetal Acceleration -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Centripetal Acc. (<i>a</i>)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="outA" class="text-lg font-bold font-mono text-rose-600">7.20</span>
+                <span class="text-xs text-slate-500 font-medium">m s&#8315;&sup2;</span>
+              </div>
+            </div>
+
+            <!-- Frequency -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Frequency (<i>f</i>)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="outF" class="text-lg font-bold font-mono text-slate-800">0.48</span>
+                <span class="text-xs text-slate-500 font-medium">Hz</span>
+              </div>
+            </div>
+
+            <!-- Time Period -->
+            <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+              <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Time Period (<i>T</i>)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="outT" class="text-lg font-bold font-mono text-slate-800">2.09</span>
+                <span class="text-xs text-slate-500 font-medium">s</span>
+              </div>
+            </div>
+
+            <!-- Centripetal Force / Tension -->
+            <div class="bg-rose-50/60 border border-rose-200 rounded-lg p-2.5">
+              <div class="text-[11px] font-semibold text-rose-700 uppercase tracking-wide">Tension / Force (<i>F</i>)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="outForce" class="text-lg font-bold font-mono text-rose-700">0.216</span>
+                <span class="text-xs text-rose-600 font-medium">N</span>
+              </div>
+            </div>
+
+            <!-- Equivalent Hanging Mass -->
+            <div class="bg-blue-50/60 border border-blue-200 rounded-lg p-2.5" title="Slotted mass M = F / g (with g = 9.81 m s^-2)">
+              <div class="text-[11px] font-semibold text-blue-700 uppercase tracking-wide">Hanging Mass (<i>M</i>)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="outHanging" class="text-lg font-bold font-mono text-blue-700">22.0</span>
+                <span class="text-xs text-blue-600 font-medium">g</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            In the H556 practical, string tension provides the centripetal force: <i>F</i> = <i>Mg</i> (using <i>g</i> = 9.81 m s&#8315;&sup2;).
+          </p>
+        </section>
+
+        <!-- Diagram Overlay Toggles -->
+        <section class="bg-white border border-slate-200 rounded-xl shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+          <h2 class="text-sm font-semibold text-slate-800 border-b border-slate-100 pb-2">Diagram Overlays</h2>
+          <div class="flex flex-wrap gap-2">
+            <button id="toggleVelocity" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white border border-blue-600 transition-colors">
+              Velocity Vector (<i>v</i>)
+            </button>
+            <button id="toggleForce" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white border border-rose-600 transition-colors">
+              Centripetal Force (<i>F</i>)
+            </button>
+            <button id="toggleSector" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500 text-white border border-amber-500 transition-colors">
+              Angle Sector (<i>θ</i>)
+            </button>
+            <button id="toggleGrid" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-white border border-slate-700 transition-colors">
+              Guideline Grid
+            </button>
+            <button id="toggleTrail" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-white border border-slate-700 transition-colors">
+              Motion Trail
+            </button>
+          </div>
+        </section>
+
+        <!-- Compact H556 Formulae Reference Card -->
+        <section class="bg-slate-900 text-slate-100 rounded-xl shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300">H556 Key Formulae</h2>
+            <span class="text-[11px] text-slate-400">Module 5.2</span>
+          </div>
+          <div class="grid grid-cols-1 gap-1.5 text-xs sm:text-sm font-mono text-slate-100">
+            <div class="flex justify-between items-center py-1 border-b border-slate-800">
+              <span class="text-slate-400 font-sans text-xs">Angular displacement</span>
+              <span><i>θ</i> = <i>s</i> / <i>r</i></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-800">
+              <span class="text-slate-400 font-sans text-xs">Angular velocity</span>
+              <span><i>ω</i> = Δ<i>θ</i> / Δ<i>t</i> = 2π / <i>T</i> = 2π<i>f</i></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-800">
+              <span class="text-slate-400 font-sans text-xs">Linear speed</span>
+              <span><i>v</i> = <i>ωr</i></span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-800">
+              <span class="text-slate-400 font-sans text-xs">Centripetal acceleration</span>
+              <span><i>a</i> = <i>v</i>&sup2; / <i>r</i> = <i>ω</i>&sup2;<i>r</i></span>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+              <span class="text-slate-400 font-sans text-xs">Centripetal force</span>
+              <span><i>F</i> = <i>mv</i>&sup2; / <i>r</i> = <i>mω</i>&sup2;<i>r</i></span>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
 
 <script>
-    const canvas = document.getElementById('labCanvas');
-    const ctx = canvas.getContext('2d');
+(function () {
+  'use strict';
 
-    // Physics State
-    let state = {
-        radiusVal: 1.5,   // meters
-        omegaVal: 2.0,    // rad s^-1
-        theta: 0.0,       // radians
-        showVectors: true,
-        showGrid: true
-    };
+  // --- Constants ---
+  var G_ACCEL = 9.81; // m s^-2
+  var MAX_RADIUS = 1.50; // metres
+  var HISTORY_DURATION = 6.0; // seconds shown on kinematics graph
 
-    const scaleFactor = 120; // pixels per meter
-    const centerX = canvas.width / 2;
-    const centerY = canvas.height / 2;
+  // --- Application State ---
+  var state = {
+    r: 0.80,          // metres
+    omega: 3.0,       // rad s^-1 (positive = anticlockwise)
+    mass: 0.030,      // kg
+    theta: 0.6,       // radians (measured anticlockwise from +x axis)
+    simTime: 0.0,     // seconds
+    paused: false,
+    slowMo: false,
+    snapped: false,
+    // Snapped bung kinematics (in metres, maths coords: +x right, +y up)
+    bungX: 0,
+    bungY: 0,
+    bungVx: 0,
+    bungVy: 0,
+    snapOriginX: 0,
+    snapOriginY: 0,
+    // Overlays
+    showVelocity: true,
+    showForce: true,
+    showSector: true,
+    showGrid: true,
+    showTrail: true,
+    // Trail points [{x, y}] in metres
+    trail: [],
+    // Kinematics history [{t, x, vx}]
+    history: [],
+    // Logged points for F vs omega^2 graph [{w2, F, r, m}]
+    loggedPoints: [],
+    // Active graph tab: 'kinematics' | 'force' | 'speed'
+    activeTab: 'kinematics'
+  };
 
-    // DOM Elements
-    const sliderRadius = document.getElementById('sliderRadius');
-    const sliderOmega = document.getElementById('sliderOmega');
-    const valRadius = document.getElementById('valRadius');
-    const valOmega = document.getElementById('valOmega');
-    const valFreq = document.getElementById('valFreq');
-    const valPeriod = document.getElementById('valPeriod');
-    const readoutV = document.getElementById('readoutV');
-    const displayTheta = document.getElementById('displayTheta');
-    const btnVectors = document.getElementById('btnVectors');
-    const btnGrid = document.getElementById('btnGrid');
+  // --- DOM References ---
+  var simContainer = document.getElementById('simContainer');
+  var simCanvas = document.getElementById('simCanvas');
+  var simCtx = simCanvas.getContext('2d');
 
-    sliderRadius.addEventListener('input', (e) => {
-        state.radiusVal = parseFloat(e.target.value);
-        valRadius.textContent = state.radiusVal.toFixed(1);
-    });
+  var graphContainer = document.getElementById('graphContainer');
+  var graphCanvas = document.getElementById('graphCanvas');
+  var graphCtx = graphCanvas.getContext('2d');
 
-    sliderOmega.addEventListener('input', (e) => {
-        state.omegaVal = parseFloat(e.target.value);
-        valOmega.textContent = state.omegaVal.toFixed(1);
-    });
+  var sliderRadius = document.getElementById('sliderRadius');
+  var sliderOmega = document.getElementById('sliderOmega');
+  var sliderMass = document.getElementById('sliderMass');
 
-    btnVectors.addEventListener('click', () => {
-        state.showVectors = !state.showVectors;
-        btnVectors.classList.toggle('active', state.showVectors);
-    });
+  var valRadius = document.getElementById('valRadius');
+  var valOmega = document.getElementById('valOmega');
+  var valMassKg = document.getElementById('valMassKg');
+  var valMassG = document.getElementById('valMassG');
 
-    btnGrid.addEventListener('click', () => {
-        state.showGrid = !state.showGrid;
-        btnGrid.classList.toggle('active', state.showGrid);
-    });
+  var outV = document.getElementById('outV');
+  var outA = document.getElementById('outA');
+  var outF = document.getElementById('outF');
+  var outT = document.getElementById('outT');
+  var outForce = document.getElementById('outForce');
+  var outHanging = document.getElementById('outHanging');
 
-    let lastTime = performance.now();
+  var thetaRad = document.getElementById('thetaRad');
+  var thetaPi = document.getElementById('thetaPi');
+  var thetaDeg = document.getElementById('thetaDeg');
 
-    function animate(currentTime) {
-        const dt = (currentTime - lastTime) / 1000;
-        lastTime = currentTime;
+  var statusBadge = document.getElementById('statusBadge');
+  var statusDot = document.getElementById('statusDot');
+  var statusText = document.getElementById('statusText');
+  var snappedBanner = document.getElementById('snappedBanner');
 
-        state.theta += state.omegaVal * dt;
-        let normalizedTheta = state.theta % (2 * Math.PI);
-        if (normalizedTheta < 0) normalizedTheta += 2 * Math.PI;
+  var btnPlayPause = document.getElementById('btnPlayPause');
+  var playPauseIcon = document.getElementById('playPauseIcon');
+  var playPauseLabel = document.getElementById('playPauseLabel');
+  var btnSlowMo = document.getElementById('btnSlowMo');
+  var btnSnap = document.getElementById('btnSnap');
+  var btnBannerReattach = document.getElementById('btnBannerReattach');
+  var btnResetAngle = document.getElementById('btnResetAngle');
 
-        const f = Math.abs(state.omegaVal) / (2 * Math.PI);
-        const T = f > 0 ? 1 / f : Infinity;
-        const v = Math.abs(state.omegaVal) * state.radiusVal;
+  var toggleVelocity = document.getElementById('toggleVelocity');
+  var toggleForce = document.getElementById('toggleForce');
+  var toggleSector = document.getElementById('toggleSector');
+  var toggleGrid = document.getElementById('toggleGrid');
+  var toggleTrail = document.getElementById('toggleTrail');
 
-        valFreq.textContent = f.toFixed(2);
-        valPeriod.textContent = isFinite(T) ? T.toFixed(2) : "∞";
-        readoutV.textContent = v.toFixed(2);
-        displayTheta.textContent = normalizedTheta.toFixed(2);
+  var tabKinematics = document.getElementById('tabKinematics');
+  var tabForce = document.getElementById('tabForce');
+  var tabSpeed = document.getElementById('tabSpeed');
+  var forceGraphControls = document.getElementById('forceGraphControls');
+  var btnLogPoint = document.getElementById('btnLogPoint');
+  var btnClearPoints = document.getElementById('btnClearPoints');
+  var graphCaption = document.getElementById('graphCaption');
 
-        drawLabScene(normalizedTheta, v);
+  // --- HiDPI Canvas Sizing ---
+  var simSize = { w: 600, h: 400 };
+  var graphSize = { w: 600, h: 250 };
 
-        requestAnimationFrame(animate);
+  function resizeCanvas(canvas, container, sizeObj) {
+    var rect = container.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    sizeObj.w = Math.max(200, Math.floor(rect.width));
+    sizeObj.h = Math.max(180, Math.floor(rect.height));
+    canvas.width = Math.floor(sizeObj.w * dpr);
+    canvas.height = Math.floor(sizeObj.h * dpr);
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function handleResize() {
+    resizeCanvas(simCanvas, simContainer, simSize);
+    resizeCanvas(graphCanvas, graphContainer, graphSize);
+  }
+
+  // --- Helper: Toggle Pill Styling ---
+  function updateToggleStyle(btn, active, activeClasses) {
+    if (active) {
+      btn.className = 'px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ' + activeClasses;
+    } else {
+      btn.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition-colors';
+    }
+  }
+
+  // --- Snap / Reattach Logic ---
+  function snapString() {
+    if (state.snapped) {
+      reattachString();
+      return;
+    }
+    state.snapped = true;
+    state.bungX = state.r * Math.cos(state.theta);
+    state.bungY = state.r * Math.sin(state.theta);
+    state.snapOriginX = state.bungX;
+    state.snapOriginY = state.bungY;
+    // Tangent velocity in maths coords (+x right, +y up)
+    state.bungVx = -state.omega * state.r * Math.sin(state.theta);
+    state.bungVy = state.omega * state.r * Math.cos(state.theta);
+
+    btnSnap.textContent = 'Reattach Bung';
+    btnSnap.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-600 transition-colors';
+    snappedBanner.classList.remove('hidden');
+
+    statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+    statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+    statusText.textContent = 'String Snapped (Constant Velocity)';
+  }
+
+  function reattachString() {
+    state.snapped = false;
+    state.trail = [];
+    btnSnap.textContent = 'Snap String';
+    btnSnap.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 transition-colors';
+    snappedBanner.classList.add('hidden');
+
+    statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+    statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+    statusText.textContent = 'Uniform Circular Motion';
+  }
+
+  // --- Event Listeners ---
+  sliderRadius.addEventListener('input', function (e) {
+    state.r = parseFloat(e.target.value);
+    valRadius.textContent = state.r.toFixed(2);
+    if (!state.snapped) {
+      state.trail = [];
+    }
+  });
+
+  sliderOmega.addEventListener('input', function (e) {
+    state.omega = parseFloat(e.target.value);
+    valOmega.textContent = (state.omega >= 0 ? '+' : '') + state.omega.toFixed(1);
+  });
+
+  sliderMass.addEventListener('input', function (e) {
+    state.mass = parseFloat(e.target.value);
+    valMassKg.textContent = state.mass.toFixed(3);
+    valMassG.textContent = Math.round(state.mass * 1000).toString();
+  });
+
+  btnPlayPause.addEventListener('click', function () {
+    state.paused = !state.paused;
+    if (state.paused) {
+      playPauseIcon.innerHTML = '&#9654;';
+      playPauseLabel.textContent = 'Play';
+    } else {
+      playPauseIcon.innerHTML = '&#10074;&#10074;';
+      playPauseLabel.textContent = 'Pause';
+    }
+  });
+
+  btnSlowMo.addEventListener('click', function () {
+    state.slowMo = !state.slowMo;
+    if (state.slowMo) {
+      btnSlowMo.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white border border-amber-500 transition-colors';
+    } else {
+      btnSlowMo.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition-colors';
+    }
+  });
+
+  btnSnap.addEventListener('click', snapString);
+  btnBannerReattach.addEventListener('click', reattachString);
+
+  btnResetAngle.addEventListener('click', function () {
+    if (state.snapped) {
+      reattachString();
+    }
+    state.theta = 0;
+    state.trail = [];
+    state.history = [];
+    state.simTime = 0;
+  });
+
+  toggleVelocity.addEventListener('click', function () {
+    state.showVelocity = !state.showVelocity;
+    updateToggleStyle(toggleVelocity, state.showVelocity, 'bg-blue-600 text-white border-blue-600');
+  });
+
+  toggleForce.addEventListener('click', function () {
+    state.showForce = !state.showForce;
+    updateToggleStyle(toggleForce, state.showForce, 'bg-rose-600 text-white border-rose-600');
+  });
+
+  toggleSector.addEventListener('click', function () {
+    state.showSector = !state.showSector;
+    updateToggleStyle(toggleSector, state.showSector, 'bg-amber-500 text-white border-amber-500');
+  });
+
+  toggleGrid.addEventListener('click', function () {
+    state.showGrid = !state.showGrid;
+    updateToggleStyle(toggleGrid, state.showGrid, 'bg-slate-700 text-white border-slate-700');
+  });
+
+  toggleTrail.addEventListener('click', function () {
+    state.showTrail = !state.showTrail;
+    updateToggleStyle(toggleTrail, state.showTrail, 'bg-slate-700 text-white border-slate-700');
+    if (!state.showTrail) state.trail = [];
+  });
+
+  // --- Tab Switching ---
+  function setActiveTab(tabName) {
+    state.activeTab = tabName;
+    var tabs = [
+      { id: 'kinematics', el: tabKinematics },
+      { id: 'force', el: tabForce },
+      { id: 'speed', el: tabSpeed }
+    ];
+    for (var i = 0; i < tabs.length; i++) {
+      var isSel = tabs[i].id === tabName;
+      tabs[i].el.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      if (isSel) {
+        tabs[i].el.className = 'px-3 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-600 text-blue-700 whitespace-nowrap transition-colors';
+      } else {
+        tabs[i].el.className = 'px-3 py-2 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap transition-colors';
+      }
     }
 
-    function drawLabScene(theta, v) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (tabName === 'force') {
+      forceGraphControls.classList.remove('hidden');
+      graphCaption.innerHTML = '<span>Theoretical straight line <i>F</i> = (<i>mr</i>)<i>ω</i>&sup2; through the origin. Gradient = <i>mr</i> = <strong class="font-mono text-slate-800">' + (state.mass * state.r).toFixed(4) + '</strong> kg m&sup2;. Adjust <i>ω</i> and click <strong>Log Point</strong> to collect data.</span>';
+    } else {
+      forceGraphControls.classList.add('hidden');
+      if (tabName === 'kinematics') {
+        graphCaption.innerHTML = '<span>Showing horizontal displacement <i>x</i>(<i>t</i>) (blue, m) and horizontal velocity <i>v</i><sub>x</sub>(<i>t</i>) (amber, m s&#8315;&#185;) &mdash; notice the π/2 rad (90&deg;) phase difference.</span>';
+      } else {
+        graphCaption.innerHTML = '<span>Linear relationship <i>v</i> = |<i>ω</i>|<i>r</i> for constant angular velocity. Gradient = |<i>ω</i>| = <strong class="font-mono text-slate-800">' + Math.abs(state.omega).toFixed(1) + '</strong> rad s&#8315;&#185;.</span>';
+      }
+    }
+  }
 
-        const radiusPx = state.radiusVal * scaleFactor;
+  tabKinematics.addEventListener('click', function () { setActiveTab('kinematics'); });
+  tabForce.addEventListener('click', function () { setActiveTab('force'); });
+  tabSpeed.addEventListener('click', function () { setActiveTab('speed'); });
 
-        // 1. Grid & Guidelines (Save My Exams clean diagram style)
-        if (state.showGrid) {
-            ctx.strokeStyle = '#f1f5f9';
-            ctx.lineWidth = 1;
-            for (let r = 0.5; r <= 2.5; r += 0.5) {
-                ctx.beginPath();
-                ctx.arc(centerX, centerY, r * scaleFactor, 0, 2 * Math.PI);
-                ctx.stroke();
-            }
+  btnLogPoint.addEventListener('click', function () {
+    var w2 = state.omega * state.omega;
+    var F = state.mass * state.r * w2;
+    state.loggedPoints.push({ w2: w2, F: F, r: state.r, m: state.mass });
+  });
 
-            // Axis crosshairs
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.setLineDash([4, 4]);
-            ctx.beginPath();
-            ctx.moveTo(centerX - 320, centerY); ctx.lineTo(centerX + 320, centerY);
-            ctx.moveTo(centerX, centerY - 200); ctx.lineTo(centerX, centerY + 200);
-            ctx.stroke();
-            ctx.setLineDash([]);
-        }
+  btnClearPoints.addEventListener('click', function () {
+    state.loggedPoints = [];
+  });
 
-        // 2. Circular Path
-        ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([6, 6]);
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, radiusPx, 0, 2 * Math.PI);
-        ctx.stroke();
-        ctx.setLineDash([]);
+  // --- Readouts Update ---
+  function updateReadouts() {
+    var absOmega = Math.abs(state.omega);
+    var v = absOmega * state.r;
+    var f = absOmega / (2 * Math.PI);
+    var T = f > 0.0001 ? (1 / f) : Infinity;
+    var a = state.snapped ? 0 : (absOmega * absOmega * state.r);
+    var F = state.snapped ? 0 : (state.mass * a);
+    var hangingG = (F / G_ACCEL) * 1000;
 
-        // Object coordinates (Bung)
-        const bungX = centerX + radiusPx * Math.cos(state.theta);
-        const bungY = centerY + radiusPx * Math.sin(state.theta);
+    outV.textContent = v.toFixed(2);
+    outA.textContent = a.toFixed(2);
+    outF.textContent = f.toFixed(2);
+    outT.textContent = isFinite(T) ? T.toFixed(2) : '\u221E';
+    outForce.textContent = F.toFixed(3);
+    outHanging.textContent = hangingG.toFixed(1);
 
-        // 3. String (line from center pivot to bung)
-        ctx.strokeStyle = '#475569';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(centerX, centerY);
-        ctx.lineTo(bungX, bungY);
-        ctx.stroke();
+    // Normalized angle in [0, 2*PI)
+    var normTheta = state.theta % (2 * Math.PI);
+    if (normTheta < 0) normTheta += 2 * Math.PI;
+    var piMult = normTheta / Math.PI;
+    var deg = normTheta * (180 / Math.PI);
 
-        // Radius label on the string
-        if (state.showGrid) {
-            ctx.fillStyle = '#64748b';
-            ctx.font = '500 12px Inter, sans-serif';
-            ctx.fillText(`r = ${state.radiusVal.toFixed(1)}m`, centerX + (bungX - centerX)/2 - 25, centerY + (bungY - centerY)/2 - 10);
-        }
+    thetaRad.textContent = normTheta.toFixed(2) + ' rad';
+    thetaPi.textContent = piMult.toFixed(2) + ' \u03C0 rad';
+    thetaDeg.textContent = Math.round(deg) + '\u00B0';
 
-        // 4. Center Glass Tube / Pivot representation
-        ctx.fillStyle = '#94a3b8';
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, 10, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.stroke();
+    // Keep caption gradient up to date on force/speed tabs
+    if (state.activeTab === 'force') {
+      graphCaption.innerHTML = '<span>Theoretical straight line <i>F</i> = (<i>mr</i>)<i>ω</i>&sup2; through the origin. Gradient = <i>mr</i> = <strong class="font-mono text-slate-800">' + (state.mass * state.r).toFixed(4) + '</strong> kg m&sup2;. Adjust <i>ω</i> and click <strong>Log Point</strong> to collect data.</span>';
+    } else if (state.activeTab === 'speed') {
+      graphCaption.innerHTML = '<span>Linear relationship <i>v</i> = |<i>ω</i>|<i>r</i> for constant angular velocity. Gradient = |<i>ω</i>| = <strong class="font-mono text-slate-800">' + absOmega.toFixed(1) + '</strong> rad s&#8315;&#185;.</span>';
+    }
+  }
 
-        // Inner hole of tube
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, 4, 0, 2 * Math.PI);
-        ctx.fill();
+  // --- Drawing Helpers ---
+  function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth, headLen) {
+    var dx = x2 - x1;
+    var dy = y2 - y1;
+    var angle = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
 
-        // 5. Velocity Vector (Tangent)
-        if (state.showVectors && Math.abs(state.omegaVal) > 0.01) {
-            const tangentAngle = state.theta + (state.omegaVal >= 0 ? Math.PI / 2 : -Math.PI / 2);
-            const vectorScale = 18; // px per (m/s)
-            const vLen = v * vectorScale;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
 
-            const endVecX = bungX + vLen * Math.cos(tangentAngle);
-            const endVecY = bungY + vLen * Math.sin(tangentAngle);
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
 
-            // Vector line
-            ctx.strokeStyle = '#2563eb';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(bungX, bungY);
-            ctx.lineTo(endVecX, endVecY);
-            ctx.stroke();
+  // --- Draw Top-Down Simulation ---
+  function drawSimulation() {
+    var w = simSize.w;
+    var h = simSize.h;
+    var cx = w / 2;
+    var cy = h / 2;
+    // Scale so 1.50 m fits comfortably with room for velocity vectors
+    var maxRadiusPx = Math.min(w, h) * 0.38;
+    var pxPerMetre = maxRadiusPx / MAX_RADIUS;
+    var rPx = state.r * pxPerMetre;
 
-            // Arrowhead
-            const headLen = 8;
-            ctx.fillStyle = '#2563eb';
-            ctx.beginPath();
-            ctx.moveTo(endVecX, endVecY);
-            ctx.lineTo(
-                endVecX - headLen * Math.cos(tangentAngle - Math.PI / 6),
-                endVecY - headLen * Math.sin(tangentAngle - Math.PI / 6)
-            );
-            ctx.lineTo(
-                endVecX - headLen * Math.cos(tangentAngle + Math.PI / 6),
-                endVecY - headLen * Math.sin(tangentAngle + Math.PI / 6)
-            );
-            ctx.fill();
+    simCtx.clearRect(0, 0, w, h);
 
-            // Label vector
-            ctx.fillStyle = '#2563eb';
-            ctx.font = '600 12px Inter, sans-serif';
-            ctx.fillText(`v = ${v.toFixed(1)} m s⁻¹`, endVecX + 8, endVecY + 4);
-        }
+    // 1. Concentric Guideline Grid (0.5 m intervals) & Dashed Axes
+    if (state.showGrid) {
+      simCtx.save();
+      var rings = [0.5, 1.0, 1.5];
+      simCtx.font = '500 10px Inter, sans-serif';
+      simCtx.fillStyle = '#94a3b8';
+      for (var i = 0; i < rings.length; i++) {
+        var ringPx = rings[i] * pxPerMetre;
+        simCtx.strokeStyle = '#f1f5f9';
+        simCtx.lineWidth = 1.25;
+        simCtx.beginPath();
+        simCtx.arc(cx, cy, ringPx, 0, 2 * Math.PI);
+        simCtx.stroke();
+        simCtx.fillText(rings[i].toFixed(1) + ' m', cx + ringPx + 4, cy + 12);
+      }
 
-        // 6. Rubber Bung (Laboratory Object - hexagonal / shaded representation)
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(bungX, bungY, 12, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.stroke();
+      // Dashed x and y axes
+      simCtx.strokeStyle = '#e2e8f0';
+      simCtx.lineWidth = 1;
+      simCtx.setLineDash([4, 4]);
+      simCtx.beginPath();
+      simCtx.moveTo(20, cy);
+      simCtx.lineTo(w - 20, cy);
+      simCtx.moveTo(cx, 20);
+      simCtx.lineTo(cx, h - 20);
+      simCtx.stroke();
+      simCtx.setLineDash([]);
 
-        // Highlight ring on bung for 3D diagram look
-        ctx.strokeStyle = '#64748b';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(bungX - 3, bungY - 3, 4, 0, 2 * Math.PI);
-        ctx.stroke();
+      // Axis labels
+      simCtx.fillStyle = '#94a3b8';
+      simCtx.font = '600 11px Inter, sans-serif';
+      simCtx.fillText('+x', w - 34, cy - 6);
+      simCtx.fillText('+y', cx + 6, 30);
+      simCtx.restore();
     }
 
-    function checkChallenge() {
-        const userAns = parseFloat(document.getElementById('answerInput').value);
-        // Challenge target: r = 1.0, omega = 3.0 -> v = 3.0
-        const expectedV = 3.0;
-        const feedback = document.getElementById('challengeFeedback');
+    // 2. Dashed Circular Path
+    simCtx.save();
+    simCtx.strokeStyle = '#cbd5e1';
+    simCtx.lineWidth = 1.5;
+    simCtx.setLineDash([6, 5]);
+    simCtx.beginPath();
+    simCtx.arc(cx, cy, rPx, 0, 2 * Math.PI);
+    simCtx.stroke();
+    simCtx.setLineDash([]);
+    simCtx.restore();
 
-        if (isNaN(userAns)) {
-            feedback.style.color = "#dc2626";
-            feedback.textContent = "Please enter a valid numerical value.";
-            return;
-        }
+    // Normalized angle in [0, 2*PI)
+    var normTheta = state.theta % (2 * Math.PI);
+    if (normTheta < 0) normTheta += 2 * Math.PI;
 
-        if (Math.abs(userAns - expectedV) <= 0.05) {
-            feedback.style.color = "#16a34a";
-            feedback.textContent = "Correct! v = 3.0 m s⁻¹ (1.0 m × 3.0 rad s⁻¹).";
-        } else {
-            feedback.style.color = "#dc2626";
-            feedback.textContent = "Incorrect. Use v = ωr. Try again!";
-        }
+    // 3. Shaded Angle Sector (theta from +x axis, anticlockwise)
+    if (state.showSector && !state.snapped && normTheta > 0.02) {
+      simCtx.save();
+      var sectorR = Math.min(rPx, Math.max(32, rPx * 0.42));
+      simCtx.fillStyle = 'rgba(245, 158, 11, 0.10)';
+      simCtx.beginPath();
+      simCtx.moveTo(cx, cy);
+      // Canvas angles go clockwise, so -normTheta with anticlockwise=true sweeps anticlockwise from 0
+      simCtx.arc(cx, cy, sectorR, 0, -normTheta, true);
+      simCtx.closePath();
+      simCtx.fill();
+
+      // Arc outline
+      simCtx.strokeStyle = '#f59e0b';
+      simCtx.lineWidth = 1.5;
+      simCtx.beginPath();
+      simCtx.arc(cx, cy, sectorR, 0, -normTheta, true);
+      simCtx.stroke();
+
+      // Theta label
+      var midAngle = normTheta / 2;
+      var labelR = sectorR + 14;
+      var lx = cx + labelR * Math.cos(midAngle);
+      var ly = cy - labelR * Math.sin(midAngle);
+      simCtx.fillStyle = '#d97706';
+      simCtx.font = 'italic 600 12px Inter, sans-serif';
+      simCtx.textAlign = 'center';
+      simCtx.textBaseline = 'middle';
+      simCtx.fillText('\u03B8', lx, ly);
+      simCtx.restore();
     }
 
-    requestAnimationFrame(animate);
+    // 4. Curved Amber Angular Velocity Arrow near Pivot
+    if (!state.snapped && Math.abs(state.omega) > 0.05) {
+      simCtx.save();
+      var arrowR = 24;
+      var isACW = state.omega > 0;
+      simCtx.strokeStyle = '#f59e0b';
+      simCtx.fillStyle = '#f59e0b';
+      simCtx.lineWidth = 2;
+      simCtx.beginPath();
+      if (isACW) {
+        // Sweep anticlockwise in top-right quadrant
+        simCtx.arc(cx, cy, arrowR, -0.35, -1.35, true);
+      } else {
+        // Sweep clockwise
+        simCtx.arc(cx, cy, arrowR, -1.35, -0.35, false);
+      }
+      simCtx.stroke();
+
+      // Small arrowhead at end of arc
+      var endAng = isACW ? -1.35 : -0.35;
+      var tipX = cx + arrowR * Math.cos(endAng);
+      var tipY = cy + arrowR * Math.sin(endAng);
+      var tanAng = isACW ? (endAng - Math.PI / 2) : (endAng + Math.PI / 2);
+      var hl = 6;
+      simCtx.beginPath();
+      simCtx.moveTo(tipX, tipY);
+      simCtx.lineTo(tipX - hl * Math.cos(tanAng - 0.5), tipY - hl * Math.sin(tanAng - 0.5));
+      simCtx.lineTo(tipX - hl * Math.cos(tanAng + 0.5), tipY - hl * Math.sin(tanAng + 0.5));
+      simCtx.closePath();
+      simCtx.fill();
+      simCtx.restore();
+    }
+
+    // 5. Motion Trail
+    if (state.showTrail && state.trail.length > 1) {
+      simCtx.save();
+      for (var tIdx = 0; tIdx < state.trail.length; tIdx++) {
+        var pt = state.trail[tIdx];
+        var alpha = (tIdx + 1) / state.trail.length * 0.45;
+        var px = cx + pt.x * pxPerMetre;
+        var py = cy - pt.y * pxPerMetre;
+        simCtx.fillStyle = state.snapped ? ('rgba(225, 29, 72, ' + alpha.toFixed(2) + ')') : ('rgba(37, 99, 235, ' + alpha.toFixed(2) + ')');
+        simCtx.beginPath();
+        simCtx.arc(px, py, 2.5, 0, 2 * Math.PI);
+        simCtx.fill();
+      }
+      simCtx.restore();
+    }
+
+    // Compute Bung Position in Canvas Coords
+    var bungMathsX = state.snapped ? state.bungX : (state.r * Math.cos(state.theta));
+    var bungMathsY = state.snapped ? state.bungY : (state.r * Math.sin(state.theta));
+    var bx = cx + bungMathsX * pxPerMetre;
+    var by = cy - bungMathsY * pxPerMetre;
+
+    // 6. String (or Dashed Tangent Path if Snapped)
+    if (!state.snapped) {
+      simCtx.save();
+      simCtx.strokeStyle = '#475569';
+      simCtx.lineWidth = 2.2;
+      simCtx.beginPath();
+      simCtx.moveTo(cx, cy);
+      simCtx.lineTo(bx, by);
+      simCtx.stroke();
+
+      // Radius label r along string
+      var midX = (cx + bx) / 2;
+      var midY = (cy + by) / 2;
+      // Offset perpendicular to string
+      var perpX = -Math.sin(state.theta) * 14;
+      var perpY = -Math.cos(state.theta) * 14;
+      simCtx.fillStyle = '#475569';
+      simCtx.font = '600 11px Inter, sans-serif';
+      simCtx.textAlign = 'center';
+      simCtx.textBaseline = 'middle';
+      simCtx.fillText('r = ' + state.r.toFixed(2) + ' m', midX + perpX, midY + perpY);
+      simCtx.restore();
+    } else {
+      // Dashed tangent line from snap origin to current bung position
+      var ox = cx + state.snapOriginX * pxPerMetre;
+      var oy = cy - state.snapOriginY * pxPerMetre;
+      simCtx.save();
+      simCtx.strokeStyle = '#f43f5e';
+      simCtx.lineWidth = 1.5;
+      simCtx.setLineDash([5, 4]);
+      simCtx.beginPath();
+      simCtx.moveTo(ox, oy);
+      simCtx.lineTo(bx, by);
+      simCtx.stroke();
+      simCtx.setLineDash([]);
+      simCtx.restore();
+    }
+
+    // 7. Central Glass Tube Pivot
+    simCtx.save();
+    simCtx.fillStyle = '#94a3b8';
+    simCtx.strokeStyle = '#334155';
+    simCtx.lineWidth = 2;
+    simCtx.beginPath();
+    simCtx.arc(cx, cy, 9.5, 0, 2 * Math.PI);
+    simCtx.fill();
+    simCtx.stroke();
+
+    simCtx.fillStyle = '#ffffff';
+    simCtx.beginPath();
+    simCtx.arc(cx, cy, 3.8, 0, 2 * Math.PI);
+    simCtx.fill();
+    simCtx.restore();
+
+    // 8. Vectors (Velocity v & Centripetal Force F)
+    var absOmega = Math.abs(state.omega);
+    var vMag = absOmega * state.r;
+    var fMag = state.snapped ? 0 : (state.mass * absOmega * absOmega * state.r);
+
+    // Direction unit vectors in canvas coords (+x right, +y down)
+    var vxUnit = 0, vyUnit = 0;
+    if (vMag > 0.01) {
+      if (state.snapped) {
+        var speedSnap = Math.hypot(state.bungVx, state.bungVy);
+        if (speedSnap > 0.001) {
+          vxUnit = state.bungVx / speedSnap;
+          vyUnit = -state.bungVy / speedSnap;
+        }
+      } else {
+        var dir = state.omega >= 0 ? 1 : -1;
+        vxUnit = -dir * Math.sin(state.theta);
+        vyUnit = -dir * Math.cos(state.theta);
+      }
+    }
+
+    var fxUnit = -Math.cos(state.theta);
+    var fyUnit = Math.sin(state.theta);
+
+    // Right-angle 90-degree square symbol between v and F when both shown & attached
+    if (state.showVelocity && state.showForce && !state.snapped && vMag > 0.05) {
+      var sq = 11;
+      var p1x = bx + vxUnit * sq;
+      var p1y = by + vyUnit * sq;
+      var p2x = p1x + fxUnit * sq;
+      var p2y = p1y + fyUnit * sq;
+      var p3x = bx + fxUnit * sq;
+      var p3y = by + fyUnit * sq;
+      simCtx.save();
+      simCtx.strokeStyle = '#64748b';
+      simCtx.lineWidth = 1.25;
+      simCtx.beginPath();
+      simCtx.moveTo(p1x, p1y);
+      simCtx.lineTo(p2x, p2y);
+      simCtx.lineTo(p3x, p3y);
+      simCtx.stroke();
+      simCtx.restore();
+    }
+
+    // Velocity Vector (Blue)
+    if (state.showVelocity && vMag > 0.05) {
+      var vLenPx = clamp(vMag * 16, 22, 110);
+      var vxEnd = bx + vxUnit * vLenPx;
+      var vyEnd = by + vyUnit * vLenPx;
+      drawArrow(simCtx, bx, by, vxEnd, vyEnd, '#2563eb', 2.6, 9);
+
+      // Smartly positioned label staying inside canvas
+      var vLabel = 'v = ' + vMag.toFixed(2) + ' m s\u207B\u00B9';
+      simCtx.save();
+      simCtx.font = '600 11px Inter, sans-serif';
+      var tw = simCtx.measureText(vLabel).width;
+      var lxV = clamp(vxEnd + vxUnit * 10, tw / 2 + 8, w - tw / 2 - 8);
+      var lyV = clamp(vyEnd + vyUnit * 10, 14, h - 14);
+      simCtx.fillStyle = 'rgba(255,255,255,0.88)';
+      simCtx.fillRect(lxV - tw / 2 - 3, lyV - 8, tw + 6, 16);
+      simCtx.fillStyle = '#1d4ed8';
+      simCtx.textAlign = 'center';
+      simCtx.textBaseline = 'middle';
+      simCtx.fillText(vLabel, lxV, lyV);
+      simCtx.restore();
+    }
+
+    // Centripetal Force / Acceleration Vector (Crimson)
+    if (state.showForce && !state.snapped && fMag > 0.001) {
+      var fLenPx = clamp(Math.sqrt(fMag) * 58, 22, Math.max(24, rPx - 16));
+      var fxEnd = bx + fxUnit * fLenPx;
+      var fyEnd = by + fyUnit * fLenPx;
+      drawArrow(simCtx, bx, by, fxEnd, fyEnd, '#e11d48', 2.6, 9);
+
+      var fLabel = 'F = ' + fMag.toFixed(2) + ' N';
+      simCtx.save();
+      simCtx.font = '600 11px Inter, sans-serif';
+      var ftw = simCtx.measureText(fLabel).width;
+      var lxF = clamp(fxEnd + fxUnit * 10, ftw / 2 + 8, w - ftw / 2 - 8);
+      var lyF = clamp(fyEnd + fyUnit * 10, 14, h - 14);
+      simCtx.fillStyle = 'rgba(255,255,255,0.88)';
+      simCtx.fillRect(lxF - ftw / 2 - 3, lyF - 8, ftw + 6, 16);
+      simCtx.fillStyle = '#be123c';
+      simCtx.textAlign = 'center';
+      simCtx.textBaseline = 'middle';
+      simCtx.fillText(fLabel, lxF, lyF);
+      simCtx.restore();
+    }
+
+    // 9. Rubber Bung (Clean 2D Diagram with Subtle Shading)
+    simCtx.save();
+    var bungR = 9 + state.mass * 55; // Slight visual scaling with mass (9.5px to 14.5px)
+    var grad = simCtx.createRadialGradient(bx - bungR * 0.3, by - bungR * 0.3, 1, bx, by, bungR);
+    grad.addColorStop(0, '#64748b');
+    grad.addColorStop(0.55, '#334155');
+    grad.addColorStop(1, '#0f172a');
+    simCtx.fillStyle = grad;
+    simCtx.strokeStyle = '#0f172a';
+    simCtx.lineWidth = 1.5;
+    simCtx.beginPath();
+    simCtx.arc(bx, by, bungR, 0, 2 * Math.PI);
+    simCtx.fill();
+    simCtx.stroke();
+    simCtx.restore();
+  }
+
+  // --- Draw Active Graph ---
+  function drawGraph() {
+    var w = graphSize.w;
+    var h = graphSize.h;
+    graphCtx.clearRect(0, 0, w, h);
+
+    if (state.activeTab === 'kinematics') {
+      drawKinematicsGraph(w, h);
+    } else if (state.activeTab === 'force') {
+      drawForceGraph(w, h);
+    } else {
+      drawSpeedGraph(w, h);
+    }
+  }
+
+  function drawKinematicsGraph(w, h) {
+    var padL = 52, padR = 54, padT = 26, padB = 34;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+    var midY = padT + plotH / 2;
+
+    // Background & Grid
+    graphCtx.save();
+    graphCtx.strokeStyle = '#f1f5f9';
+    graphCtx.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) {
+      var gy = padT + (plotH * i) / 4;
+      graphCtx.beginPath();
+      graphCtx.moveTo(padL, gy);
+      graphCtx.lineTo(w - padR, gy);
+      graphCtx.stroke();
+    }
+
+    // Zero line
+    graphCtx.strokeStyle = '#cbd5e1';
+    graphCtx.lineWidth = 1.2;
+    graphCtx.beginPath();
+    graphCtx.moveTo(padL, midY);
+    graphCtx.lineTo(w - padR, midY);
+    graphCtx.stroke();
+
+    // Axes border
+    graphCtx.strokeStyle = '#94a3b8';
+    graphCtx.lineWidth = 1;
+    graphCtx.beginPath();
+    graphCtx.moveTo(padL, padT);
+    graphCtx.lineTo(padL, padT + plotH);
+    graphCtx.lineTo(w - padR, padT + plotH);
+    graphCtx.moveTo(w - padR, padT);
+    graphCtx.lineTo(w - padR, padT + plotH);
+    graphCtx.stroke();
+
+    // Scales
+    var maxX = Math.max(1.5, state.r * 1.15);
+    var maxV = Math.max(3.0, Math.abs(state.omega) * state.r * 1.2);
+
+    // Left Y-axis labels (x in m)
+    graphCtx.fillStyle = '#2563eb';
+    graphCtx.font = '600 10px Inter, sans-serif';
+    graphCtx.textAlign = 'right';
+    graphCtx.textBaseline = 'middle';
+    graphCtx.fillText('+' + maxX.toFixed(1), padL - 6, padT);
+    graphCtx.fillText('0.0', padL - 6, midY);
+    graphCtx.fillText('-' + maxX.toFixed(1), padL - 6, padT + plotH);
+
+    // Right Y-axis labels (vx in m s^-1)
+    graphCtx.fillStyle = '#d97706';
+    graphCtx.textAlign = 'left';
+    graphCtx.fillText('+' + maxV.toFixed(1), w - padR + 6, padT);
+    graphCtx.fillText('0.0', w - padR + 6, midY);
+    graphCtx.fillText('-' + maxV.toFixed(1), w - padR + 6, padT + plotH);
+
+    // Axis Titles
+    graphCtx.fillStyle = '#2563eb';
+    graphCtx.textAlign = 'left';
+    graphCtx.fillText('x (m)', padL, 12);
+    graphCtx.fillStyle = '#d97706';
+    graphCtx.textAlign = 'right';
+    graphCtx.fillText('v\u2093 (m s\u207B\u00B9)', w - padR, 12);
+    graphCtx.fillStyle = '#64748b';
+    graphCtx.textAlign = 'center';
+    graphCtx.fillText('Time t (last ' + HISTORY_DURATION.toFixed(0) + ' s)', padL + plotW / 2, h - 10);
+
+    // Plot curves
+    if (state.history.length > 1) {
+      var tEnd = state.history[state.history.length - 1].t;
+      var tStart = tEnd - HISTORY_DURATION;
+
+      // x(t) curve (solid blue)
+      graphCtx.strokeStyle = '#2563eb';
+      graphCtx.lineWidth = 2;
+      graphCtx.beginPath();
+      for (var k = 0; k < state.history.length; k++) {
+        var pt = state.history[k];
+        var px = padL + ((pt.t - tStart) / HISTORY_DURATION) * plotW;
+        var py = midY - (pt.x / maxX) * (plotH / 2);
+        if (k === 0) graphCtx.moveTo(px, py);
+        else graphCtx.lineTo(px, py);
+      }
+      graphCtx.stroke();
+
+      // vx(t) curve (dashed amber)
+      graphCtx.strokeStyle = '#f59e0b';
+      graphCtx.lineWidth = 1.8;
+      graphCtx.setLineDash([5, 3]);
+      graphCtx.beginPath();
+      for (var j = 0; j < state.history.length; j++) {
+        var ptv = state.history[j];
+        var pxv = padL + ((ptv.t - tStart) / HISTORY_DURATION) * plotW;
+        var pyv = midY - (ptv.vx / maxV) * (plotH / 2);
+        if (j === 0) graphCtx.moveTo(pxv, pyv);
+        else graphCtx.lineTo(pxv, pyv);
+      }
+      graphCtx.stroke();
+      graphCtx.setLineDash([]);
+    }
+    graphCtx.restore();
+  }
+
+  function drawForceGraph(w, h) {
+    var padL = 56, padR = 24, padT = 24, padB = 38;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+
+    var maxW2 = 36; // (6.0 rad/s)^2
+    var maxLineF = state.mass * state.r * maxW2;
+    var maxLoggedF = 0;
+    for (var i = 0; i < state.loggedPoints.length; i++) {
+      if (state.loggedPoints[i].F > maxLoggedF) maxLoggedF = state.loggedPoints[i].F;
+    }
+    var maxF = Math.max(0.5, Math.ceil(Math.max(maxLineF, maxLoggedF) * 1.15 * 10) / 10);
+
+    graphCtx.save();
+    // Grid
+    graphCtx.strokeStyle = '#f1f5f9';
+    graphCtx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + (plotH * g) / 4;
+      graphCtx.beginPath();
+      graphCtx.moveTo(padL, gy);
+      graphCtx.lineTo(w - padR, gy);
+      graphCtx.stroke();
+    }
+    for (var gxIdx = 0; gxIdx <= 6; gxIdx++) {
+      var gx = padL + (plotW * gxIdx) / 6;
+      graphCtx.beginPath();
+      graphCtx.moveTo(gx, padT);
+      graphCtx.lineTo(gx, padT + plotH);
+      graphCtx.stroke();
+    }
+
+    // Axes
+    graphCtx.strokeStyle = '#64748b';
+    graphCtx.lineWidth = 1.2;
+    graphCtx.beginPath();
+    graphCtx.moveTo(padL, padT);
+    graphCtx.lineTo(padL, padT + plotH);
+    graphCtx.lineTo(w - padR, padT + plotH);
+    graphCtx.stroke();
+
+    // Ticks & Labels
+    graphCtx.fillStyle = '#64748b';
+    graphCtx.font = '500 10px Inter, sans-serif';
+    graphCtx.textAlign = 'right';
+    graphCtx.textBaseline = 'middle';
+    for (var ty = 0; ty <= 4; ty++) {
+      var valY = maxF * (1 - ty / 4);
+      graphCtx.fillText(valY.toFixed(2), padL - 6, padT + (plotH * ty) / 4);
+    }
+
+    graphCtx.textAlign = 'center';
+    graphCtx.textBaseline = 'top';
+    for (var tx = 0; tx <= 6; tx++) {
+      var valX = (maxW2 * tx) / 6;
+      graphCtx.fillText(valX.toFixed(0), padL + (plotW * tx) / 6, padT + plotH + 6);
+    }
+
+    // Axis titles
+    graphCtx.fillStyle = '#be123c';
+    graphCtx.font = '600 11px Inter, sans-serif';
+    graphCtx.textAlign = 'left';
+    graphCtx.textBaseline = 'middle';
+    graphCtx.fillText('Centripetal Force F (N)', padL, 12);
+
+    graphCtx.fillStyle = '#475569';
+    graphCtx.textAlign = 'center';
+    graphCtx.fillText('Angular Velocity Squared \u03C9\u00B2 (rad\u00B2 s\u207B\u00B2)', padL + plotW / 2, h - 10);
+
+    // Theoretical straight line F = (m * r) * w^2
+    var x0 = padL;
+    var y0 = padT + plotH;
+    var x1 = padL + plotW;
+    var y1 = padT + plotH - (maxLineF / maxF) * plotH;
+
+    graphCtx.strokeStyle = '#e11d48';
+    graphCtx.lineWidth = 2;
+    graphCtx.beginPath();
+    graphCtx.moveTo(x0, y0);
+    graphCtx.lineTo(x1, y1);
+    graphCtx.stroke();
+
+    // Logged Data Points
+    for (var p = 0; p < state.loggedPoints.length; p++) {
+      var lp = state.loggedPoints[p];
+      var lpx = padL + (lp.w2 / maxW2) * plotW;
+      var lpy = padT + plotH - (lp.F / maxF) * plotH;
+      graphCtx.fillStyle = '#2563eb';
+      graphCtx.strokeStyle = '#ffffff';
+      graphCtx.lineWidth = 1.5;
+      graphCtx.beginPath();
+      graphCtx.arc(lpx, lpy, 4.5, 0, 2 * Math.PI);
+      graphCtx.fill();
+      graphCtx.stroke();
+    }
+
+    // Live Operating Point (Glowing Marker)
+    var curW2 = state.omega * state.omega;
+    var curF = state.snapped ? 0 : (state.mass * state.r * curW2);
+    var cpx = padL + (curW2 / maxW2) * plotW;
+    var cpy = padT + plotH - (curF / maxF) * plotH;
+
+    graphCtx.fillStyle = 'rgba(225, 29, 72, 0.22)';
+    graphCtx.beginPath();
+    graphCtx.arc(cpx, cpy, 10, 0, 2 * Math.PI);
+    graphCtx.fill();
+
+    graphCtx.fillStyle = '#e11d48';
+    graphCtx.strokeStyle = '#ffffff';
+    graphCtx.lineWidth = 2;
+    graphCtx.beginPath();
+    graphCtx.arc(cpx, cpy, 5, 0, 2 * Math.PI);
+    graphCtx.fill();
+    graphCtx.stroke();
+
+    graphCtx.restore();
+  }
+
+  function drawSpeedGraph(w, h) {
+    var padL = 56, padR = 24, padT = 24, padB = 38;
+    var plotW = w - padL - padR;
+    var plotH = h - padT - padB;
+
+    var maxR = 1.50;
+    var absOmega = Math.abs(state.omega);
+    var maxLineV = absOmega * maxR;
+    var maxV = Math.max(2.0, Math.ceil(maxLineV * 1.15));
+
+    graphCtx.save();
+    // Grid
+    graphCtx.strokeStyle = '#f1f5f9';
+    graphCtx.lineWidth = 1;
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + (plotH * g) / 4;
+      graphCtx.beginPath();
+      graphCtx.moveTo(padL, gy);
+      graphCtx.lineTo(w - padR, gy);
+      graphCtx.stroke();
+    }
+    for (var gxIdx = 0; gxIdx <= 5; gxIdx++) {
+      var gx = padL + (plotW * gxIdx) / 5;
+      graphCtx.beginPath();
+      graphCtx.moveTo(gx, padT);
+      graphCtx.lineTo(gx, padT + plotH);
+      graphCtx.stroke();
+    }
+
+    // Axes
+    graphCtx.strokeStyle = '#64748b';
+    graphCtx.lineWidth = 1.2;
+    graphCtx.beginPath();
+    graphCtx.moveTo(padL, padT);
+    graphCtx.lineTo(padL, padT + plotH);
+    graphCtx.lineTo(w - padR, padT + plotH);
+    graphCtx.stroke();
+
+    // Ticks
+    graphCtx.fillStyle = '#64748b';
+    graphCtx.font = '500 10px Inter, sans-serif';
+    graphCtx.textAlign = 'right';
+    graphCtx.textBaseline = 'middle';
+    for (var ty = 0; ty <= 4; ty++) {
+      var valY = maxV * (1 - ty / 4);
+      graphCtx.fillText(valY.toFixed(1), padL - 6, padT + (plotH * ty) / 4);
+    }
+
+    graphCtx.textAlign = 'center';
+    graphCtx.textBaseline = 'top';
+    for (var tx = 0; tx <= 5; tx++) {
+      var valX = (maxR * tx) / 5;
+      graphCtx.fillText(valX.toFixed(2), padL + (plotW * tx) / 5, padT + plotH + 6);
+    }
+
+    // Titles
+    graphCtx.fillStyle = '#1d4ed8';
+    graphCtx.font = '600 11px Inter, sans-serif';
+    graphCtx.textAlign = 'left';
+    graphCtx.textBaseline = 'middle';
+    graphCtx.fillText('Linear Speed v (m s\u207B\u00B9)', padL, 12);
+
+    graphCtx.fillStyle = '#475569';
+    graphCtx.textAlign = 'center';
+    graphCtx.fillText('Orbital Radius r (m)', padL + plotW / 2, h - 10);
+
+    // Theoretical line v = |omega| * r
+    var x0 = padL;
+    var y0 = padT + plotH;
+    var x1 = padL + plotW;
+    var y1 = padT + plotH - (maxLineV / maxV) * plotH;
+
+    graphCtx.strokeStyle = '#2563eb';
+    graphCtx.lineWidth = 2;
+    graphCtx.beginPath();
+    graphCtx.moveTo(x0, y0);
+    graphCtx.lineTo(x1, y1);
+    graphCtx.stroke();
+
+    // Live Operating Point
+    var curV = absOmega * state.r;
+    var cpx = padL + (state.r / maxR) * plotW;
+    var cpy = padT + plotH - (curV / maxV) * plotH;
+
+    graphCtx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+    graphCtx.beginPath();
+    graphCtx.arc(cpx, cpy, 10, 0, 2 * Math.PI);
+    graphCtx.fill();
+
+    graphCtx.fillStyle = '#2563eb';
+    graphCtx.strokeStyle = '#ffffff';
+    graphCtx.lineWidth = 2;
+    graphCtx.beginPath();
+    graphCtx.arc(cpx, cpy, 5, 0, 2 * Math.PI);
+    graphCtx.fill();
+    graphCtx.stroke();
+
+    graphCtx.restore();
+  }
+
+  // --- Main Animation Loop ---
+  var lastTimestamp = 0;
+
+  function step(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    var rawDt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    if (!state.paused) {
+      var dt = state.slowMo ? rawDt * 0.25 : rawDt;
+      state.simTime += dt;
+
+      if (!state.snapped) {
+        state.theta += state.omega * dt;
+        var curX = state.r * Math.cos(state.theta);
+        var curY = state.r * Math.sin(state.theta);
+        var curVx = -state.omega * state.r * Math.sin(state.theta);
+
+        if (state.showTrail) {
+          state.trail.push({ x: curX, y: curY });
+          if (state.trail.length > 48) state.trail.shift();
+        }
+
+        state.history.push({ t: state.simTime, x: curX, vx: curVx });
+      } else {
+        state.bungX += state.bungVx * dt;
+        state.bungY += state.bungVy * dt;
+
+        if (state.showTrail) {
+          state.trail.push({ x: state.bungX, y: state.bungY });
+          if (state.trail.length > 60) state.trail.shift();
+        }
+
+        state.history.push({ t: state.simTime, x: state.bungX, vx: state.bungVx });
+      }
+
+      // Trim kinematics history to window
+      while (state.history.length > 0 && state.history[0].t < state.simTime - HISTORY_DURATION) {
+        state.history.shift();
+      }
+    }
+
+    updateReadouts();
+    drawSimulation();
+    drawGraph();
+
+    requestAnimationFrame(step);
+  }
+
+  // --- Initialisation ---
+  window.addEventListener('resize', handleResize);
+  window.onload = function () {
+    handleResize();
+    updateReadouts();
+    requestAnimationFrame(step);
+  };
+})();
 </script>
-
 </body>
 </html>
