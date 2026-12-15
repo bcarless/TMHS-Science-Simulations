@@ -121,10 +121,14 @@
           Built for interactive whiteboards, laptops, and student tablets.
         </p>
 
-        <div class="mt-8 grid grid-cols-3 gap-3 sm:gap-5 max-w-lg">
+       <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-2xl">
           <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
             <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">0</div>
             <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">Total Sims</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
+            <div id="stat-ks3" class="text-2xl sm:text-3xl font-extrabold text-amber-600 dark:text-amber-400 font-mono">0</div>
+            <div class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 mt-0.5">KS3</div>
           </div>
           <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 p-3.5 sm:p-4">
             <div id="stat-gcse" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">0</div>
@@ -159,8 +163,9 @@
           />
         </div>
 
-        <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start lg:self-auto" role="tablist" aria-label="Qualification level">
+        <div class="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start lg:self-auto" role="tablist" aria-label="Qualification level">
           <button type="button" data-level="all" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">All</button>
+          <button type="button" data-level="KS3" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">KS3</button>
           <button type="button" data-level="GCSE" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">GCSE (J249)</button>
           <button type="button" data-level="A-Level" class="level-tab px-3.5 py-2 rounded-lg text-sm font-semibold transition-all">A-Level (H556)</button>
         </div>
@@ -549,10 +554,12 @@
 
     function updateSummaryCounters() {
       const total = SIMULATIONS.length;
+      const ks3Count = SIMULATIONS.filter(s => s.levels.includes('KS3')).length;
       const gcseCount = SIMULATIONS.filter(s => s.levels.includes('GCSE')).length;
       const alevelCount = SIMULATIONS.filter(s => s.levels.includes('A-Level')).length;
 
       document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-ks3').textContent = ks3Count;
       document.getElementById('stat-gcse').textContent = gcseCount;
       document.getElementById('stat-alevel').textContent = alevelCount;
     }
@@ -621,6 +628,9 @@
 
     function renderLevelBadges(levels) {
       return levels.map(level => {
+        if (level === 'KS3') {
+          return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80">KS3</span>`;
+        }
         if (level === 'GCSE') {
           return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80">GCSE</span>`;
         }
