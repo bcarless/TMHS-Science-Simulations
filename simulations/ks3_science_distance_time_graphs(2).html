@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta name="sim-level" content="GCSE">
+<meta name="sim-spec" content="J249 P2.1">
+<meta name="sim-topic" content="Forces & Motion">
+<meta name="description" content="Sketch distance-time graphs for eight everyday motion scenarios using snap-to-grid or freehand drawing tools. Check your work with an animated solution drawn slowly from the origin, complete with live speed readouts and stage-by-stage gradient explanations.">
+<meta name="keywords" content="distance-time graphs, speed, gradient, motion, stationary, constant speed, kinematics, ks3">
+<template id="sim-icon">
+  <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Subtle grid lines -->
+    <g stroke="#94a3b8" stroke-opacity="0.25" stroke-width="1">
+      <line x1="36" y1="24" x2="212" y2="24"/>
+      <line x1="36" y1="49" x2="212" y2="49"/>
+      <line x1="36" y1="75" x2="212" y2="75"/>
+      <line x1="80" y1="18" x2="80" y2="100"/>
+      <line x1="124" y1="18" x2="124" y2="100"/>
+      <line x1="168" y1="18" x2="168" y2="100"/>
+      <line x1="212" y1="18" x2="212" y2="100"/>
+    </g>
+
+    <!-- Axes -->
+    <g stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M36 100 L36 16"/>
+      <path d="M32 21 L36 15 L40 21"/>
+      <path d="M36 100 L218 100"/>
+      <path d="M213 96 L219 100 L213 104"/>
+    </g>
+
+    <!-- Gradient rise/run indicator -->
+    <path d="M138 62 L166 62 L166 28" stroke="#f59e0b" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Student sketched path (blue dashed) -->
+    <path d="M36 100 L88 66 L136 66 L172 34 L208 94" stroke="#3b82f6" stroke-opacity="0.7" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Animated correct distance-time graph (emerald) -->
+    <path d="M36 100 L86 62 L138 62 L166 28 L208 100" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Stage vertices -->
+    <circle cx="36" cy="100" r="4" fill="#10b981"/>
+    <circle cx="86" cy="62" r="4" fill="#10b981"/>
+    <circle cx="138" cy="62" r="4" fill="#10b981"/>
+    <circle cx="166" cy="28" r="5" fill="#10b981"/>
+    <circle cx="166" cy="28" r="9" stroke="#10b981" stroke-opacity="0.35" stroke-width="2"/>
+    <circle cx="208" cy="100" r="4" fill="#10b981"/>
+  </svg>
+</template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KS3 Science: Distance-Time Graphs</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1e3a5f',
+                            900: '#0f2540',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensure smooth touch drawing without scrolling the page on tablets/whiteboards */
+        #graphCanvas {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Subtle custom scrollbar for breakdown panel if needed */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Scenario Selector Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <!-- App Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <!-- Line Graph Icon -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 15l4-5 4 3 5-7" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-navy-900 leading-tight">Distance-Time Graphs</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">KS3 Science Practice &amp; Visualiser</p>
+                </div>
+            </div>
+
+            <!-- Scenario Selector Controls -->
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <button id="prevBtn" type="button" aria-label="Previous scenario"
+                    class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+
+                <div class="relative flex-1 md:w-72">
+                    <select id="scenarioSelect" aria-label="Select scenario"
+                        class="w-full appearance-none bg-slate-50 border border-slate-300 hover:border-slate-400 text-slate-800 font-semibold text-sm rounded-xl pl-3.5 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition cursor-pointer">
+                        <!-- Populated dynamically by JS -->
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-slate-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </div>
+                </div>
+
+                <button id="nextBtn" type="button" aria-label="Next scenario"
+                    class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column: Scenario Description, Check Controls & Breakdown -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- Scenario Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="scenarioBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                        Scenario 1 of 8
+                    </span>
+                    <span id="difficultyBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                        Level 1 - Foundation
+                    </span>
+                </div>
+                <h2 id="scenarioTitle" class="text-xl font-bold text-navy-900 mb-2">Walking to the Shop</h2>
+
+                <!-- Inline SVG Illustration Banner -->
+                <div id="scenarioIllustration" class="mb-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shadow-inner">
+                    <!-- Populated dynamically by JS -->
+                </div>
+
+                <p class="text-xs text-slate-500 mb-3">Read each stage carefully and draw the distance-time graph on the grid.</p>
+
+                <!-- Dynamic Stage List -->
+                <ol id="scenarioStages" class="space-y-2">
+                    <!-- Populated dynamically by JS -->
+                </ol>
+            </div>
+
+            <!-- Action & Animation Controls Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Primary Check Answer Button -->
+                    <button id="checkBtn" type="button"
+                        class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-sm transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                        <span id="checkBtnText">Check Answer</span>
+                    </button>
+
+                    <!-- Replay Button (shown once checked) -->
+                    <button id="replayBtn" type="button"
+                        class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-sm transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Replay
+                    </button>
+
+                    <!-- Hide Answer Button (shown once checked) -->
+                    <button id="hideAnswerBtn" type="button"
+                        class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                        </svg>
+                        Hide
+                    </button>
+                </div>
+
+                <!-- Animation Speed Toggle -->
+                <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs sm:text-sm">
+                    <span class="text-slate-500 font-medium">Animation speed:</span>
+                    <div class="inline-flex rounded-lg bg-slate-100 p-1" role="group" aria-label="Animation speed">
+                        <button id="speedSlowBtn" type="button"
+                            class="px-3 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900">
+                            Slow
+                        </button>
+                        <button id="speedNormalBtn" type="button"
+                            class="px-3 py-1 rounded-md text-xs font-semibold transition bg-white text-navy-900 shadow-sm">
+                            Normal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stage-by-Stage Breakdown Card (Revealed after Check Answer) -->
+            <div id="breakdownCard" class="hidden bg-white rounded-2xl border border-emerald-200 shadow-sm p-5">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-base font-bold text-navy-900">Gradient &amp; Speed Breakdown</h3>
+                </div>
+                <div id="breakdownList" class="space-y-2.5 max-h-64 overflow-y-auto custom-scroll pr-1">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Right Column: Interactive Graph Canvas & Drawing Toolbar -->
+        <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col gap-3">
+
+            <!-- Drawing Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                <!-- Tool Mode Toggle -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1" role="group" aria-label="Drawing tool">
+                    <button id="toolSnapBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20L20 4M4 20h4m-4 0v-4m16-12h-4m4 0v4" />
+                        </svg>
+                        Straight Line (Snap)
+                    </button>
+                    <button id="toolFreehandBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                        Freehand Pen
+                    </button>
+                </div>
+
+                <!-- Undo & Clear Buttons -->
+                <div class="flex items-center gap-2">
+                    <button id="undoBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                        </svg>
+                        Undo
+                    </button>
+                    <button id="clearBtn" type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 active:bg-rose-200 text-rose-700 text-xs sm:text-sm font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Clear Graph
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Status Bar (Legend + Live Readout Badge) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 min-h-[32px]">
+                <div class="flex items-center gap-4 text-xs font-medium text-slate-600">
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-1 rounded-full bg-blue-600 inline-block"></span>
+                        Your drawing
+                    </span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <span class="w-3.5 h-1 rounded-full bg-emerald-600 inline-block"></span>
+                        Correct graph
+                    </span>
+                </div>
+
+                <!-- Live Motion Readout Badge (shown during Check animation) -->
+                <div id="liveMotionBadge" class="hidden items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm font-bold shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="liveMotionText">Steady speed: 2 m/s</span>
+                </div>
+
+                <!-- Coordinate Readout (shown when hovering/drawing and not animating) -->
+                <div id="coordBadge" class="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                    Origin: (0, 0)
+                </div>
+            </div>
+
+            <!-- Responsive High-DPI Canvas Container -->
+            <div id="canvasContainer" class="relative w-full aspect-[4/3] bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <canvas id="graphCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+            </div>
+
+            <!-- Helper Tip -->
+            <p id="toolTip" class="text-xs text-slate-500 text-center">
+                <span class="font-semibold text-slate-700">Tip:</span> Click or tap grid intersections to plot straight line segments. Start at the origin (0, 0).
+            </p>
+        </section>
+    </main>
+
+    <script>
+        /**
+         * KS3 Science Distance-Time Graph Application
+         * All text in British English. Supports Pointer Events (mouse, touch, stylus),
+         * high-DPI rendering, snap-to-grid straight lines, freehand drawing, and
+         * smooth animated solution playback from the origin.
+         */
+        (function () {
+            'use strict';
+
+            // ==========================================
+            // 1. SCENARIO BANK (8 Progressive Scenarios)
+            // ==========================================
+            const SCENARIOS = [
+                {
+                    id: 1,
+                    title: 'Walking to the Shop',
+                    difficulty: 'Level 1 - Foundation',
+                    xMax: 10,
+                    xStep: 2,
+                    xMinor: 1,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 500,
+                    yStep: 100,
+                    yMinor: 50,
+                    yUnit: 'm',
+                    yLabel: 'Distance (m)',
+                    speedUnit: 'm min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Walking to the corner shop along a terraced street">
+                        <rect width="400" height="140" fill="#e0f2fe"/>
+                        <circle cx="355" cy="28" r="14" fill="#fde047"/>
+                        <rect y="102" width="400" height="38" fill="#cbd5e1"/>
+                        <rect y="102" width="400" height="5" fill="#94a3b8"/>
+                        <!-- Terraced Houses -->
+                        <rect x="18" y="44" width="62" height="58" fill="#fca5a5" stroke="#b91c1c" stroke-width="1.5"/>
+                        <polygon points="14,44 49,22 84,44" fill="#7f1d1d"/>
+                        <rect x="28" y="54" width="14" height="14" rx="2" fill="#e0f2fe" stroke="#b91c1c" stroke-width="1.2"/>
+                        <rect x="54" y="54" width="14" height="14" rx="2" fill="#e0f2fe" stroke="#b91c1c" stroke-width="1.2"/>
+                        <rect x="42" y="76" width="14" height="26" rx="1" fill="#1e3a5f"/>
+                        <rect x="80" y="48" width="58" height="54" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5"/>
+                        <polygon points="76,48 109,28 142,48" fill="#9a3412"/>
+                        <rect x="90" y="58" width="14" height="14" rx="2" fill="#e0f2fe" stroke="#c2410c" stroke-width="1.2"/>
+                        <rect x="114" y="58" width="14" height="14" rx="2" fill="#e0f2fe" stroke="#c2410c" stroke-width="1.2"/>
+                        <rect x="102" y="78" width="14" height="24" rx="1" fill="#0f766e"/>
+                        <!-- Corner Shop -->
+                        <rect x="225" y="36" width="115" height="66" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                        <rect x="225" y="36" width="115" height="16" fill="#1e3a5f"/>
+                        <text x="282" y="47" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#ffffff">CORNER SHOP</text>
+                        <!-- Striped Awning -->
+                        <rect x="220" y="52" width="125" height="11" rx="2" fill="#ef4444"/>
+                        <rect x="232" y="52" width="12" height="11" fill="#ffffff"/>
+                        <rect x="256" y="52" width="12" height="11" fill="#ffffff"/>
+                        <rect x="280" y="52" width="12" height="11" fill="#ffffff"/>
+                        <rect x="304" y="52" width="12" height="11" fill="#ffffff"/>
+                        <rect x="328" y="52" width="12" height="11" fill="#ffffff"/>
+                        <rect x="236" y="69" width="44" height="22" rx="2" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2"/>
+                        <rect x="292" y="69" width="24" height="33" rx="2" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2"/>
+                        <!-- Walking Figure -->
+                        <circle cx="176" cy="72" r="7" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+                        <path d="M176 79 L176 98 M176 84 L167 92 M176 84 L185 90 M176 98 L169 112 M176 98 L184 112" stroke="#1d4ed8" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Walks steadily 400 m in 4 min to the corner shop.',
+                            x1: 0, y1: 0, x2: 4, y2: 400,
+                            motion: 'Steady speed: 100 m min⁻¹',
+                            explanation: 'Distance increases by 400 m in 4 min. Speed = 400 / 4 = 100 m min⁻¹ (steady upward gradient).'
+                        },
+                        {
+                            text: 'Stops at the corner shop for 2 min.',
+                            x1: 4, y1: 400, x2: 6, y2: 400,
+                            motion: 'Stationary (0 m min⁻¹)',
+                            explanation: 'Distance stays constant at 400 m for 2 min. A horizontal line means the person is stationary.'
+                        },
+                        {
+                            text: 'Walks steadily back home (0 m) in 4 min.',
+                            x1: 6, y1: 400, x2: 10, y2: 0,
+                            motion: 'Returning home: 100 m min⁻¹',
+                            explanation: 'Returns 400 m back to 0 m in 4 min. Speed = 400 / 4 = 100 m min⁻¹ (negative downward gradient).'
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    title: 'The Journey to School',
+                    difficulty: 'Level 2 - Foundation',
+                    xMax: 8,
+                    xStep: 2,
+                    xMinor: 1,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 1000,
+                    yStep: 200,
+                    yMinor: 100,
+                    yUnit: 'm',
+                    yLabel: 'Distance (m)',
+                    speedUnit: 'm min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Journey to school with bus shelter, red double-decker bus, and school clock tower">
+                        <rect width="400" height="140" fill="#e0f2fe"/>
+                        <rect y="106" width="400" height="34" fill="#64748b"/>
+                        <line x1="0" y1="123" x2="400" y2="123" stroke="#f8fafc" stroke-width="2" stroke-dasharray="14 10"/>
+                        <!-- School Building with Clock Tower -->
+                        <rect x="275" y="46" width="105" height="60" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+                        <rect x="313" y="20" width="28" height="28" fill="#fcd34d" stroke="#b45309" stroke-width="1.5"/>
+                        <polygon points="309,20 327,6 345,20" fill="#991b1b"/>
+                        <circle cx="327" cy="34" r="7" fill="#ffffff" stroke="#1e293b" stroke-width="1.2"/>
+                        <path d="M327 34 L327 30 M327 34 L330 34" stroke="#1e293b" stroke-width="1.2" stroke-linecap="round"/>
+                        <rect x="287" y="58" width="16" height="16" rx="2" fill="#bae6fd" stroke="#b45309"/>
+                        <rect x="351" y="58" width="16" height="16" rx="2" fill="#bae6fd" stroke="#b45309"/>
+                        <rect x="317" y="78" width="20" height="28" rx="2" fill="#78350f"/>
+                        <!-- Bus Shelter -->
+                        <rect x="24" y="64" width="52" height="42" fill="#e2e8f0" fill-opacity="0.7" stroke="#475569" stroke-width="2"/>
+                        <rect x="20" y="60" width="60" height="6" rx="2" fill="#1e3a5f"/>
+                        <rect x="32" y="92" width="36" height="5" fill="#94a3b8"/>
+                        <circle cx="88" cy="56" r="7" fill="#ef4444"/>
+                        <line x1="88" y1="63" x2="88" y2="106" stroke="#475569" stroke-width="2.5"/>
+                        <!-- Red Double-Decker Bus -->
+                        <rect x="122" y="42" width="118" height="60" rx="8" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+                        <rect x="130" y="50" width="22" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="158" y="50" width="22" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="186" y="50" width="22" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="214" y="50" width="18" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="130" y="74" width="24" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="160" y="74" width="24" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="210" y="74" width="22" height="18" rx="2" fill="#bae6fd"/>
+                        <circle cx="148" cy="104" r="10" fill="#1e293b"/>
+                        <circle cx="148" cy="104" r="4" fill="#cbd5e1"/>
+                        <circle cx="212" cy="104" r="10" fill="#1e293b"/>
+                        <circle cx="212" cy="104" r="4" fill="#cbd5e1"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Walks 200 m to the bus stop in 2 min.',
+                            x1: 0, y1: 0, x2: 2, y2: 200,
+                            motion: 'Steady speed: 100 m min⁻¹',
+                            explanation: 'Covers 200 m in 2 min. Speed = 200 / 2 = 100 m min⁻¹ (gentle upward gradient).'
+                        },
+                        {
+                            text: 'Waits 3 min for the bus.',
+                            x1: 2, y1: 200, x2: 5, y2: 200,
+                            motion: 'Stationary (0 m min⁻¹)',
+                            explanation: 'Remains at 200 m from 2 min to 5 min. A horizontal line shows zero speed.'
+                        },
+                        {
+                            text: 'Travels 800 m faster on the bus in 3 min to reach school at 1000 m.',
+                            x1: 5, y1: 200, x2: 8, y2: 1000,
+                            motion: 'Faster steady speed: 267 m min⁻¹',
+                            explanation: 'Travels 800 m in 3 min. Speed = 800 / 3 = 267 m min⁻¹ (much steeper gradient than walking).'
+                        }
+                    ]
+                },
+                {
+                    id: 3,
+                    title: 'Delivery Van Round',
+                    difficulty: 'Level 3 - Developing',
+                    xMax: 12,
+                    xStep: 2,
+                    xMinor: 1,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 8,
+                    yStep: 2,
+                    yMinor: 1,
+                    yUnit: 'km',
+                    yLabel: 'Distance (km)',
+                    speedUnit: 'km min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Suburban street with yellow delivery van and driver holding a parcel">
+                        <rect width="400" height="140" fill="#dbeafe"/>
+                        <rect y="100" width="400" height="40" fill="#64748b"/>
+                        <rect y="94" width="400" height="8" fill="#cbd5e1"/>
+                        <!-- Suburban Houses -->
+                        <rect x="24" y="42" width="70" height="52" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+                        <polygon points="18,42 59,18 100,42" fill="#475569"/>
+                        <rect x="36" y="54" width="16" height="16" rx="2" fill="#bae6fd"/>
+                        <rect x="64" y="66" width="16" height="28" rx="1" fill="#0284c7"/>
+                        <rect x="114" y="48" width="66" height="46" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+                        <polygon points="108,48 147,26 186,48" fill="#854d0e"/>
+                        <rect x="126" y="58" width="16" height="14" rx="2" fill="#bae6fd"/>
+                        <rect x="152" y="68" width="14" height="26" rx="1" fill="#b45309"/>
+                        <!-- Yellow Delivery Van -->
+                        <path d="M232 52 H324 L344 74 V104 H232 Z" fill="#facc15" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round"/>
+                        <polygon points="306,58 322,58 336,74 306,74" fill="#bae6fd" stroke="#a16207" stroke-width="1.2"/>
+                        <rect x="244" y="64" width="48" height="14" rx="2" fill="#fef08a"/>
+                        <circle cx="258" cy="106" r="10" fill="#1e293b"/>
+                        <circle cx="258" cy="106" r="4" fill="#cbd5e1"/>
+                        <circle cx="322" cy="106" r="10" fill="#1e293b"/>
+                        <circle cx="322" cy="106" r="4" fill="#cbd5e1"/>
+                        <!-- Driver with Parcel -->
+                        <circle cx="204" cy="68" r="6.5" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+                        <path d="M204 75 L204 94 M204 94 L199 108 M204 94 L210 108" stroke="#1e3a5f" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="184" y="76" width="18" height="14" rx="2" fill="#d97706" stroke="#78350f" stroke-width="1.2"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Drives 4 km in 4 min.',
+                            x1: 0, y1: 0, x2: 4, y2: 4,
+                            motion: 'Steady speed: 1 km min⁻¹',
+                            explanation: 'Covers 4 km in 4 min. Speed = 4 / 4 = 1 km min⁻¹ (steady upward gradient).'
+                        },
+                        {
+                            text: 'Stops for 2 min to deliver a parcel.',
+                            x1: 4, y1: 4, x2: 6, y2: 4,
+                            motion: 'Stationary (0 km min⁻¹)',
+                            explanation: 'Distance stays at 4 km for 2 min. Horizontal line shows the van is stationary.'
+                        },
+                        {
+                            text: 'Drives a further 2 km in 4 min through traffic.',
+                            x1: 6, y1: 4, x2: 10, y2: 6,
+                            motion: 'Slower speed: 0.5 km min⁻¹',
+                            explanation: 'Moves from 4 km to 6 km in 4 min. Speed = 2 / 4 = 0.5 km min⁻¹ (less steep gradient than Stage 1).'
+                        },
+                        {
+                            text: 'Stops for 2 min.',
+                            x1: 10, y1: 6, x2: 12, y2: 6,
+                            motion: 'Stationary (0 km min⁻¹)',
+                            explanation: 'Remains stationary at 6 km for the final 2 min.'
+                        }
+                    ]
+                },
+                {
+                    id: 4,
+                    title: 'Walking the Dog to the Park',
+                    difficulty: 'Level 4 - Developing',
+                    xMax: 12,
+                    xStep: 2,
+                    xMinor: 1,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 800,
+                    yStep: 200,
+                    yMinor: 100,
+                    yUnit: 'm',
+                    yLabel: 'Distance (m)',
+                    speedUnit: 'm min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Park path with tree, wooden bench, rain cloud, person and dog">
+                        <rect width="400" height="140" fill="#dbeafe"/>
+                        <rect y="88" width="400" height="52" fill="#86efac"/>
+                        <path d="M0 116 Q160 100 400 118 L400 140 L0 140 Z" fill="#fde68a"/>
+                        <!-- Tree -->
+                        <rect x="52" y="54" width="12" height="42" fill="#92400e"/>
+                        <circle cx="58" cy="42" r="24" fill="#22c55e"/>
+                        <circle cx="42" cy="50" r="16" fill="#16a34a"/>
+                        <circle cx="74" cy="50" r="16" fill="#16a34a"/>
+                        <!-- Park Bench -->
+                        <rect x="110" y="82" width="48" height="8" rx="2" fill="#b45309"/>
+                        <rect x="110" y="92" width="48" height="5" rx="1" fill="#92400e"/>
+                        <line x1="116" y1="90" x2="116" y2="105" stroke="#475569" stroke-width="3"/>
+                        <line x1="152" y1="90" x2="152" y2="105" stroke="#475569" stroke-width="3"/>
+                        <!-- Rain Cloud -->
+                        <g fill="#94a3b8">
+                            <circle cx="305" cy="30" r="14"/>
+                            <circle cx="322" cy="24" r="17"/>
+                            <circle cx="340" cy="30" r="13"/>
+                            <rect x="305" y="30" width="35" height="14"/>
+                        </g>
+                        <g stroke="#3b82f6" stroke-width="2" stroke-linecap="round">
+                            <line x1="308" y1="50" x2="303" y2="62"/>
+                            <line x1="322" y1="50" x2="317" y2="62"/>
+                            <line x1="336" y1="50" x2="331" y2="62"/>
+                        </g>
+                        <!-- Person and Dog -->
+                        <circle cx="225" cy="76" r="7" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+                        <path d="M225 83 L225 102 M225 88 L238 95 M225 102 L218 116 M225 102 L233 116" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round"/>
+                        <line x1="238" y1="95" x2="262" y2="106" stroke="#475569" stroke-width="1.5"/>
+                        <rect x="260" y="102" width="22" height="11" rx="5" fill="#d97706"/>
+                        <circle cx="283" cy="102" r="5.5" fill="#d97706"/>
+                        <path d="M264 113 L262 120 M278 113 L281 120 M260 105 L254 99" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Walks steadily 600 m to the park in 6 min.',
+                            x1: 0, y1: 0, x2: 6, y2: 600,
+                            motion: 'Steady speed: 100 m min⁻¹',
+                            explanation: 'Covers 600 m in 6 min. Speed = 600 / 6 = 100 m min⁻¹ (steady upward gradient).'
+                        },
+                        {
+                            text: 'Sits on a bench for 3 min.',
+                            x1: 6, y1: 600, x2: 9, y2: 600,
+                            motion: 'Stationary (0 m min⁻¹)',
+                            explanation: 'Stays at 600 m from 6 min to 9 min. Horizontal line means stationary.'
+                        },
+                        {
+                            text: 'Jogs home quickly (back to 0 m) in 3 min when it starts to rain.',
+                            x1: 9, y1: 600, x2: 12, y2: 0,
+                            motion: 'Returning quickly: 200 m min⁻¹',
+                            explanation: 'Returns 600 m to 0 m in 3 min. Speed = 600 / 3 = 200 m min⁻¹ (steeper negative gradient).'
+                        }
+                    ]
+                },
+                {
+                    id: 5,
+                    title: 'Bicycle Ride with a Puncture',
+                    difficulty: 'Level 5 - Secure',
+                    xMax: 45,
+                    xStep: 5,
+                    xMinor: 5,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 8,
+                    yStep: 2,
+                    yMinor: 1,
+                    yUnit: 'km',
+                    yLabel: 'Distance (km)',
+                    speedUnit: 'km min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Country lane with rolling hills, bicycle, pump and repair tools">
+                        <rect width="400" height="140" fill="#e0f2fe"/>
+                        <!-- Rolling Hills -->
+                        <path d="M0 95 Q90 45 200 85 T400 75 L400 140 L0 140 Z" fill="#86efac"/>
+                        <path d="M0 105 Q140 70 280 98 T400 95 L400 140 L0 140 Z" fill="#4ade80"/>
+                        <!-- Country Lane -->
+                        <path d="M0 112 Q200 102 400 116 L400 140 L0 140 Z" fill="#94a3b8"/>
+                        <!-- Bicycle -->
+                        <circle cx="155" cy="104" r="18" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+                        <circle cx="225" cy="104" r="18" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+                        <path d="M155 104 L184 104 L208 78 L172 78 Z M184 104 L172 70 M208 78 L225 104 M208 78 L204 68 L216 68" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="166" y1="70" x2="179" y2="70" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Bike Pump & Spanner -->
+                        <rect x="268" y="90" width="6" height="28" rx="2" fill="#ef4444"/>
+                        <line x1="262" y1="90" x2="280" y2="90" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+                        <line x1="292" y1="114" x2="314" y2="114" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Cycles quickly 6 km in 10 min.',
+                            x1: 0, y1: 0, x2: 10, y2: 6,
+                            motion: 'Fast steady speed: 0.6 km min⁻¹',
+                            explanation: 'Covers 6 km in 10 min. Speed = 6 / 10 = 0.6 km min⁻¹ (steep upward gradient).'
+                        },
+                        {
+                            text: 'Stops for 15 min to repair a puncture.',
+                            x1: 10, y1: 6, x2: 25, y2: 6,
+                            motion: 'Stationary (0 km min⁻¹)',
+                            explanation: 'Stays at 6 km from 10 min to 25 min. Horizontal line shows zero speed.'
+                        },
+                        {
+                            text: 'Cycles slowly back home (0 km) in 20 min.',
+                            x1: 25, y1: 6, x2: 45, y2: 0,
+                            motion: 'Returning slowly: 0.3 km min⁻¹',
+                            explanation: 'Returns 6 km to 0 km in 20 min. Speed = 6 / 20 = 0.3 km min⁻¹ (gentler negative gradient).'
+                        }
+                    ]
+                },
+                {
+                    id: 6,
+                    title: 'Jogging in the Park',
+                    difficulty: 'Level 6 - Secure',
+                    xMax: 6,
+                    xStep: 1,
+                    xMinor: 0.5,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 1000,
+                    yStep: 200,
+                    yMinor: 100,
+                    yUnit: 'm',
+                    yLabel: 'Distance (m)',
+                    speedUnit: 'm min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Park running track with trees, bench, and a runner">
+                        <rect width="400" height="140" fill="#e0f2fe"/>
+                        <rect y="78" width="400" height="62" fill="#86efac"/>
+                        <!-- Running Track -->
+                        <rect y="102" width="400" height="32" fill="#ea580c"/>
+                        <line x1="0" y1="118" x2="400" y2="118" stroke="#ffffff" stroke-width="2" stroke-dasharray="10 8"/>
+                        <!-- Trees -->
+                        <rect x="44" y="48" width="10" height="36" fill="#92400e"/>
+                        <circle cx="49" cy="40" r="20" fill="#16a34a"/>
+                        <rect x="336" y="46" width="10" height="38" fill="#92400e"/>
+                        <circle cx="341" cy="38" r="22" fill="#15803d"/>
+                        <!-- Bench -->
+                        <rect x="122" y="80" width="44" height="7" rx="2" fill="#b45309"/>
+                        <line x1="128" y1="87" x2="128" y2="98" stroke="#475569" stroke-width="2.5"/>
+                        <line x1="160" y1="87" x2="160" y2="98" stroke="#475569" stroke-width="2.5"/>
+                        <!-- Runner -->
+                        <circle cx="242" cy="70" r="7" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+                        <path d="M240 77 L232 95 M237 82 L252 86 M237 82 L222 86 M232 95 L248 108 M232 95 L218 112" stroke="#1d4ed8" stroke-width="3.5" stroke-linecap="round"/>
+                        <!-- Speed Lines -->
+                        <line x1="196" y1="82" x2="212" y2="82" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="190" y1="92" x2="208" y2="92" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Jogs steadily 400 m in 2 min.',
+                            x1: 0, y1: 0, x2: 2, y2: 400,
+                            motion: 'Steady speed: 200 m min⁻¹',
+                            explanation: 'Covers 400 m in 2 min. Speed = 400 / 2 = 200 m min⁻¹ (steady upward gradient).'
+                        },
+                        {
+                            text: 'Stops for a 1 min water break.',
+                            x1: 2, y1: 400, x2: 3, y2: 400,
+                            motion: 'Stationary (0 m min⁻¹)',
+                            explanation: 'Stays at 400 m from 2 min to 3 min. Horizontal line shows zero speed.'
+                        },
+                        {
+                            text: 'Sprints 600 m in 2 min to reach 1000 m.',
+                            x1: 3, y1: 400, x2: 5, y2: 1000,
+                            motion: 'Fast sprint: 300 m min⁻¹',
+                            explanation: 'Covers 600 m (to 1000 m) in 2 min. Speed = 600 / 2 = 300 m min⁻¹ (steeper gradient than jogging).'
+                        }
+                    ]
+                },
+                {
+                    id: 7,
+                    title: 'Commuter Train Journey',
+                    difficulty: 'Level 7 - Challenge',
+                    xMax: 12,
+                    xStep: 2,
+                    xMinor: 1,
+                    xUnit: 'min',
+                    xLabel: 'Time (min)',
+                    yMax: 30,
+                    yStep: 5,
+                    yMinor: 5,
+                    yUnit: 'km',
+                    yLabel: 'Distance (km)',
+                    speedUnit: 'km min⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UK railway station platform with yellow-fronted commuter train, tracks and signal">
+                        <rect width="400" height="140" fill="#e0f2fe"/>
+                        <rect y="94" width="400" height="46" fill="#cbd5e1"/>
+                        <!-- Tracks -->
+                        <line x1="0" y1="116" x2="400" y2="116" stroke="#475569" stroke-width="3"/>
+                        <line x1="0" y1="126" x2="400" y2="126" stroke="#475569" stroke-width="3"/>
+                        <!-- Station Platform & Canopy -->
+                        <rect x="18" y="42" width="120" height="52" fill="#f8fafc" stroke="#64748b" stroke-width="1.5"/>
+                        <rect x="12" y="36" width="132" height="8" rx="2" fill="#1e3a5f"/>
+                        <rect x="44" y="54" width="68" height="14" rx="2" fill="#1e3a5f"/>
+                        <text x="78" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="8" font-weight="700" fill="#ffffff">STATION</text>
+                        <!-- Railway Signal -->
+                        <line x1="356" y1="42" x2="356" y2="114" stroke="#334155" stroke-width="3.5"/>
+                        <rect x="348" y="34" width="16" height="30" rx="4" fill="#1e293b"/>
+                        <circle cx="356" cy="43" r="4" fill="#ef4444"/>
+                        <circle cx="356" cy="55" r="4" fill="#22c55e"/>
+                        <!-- Yellow-Fronted Commuter Train -->
+                        <rect x="150" y="62" width="168" height="44" rx="6" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <path d="M294 62 H312 Q322 62 322 72 V106 H294 Z" fill="#facc15"/>
+                        <rect x="162" y="72" width="24" height="14" rx="2" fill="#bae6fd"/>
+                        <rect x="194" y="72" width="24" height="14" rx="2" fill="#bae6fd"/>
+                        <rect x="226" y="72" width="24" height="14" rx="2" fill="#bae6fd"/>
+                        <rect x="258" y="72" width="24" height="14" rx="2" fill="#bae6fd"/>
+                        <rect x="300" y="70" width="16" height="14" rx="2" fill="#334155"/>
+                        <circle cx="176" cy="110" r="7" fill="#1e293b"/>
+                        <circle cx="292" cy="110" r="7" fill="#1e293b"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Travels 10 km in 5 min.',
+                            x1: 0, y1: 0, x2: 5, y2: 10,
+                            motion: 'Steady speed: 2 km min⁻¹',
+                            explanation: 'Covers 10 km in 5 min. Speed = 10 / 5 = 2 km min⁻¹ (steady upward gradient).'
+                        },
+                        {
+                            text: 'Stops at a station for 2 min.',
+                            x1: 5, y1: 10, x2: 7, y2: 10,
+                            motion: 'Stationary (0 km min⁻¹)',
+                            explanation: 'Remains at 10 km from 5 min to 7 min. Horizontal line shows zero speed.'
+                        },
+                        {
+                            text: 'Travels 20 km at express speed in 5 min (reaching 30 km).',
+                            x1: 7, y1: 10, x2: 12, y2: 30,
+                            motion: 'Express speed: 4 km min⁻¹',
+                            explanation: 'Covers 20 km (to 30 km) in 5 min. Speed = 20 / 5 = 4 km min⁻¹ (twice as steep as Stage 1).'
+                        }
+                    ]
+                },
+                {
+                    id: 8,
+                    title: 'A Cat Exploring the Garden',
+                    difficulty: 'Level 8 - Challenge',
+                    xMax: 18,
+                    xStep: 2,
+                    xMinor: 1,
+                    xUnit: 's',
+                    xLabel: 'Time (s)',
+                    yMax: 12,
+                    yStep: 2,
+                    yMinor: 1,
+                    yUnit: 'm',
+                    yLabel: 'Distance (m)',
+                    speedUnit: 'm s⁻¹',
+                    svg: `<svg viewBox="0 0 400 140" class="w-full h-36 block" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sunny garden with patio door, brick wall, flowers and tabby cat">
+                        <rect width="400" height="140" fill="#e0f2fe"/>
+                        <circle cx="348" cy="26" r="14" fill="#fde047"/>
+                        <rect y="88" width="400" height="52" fill="#86efac"/>
+                        <!-- Garden Path -->
+                        <path d="M55 104 L270 112 L270 140 L35 140 Z" fill="#e2e8f0"/>
+                        <!-- House & Patio Door -->
+                        <rect x="16" y="34" width="76" height="72" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                        <rect x="30" y="48" width="48" height="58" fill="#bae6fd" stroke="#475569" stroke-width="2"/>
+                        <line x1="54" y1="48" x2="54" y2="106" stroke="#475569" stroke-width="2"/>
+                        <!-- Sunny Brick Wall -->
+                        <rect x="166" y="76" width="128" height="34" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>
+                        <line x1="166" y1="88" x2="294" y2="88" stroke="#fecaca" stroke-width="1.2"/>
+                        <line x1="166" y1="99" x2="294" y2="99" stroke="#fecaca" stroke-width="1.2"/>
+                        <!-- Tabby Cat on Brick Wall -->
+                        <ellipse cx="228" cy="68" rx="16" ry="9" fill="#d97706"/>
+                        <circle cx="244" cy="62" r="7.5" fill="#d97706"/>
+                        <polygon points="239,57 242,49 246,56" fill="#b45309"/>
+                        <polygon points="245,56 249,49 251,57" fill="#b45309"/>
+                        <path d="M212 68 Q200 58 206 50" fill="none" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                        <!-- Flowers -->
+                        <circle cx="322" cy="108" r="5" fill="#f43f5e"/>
+                        <circle cx="322" cy="108" r="2" fill="#fde047"/>
+                        <circle cx="344" cy="114" r="5" fill="#a855f7"/>
+                        <circle cx="344" cy="114" r="2" fill="#fde047"/>
+                        <circle cx="366" cy="106" r="5" fill="#f59e0b"/>
+                        <circle cx="366" cy="106" r="2" fill="#ffffff"/>
+                    </svg>`,
+                    stages: [
+                        {
+                            text: 'Walks slowly 10 m down the garden in 5 s.',
+                            x1: 0, y1: 0, x2: 5, y2: 10,
+                            motion: 'Steady speed: 2 m s⁻¹',
+                            explanation: 'Covers 10 m in 5 s. Speed = 10 / 5 = 2 m s⁻¹ (steady upward gradient).'
+                        },
+                        {
+                            text: 'Naps on a sunny brick wall for 10 s.',
+                            x1: 5, y1: 10, x2: 15, y2: 10,
+                            motion: 'Stationary (0 m s⁻¹)',
+                            explanation: 'Stays at 10 m from 5 s to 15 s. Horizontal line shows the cat is stationary.'
+                        },
+                        {
+                            text: 'Dashes back to the back door (0 m) in 2 s.',
+                            x1: 15, y1: 10, x2: 17, y2: 0,
+                            motion: 'Dashing back: 5 m s⁻¹',
+                            explanation: 'Returns 10 m to 0 m in just 2 s. Speed = 10 / 2 = 5 m s⁻¹ (very steep negative gradient).'
+                        }
+                    ]
+                }
+            ];
+
+            // ==========================================
+            // 2. APPLICATION STATE
+            // ==========================================
+            const state = {
+                currentIndex: 0,
+                tool: 'snap', // 'snap' | 'freehand'
+                // Student drawings stored in data coordinates {x, y} so they survive resizing cleanly
+                actions: [], // Array of { type: 'snap', points: [{x,y}, ...] } or { type: 'freehand', points: [{x,y}, ...] }
+                activeSnapChain: null, // Reference to current snap action being extended
+                activeFreehandStroke: null,
+                isDrawingFreehand: false,
+                hoverPoint: null, // Snapped or raw data point under pointer
+
+                // Answer animation state
+                showAnswer: false,
+                isAnimating: false,
+                animationProgress: 0, // 0 to 1 across total path length
+                animationSpeed: 'normal', // 'normal' (~7s) | 'slow' (~12s)
+                activeStageIndex: -1,
+                rafId: null,
+                lastTimestamp: 0
+            };
+
+            // Canvas layout metrics (updated on resize)
+            const layout = {
+                width: 600,
+                height: 450,
+                padLeft: 64,
+                padRight: 26,
+                padTop: 26,
+                padBottom: 54
+            };
+
+            // ==========================================
+            // 3. DOM ELEMENTS
+            // ==========================================
+            const el = {
+                scenarioSelect: document.getElementById('scenarioSelect'),
+                prevBtn: document.getElementById('prevBtn'),
+                nextBtn: document.getElementById('nextBtn'),
+                scenarioBadge: document.getElementById('scenarioBadge'),
+                difficultyBadge: document.getElementById('difficultyBadge'),
+                scenarioTitle: document.getElementById('scenarioTitle'),
+                scenarioIllustration: document.getElementById('scenarioIllustration'),
+                scenarioStages: document.getElementById('scenarioStages'),
+                checkBtn: document.getElementById('checkBtn'),
+                checkBtnText: document.getElementById('checkBtnText'),
+                replayBtn: document.getElementById('replayBtn'),
+                hideAnswerBtn: document.getElementById('hideAnswerBtn'),
+                speedSlowBtn: document.getElementById('speedSlowBtn'),
+                speedNormalBtn: document.getElementById('speedNormalBtn'),
+                breakdownCard: document.getElementById('breakdownCard'),
+                breakdownList: document.getElementById('breakdownList'),
+                toolSnapBtn: document.getElementById('toolSnapBtn'),
+                toolFreehandBtn: document.getElementById('toolFreehandBtn'),
+                undoBtn: document.getElementById('undoBtn'),
+                clearBtn: document.getElementById('clearBtn'),
+                liveMotionBadge: document.getElementById('liveMotionBadge'),
+                liveMotionText: document.getElementById('liveMotionText'),
+                coordBadge: document.getElementById('coordBadge'),
+                canvasContainer: document.getElementById('canvasContainer'),
+                canvas: document.getElementById('graphCanvas'),
+                toolTip: document.getElementById('toolTip')
+            };
+
+            const ctx = el.canvas.getContext('2d');
+
+            // ==========================================
+            // 4. COORDINATE MAPPING HELPERS
+            // ==========================================
+            function getScenario() {
+                return SCENARIOS[state.currentIndex];
+            }
+
+            function dataToPixel(x, y) {
+                const s = getScenario();
+                const plotW = layout.width - layout.padLeft - layout.padRight;
+                const plotH = layout.height - layout.padTop - layout.padBottom;
+                return {
+                    px: layout.padLeft + (x / s.xMax) * plotW,
+                    py: layout.height - layout.padBottom - (y / s.yMax) * plotH
+                };
+            }
+
+            function pixelToData(px, py) {
+                const s = getScenario();
+                const plotW = layout.width - layout.padLeft - layout.padRight;
+                const plotH = layout.height - layout.padTop - layout.padBottom;
+                const rawX = ((px - layout.padLeft) / plotW) * s.xMax;
+                const rawY = ((layout.height - layout.padBottom - py) / plotH) * s.yMax;
+                return {
+                    x: Math.max(0, Math.min(s.xMax, rawX)),
+                    y: Math.max(0, Math.min(s.yMax, rawY))
+                };
+            }
+
+            function snapDataPoint(pt) {
+                const s = getScenario();
+                const sx = Math.round(pt.x / s.xMinor) * s.xMinor;
+                const sy = Math.round(pt.y / s.yMinor) * s.yMinor;
+                // Avoid floating point noise like 0.7500000000001
+                return {
+                    x: Math.max(0, Math.min(s.xMax, Number(sx.toFixed(4)))),
+                    y: Math.max(0, Math.min(s.yMax, Number(sy.toFixed(4))))
+                };
+            }
+
+            function formatNumber(val) {
+                return Number.isInteger(val) ? String(val) : String(Number(val.toFixed(2)));
+            }
+
+            // ==========================================
+            // 5. UI RENDERING & SCENARIO MANAGEMENT
+            // ==========================================
+            function populateDropdown() {
+                el.scenarioSelect.innerHTML = '';
+                SCENARIOS.forEach((s, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = idx;
+                    opt.textContent = `${s.id}. ${s.title}`;
+                    el.scenarioSelect.appendChild(opt);
+                });
+            }
+
+            function loadScenario(index) {
+                stopAnimation();
+                state.currentIndex = Math.max(0, Math.min(SCENARIOS.length - 1, index));
+                state.actions = [];
+                state.activeSnapChain = null;
+                state.activeFreehandStroke = null;
+                state.isDrawingFreehand = false;
+                state.hoverPoint = null;
+                state.showAnswer = false;
+                state.animationProgress = 0;
+                state.activeStageIndex = -1;
+
+                const s = getScenario();
+                el.scenarioSelect.value = state.currentIndex;
+                el.prevBtn.disabled = state.currentIndex === 0;
+                el.nextBtn.disabled = state.currentIndex === SCENARIOS.length - 1;
+
+                el.scenarioBadge.textContent = `Scenario ${s.id} of ${SCENARIOS.length}`;
+                el.difficultyBadge.textContent = s.difficulty;
+                el.scenarioTitle.textContent = s.title;
+                el.scenarioIllustration.innerHTML = s.svg;
+
+                renderScenarioStages();
+                renderBreakdown();
+                updateAnswerControls();
+                updateUndoClearButtons();
+                updateCoordBadge(null);
+                renderCanvas();
+            }
+
+            function renderScenarioStages() {
+                const s = getScenario();
+                el.scenarioStages.innerHTML = '';
+                s.stages.forEach((stage, idx) => {
+                    const li = document.createElement('li');
+                    li.id = `stage-item-${idx}`;
+                    li.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-100 bg-slate-50/80 transition-all duration-200 text-sm text-slate-700';
+
+                    const num = document.createElement('span');
+                    num.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors';
+                    num.textContent = idx + 1;
+
+                    const text = document.createElement('span');
+                    text.className = 'leading-snug';
+                    text.textContent = stage.text;
+
+                    li.appendChild(num);
+                    li.appendChild(text);
+                    el.scenarioStages.appendChild(li);
+                });
+            }
+
+            function highlightActiveStage(stageIdx) {
+                const s = getScenario();
+                s.stages.forEach((_, idx) => {
+                    const li = document.getElementById(`stage-item-${idx}`);
+                    if (!li) return;
+                    const num = li.firstChild;
+                    if (idx === stageIdx) {
+                        li.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 shadow-sm transition-all duration-200 text-sm text-emerald-950 font-semibold';
+                        num.className = 'w-5 h-5 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors';
+                    } else if (stageIdx > idx) {
+                        li.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50/40 transition-all duration-200 text-sm text-slate-700';
+                        num.className = 'w-5 h-5 rounded-full bg-emerald-200 text-emerald-800 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors';
+                    } else {
+                        li.className = 'flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-100 bg-slate-50/80 transition-all duration-200 text-sm text-slate-700';
+                        num.className = 'w-5 h-5 rounded-full bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors';
+                    }
+                });
+            }
+
+            function renderBreakdown() {
+                const s = getScenario();
+                el.breakdownList.innerHTML = '';
+                s.stages.forEach((stage, idx) => {
+                    const card = document.createElement('div');
+                    card.className = 'p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-bold text-navy-900">Stage ${idx + 1} (${formatNumber(stage.x1)}-${formatNumber(stage.x2)} ${s.xUnit})</span>
+                            <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs">${stage.motion}</span>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed">${stage.explanation}</p>
+                    `;
+                    el.breakdownList.appendChild(card);
+                });
+            }
+
+            function updateAnswerControls() {
+                if (state.showAnswer) {
+                    el.replayBtn.classList.remove('hidden');
+                    el.hideAnswerBtn.classList.remove('hidden');
+                    el.breakdownCard.classList.remove('hidden');
+                    el.checkBtnText.textContent = state.isAnimating ? 'Drawing Answer...' : 'Answer Shown';
+                    el.checkBtn.disabled = state.isAnimating;
+                } else {
+                    el.replayBtn.classList.add('hidden');
+                    el.hideAnswerBtn.classList.add('hidden');
+                    el.breakdownCard.classList.add('hidden');
+                    el.liveMotionBadge.classList.add('hidden');
+                    el.liveMotionBadge.classList.remove('inline-flex');
+                    el.coordBadge.classList.remove('hidden');
+                    el.checkBtnText.textContent = 'Check Answer';
+                    el.checkBtn.disabled = false;
+                    highlightActiveStage(-1);
+                }
+            }
+
+            function updateUndoClearButtons() {
+                const hasDrawing = state.actions.length > 0;
+                el.undoBtn.disabled = !hasDrawing;
+                el.clearBtn.disabled = !hasDrawing;
+            }
+
+            function updateCoordBadge(pt) {
+                const s = getScenario();
+                if (!pt) {
+                    el.coordBadge.textContent = `Origin: (0 ${s.xUnit}, 0 ${s.yUnit})`;
+                } else {
+                    el.coordBadge.textContent = `Time: ${formatNumber(pt.x)} ${s.xUnit}, Distance: ${formatNumber(pt.y)} ${s.yUnit}`;
+                }
+            }
+
+            function setTool(toolName) {
+                state.tool = toolName;
+                state.activeSnapChain = null;
+                state.hoverPoint = null;
+
+                if (toolName === 'snap') {
+                    el.toolSnapBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm cursor-pointer';
+                    el.toolFreehandBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+                    el.toolTip.innerHTML = '<span class="font-semibold text-slate-700">Tip:</span> Click or tap grid intersections to plot straight line segments. Start at the origin (0, 0).';
+                } else {
+                    el.toolFreehandBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white text-blue-700 shadow-sm cursor-pointer';
+                    el.toolSnapBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-600 hover:text-slate-900 cursor-pointer';
+                    el.toolTip.innerHTML = '<span class="font-semibold text-slate-700">Tip:</span> Draw freely on the grid using your mouse, finger, or stylus.';
+                }
+                renderCanvas();
+            }
+
+            // ==========================================
+            // 6. HIGH-DPI CANVAS SIZING & RENDERING
+            // ==========================================
+            function resizeCanvas() {
+                try {
+                    const rect = el.canvasContainer.getBoundingClientRect();
+                    if (rect.width === 0 || rect.height === 0) return;
+
+                    const dpr = window.devicePixelRatio || 1;
+                    layout.width = rect.width;
+                    layout.height = rect.height;
+
+                    // Responsive padding for smaller screens
+                    const isCompact = rect.width < 460;
+                    layout.padLeft = isCompact ? 48 : 64;
+                    layout.padBottom = isCompact ? 44 : 54;
+                    layout.padTop = isCompact ? 18 : 24;
+                    layout.padRight = isCompact ? 18 : 26;
+
+                    el.canvas.width = Math.round(rect.width * dpr);
+                    el.canvas.height = Math.round(rect.height * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    renderCanvas();
+                } catch (err) {
+                    console.error('Canvas resize error:', err);
+                }
+            }
+
+            function renderCanvas() {
+                ctx.clearRect(0, 0, layout.width, layout.height);
+
+                // Background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, layout.width, layout.height);
+
+                drawGridAndAxes();
+                drawStudentWork();
+                drawHoverPreview();
+
+                if (state.showAnswer) {
+                    drawAnimatedSolution();
+                }
+            }
+
+            function drawGridAndAxes() {
+                const s = getScenario();
+                const origin = dataToPixel(0, 0);
+                const topRight = dataToPixel(s.xMax, s.yMax);
+
+                // 1. Minor Gridlines
+                ctx.strokeStyle = '#f1f5f9';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                for (let x = s.xMinor; x <= s.xMax + 1e-6; x += s.xMinor) {
+                    const p = dataToPixel(x, 0);
+                    ctx.moveTo(p.px, origin.py);
+                    ctx.lineTo(p.px, topRight.py);
+                }
+                for (let y = s.yMinor; y <= s.yMax + 1e-6; y += s.yMinor) {
+                    const p = dataToPixel(0, y);
+                    ctx.moveTo(origin.px, p.py);
+                    ctx.lineTo(topRight.px, p.py);
+                }
+                ctx.stroke();
+
+                // 2. Major Gridlines
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.25;
+                ctx.beginPath();
+                for (let x = s.xStep; x <= s.xMax + 1e-6; x += s.xStep) {
+                    const p = dataToPixel(x, 0);
+                    ctx.moveTo(p.px, origin.py);
+                    ctx.lineTo(p.px, topRight.py);
+                }
+                for (let y = s.yStep; y <= s.yMax + 1e-6; y += s.yStep) {
+                    const p = dataToPixel(0, y);
+                    ctx.moveTo(origin.px, p.py);
+                    ctx.lineTo(topRight.px, p.py);
+                }
+                ctx.stroke();
+
+                // 3. Main Axes
+                ctx.strokeStyle = '#0f2540';
+                ctx.lineWidth = 2.25;
+                ctx.beginPath();
+                ctx.moveTo(origin.px, topRight.py - 4);
+                ctx.lineTo(origin.px, origin.py);
+                ctx.lineTo(topRight.px + 4, origin.py);
+                ctx.stroke();
+
+                // 4. Tick Labels
+                const fontSize = layout.width < 460 ? 11 : 12;
+                ctx.fillStyle = '#475569';
+                ctx.font = `600 ${fontSize}px Inter, sans-serif`;
+
+                // X-axis labels
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let x = 0; x <= s.xMax + 1e-6; x += s.xStep) {
+                    const p = dataToPixel(x, 0);
+                    ctx.fillText(formatNumber(x), p.px, origin.py + 8);
+                }
+
+                // Y-axis labels
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                for (let y = 0; y <= s.yMax + 1e-6; y += s.yStep) {
+                    const p = dataToPixel(0, y);
+                    if (y === 0) continue; // 0 is already clearly shown at origin
+                    ctx.fillText(formatNumber(y), origin.px - 9, p.py);
+                }
+
+                // Origin highlight dot
+                ctx.fillStyle = '#0f2540';
+                ctx.beginPath();
+                ctx.arc(origin.px, origin.py, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 5. Axis Titles
+                const titleSize = layout.width < 460 ? 12 : 13;
+                ctx.fillStyle = '#0f2540';
+                ctx.font = `700 ${titleSize}px Inter, sans-serif`;
+
+                // X-axis Title
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(s.xLabel, (origin.px + topRight.px) / 2, layout.height - 6);
+
+                // Y-axis Title (rotated)
+                ctx.save();
+                ctx.translate(16, (origin.py + topRight.py) / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                ctx.fillText(s.yLabel, 0, 0);
+                ctx.restore();
+            }
+
+            function drawStudentWork() {
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                state.actions.forEach(action => {
+                    if (!action.points || action.points.length === 0) return;
+
+                    ctx.strokeStyle = '#2563eb'; // Vivid blue student ink
+                    ctx.lineWidth = 3.5;
+
+                    if (action.points.length > 1) {
+                        ctx.beginPath();
+                        const first = dataToPixel(action.points[0].x, action.points[0].y);
+                        ctx.moveTo(first.px, first.py);
+                        for (let i = 1; i < action.points.length; i++) {
+                            const pt = dataToPixel(action.points[i].x, action.points[i].y);
+                            ctx.lineTo(pt.px, pt.py);
+                        }
+                        ctx.stroke();
+                    }
+
+                    // Draw plotted vertices for snap-line mode
+                    if (action.type === 'snap') {
+                        ctx.fillStyle = '#1d4ed8';
+                        action.points.forEach(p => {
+                            const pix = dataToPixel(p.x, p.y);
+                            ctx.beginPath();
+                            ctx.arc(pix.px, pix.py, 4.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+                    }
+                });
+            }
+
+            function drawHoverPreview() {
+                if (state.tool !== 'snap' || !state.hoverPoint) return;
+
+                const hp = dataToPixel(state.hoverPoint.x, state.hoverPoint.y);
+
+                // Draw dashed preview line from last plotted point in active chain
+                if (state.activeSnapChain && state.activeSnapChain.points.length > 0) {
+                    const lastData = state.activeSnapChain.points[state.activeSnapChain.points.length - 1];
+                    const lastPix = dataToPixel(lastData.x, lastData.y);
+
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([6, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(lastPix.px, lastPix.py);
+                    ctx.lineTo(hp.px, hp.py);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Draw snap target ring
+                ctx.save();
+                ctx.strokeStyle = '#2563eb';
+                ctx.fillStyle = 'rgba(37, 99, 235, 0.2)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(hp.px, hp.py, 6.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawAnimatedSolution() {
+                const s = getScenario();
+                const stages = s.stages;
+                if (!stages.length) return;
+
+                // Calculate total Euclidean length in pixel space for smooth constant-speed drawing
+                const segLengths = stages.map(st => {
+                    const p1 = dataToPixel(st.x1, st.y1);
+                    const p2 = dataToPixel(st.x2, st.y2);
+                    return Math.hypot(p2.px - p1.px, p2.py - p1.py);
+                });
+                const totalLength = segLengths.reduce((acc, v) => acc + v, 0);
+                if (totalLength === 0) return;
+
+                const targetDist = state.animationProgress * totalLength;
+                let accumulated = 0;
+                let headPos = dataToPixel(stages[0].x1, stages[0].y1);
+                let currentStageIdx = 0;
+
+                ctx.save();
+                ctx.strokeStyle = '#059669'; // Vivid emerald green
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                const startPix = dataToPixel(stages[0].x1, stages[0].y1);
+                ctx.moveTo(startPix.px, startPix.py);
+
+                for (let i = 0; i < stages.length; i++) {
+                    const st = stages[i];
+                    const p1 = dataToPixel(st.x1, st.y1);
+                    const p2 = dataToPixel(st.x2, st.y2);
+                    const len = segLengths[i];
+
+                    if (accumulated + len <= targetDist) {
+                        ctx.lineTo(p2.px, p2.py);
+                        accumulated += len;
+                        headPos = p2;
+                        currentStageIdx = i;
+                    } else {
+                        const remain = Math.max(0, targetDist - accumulated);
+                        const ratio = len > 0 ? remain / len : 0;
+                        const curX = p1.px + (p2.px - p1.px) * ratio;
+                        const curY = p1.py + (p2.py - p1.py) * ratio;
+                        ctx.lineTo(curX, curY);
+                        headPos = { px: curX, py: curY };
+                        currentStageIdx = i;
+                        break;
+                    }
+                }
+                ctx.stroke();
+
+                // Draw subtle vertex dots for completed stages
+                ctx.fillStyle = '#059669';
+                let accDots = 0;
+                for (let i = 0; i < stages.length; i++) {
+                    const p2 = dataToPixel(stages[i].x2, stages[i].y2);
+                    accDots += segLengths[i];
+                    if (accDots <= targetDist + 0.5) {
+                        ctx.beginPath();
+                        ctx.arc(p2.px, p2.py, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Draw glowing animated head dot
+                if (state.isAnimating || state.animationProgress > 0) {
+                    ctx.beginPath();
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+                    ctx.arc(headPos.px, headPos.py, 11, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.fillStyle = '#10b981';
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2.5;
+                    ctx.arc(headPos.px, headPos.py, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+
+                // Update live stage highlight and motion badge if stage changed
+                if (state.isAnimating && currentStageIdx !== state.activeStageIndex) {
+                    state.activeStageIndex = currentStageIdx;
+                    highlightActiveStage(currentStageIdx);
+                    el.liveMotionText.textContent = stages[currentStageIdx].motion;
+                }
+            }
+
+            // ==========================================
+            // 7. ANIMATION LOOP (CHECK ANSWER)
+            // ==========================================
+            function startAnswerAnimation() {
+                stopAnimation();
+                state.showAnswer = true;
+                state.isAnimating = true;
+                state.animationProgress = 0;
+                state.activeStageIndex = -1;
+                state.lastTimestamp = performance.now();
+
+                el.coordBadge.classList.add('hidden');
+                el.liveMotionBadge.classList.remove('hidden');
+                el.liveMotionBadge.classList.add('inline-flex');
+                el.liveMotionText.textContent = getScenario().stages[0].motion;
+
+                updateAnswerControls();
+                state.rafId = requestAnimationFrame(stepAnimation);
+            }
+
+            function stepAnimation(timestamp) {
+                if (!state.isAnimating) return;
+
+                const dt = (timestamp - state.lastTimestamp) / 1000;
+                state.lastTimestamp = timestamp;
+
+                // Duration: ~7 seconds for normal, ~12 seconds for slow
+                const duration = state.animationSpeed === 'slow' ? 12 : 7;
+                state.animationProgress = Math.min(1, state.animationProgress + dt / duration);
+
+                renderCanvas();
+
+                if (state.animationProgress < 1) {
+                    state.rafId = requestAnimationFrame(stepAnimation);
+                } else {
+                    state.isAnimating = false;
+                    el.liveMotionText.textContent = 'Complete! Compare your graph.';
+                    highlightActiveStage(getScenario().stages.length); // Marks all stages gently completed
+                    updateAnswerControls();
+                    renderCanvas();
+                }
+            }
+
+            function stopAnimation() {
+                if (state.rafId) {
+                    cancelAnimationFrame(state.rafId);
+                    state.rafId = null;
+                }
+                state.isAnimating = false;
+            }
+
+            // ==========================================
+            // 8. POINTER EVENTS (MOUSE, TOUCH, STYLUS)
+            // ==========================================
+            function getCanvasPointerPos(evt) {
+                const rect = el.canvas.getBoundingClientRect();
+                return {
+                    px: evt.clientX - rect.left,
+                    py: evt.clientY - rect.top
+                };
+            }
+
+            function isInsidePlotArea(px, py) {
+                const margin = 18; // Allow slight tolerance around axes/origin
+                return (
+                    px >= layout.padLeft - margin &&
+                    px <= layout.width - layout.padRight + margin &&
+                    py >= layout.padTop - margin &&
+                    py <= layout.height - layout.padBottom + margin
+                );
+            }
+
+            el.canvas.addEventListener('pointerdown', (evt) => {
+                evt.preventDefault();
+                const { px, py } = getCanvasPointerPos(evt);
+                if (!isInsidePlotArea(px, py)) return;
+
+                const dataPt = pixelToData(px, py);
+
+                if (state.tool === 'snap') {
+                    const snapped = snapDataPoint(dataPt);
+                    if (!state.activeSnapChain) {
+                        const newChain = { type: 'snap', points: [snapped] };
+                        state.actions.push(newChain);
+                        state.activeSnapChain = newChain;
+                    } else {
+                        const pts = state.activeSnapChain.points;
+                        const last = pts[pts.length - 1];
+                        // Avoid duplicate consecutive identical points
+                        if (last.x !== snapped.x || last.y !== snapped.y) {
+                            pts.push(snapped);
+                        }
+                    }
+                    state.hoverPoint = snapped;
+                    updateCoordBadge(snapped);
+                    updateUndoClearButtons();
+                    renderCanvas();
+                } else {
+                    // Freehand Pen mode
+                    el.canvas.setPointerCapture(evt.pointerId);
+                    state.isDrawingFreehand = true;
+                    const newStroke = { type: 'freehand', points: [dataPt] };
+                    state.actions.push(newStroke);
+                    state.activeFreehandStroke = newStroke;
+                    updateCoordBadge(dataPt);
+                    updateUndoClearButtons();
+                    renderCanvas();
+                }
+            });
+
+            el.canvas.addEventListener('pointermove', (evt) => {
+                const { px, py } = getCanvasPointerPos(evt);
+
+                if (state.tool === 'freehand' && state.isDrawingFreehand && state.activeFreehandStroke) {
+                    const dataPt = pixelToData(px, py);
+                    state.activeFreehandStroke.points.push(dataPt);
+                    updateCoordBadge(dataPt);
+                    renderCanvas();
+                    return;
+                }
+
+                if (isInsidePlotArea(px, py)) {
+                    const dataPt = pixelToData(px, py);
+                    const displayPt = state.tool === 'snap' ? snapDataPoint(dataPt) : dataPt;
+                    state.hoverPoint = displayPt;
+                    updateCoordBadge(displayPt);
+                    if (state.tool === 'snap') renderCanvas();
+                } else if (state.hoverPoint) {
+                    state.hoverPoint = null;
+                    updateCoordBadge(null);
+                    if (state.tool === 'snap') renderCanvas();
+                }
+            });
+
+            function endFreehand(evt) {
+                if (state.isDrawingFreehand) {
+                    state.isDrawingFreehand = false;
+                    state.activeFreehandStroke = null;
+                    try {
+                        if (evt && evt.pointerId !== undefined) {
+                            el.canvas.releasePointerCapture(evt.pointerId);
+                        }
+                    } catch (_) { /* ignore if not captured */ }
+                }
+            }
+
+            el.canvas.addEventListener('pointerup', endFreehand);
+            el.canvas.addEventListener('pointercancel', endFreehand);
+            el.canvas.addEventListener('pointerleave', () => {
+                if (state.tool === 'snap') {
+                    state.hoverPoint = null;
+                    updateCoordBadge(null);
+                    renderCanvas();
+                }
+            });
+
+            // ==========================================
+            // 9. BUTTON & CONTROL EVENT LISTENERS
+            // ==========================================
+            el.scenarioSelect.addEventListener('change', (e) => {
+                loadScenario(parseInt(e.target.value, 10));
+            });
+
+            el.prevBtn.addEventListener('click', () => {
+                if (state.currentIndex > 0) loadScenario(state.currentIndex - 1);
+            });
+
+            el.nextBtn.addEventListener('click', () => {
+                if (state.currentIndex < SCENARIOS.length - 1) loadScenario(state.currentIndex + 1);
+            });
+
+            el.toolSnapBtn.addEventListener('click', () => setTool('snap'));
+            el.toolFreehandBtn.addEventListener('click', () => setTool('freehand'));
+
+            el.undoBtn.addEventListener('click', () => {
+                if (state.actions.length === 0) return;
+                const lastAction = state.actions[state.actions.length - 1];
+                if (lastAction.type === 'snap' && lastAction.points.length > 1) {
+                    lastAction.points.pop();
+                    state.activeSnapChain = lastAction;
+                } else {
+                    state.actions.pop();
+                    const prev = state.actions[state.actions.length - 1];
+                    state.activeSnapChain = (prev && prev.type === 'snap') ? prev : null;
+                }
+                updateUndoClearButtons();
+                renderCanvas();
+            });
+
+            el.clearBtn.addEventListener('click', () => {
+                state.actions = [];
+                state.activeSnapChain = null;
+                state.activeFreehandStroke = null;
+                updateUndoClearButtons();
+                renderCanvas();
+            });
+
+            el.checkBtn.addEventListener('click', () => {
+                startAnswerAnimation();
+            });
+
+            el.replayBtn.addEventListener('click', () => {
+                startAnswerAnimation();
+            });
+
+            el.hideAnswerBtn.addEventListener('click', () => {
+                stopAnimation();
+                state.showAnswer = false;
+                state.animationProgress = 0;
+                state.activeStageIndex = -1;
+                updateAnswerControls();
+                renderCanvas();
+            });
+
+            el.speedSlowBtn.addEventListener('click', () => {
+                state.animationSpeed = 'slow';
+                el.speedSlowBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold transition bg-white text-navy-900 shadow-sm';
+                el.speedNormalBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+            });
+
+            el.speedNormalBtn.addEventListener('click', () => {
+                state.animationSpeed = 'normal';
+                el.speedNormalBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold transition bg-white text-navy-900 shadow-sm';
+                el.speedSlowBtn.className = 'px-3 py-1 rounded-md text-xs font-semibold transition text-slate-600 hover:text-slate-900';
+            });
+
+            // ==========================================
+            // 10. INITIALISATION
+            // ==========================================
+            window.addEventListener('resize', resizeCanvas);
+            window.addEventListener('load', () => {
+                populateDropdown();
+                loadScenario(0);
+                resizeCanvas();
+            });
+        })();
+    </script>
+</body>
+</html>
