@@ -186,10 +186,10 @@
         </div>
 
         <button
-          onclick="downloadWorksheet()"
+          onclick="openWorksheet()"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-500 shadow-sm shadow-emerald-950/50 transition cursor-pointer"
         >
-          <span>&#11015; Download Worksheet</span>
+          <span>&#8599; Open Worksheet</span>
         </button>
 
         <button
@@ -1770,130 +1770,227 @@
   <meta charset="UTF-8" />
   <title>OCR A-Level Physics H556 - Beta Decay Elevator Worksheet</title>
   <style>
-    @page { size: A4; margin: 14mm; }
+    @page {
+      size: A4 portrait;
+      margin: 10mm 19mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       color: #0f172a;
-      line-height: 1.45;
+      line-height: 1.33;
       max-width: 820px;
       margin: 0 auto;
-      padding: 20px;
-      font-size: 13.5px;
+      padding: 20px 36px;
+      font-size: 11.6px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
     .toolbar {
       background: #0f172a;
       color: #f8fafc;
-      padding: 12px 18px;
+      padding: 10px 16px;
       border-radius: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .toolbar button {
       background: #2563eb;
       color: white;
       border: none;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 7px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 11.5px;
       margin-left: 8px;
     }
     .toolbar button.secondary { background: #059669; }
     @media print {
       .toolbar { display: none !important; }
-      body { padding: 0; }
+      body {
+        padding: 0;
+        margin: 0;
+        max-width: none;
+        width: 100%;
+      }
+      .page-2 {
+        break-before: page;
+        page-break-before: always;
+      }
     }
     header {
-      border-bottom: 2.5px solid #1e3a8a;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
+      border-bottom: 2px solid #1e3a8a;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
     }
-    h1 { font-size: 19px; margin: 0; color: #1e3a8a; }
-    .sub { font-size: 12px; color: #475569; font-weight: 600; }
+    h1 { font-size: 17px; margin: 1px 0 0 0; color: #1e3a8a; line-height: 1.2; }
+    .sub { font-size: 10.5px; color: #475569; font-weight: 700; letter-spacing: 0.3px; }
     .meta-box {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: 2.2fr 1.1fr 0.9fr;
+      gap: 10px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
-      padding: 9px 12px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 9px;
+      font-size: 11.5px;
+    }
+    .part-banner {
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .part-a-banner {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e3a8a;
+    }
+    .part-b-banner {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      color: #9f1239;
+      margin-bottom: 12px;
     }
     .floor-section {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 12px 15px;
-      margin-bottom: 14px;
+      border: 1.25px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      break-inside: avoid;
       page-break-inside: avoid;
+    }
+    .page-2 .floor-section {
+      padding: 13px 15px;
+      margin-bottom: 14px;
     }
     .floor-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
       border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 5px;
+      padding-bottom: 4px;
+    }
+    .page-2 .floor-header {
+      margin-bottom: 9px;
+      padding-bottom: 6px;
     }
     .badge {
       background: #dbeafe;
       color: #1e40af;
       font-weight: 800;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 5px;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 4px;
       text-transform: uppercase;
+      white-space: nowrap;
     }
-    h2 { font-size: 15px; margin: 0; color: #0f172a; }
-    .q { margin: 8px 0; }
-    .marks { float: right; font-weight: 700; color: #475569; font-size: 12px; }
+    .badge-plus {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+    h2 { font-size: 13px; margin: 0; color: #0f172a; }
+    .page-2 h2 { font-size: 14px; }
+    .q { margin: 5px 0; }
+    .page-2 .q { margin: 8px 0; }
+    .marks { float: right; font-weight: 700; color: #475569; font-size: 11px; margin-left: 6px; }
     .write-line {
       border-bottom: 1px dotted #64748b;
-      height: 22px;
-      margin: 4px 0 8px 0;
+      height: 19px;
+      margin: 2px 0 5px 0;
+    }
+    .page-2 .write-line {
+      height: 25px;
+      margin: 4px 0 7px 0;
+    }
+    .eq-box {
+      text-align: center;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      margin: 5px 0;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 8px 0;
-      font-size: 12.5px;
+      margin: 5px 0 3px 0;
+      font-size: 11px;
+    }
+    .page-2 table {
+      margin: 9px 0 8px 0;
+      font-size: 12px;
     }
     th, td {
       border: 1px solid #94a3b8;
-      padding: 6px 8px;
+      padding: 4px 6px;
       text-align: center;
+    }
+    .page-2 th, .page-2 td {
+      padding: 7px 8px;
     }
     th { background: #f1f5f9; font-weight: 700; }
     .feynman-box {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-      align-items: center;
-      margin-top: 6px;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 4px;
     }
     .draw-box {
       border: 1.5px dashed #64748b;
-      border-radius: 8px;
-      height: 155px;
-      padding: 8px;
+      border-radius: 7px;
+      height: 124px;
+      padding: 6px 8px;
       position: relative;
       background: #fcfcfd;
+    }
+    .page-2 .draw-box {
+      height: 190px;
+      padding: 8px 10px;
+    }
+    .draw-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+    }
+    .time-label {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      font-size: 10.5px;
+      color: #475569;
+      font-weight: 600;
+    }
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 6px;
+      padding-top: 4px;
+      border-top: 1px solid #e2e8f0;
     }
     .ans {
       display: none;
       color: #047857;
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
-      padding: 5px 8px;
-      border-radius: 6px;
-      font-size: 12px;
+      padding: 4px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
       margin-top: 4px;
       font-weight: 600;
     }
@@ -1905,7 +2002,7 @@
   <div class="toolbar">
     <div>
       <strong>OCR H556 Beta Decay Companion Worksheet</strong>
-      <span style="font-size: 12px; color: #94a3b8; margin-left: 8px;">Use alongside the Beta-Minus Decay Elevator simulation</span>
+      <span style="font-size: 11.5px; color: #94a3b8; margin-left: 8px;">Formatted to print cleanly on 2 A4 pages</span>
     </div>
     <div>
       <button class="secondary" onclick="document.body.classList.toggle('show-answers')">Toggle Mark Scheme</button>
@@ -1913,264 +2010,291 @@
     </div>
   </div>
 
-  <header>
-    <div>
-      <div class="sub">OCR A-LEVEL PHYSICS A (H556) &bull; MODULE 6.4.2 FUNDAMENTAL PARTICLES</div>
-      <h1>Beta-Minus (&beta;&minus;) &amp; Beta-Plus (&beta;+) Decay Investigation</h1>
-    </div>
-    <div style="text-align: right; font-size: 12px; font-weight: 700; color: #1e3a8a;">
-      Total: 34 Marks
-    </div>
-  </header>
-
-  <div class="meta-box">
-    <div><strong>Name:</strong> ___________________________</div>
-    <div><strong>Class:</strong> ______________</div>
-    <div><strong>Score:</strong> _____ / 34</div>
-  </div>
-
-  <div style="background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; font-weight: 800; padding: 6px 12px; border-radius: 7px; margin-bottom: 10px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px;">
-    Part A: Beta-Minus (&beta;&minus;) Decay &mdash; Select &ldquo;&beta;&minus; Mode&rdquo; in the Simulation
-  </div>
-
-  <!-- FLOOR 1 -->
-  <section class="floor-section">
-    <div class="floor-header">
-      <h2>Floor 1: The GCSE Nucleon Switch &amp; Energy Spectrum</h2>
-      <span class="badge">Elevator Floor 1</span>
-    </div>
-
-    <div class="q">
-      <strong>1(a)</strong> Observe the animation on <strong>Floor 1</strong>. Complete the GCSE nucleon equation for beta-minus decay: <span class="marks">[2]</span>
-      <div style="text-align: center; font-size: 15px; font-family: monospace; margin: 8px 0;">
-        <sup>1</sup><sub>0</sub>n &nbsp;&rarr;&nbsp; <sup>___</sup><sub>___</sub>p &nbsp;+&nbsp; <sup>___</sup><sub>___</sub>e
-      </div>
-      <div class="ans">Mark Scheme: <sup>1</sup><sub>1</sub>p (1 mark) + <sup>0</sup><sub>&minus;1</sub>e (1 mark)</div>
-    </div>
-
-    <div class="q">
-      <strong>1(b)</strong> Click <strong>&ldquo;Show Energy Spectrum&rdquo;</strong> on Floor 1. Explain how the continuous kinetic energy curve of emitted &beta;&minus; particles proves that a third particle must be emitted during decay. <span class="marks">[2]</span>
-      <div class="write-line"></div>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: If only two particles were produced, conservation of energy/momentum would give every &beta;&minus; particle a single discrete kinetic energy (1). A continuous range shows the released energy is shared randomly between the electron and a third unseen particle (1).</div>
-    </div>
-  </section>
-
-  <!-- FLOOR 2 -->
-  <section class="floor-section">
-    <div class="floor-header">
-      <h2>Floor 2: Conservation Laws &amp; The Antineutrino</h2>
-      <span class="badge">Elevator Floor 2</span>
-    </div>
-
-    <div class="q">
-      <strong>2(a)</strong> Use the isotope dropdown on <strong>Floor 2</strong> to inspect <strong>Strontium-90 (<sup>90</sup><sub>38</sub>Sr)</strong> and <strong>Iodine-131 (<sup>131</sup><sub>53</sub>I)</strong>. Write the full A-Level nuclear decay equation for Iodine-131: <span class="marks">[3]</span>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: <sup>131</sup><sub>53</sub>I &rarr; <sup>131</sup><sub>54</sub>Xe + <sup>0</sup><sub>&minus;1</sub>e (or &beta;&minus;) + &nu;&#772;<sub>e</sub> [1 mark daughter nucleus, 1 mark &beta;&minus;, 1 mark electron antineutrino with bar].</div>
-    </div>
-
-    <div class="q">
-      <strong>2(b)</strong> Complete the conservation ledger for &beta;&minus; decay (<em>n &rarr; p + e&minus; + &nu;&#772;<sub>e</sub></em>) to prove that all quantum numbers are conserved: <span class="marks">[3]</span>
-      <table>
-        <thead>
-          <tr>
-            <th>Quantum Number</th>
-            <th>Neutron (n)</th>
-            <th>Proton (p)</th>
-            <th>Electron (e&minus;)</th>
-            <th>Antineutrino (&nu;&#772;<sub>e</sub>)</th>
-            <th>Total Before = After?</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Charge (Q)</strong></td>
-            <td>0</td>
-            <td></td>
-            <td></td>
-            <td>0</td>
-            <td>0 = 0</td>
-          </tr>
-          <tr>
-            <td><strong>Baryon Number (B)</strong></td>
-            <td>+1</td>
-            <td>+1</td>
-            <td></td>
-            <td></td>
-            <td>+1 = +1</td>
-          </tr>
-          <tr>
-            <td><strong>Electron Lepton Number (L<sub>e</sub>)</strong></td>
-            <td>0</td>
-            <td>0</td>
-            <td></td>
-            <td></td>
-            <td>0 = 0</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="ans">Mark Scheme: Charge: +1, &minus;1 (1 mark); Baryon: 0, 0 (1 mark); Lepton L<sub>e</sub>: +1, &minus;1 (1 mark).</div>
-    </div>
-  </section>
-
-  <!-- FLOOR 3 -->
-  <section class="floor-section">
-    <div class="floor-header">
-      <h2>Floor 3: Inside the Nucleons (Quark Flavour Change)</h2>
-      <span class="badge">Elevator Floor 3</span>
-    </div>
-
-    <div class="q">
-      <strong>3(a)</strong> Ride up to <strong>Floor 3</strong>. State the quark composition of a neutron and a proton, and use fractional charges (<em>u = +2/3, d = &minus;1/3</em>) to verify the total charge of a proton. <span class="marks">[3]</span>
-      <div class="write-line"></div>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: Neutron = udd, Proton = uud (1 mark). Proton charge = +2/3 + 2/3 &minus; 1/3 = +1 (1 mark).</div>
-    </div>
-
-    <div class="q">
-      <strong>3(b)</strong> Name the fundamental interaction responsible for changing a down quark into an up quark, and explain why students often mistakenly write the strong nuclear force. <span class="marks">[2]</span>
-      <div class="write-line"></div>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: Weak nuclear interaction/force (1 mark). Although decay happens inside the nucleus, only the weak interaction can change quark flavour (1 mark).</div>
-    </div>
-  </section>
-
-  <!-- FLOOR 4 -->
-  <section class="floor-section">
-    <div class="floor-header">
-      <h2>Floor 4: Quantum Field Level &amp; W&minus; Feynman Diagram</h2>
-      <span class="badge">Elevator Floor 4 (&beta;&minus;)</span>
-    </div>
-
-    <div class="feynman-box">
+  <!-- PAGE 1: PART A (BETA-MINUS DECAY) -->
+  <div class="page-1">
+    <header>
       <div>
-        <div class="q">
-          <strong>4(a)</strong> Step through <strong>Floor 4</strong> (Steps 1&ndash;3) in <strong>&beta;&minus; Mode</strong>. In the box opposite, draw and label the quark-level Feynman diagram for <strong>&beta;&minus; decay</strong> with time running upwards. Include arrows on all fermion lines. <span class="marks">[4]</span>
-        </div>
-        <div class="q">
-          <strong>4(b)</strong> Explain why the arrow on the electron antineutrino (&nu;&#772;<sub>e</sub>) line points towards the vertex rather than away from it. <span class="marks">[1]</span>
-          <div class="write-line"></div>
-        </div>
+        <div class="sub">OCR A-LEVEL PHYSICS A (H556) &bull; MODULE 6.4.2 FUNDAMENTAL PARTICLES</div>
+        <h1>Beta-Minus (&beta;&minus;) &amp; Beta-Plus (&beta;+) Decay Investigation</h1>
+      </div>
+      <div style="text-align: right; font-size: 12px; font-weight: 700; color: #1e3a8a;">
+        Total: 34 Marks
+      </div>
+    </header>
+
+    <div class="meta-box">
+      <div><strong>Name:</strong> ______________________________</div>
+      <div><strong>Class:</strong> ______________</div>
+      <div><strong>Score:</strong> _____ / 34</div>
+    </div>
+
+    <div class="part-banner part-a-banner">
+      Part A: Beta-Minus (&beta;&minus;) Decay &bull; Select &ldquo;&beta;&minus; Mode&rdquo; in the Simulation
+    </div>
+
+    <!-- FLOOR 1 -->
+    <section class="floor-section">
+      <div class="floor-header">
+        <h2>Floor 1: The GCSE Nucleon Switch &amp; Energy Spectrum</h2>
+        <span class="badge">Elevator Floor 1</span>
       </div>
 
-      <div class="draw-box">
-        <span style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">Draw &beta;&minus; Feynman Diagram (Time &uarr;)</span>
-        <div style="position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: #475569;">&uarr; Time</div>
+      <div class="q">
+        <strong>1(a)</strong> Observe the animation on <strong>Floor 1</strong>. Complete the GCSE nucleon equation for beta-minus decay: <span class="marks">[2]</span>
+        <div class="eq-box">
+          <sup>1</sup><sub>0</sub>n &nbsp;&rarr;&nbsp; <sup>___</sup><sub>___</sub>p &nbsp;+&nbsp; <sup>___</sup><sub>___</sub>e
+        </div>
+        <div class="ans">Mark Scheme: <sup>1</sup><sub>1</sub>p (1 mark) + <sup>0</sup><sub>&minus;1</sub>e (1 mark)</div>
       </div>
-    </div>
-    <div class="ans">
-      Mark Scheme 4(a): Incoming d quark &rarr; outgoing u quark with forward arrows (1); wavy line labelled W&minus; specifically (1); outgoing e&minus; arrow pointing away from vertex (1); outgoing &nu;&#772;<sub>e</sub> arrow pointing backwards towards vertex (1).<br/>
-      Mark Scheme 4(b): Antiparticles are drawn with arrows pointing backwards in time (towards the interaction vertex) in Feynman diagrams (1).
-    </div>
-  </section>
 
-  <div style="background: #fff1f2; border: 1.5px solid #fda4af; color: #9f1239; font-weight: 800; padding: 6px 12px; border-radius: 7px; margin: 16px 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; page-break-before: always;">
-    Part B: Beta-Plus (&beta;+) Decay &mdash; Switch to &ldquo;&beta;+ Mode&rdquo; in the Simulation
+      <div class="q">
+        <strong>1(b)</strong> Click <strong>&ldquo;Show Energy Spectrum&rdquo;</strong> on Floor 1. Explain how the continuous kinetic energy curve of emitted &beta;&minus; particles proves that a third particle must be emitted during decay. <span class="marks">[2]</span>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: If only two particles were produced, conservation of energy/momentum would give every &beta;&minus; particle a single discrete kinetic energy (1). A continuous range shows the released energy is shared randomly between the electron and a third unseen particle (1).</div>
+      </div>
+    </section>
+
+    <!-- FLOOR 2 -->
+    <section class="floor-section">
+      <div class="floor-header">
+        <h2>Floor 2: Conservation Laws &amp; The Antineutrino</h2>
+        <span class="badge">Elevator Floor 2</span>
+      </div>
+
+      <div class="q">
+        <strong>2(a)</strong> Use the isotope dropdown on <strong>Floor 2</strong> to inspect <strong>Strontium-90 (<sup>90</sup><sub>38</sub>Sr)</strong> and <strong>Iodine-131 (<sup>131</sup><sub>53</sub>I)</strong>. Write the full A-Level nuclear decay equation for Iodine-131: <span class="marks">[3]</span>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: <sup>131</sup><sub>53</sub>I &rarr; <sup>131</sup><sub>54</sub>Xe + <sup>0</sup><sub>&minus;1</sub>e (or &beta;&minus;) + &nu;&#772;<sub>e</sub> [1 mark daughter nucleus, 1 mark &beta;&minus;, 1 mark electron antineutrino with bar].</div>
+      </div>
+
+      <div class="q">
+        <strong>2(b)</strong> Complete the conservation ledger for &beta;&minus; decay (<em>n &rarr; p + e&minus; + &nu;&#772;<sub>e</sub></em>) to prove that all quantum numbers are conserved: <span class="marks">[3]</span>
+        <table>
+          <thead>
+            <tr>
+              <th>Quantum Number</th>
+              <th>Neutron (n)</th>
+              <th>Proton (p)</th>
+              <th>Electron (e&minus;)</th>
+              <th>Antineutrino (&nu;&#772;<sub>e</sub>)</th>
+              <th>Total Before = After?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Charge (Q)</strong></td>
+              <td>0</td>
+              <td></td>
+              <td></td>
+              <td>0</td>
+              <td>0 = 0</td>
+            </tr>
+            <tr>
+              <td><strong>Baryon Number (B)</strong></td>
+              <td>+1</td>
+              <td>+1</td>
+              <td></td>
+              <td></td>
+              <td>+1 = +1</td>
+            </tr>
+            <tr>
+              <td><strong>Electron Lepton Number (L<sub>e</sub>)</strong></td>
+              <td>0</td>
+              <td>0</td>
+              <td></td>
+              <td></td>
+              <td>0 = 0</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="ans">Mark Scheme: Charge: +1, &minus;1 (1 mark); Baryon: 0, 0 (1 mark); Lepton L<sub>e</sub>: +1, &minus;1 (1 mark).</div>
+      </div>
+    </section>
+
+    <!-- FLOOR 3 -->
+    <section class="floor-section">
+      <div class="floor-header">
+        <h2>Floor 3: Inside the Nucleons (Quark Flavour Change)</h2>
+        <span class="badge">Elevator Floor 3</span>
+      </div>
+
+      <div class="q">
+        <strong>3(a)</strong> Ride up to <strong>Floor 3</strong>. State the quark composition of a neutron and a proton, and use fractional charges (<em>u = +2/3, d = &minus;1/3</em>) to verify the total charge of a proton. <span class="marks">[3]</span>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: Neutron = udd, Proton = uud (1 mark). Proton charge = +2/3 + 2/3 &minus; 1/3 = +1 (2 marks).</div>
+      </div>
+
+      <div class="q">
+        <strong>3(b)</strong> Name the fundamental interaction responsible for changing a down quark into an up quark, and explain why students often mistakenly write the strong nuclear force. <span class="marks">[2]</span>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: Weak nuclear interaction/force (1 mark). Although decay happens inside the nucleus, only the weak interaction can change quark flavour (1 mark).</div>
+      </div>
+    </section>
+
+    <!-- FLOOR 4 -->
+    <section class="floor-section" style="margin-bottom: 4px;">
+      <div class="floor-header">
+        <h2>Floor 4: Quantum Field Level &amp; W&minus; Feynman Diagram</h2>
+        <span class="badge">Elevator Floor 4 (&beta;&minus;)</span>
+      </div>
+
+      <div class="feynman-box">
+        <div>
+          <div class="q" style="margin-top: 0;">
+            <strong>4(a)</strong> Step through <strong>Floor 4</strong> (Steps 1&ndash;3) in <strong>&beta;&minus; Mode</strong>. In the box opposite, draw and label the quark-level Feynman diagram for <strong>&beta;&minus; decay</strong> with time running upwards. Include arrows on all fermion lines. <span class="marks">[4]</span>
+          </div>
+          <div class="q" style="margin-bottom: 0;">
+            <strong>4(b)</strong> Explain why the arrow on the electron antineutrino (&nu;&#772;<sub>e</sub>) line points towards the vertex rather than away from it. <span class="marks">[1]</span>
+            <div class="write-line"></div>
+          </div>
+        </div>
+
+        <div class="draw-box">
+          <span class="draw-label">Draw &beta;&minus; Feynman Diagram (Time &uarr;)</span>
+          <div class="time-label">&uarr; Time</div>
+        </div>
+      </div>
+      <div class="ans">
+        Mark Scheme 4(a): Incoming d quark &rarr; outgoing u quark with forward arrows (1); wavy line labelled W&minus; specifically (1); outgoing e&minus; arrow pointing away from vertex (1); outgoing &nu;&#772;<sub>e</sub> arrow pointing backwards towards vertex (1).<br/>
+        Mark Scheme 4(b): Antiparticles are drawn with arrows pointing backwards in time (towards the interaction vertex) in Feynman diagrams (1).
+      </div>
+    </section>
+
+    <div class="page-footer">
+      <span>OCR A-Level Physics A (H556) &bull; Beta Decay Revision Elevator</span>
+      <span>Page 1 of 2</span>
+    </div>
   </div>
 
-  <!-- BETA-PLUS SECTION -->
-  <section class="floor-section">
-    <div class="floor-header">
-      <h2>Floors 1 &amp; 2 (&beta;+ Mode): Proton-Rich Nuclei &amp; Lepton Conservation</h2>
-      <span class="badge" style="background: #ffe4e6; color: #9f1239;">&beta;+ Floors 1&ndash;2</span>
+  <!-- PAGE 2: PART B (BETA-PLUS DECAY) -->
+  <div class="page-2">
+    <div class="part-banner part-b-banner">
+      Part B: Beta-Plus (&beta;+) Decay &bull; Switch to &ldquo;&beta;+ Mode&rdquo; in the Simulation
     </div>
 
-    <div class="q">
-      <strong>5(a)</strong> Switch the simulation to <strong>&beta;+ Mode</strong> and visit <strong>Floor 2</strong>. Select <strong>Fluorine-18 (<sup>18</sup><sub>9</sub>F)</strong>, used in medical PET scans, and write its full balanced nuclear decay equation: <span class="marks">[3]</span>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: <sup>18</sup><sub>9</sub>F &rarr; <sup>18</sup><sub>8</sub>O + <sup>0</sup><sub>+1</sub>e (or &beta;+) + &nu;<sub>e</sub> [1 mark Oxygen-18 daughter, 1 mark positron &beta;+, 1 mark electron neutrino without bar].</div>
-    </div>
+    <!-- BETA-PLUS FLOORS 1 & 2 -->
+    <section class="floor-section">
+      <div class="floor-header">
+        <h2>Floors 1 &amp; 2 (&beta;+ Mode): Proton-Rich Nuclei &amp; Lepton Conservation</h2>
+        <span class="badge badge-plus">&beta;+ Floors 1&ndash;2</span>
+      </div>
 
-    <div class="q">
-      <strong>5(b)</strong> Complete the conservation ledger for &beta;+ decay (<em>p &rarr; n + e+ + &nu;<sub>e</sub></em>) and explain why an electron neutrino (&nu;<sub>e</sub>) rather than an antineutrino (&nu;&#772;<sub>e</sub>) must be emitted: <span class="marks">[4]</span>
-      <table>
-        <thead>
-          <tr>
-            <th>Quantum Number</th>
-            <th>Proton (p)</th>
-            <th>Neutron (n)</th>
-            <th>Positron (e+)</th>
-            <th>Electron Neutrino (&nu;<sub>e</sub>)</th>
-            <th>Total Before = After?</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>Charge (Q)</strong></td>
-            <td>+1</td>
-            <td></td>
-            <td></td>
-            <td>0</td>
-            <td>+1 = +1</td>
-          </tr>
-          <tr>
-            <td><strong>Baryon Number (B)</strong></td>
-            <td>+1</td>
-            <td>+1</td>
-            <td></td>
-            <td></td>
-            <td>+1 = +1</td>
-          </tr>
-          <tr>
-            <td><strong>Electron Lepton Number (L<sub>e</sub>)</strong></td>
-            <td>0</td>
-            <td>0</td>
-            <td></td>
-            <td></td>
-            <td>0 = 0</td>
-          </tr>
-        </tbody>
-      </table>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: Charge: 0, +1 (1 mark); Baryon: 0, 0 (1 mark); Lepton L<sub>e</sub>: &minus;1, +1 (1 mark). Explanation: Positron e+ is an antiparticle with L<sub>e</sub> = &minus;1, so a matter electron neutrino (L<sub>e</sub> = +1) is required to keep total L<sub>e</sub> = 0 (1 mark).</div>
-    </div>
-  </section>
+      <div class="q">
+        <strong>5(a)</strong> Switch the simulation to <strong>&beta;+ Mode</strong> and visit <strong>Floor 2</strong>. Select <strong>Fluorine-18 (<sup>18</sup><sub>9</sub>F)</strong>, used in medical PET scans, and write its full balanced nuclear decay equation: <span class="marks">[3]</span>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: <sup>18</sup><sub>9</sub>F &rarr; <sup>18</sup><sub>8</sub>O + <sup>0</sup><sub>+1</sub>e (or &beta;+) + &nu;<sub>e</sub> [1 mark Oxygen-18 daughter, 1 mark positron &beta;+, 1 mark electron neutrino without bar].</div>
+      </div>
 
-  <section class="floor-section">
-    <div class="floor-header">
-      <h2>Floors 3 &amp; 4 (&beta;+ Mode): Quark Flavour Change &amp; W+ Feynman Diagram</h2>
-      <span class="badge" style="background: #ffe4e6; color: #9f1239;">&beta;+ Floors 3&ndash;4</span>
-    </div>
+      <div class="q">
+        <strong>5(b)</strong> Complete the conservation ledger for &beta;+ decay (<em>p &rarr; n + e+ + &nu;<sub>e</sub></em>) and explain why an electron neutrino (&nu;<sub>e</sub>) rather than an antineutrino (&nu;&#772;<sub>e</sub>) must be emitted: <span class="marks">[4]</span>
+        <table>
+          <thead>
+            <tr>
+              <th>Quantum Number</th>
+              <th>Proton (p)</th>
+              <th>Neutron (n)</th>
+              <th>Positron (e+)</th>
+              <th>Electron Neutrino (&nu;<sub>e</sub>)</th>
+              <th>Total Before = After?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Charge (Q)</strong></td>
+              <td>+1</td>
+              <td></td>
+              <td></td>
+              <td>0</td>
+              <td>+1 = +1</td>
+            </tr>
+            <tr>
+              <td><strong>Baryon Number (B)</strong></td>
+              <td>+1</td>
+              <td>+1</td>
+              <td></td>
+              <td></td>
+              <td>+1 = +1</td>
+            </tr>
+            <tr>
+              <td><strong>Electron Lepton Number (L<sub>e</sub>)</strong></td>
+              <td>0</td>
+              <td>0</td>
+              <td></td>
+              <td></td>
+              <td>0 = 0</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: Charge: 0, +1 (1 mark); Baryon: 0, 0 (1 mark); Lepton L<sub>e</sub>: &minus;1, +1 (1 mark). Explanation: Positron e+ is an antiparticle with L<sub>e</sub> = &minus;1, so a matter electron neutrino (L<sub>e</sub> = +1) is required to keep total L<sub>e</sub> = 0 (1 mark).</div>
+      </div>
+    </section>
 
-    <div class="q">
-      <strong>6(a)</strong> Ride up to <strong>Floor 3</strong> in <strong>&beta;+ Mode</strong>. Write the quark-level equation for &beta;+ decay and prove that electric charge is conserved using fractional quark charges: <span class="marks">[3]</span>
-      <div class="write-line"></div>
-      <div class="write-line"></div>
-      <div class="ans">Mark Scheme: u &rarr; d + e+ + &nu;<sub>e</sub> (1 mark). Charge before = +2/3; charge after = &minus;1/3 + (+1) + 0 = +2/3 (2 marks).</div>
-    </div>
+    <!-- BETA-PLUS FLOORS 3 & 4 -->
+    <section class="floor-section">
+      <div class="floor-header">
+        <h2>Floors 3 &amp; 4 (&beta;+ Mode): Quark Flavour Change &amp; W+ Feynman Diagram</h2>
+        <span class="badge badge-plus">&beta;+ Floors 3&ndash;4</span>
+      </div>
 
-    <div class="feynman-box">
-      <div>
-        <div class="q">
-          <strong>6(b)</strong> Ride up to <strong>Floor 4</strong> in <strong>&beta;+ Mode</strong>. In the box opposite, draw and label the complete quark-level Feynman diagram for <strong>&beta;+ decay</strong> (time running upwards). Pay careful attention to the arrow directions on the <strong>e+</strong> and <strong>&nu;<sub>e</sub></strong> lines. <span class="marks">[4]</span>
+      <div class="q">
+        <strong>6(a)</strong> Ride up to <strong>Floor 3</strong> in <strong>&beta;+ Mode</strong>. Write the quark-level equation for &beta;+ decay and prove that electric charge is conserved using fractional quark charges: <span class="marks">[3]</span>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="ans">Mark Scheme: u &rarr; d + e+ + &nu;<sub>e</sub> (1 mark). Charge before = +2/3; charge after = &minus;1/3 + (+1) + 0 = +2/3 (2 marks).</div>
+      </div>
+
+      <div class="feynman-box">
+        <div>
+          <div class="q" style="margin-top: 0;">
+            <strong>6(b)</strong> Ride up to <strong>Floor 4</strong> in <strong>&beta;+ Mode</strong>. In the box opposite, draw and label the complete quark-level Feynman diagram for <strong>&beta;+ decay</strong> (time running upwards). Pay careful attention to the arrow directions on the <strong>e+</strong> and <strong>&nu;<sub>e</sub></strong> lines. <span class="marks">[4]</span>
+          </div>
+          <div class="q" style="font-size: 11px; color: #475569; margin-top: 10px;">
+            <em>Checklist:</em> Label incoming &amp; outgoing quarks, the wavy gauge boson with its charge, both emitted leptons, and all four fermion arrow directions.
+          </div>
+        </div>
+
+        <div class="draw-box">
+          <span class="draw-label">Draw &beta;+ Feynman Diagram (Time &uarr;)</span>
+          <div class="time-label">&uarr; Time</div>
         </div>
       </div>
-
-      <div class="draw-box">
-        <span style="font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase;">Draw &beta;+ Feynman Diagram (Time &uarr;)</span>
-        <div style="position: absolute; bottom: 8px; left: 10px; font-size: 11px; color: #475569;">&uarr; Time</div>
+      <div class="ans">
+        Mark Scheme 6(b): Incoming u quark &rarr; outgoing d quark with forward arrows (1); wavy line labelled W+ specifically (1); outgoing positron (e+) arrow pointing backwards towards vertex (1); outgoing electron neutrino (&nu;<sub>e</sub>) arrow pointing forwards away from vertex (1).
       </div>
+    </section>
+
+    <div class="page-footer">
+      <span>OCR A-Level Physics A (H556) &bull; Beta Decay Revision Elevator</span>
+      <span>Page 2 of 2</span>
     </div>
-    <div class="ans">
-      Mark Scheme 6(b): Incoming u quark &rarr; outgoing d quark with forward arrows (1); wavy line labelled W+ specifically (1); outgoing positron (e+) arrow pointing backwards towards vertex (1); outgoing electron neutrino (&nu;<sub>e</sub>) arrow pointing forwards away from vertex (1).
-    </div>
-  </section>
+  </div>
 
 </body>
 </html>`;
     }
 
-    function downloadWorksheet() {
+    function openWorksheet() {
       const htmlContent = buildWorksheetHTML();
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'OCR_H556_Beta_Decay_Elevator_Worksheet.html';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const worksheetTab = window.open(url, '_blank');
+
+      if (!worksheetTab) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
 
     // =========================================================================
