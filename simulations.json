@@ -281,6 +281,30 @@
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <line x1=\"26\" y1=\"66\" x2=\"26\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.45\"/>\n    <line x1=\"40\" y1=\"66\" x2=\"40\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.6\"/>\n    <line x1=\"54\" y1=\"66\" x2=\"54\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.75\"/>\n    <line x1=\"68\" y1=\"66\" x2=\"68\" y2=\"106\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.9\"/>\n    <line x1=\"20\" y1=\"86\" x2=\"80\" y2=\"86\" stroke=\"#3b82f6\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n    <path d=\"M75 81.5L81 86L75 90.5\" stroke=\"#3b82f6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <line x1=\"95\" y1=\"86\" x2=\"214\" y2=\"86\" stroke=\"#64748b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"4 4\"/>\n    <path d=\"M112.6 20.3A68 68 0 0 1 162.3 76.5\" stroke=\"#94a3b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"/>\n    <path d=\"M105.1 64.2A24 24 0 0 1 118.6 81.8\" stroke=\"#14b8a6\" stroke-width=\"2\" stroke-linecap=\"round\"/>\n    <path d=\"M111.1 51.6A38 38 0 0 1 132.4 79.4\" stroke=\"#14b8a6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-opacity=\"0.65\"/>\n    <path d=\"M123 86A28 28 0 0 0 117.1 68.8\" stroke=\"#f59e0b\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n    <line x1=\"95\" y1=\"86\" x2=\"152\" y2=\"41.5\" stroke=\"#3b82f6\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-opacity=\"0.55\"/>\n    <circle cx=\"131\" cy=\"57.9\" r=\"3\" fill=\"#3b82f6\"/>\n    <circle cx=\"144\" cy=\"47.7\" r=\"3\" fill=\"#3b82f6\"/>\n    <g transform=\"translate(162 33.6) rotate(-38)\">\n      <rect x=\"-11\" y=\"-8\" width=\"22\" height=\"16\" rx=\"3\" fill=\"#1e3a5f\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n      <line x1=\"11\" y1=\"-8\" x2=\"11\" y2=\"8\" stroke=\"#10b981\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    </g>\n    <circle cx=\"95\" cy=\"86\" r=\"10\" fill=\"#0f766e\" stroke=\"#2dd4bf\" stroke-width=\"2.2\"/>\n    <circle cx=\"92\" cy=\"83\" r=\"2.5\" fill=\"#ffffff\" fill-opacity=\"0.75\"/>\n  </svg>"
   },
   {
+    "id": "ks3-science-distance-time-graphs-2-",
+    "title": "KS3 Science: Distance-Time Graphs",
+    "level": "GCSE",
+    "specCode": "J249 P2.1",
+    "topic": "Forces & Motion",
+    "topics": [
+      "Forces & Motion"
+    ],
+    "description": "Sketch distance-time graphs for eight everyday motion scenarios using snap-to-grid or freehand drawing tools. Check your work with an animated solution drawn slowly from the origin, complete with live speed readouts and stage-by-stage gradient explanations.",
+    "file": "./simulations/ks3_science_distance_time_graphs(2).html",
+    "keywords": [
+      "distance-time graphs",
+      "speed",
+      "gradient",
+      "motion",
+      "stationary",
+      "constant speed",
+      "kinematics",
+      "ks3"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <!-- Subtle grid lines -->\n    <g stroke=\"#94a3b8\" stroke-opacity=\"0.25\" stroke-width=\"1\">\n      <line x1=\"36\" y1=\"24\" x2=\"212\" y2=\"24\"/>\n      <line x1=\"36\" y1=\"49\" x2=\"212\" y2=\"49\"/>\n      <line x1=\"36\" y1=\"75\" x2=\"212\" y2=\"75\"/>\n      <line x1=\"80\" y1=\"18\" x2=\"80\" y2=\"100\"/>\n      <line x1=\"124\" y1=\"18\" x2=\"124\" y2=\"100\"/>\n      <line x1=\"168\" y1=\"18\" x2=\"168\" y2=\"100\"/>\n      <line x1=\"212\" y1=\"18\" x2=\"212\" y2=\"100\"/>\n    </g>\n\n    <!-- Axes -->\n    <g stroke=\"#64748b\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n      <path d=\"M36 100 L36 16\"/>\n      <path d=\"M32 21 L36 15 L40 21\"/>\n      <path d=\"M36 100 L218 100\"/>\n      <path d=\"M213 96 L219 100 L213 104\"/>\n    </g>\n\n    <!-- Gradient rise/run indicator -->\n    <path d=\"M138 62 L166 62 L166 28\" stroke=\"#f59e0b\" stroke-width=\"2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Student sketched path (blue dashed) -->\n    <path d=\"M36 100 L88 66 L136 66 L172 34 L208 94\" stroke=\"#3b82f6\" stroke-opacity=\"0.7\" stroke-width=\"2.5\" stroke-dasharray=\"5 4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Animated correct distance-time graph (emerald) -->\n    <path d=\"M36 100 L86 62 L138 62 L166 28 L208 100\" stroke=\"#10b981\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n    <!-- Stage vertices -->\n    <circle cx=\"36\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"86\" cy=\"62\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"138\" cy=\"62\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"166\" cy=\"28\" r=\"5\" fill=\"#10b981\"/>\n    <circle cx=\"166\" cy=\"28\" r=\"9\" stroke=\"#10b981\" stroke-opacity=\"0.35\" stroke-width=\"2\"/>\n    <circle cx=\"208\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n  </svg>"
+  },
+  {
     "id": "lifecycle-of-a-star-gcse-physics-j249",
     "title": "Lifecycle of a Star — GCSE Physics J249",
     "level": "GCSE",
