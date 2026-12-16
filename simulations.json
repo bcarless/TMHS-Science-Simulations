@@ -336,9 +336,9 @@
     "title": "Nuclear Fission & Fusion Simulation — OCR J249 & H556",
     "level": "GCSE, A-Level",
     "specCode": "J249 P6.2 / H556 6.4.4",
-    "topic": "Nuclear & Particle",
+    "topic": "Nuclear & Particles",
     "topics": [
-      "Nuclear & Particle"
+      "Nuclear & Particles"
     ],
     "description": "Explore nuclear fission, controlled chain reactions inside a reactor core, and deuterium-tritium fusion step by step. Toggle between OCR GCSE (J249) and A-Level (H556) modes to investigate control rods, moderators, plasma conditions, and live binding energy per nucleon curves.",
     "file": "./simulations/nuclear_fission_fusion_simulation(1).html",
