@@ -70,6 +70,30 @@
     "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n    <path d=\"M24 22V98H106\" stroke=\"#64748b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M24 66H46V98\" stroke=\"#f59e0b\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"/>\n    <path d=\"M24 28C36 62 58 84 104 92\" stroke=\"#2563eb\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <circle cx=\"46\" cy=\"66\" r=\"4\" fill=\"#f59e0b\"/>\n    <path d=\"M134 22V98H216\" stroke=\"#64748b\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n    <path d=\"M150 38V74H198Z\" fill=\"#10b981\" fill-opacity=\"0.16\"/>\n    <path d=\"M150 38V74H198\" stroke=\"#10b981\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-dasharray=\"3 3\"/>\n    <line x1=\"134\" y1=\"26\" x2=\"214\" y2=\"86\" stroke=\"#059669\" stroke-width=\"3\" stroke-linecap=\"round\"/>\n    <circle cx=\"134\" cy=\"26\" r=\"4.5\" fill=\"#059669\"/>\n  </svg>"
   },
   {
+    "id": "semi-conductors",
+    "title": "Semiconductor Physics & Sensing Circuits Simulation",
+    "level": "GCSE, A-Level",
+    "specCode": "J249 P3.2, H556 4.1.2, H556 4.2.3, H556 4.3.3",
+    "topic": "Electricity",
+    "topics": [
+      "Electricity"
+    ],
+    "description": "Explore how temperature and light intensity affect charge carrier density and resistance in NTC thermistors and LDRs. Link atomic electron promotion across the band gap directly to live potential divider sensing circuits and characteristic curves.",
+    "file": "./simulations/Semi Conductors.html",
+    "keywords": [
+      "semiconductor",
+      "thermistor",
+      "ldr",
+      "potential divider",
+      "sensing circuit",
+      "resistance",
+      "charge carrier density",
+      "electricity"
+    ],
+    "icon": null,
+    "iconSvg": "<svg viewBox=\"0 0 240 120\" class=\"w-full h-full p-3\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <!-- Left: Potential Divider Sensing Circuit -->\n        <path d=\"M24 20H72V30M72 52V68M72 90V100H24\" stroke=\"#64748b\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n        <!-- Supply Terminals -->\n        <circle cx=\"24\" cy=\"20\" r=\"3.5\" fill=\"#0ea5e9\"/>\n        <circle cx=\"24\" cy=\"100\" r=\"3.5\" fill=\"#64748b\"/>\n        <!-- Fixed Resistor R1 -->\n        <rect x=\"64\" y=\"30\" width=\"16\" height=\"22\" rx=\"2\" stroke=\"#f59e0b\" stroke-width=\"2.5\" fill=\"#f59e0b\" fill-opacity=\"0.12\"/>\n        <!-- NTC Thermistor R2 -->\n        <rect x=\"64\" y=\"68\" width=\"16\" height=\"22\" rx=\"2\" stroke=\"#f97316\" stroke-width=\"2.5\" fill=\"#f97316\" fill-opacity=\"0.15\"/>\n        <path d=\"M56 91H62L84 65\" stroke=\"#f97316\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n        <!-- V_out Output Taps -->\n        <path d=\"M72 60H104M72 100H104\" stroke=\"#10b981\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n        <circle cx=\"72\" cy=\"60\" r=\"3\" fill=\"#10b981\"/>\n        <circle cx=\"106\" cy=\"60\" r=\"3.5\" stroke=\"#10b981\" stroke-width=\"2.2\"/>\n        <circle cx=\"106\" cy=\"100\" r=\"3.5\" stroke=\"#10b981\" stroke-width=\"2.2\"/>\n        <!-- Incoming Light Wave Rays -->\n        <path d=\"M32 68C35 65 38 71 41 68C44 65 47 71 50 68\" stroke=\"#eab308\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>\n        <path d=\"M47 65L52 68L47 71\" stroke=\"#eab308\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n        <!-- Right: Semiconductor Conduction & Valence Bands -->\n        <!-- Conduction Band -->\n        <rect x=\"128\" y=\"18\" width=\"92\" height=\"28\" rx=\"5\" stroke=\"#0ea5e9\" stroke-width=\"2.2\" fill=\"#0ea5e9\" fill-opacity=\"0.14\"/>\n        <circle cx=\"148\" cy=\"32\" r=\"4\" fill=\"#38bdf8\"/>\n        <circle cx=\"174\" cy=\"28\" r=\"4\" fill=\"#38bdf8\"/>\n        <circle cx=\"198\" cy=\"34\" r=\"4\" fill=\"#38bdf8\"/>\n        <path d=\"M204 34H214M211 30.5L215 34L211 37.5\" stroke=\"#38bdf8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n        <!-- Band Gap Promotion Arrow -->\n        <path d=\"M174 74V50\" stroke=\"#f97316\" stroke-width=\"2.4\" stroke-dasharray=\"4 3\" stroke-linecap=\"round\"/>\n        <path d=\"M169 55L174 49L179 55\" stroke=\"#f97316\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n\n        <!-- Valence Band -->\n        <rect x=\"128\" y=\"76\" width=\"92\" height=\"28\" rx=\"5\" stroke=\"#a855f7\" stroke-width=\"2.2\" fill=\"#a855f7\" fill-opacity=\"0.14\"/>\n        <circle cx=\"148\" cy=\"90\" r=\"4\" fill=\"#c084fc\"/>\n        <circle cx=\"174\" cy=\"90\" r=\"4.2\" stroke=\"#fb7185\" stroke-width=\"2.2\"/>\n        <circle cx=\"200\" cy=\"90\" r=\"4\" fill=\"#c084fc\"/>\n      </svg>"
+  },
+  {
     "id": "beta-minus-decay-elevator",
     "title": "OCR H556 Beta-Minus Decay Elevator | Revision & Classroom Tool",
     "level": "A-Level",
