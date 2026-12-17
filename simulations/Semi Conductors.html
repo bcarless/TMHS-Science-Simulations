@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semiconductor Physics & Sensing Circuits Simulation</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230284c7'/><line x1='4' y1='16' x2='9' y2='16' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/><line x1='23' y1='16' x2='28' y2='16' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round'/><rect x='9' y='11.5' width='14' height='9' rx='1.5' fill='none' stroke='%23ffffff' stroke-width='2.4'/><path d='M7 24h5l11-16' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+    <meta name="sim-level" content="GCSE, A-Level">
+    <meta name="sim-spec" content="J249 P3.2, H556 4.1.2, H556 4.2.3, H556 4.3.3">
+    <meta name="sim-topic" content="Electricity">
+    <meta name="description" content="Explore how temperature and light intensity affect charge carrier density and resistance in NTC thermistors and LDRs. Link atomic electron promotion across the band gap directly to live potential divider sensing circuits and characteristic curves.">
+    <meta name="keywords" content="semiconductor, thermistor, ldr, potential divider, sensing circuit, resistance, charge carrier density, electricity">
+    <template id="sim-icon">
+      <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Left: Potential Divider Sensing Circuit -->
+        <path d="M24 20H72V30M72 52V68M72 90V100H24" stroke="#64748b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Supply Terminals -->
+        <circle cx="24" cy="20" r="3.5" fill="#0ea5e9"/>
+        <circle cx="24" cy="100" r="3.5" fill="#64748b"/>
+        <!-- Fixed Resistor R1 -->
+        <rect x="64" y="30" width="16" height="22" rx="2" stroke="#f59e0b" stroke-width="2.5" fill="#f59e0b" fill-opacity="0.12"/>
+        <!-- NTC Thermistor R2 -->
+        <rect x="64" y="68" width="16" height="22" rx="2" stroke="#f97316" stroke-width="2.5" fill="#f97316" fill-opacity="0.15"/>
+        <path d="M56 91H62L84 65" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- V_out Output Taps -->
+        <path d="M72 60H104M72 100H104" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="72" cy="60" r="3" fill="#10b981"/>
+        <circle cx="106" cy="60" r="3.5" stroke="#10b981" stroke-width="2.2"/>
+        <circle cx="106" cy="100" r="3.5" stroke="#10b981" stroke-width="2.2"/>
+        <!-- Incoming Light Wave Rays -->
+        <path d="M32 68C35 65 38 71 41 68C44 65 47 71 50 68" stroke="#eab308" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M47 65L52 68L47 71" stroke="#eab308" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Right: Semiconductor Conduction & Valence Bands -->
+        <!-- Conduction Band -->
+        <rect x="128" y="18" width="92" height="28" rx="5" stroke="#0ea5e9" stroke-width="2.2" fill="#0ea5e9" fill-opacity="0.14"/>
+        <circle cx="148" cy="32" r="4" fill="#38bdf8"/>
+        <circle cx="174" cy="28" r="4" fill="#38bdf8"/>
+        <circle cx="198" cy="34" r="4" fill="#38bdf8"/>
+        <path d="M204 34H214M211 30.5L215 34L211 37.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Band Gap Promotion Arrow -->
+        <path d="M174 74V50" stroke="#f97316" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>
+        <path d="M169 55L174 49L179 55" stroke="#f97316" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Valence Band -->
+        <rect x="128" y="76" width="92" height="28" rx="5" stroke="#a855f7" stroke-width="2.2" fill="#a855f7" fill-opacity="0.14"/>
+        <circle cx="148" cy="90" r="4" fill="#c084fc"/>
+        <circle cx="174" cy="90" r="4.2" stroke="#fb7185" stroke-width="2.2"/>
+        <circle cx="200" cy="90" r="4" fill="#c084fc"/>
+      </svg>
+    </template>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#131c2e',
+                            900: '#0f172a',
+                            950: '#080d1a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #080d1a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        /* Custom range slider styling for scientific dashboard */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #1e293b;
+            border-radius: 999px;
+            border: 1px solid #334155;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+            border: 2px solid #f8fafc;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7dd3fc;
+        }
+        input[type=range].therm-slider::-webkit-slider-thumb {
+            background: #f97316;
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.7);
+        }
+        input[type=range].ldr-slider::-webkit-slider-thumb {
+            background: #facc15;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .glass-panel {
+            background: rgba(19, 28, 46, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.75);
+        }
+        .active-tab {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(59, 130, 246, 0.1));
+            border-color: #38bdf8;
+            color: #f8fafc;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.18);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-sky-500 selection:text-white">
+
+    <!-- Top Header & Navigation Bar -->
+    <header class="sticky top-0 z-30 glass-panel border-b border-slate-800 px-4 py-2.5 shadow-lg">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-md shadow-sky-500/20 font-mono font-bold text-lg text-white">
+                    R•T
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Thermistor & LDR Semiconductor Sensing Lab</h1>
+                        <span class="hidden md:inline-block text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">GCSE & A-Level Physics</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Linking Atomic Shell Promotion & Conduction Band Drift (I = nAvq) to Potential Divider Circuits</p>
+                </div>
+            </div>
+
+            <!-- Component Mode Tabs (Strictly Thermistor & LDR) -->
+            <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 gap-1">
+                <button id="tab-thermistor" onclick="setComponentMode('thermistor')" class="active-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-transparent transition-all">
+                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                    <span>NTC Thermistor (Heat)</span>
+                </button>
+                <button id="tab-ldr" onclick="setComponentMode('ldr')" class="flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition-all">
+                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                    <span>LDR (Light Waves)</span>
+                </button>
+            </div>
+
+            <!-- Quick View Toggles -->
+            <div class="flex items-center gap-2">
+                <div class="flex items-center bg-slate-900/90 p-1 rounded-lg border border-slate-800 text-xs">
+                    <button id="view-band" onclick="setMicroView('band')" class="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-medium transition-all">Atomic Shells & Band View</button>
+                    <button id="view-split" onclick="setMicroView('split')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-all">Split View</button>
+                    <button id="view-lattice" onclick="setMicroView('lattice')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-all">Crystal Lattice</button>
+                </div>
+                <button id="btn-carrier-mode" onclick="toggleCarrierConvention()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition-all" title="Switch between Conventional Current (+ to -) and Electron Flow (- to +)">
+                    Flow: <span id="carrier-mode-label" class="text-amber-400 font-semibold">Conventional (I)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+        <!-- LEFT COLUMN: Macroscopic Sensing Circuit & Controls (5 cols on lg) -->
+        <section class="lg:col-span-5 flex flex-col gap-4">
+            
+            <!-- Circuit Diagram Card -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col flex-1 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 id="circuit-panel-title" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                            Macroscopic Potential Divider Sensing Circuit
+                        </h2>
+                        <p id="circuit-panel-subtitle" class="text-xs text-slate-400">Standard British schematic with live p.d. & current telemetry</p>
+                    </div>
+                    <!-- Swap R1 and Sensor Position Button (Only for Thermistor/LDR) -->
+                    <button id="btn-swap-divider" onclick="swapDividerPosition()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 text-xs font-medium transition-all">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path></svg>
+                        <span id="swap-btn-text">Sensor at Bottom (V_out across Sensor)</span>
+                    </button>
+                </div>
+
+                <!-- Interactive Circuit Canvas Container -->
+                <div class="relative w-full h-[340px] sm:h-[370px] bg-slate-950/90 rounded-xl border border-slate-800/90 overflow-hidden mb-3">
+                    <canvas id="circuitCanvas"></canvas>
+                </div>
+
+                <!-- Live Equation & Telemetry Bar -->
+                <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800/80 mb-3">
+                    <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+                        <span id="formula-title" class="font-semibold text-slate-300">Potential Divider Formula (Live Calculation)</span>
+                        <span class="font-mono text-[11px] text-sky-400" id="ohm-law-readout">I = V_in / (R₁ + R₂)</span>
+                    </div>
+                    <div id="live-formula-box" class="font-mono text-xs sm:text-sm bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 text-emerald-300 overflow-x-auto whitespace-nowrap">
+                        V_out = V_in x (R₂ / (R₁ + R₂)) = 6.00 V x (2.50 kΩ / (2.50 kΩ + 2.50 kΩ)) = 3.00 V
+                    </div>
+                </div>
+
+                <!-- Circuit Parameter Controls (V_in and Fixed Resistor R1) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900/60 p-3 rounded-xl border border-slate-800/70">
+                    <!-- Supply Voltage Control -->
+                    <div id="vin-control-box">
+                        <div class="flex justify-between text-xs mb-1">
+                            <label for="slider-vin" class="font-medium text-slate-300">Supply p.d. (V_in)</label>
+                            <span id="label-vin" class="font-mono font-bold text-sky-400">6.0 V</span>
+                        </div>
+                        <input id="slider-vin" type="range" min="1.0" max="12.0" step="0.5" value="6.0" oninput="updateCircuitSliders()">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>1.0 V</span>
+                            <span>6.0 V</span>
+                            <span>12.0 V</span>
+                        </div>
+                    </div>
+
+                    <!-- Fixed Resistor R1 Control -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <label for="slider-r1" class="font-medium text-slate-300" id="r1-label-title">Fixed Resistor (R₁)</label>
+                            <span id="label-r1" class="font-mono font-bold text-amber-400">2.50 kΩ</span>
+                        </div>
+                        <input id="slider-r1" type="range" min="0.1" max="10.0" step="0.1" value="2.5" oninput="updateCircuitSliders()">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>0.1 kΩ</span>
+                            <span>5.0 kΩ</span>
+                            <span>10.0 kΩ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Automated Output Application Card (Heater/Cooler or Streetlight Demo) -->
+            <div id="application-card" class="glass-panel rounded-2xl p-3.5 border border-slate-800 shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="app-indicator-dot" class="w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]"></div>
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300" id="app-title">Practical Sensing Application</h3>
+                            <p class="text-xs text-slate-400 mt-0.5" id="app-description">Cooling Fan switches ON when V_out across R₁ exceeds 3.0 V (high temperature).</p>
+                        </div>
+                    </div>
+                    <div class="text-right font-mono">
+                        <span class="text-[11px] text-slate-400 block">Trigger Threshold: 3.00 V</span>
+                        <span id="app-status-badge" class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">OUTPUT ACTIVE</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Microscopic Semiconductor Physics, Band Diagram, Sliders & Graphs (7 cols on lg) -->
+        <section class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- PRIMARY ENVIRONMENTAL / BIAS INPUT SLIDER BAR (Top of Right Panel for immediate teaching control) -->
+            <div class="glass-panel rounded-2xl p-4 border border-slate-700/80 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2.5">
+                        <span id="env-icon" class="text-xl">🔥</span>
+                        <div>
+                            <h2 id="env-slider-title" class="text-sm sm:text-base font-bold text-white">External Energy Input: Temperature (T)</h2>
+                            <p id="env-slider-subtitle" class="text-xs text-slate-400">Adjust thermal energy to observe phonon vibration, electron promotion, and resistance drop</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-right">
+                            <span class="text-[10px] font-mono uppercase text-slate-400 block" id="env-readout-label">Temperature</span>
+                            <span id="env-readout-val" class="font-mono text-base sm:text-lg font-bold text-orange-400">25 °C (298 K)</span>
+                        </div>
+                        <div class="bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 text-right">
+                            <span class="text-[10px] font-mono uppercase text-slate-400 block" id="sensor-r-label">Sensor Resistance (R₂)</span>
+                            <span id="sensor-r-val" class="font-mono text-base sm:text-lg font-bold text-emerald-400">2.50 kΩ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thermistor Slider -->
+                <div id="control-thermistor" class="mt-2">
+                    <input id="slider-temp" type="range" class="therm-slider" min="-20" max="120" step="1" value="25" oninput="onEnvironmentChange()">
+                    <div class="flex justify-between text-xs font-mono text-slate-400 mt-1.5">
+                        <span class="text-sky-400">❄️ -20 °C (Low Thermal Energy)</span>
+                        <span>25 °C (Room Temp)</span>
+                        <span class="text-orange-400">🔥 120 °C (Vigorous Lattice Vibration)</span>
+                    </div>
+                </div>
+
+                <!-- LDR Slider -->
+                <div id="control-ldr" class="mt-2 hidden">
+                    <input id="slider-lux" type="range" class="ldr-slider" min="0" max="1000" step="5" value="250" oninput="onEnvironmentChange()">
+                    <div class="flex justify-between text-xs font-mono text-slate-400 mt-1.5">
+                        <span class="text-slate-500">🌑 0 lx (Darkness / High R)</span>
+                        <span>250 lx (Indoor Light Waves)</span>
+                        <span class="text-yellow-300">☀️ 1000 lx (Intense Light Waves / Low R)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MICROSCOPIC SEMICONDUCTOR & BAND THEORY CANVAS -->
+            <div class="glass-panel rounded-2xl p-4 flex flex-col shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+                            <span id="micro-panel-title">Microscopic Semiconductor Lattice & Energy Band Diagram</span>
+                        </h2>
+                        <p id="micro-panel-subtitle" class="text-xs text-slate-400">
+                            Conduction equation: <span class="font-mono text-sky-300">I = n • A • v • q</span> (Higher carrier density <span class="font-mono">n</span> causes lower resistance <span class="font-mono">R</span>)
+                        </p>
+                    </div>
+                    <!-- Legend Badges -->
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono bg-slate-900/90 px-3 py-1 rounded-lg border border-slate-800">
+                        <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block shadow-[0_0_6px_#38bdf8]"></span>Free Electron (e⁻)</span>
+                        <span class="flex items-center gap-1.5 text-rose-300"><span class="w-2.5 h-2.5 rounded-full border-2 border-rose-400 inline-block"></span>Hole (h⁺)</span>
+                        <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>Lattice Ion</span>
+                    </div>
+                </div>
+
+                <!-- Microscopic Canvas -->
+                <div class="relative w-full h-[270px] sm:h-[295px] bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                    <canvas id="microCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- BOTTOM RIGHT: LIVE CHARACTERISTIC GRAPH & 4-STEP EXAM EXPLANATION -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 flex-1">
+                
+                <!-- Dynamic Characteristic Graph Card (7 cols) -->
+                <div class="xl:col-span-7 glass-panel rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div>
+                            <h3 id="graph-title" class="text-sm font-bold text-white">Characteristic Curve: R vs Temperature</h3>
+                            <p id="graph-subtitle" class="text-[11px] text-slate-400">Live operating point tracked on curve</p>
+                        </div>
+                        <!-- Toggle Graph Y-Axis (R vs V_out) for Thermistor & LDR -->
+                        <div id="graph-mode-toggle" class="flex items-center bg-slate-900 p-0.5 rounded-lg border border-slate-800 text-[11px]">
+                            <button id="btn-graph-r" onclick="setGraphType('R')" class="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono font-semibold">Plot R₂</button>
+                            <button id="btn-graph-vout" onclick="setGraphType('Vout')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-mono font-semibold">Plot V_out</button>
+                        </div>
+                    </div>
+
+                    <div class="relative w-full h-[205px] bg-slate-950/90 rounded-xl border border-slate-800 overflow-hidden">
+                        <canvas id="graphCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- 4-Step Exam Causal Chain Card (5 cols) -->
+                <div class="xl:col-span-5 glass-panel rounded-2xl p-4 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                Exam Causal Chain
+                            </h3>
+                            <span id="regime-badge" class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">Room Temp</span>
+                        </div>
+
+                        <!-- 4 Steps List -->
+                        <div class="space-y-2 text-xs">
+                            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/90">
+                                <span class="font-mono font-bold text-sky-400">1. Energy Input:</span>
+                                <span id="step-1-text" class="text-slate-300 ml-1">As temperature increases, thermal energy is transferred to the semiconductor atoms.</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/90">
+                                <span class="font-mono font-bold text-purple-400">2. Atomic Promotion:</span>
+                                <span id="step-2-text" class="text-slate-300 ml-1">Electrons in the outer shell (Valence Band) gain energy, jump across the band gap into the Conduction Band, and are pulled towards (+) by the p.d.</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/90">
+                                <span class="font-mono font-bold text-emerald-400">3. Resistance Effect:</span>
+                                <span id="step-3-text" class="text-slate-300 ml-1">Number density of free charge carriers (n, in m⁻³) increases rapidly (I = nAvq), so thermistor resistance R₂ drops exponentially.</span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800/90">
+                                <span class="font-mono font-bold text-amber-400">4. Circuit Output:</span>
+                                <span id="step-4-text" class="text-slate-300 ml-1">With lower R₂, the thermistor takes a smaller share of V_in, while p.d. across fixed resistor R₁ increases.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ============================================================================
+        // GLOBAL SIMULATION STATE & PHYSICS CONSTANTS
+        // ============================================================================
+        const state = {
+            mode: 'thermistor',      // 'thermistor' | 'ldr'
+            microView: 'band',       // 'band' (Atomic Shells & Conduction Band View) | 'split' | 'lattice'
+            graphType: 'R',          // 'R' | 'Vout'
+            conventionalFlow: true,  // true = Conventional (+ to -), false = Electron flow (- to +)
+            sensorAtBottom: true,    // true = Sensor at bottom (V_out across R2), false = Sensor at top (V_out across R1)
+
+            // Circuit values
+            Vin: 6.0,                // V (for Thermistor & LDR potential divider)
+            R1: 2.5,                 // kOhms
+
+            // Environmental values
+            tempC: 25,               // -20 to 120 °C
+            lux: 250,                // 0 to 1000 lx
+
+            // Computed live circuit metrics
+            R2: 2.5,                 // Sensor resistance in kOhms
+            I_mA: 1.2,               // Circuit current in mA
+            V_top: 3.0,              // p.d. across top component
+            V_bottom: 3.0,           // p.d. across bottom component (V_out)
+            carrierDensityNorm: 0.35,// 0.05 to 1.0 normalized carrier density for microscopic animation
+
+            // Animation phase accumulators
+            circuitPhase: 0,
+            time: 0
+        };
+
+        // Canvas references
+        const circuitCanvas = document.getElementById('circuitCanvas');
+        const ctxCircuit = circuitCanvas.getContext('2d');
+        const microCanvas = document.getElementById('microCanvas');
+        const ctxMicro = microCanvas.getContext('2d');
+        const graphCanvas = document.getElementById('graphCanvas');
+        const ctxGraph = graphCanvas.getContext('2d');
+
+        // Microscopic particle pools
+        const freeElectrons = [];
+
+        // Initialize lattice electron pool
+        for (let i = 0; i < 45; i++) {
+            freeElectrons.push({
+                x: Math.random(),
+                y: 0.15 + Math.random() * 0.7,
+                vy: (Math.random() - 0.5) * 0.004,
+                phase: Math.random() * Math.PI * 2
+            });
+        }
+
+        // ============================================================================
+        // STRICT 1-TO-1 ATOMIC SHELL <-> CONDUCTION BAND ELECTRON STATE MACHINE
+        // ============================================================================
+        // Each of the 16 outer-shell valence slots (4 atoms x 4 outer-shell valence electrons)
+        // is tracked individually so electrons NEVER exceed the Conduction Band and NEVER
+        // promote upwards when cooling or dimming.
+        // States:
+        //  - 'bound'       : Orbiting in the atom's outer shell (Valence Band)
+        //  - 'promoting'   : Absorbed energy -> jumping UP across Band Gap into Conduction Band
+        //  - 'conducting'  : Strictly confined inside Conduction Band, pulled right to (+) by p.d.
+        //  - 'recombining' : Energy lowered -> dropping DOWN from Conduction Band back into empty outer-shell hole
+        const valenceSlots = [];
+        for (let s = 0; s < 16; s++) {
+            valenceSlots.push({
+                slotId: s,
+                atomIdx: s % 4,
+                shellSlot: Math.floor(s / 4), // 0..3 around outer ring
+                status: 'bound',
+                progress: 0,
+                cbNormX: (s / 16 + Math.random() * 0.05) % 1.0, // 0..1 horizontal position in Conduction Band
+                cbLane: s % 3,                                  // 0, 1, 2 vertical lane strictly inside Conduction Band
+                startX: 0,
+                startY: 0
+            });
+        }
+
+        function syncElectronPromotionState(numAtomsVisible) {
+            const totalSlots = numAtomsVisible * 4;
+            // Target number of promoted conduction electrons strictly determined by temperature/light
+            const targetPromoted = Math.max(1, Math.min(totalSlots - 1, Math.round(state.carrierDensityNorm * (totalSlots - 1))));
+
+            // Count how many slots in the visible atoms are currently promoted ('promoting' or 'conducting')
+            let currentActive = 0;
+            for (let i = 0; i < totalSlots; i++) {
+                if (valenceSlots[i].status === 'promoting' || valenceSlots[i].status === 'conducting') {
+                    currentActive++;
+                }
+            }
+
+            // If energy was INCREASED: promote bound outer-shell electrons UP into the Conduction Band
+            if (currentActive < targetPromoted) {
+                for (let i = 0; i < totalSlots && currentActive < targetPromoted; i++) {
+                    const sl = valenceSlots[i];
+                    if (sl.status === 'bound' || sl.status === 'recombining') {
+                        sl.status = 'promoting';
+                        sl.progress = 0;
+                        currentActive++;
+                    }
+                }
+            }
+            // If energy was LOWERED (cooling or dimming): recombine conduction electrons DOWN into outer-shell holes
+            else if (currentActive > targetPromoted) {
+                for (let i = totalSlots - 1; i >= 0 && currentActive > targetPromoted; i--) {
+                    const sl = valenceSlots[i];
+                    if (sl.status === 'conducting' || sl.status === 'promoting') {
+                        sl.status = 'recombining';
+                        sl.progress = 0;
+                        currentActive--;
+                    }
+                }
+            }
+        }
+
+        // ============================================================================
+        // PHYSICS ENGINE: CALCULATE RESISTANCE, CURRENT, AND P.D.
+        // ============================================================================
+        function calculatePhysics() {
+            if (state.mode === 'thermistor') {
+                // NTC Thermistor exponential model:
+                // At 25 °C -> 2.50 kΩ; at -20 °C -> ~18.5 kΩ; at 120 °C -> ~0.12 kΩ
+                const T_kelvin = state.tempC + 273.15;
+                const T0 = 298.15;
+                const B = 3100; // Beta value in K
+                state.R2 = 2.5 * Math.exp(B * ((1 / T_kelvin) - (1 / T0)));
+                state.R2 = Math.max(0.08, Math.min(25.0, state.R2));
+
+                const totalR_kOhm = state.R1 + state.R2;
+                state.I_mA = state.Vin / totalR_kOhm; // V / kΩ = mA
+
+                if (state.sensorAtBottom) {
+                    state.V_top = state.Vin * (state.R1 / totalR_kOhm);
+                    state.V_bottom = state.Vin * (state.R2 / totalR_kOhm);
+                } else {
+                    state.V_top = state.Vin * (state.R2 / totalR_kOhm);
+                    state.V_bottom = state.Vin * (state.R1 / totalR_kOhm);
+                }
+
+                // Normalized carrier density (higher temp -> more carriers)
+                state.carrierDensityNorm = Math.min(1.0, Math.max(0.06, (state.tempC + 25) / 145));
+
+            } else if (state.mode === 'ldr') {
+                // LDR power-law model:
+                // 0 lx -> 20.0 kΩ, 250 lx -> ~1.6 kΩ, 1000 lx -> ~0.35 kΩ
+                const effLux = Math.max(8, state.lux + 8);
+                state.R2 = 85 * Math.pow(effLux, -0.72);
+                state.R2 = Math.max(0.20, Math.min(20.0, state.R2));
+
+                const totalR_kOhm = state.R1 + state.R2;
+                state.I_mA = state.Vin / totalR_kOhm;
+
+                if (state.sensorAtBottom) {
+                    state.V_top = state.Vin * (state.R1 / totalR_kOhm);
+                    state.V_bottom = state.Vin * (state.R2 / totalR_kOhm);
+                } else {
+                    state.V_top = state.Vin * (state.R2 / totalR_kOhm);
+                    state.V_bottom = state.Vin * (state.R1 / totalR_kOhm);
+                }
+
+                state.carrierDensityNorm = Math.min(1.0, Math.max(0.05, (state.lux + 20) / 1020));
+            }
+        }
+
+        // ============================================================================
+        // UI CONTROLLERS & DOM UPDATES
+        // ============================================================================
+        function formatResistance(r_kOhm) {
+            if (r_kOhm < 1.0) {
+                return Math.round(r_kOhm * 1000) + ' Ω';
+            }
+            return r_kOhm.toFixed(2) + ' kΩ';
+        }
+
+        function setComponentMode(mode) {
+            state.mode = mode;
+
+            // Update tab styles
+            ['thermistor', 'ldr'].forEach(m => {
+                const btn = document.getElementById('tab-' + m);
+                if (m === mode) {
+                    btn.className = 'active-tab flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border border-transparent transition-all';
+                } else {
+                    btn.className = 'flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition-all';
+                }
+            });
+
+            // Show/hide sliders
+            document.getElementById('control-thermistor').classList.toggle('hidden', mode !== 'thermistor');
+            document.getElementById('control-ldr').classList.toggle('hidden', mode !== 'ldr');
+
+            updateUIReadouts();
+        }
+
+        function setMicroView(view) {
+            state.microView = view;
+            ['split', 'lattice', 'band'].forEach(v => {
+                const btn = document.getElementById('view-' + v);
+                if (v === view) {
+                    btn.className = 'px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-medium transition-all';
+                } else {
+                    btn.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-medium transition-all';
+                }
+            });
+        }
+
+        function setGraphType(type) {
+            state.graphType = type;
+            const btnR = document.getElementById('btn-graph-r');
+            const btnV = document.getElementById('btn-graph-vout');
+            if (type === 'R') {
+                btnR.className = 'px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono font-semibold';
+                btnV.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-mono font-semibold';
+            } else {
+                btnV.className = 'px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/40 font-mono font-semibold';
+                btnR.className = 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 font-mono font-semibold';
+            }
+            updateUIReadouts();
+        }
+
+        function toggleCarrierConvention() {
+            state.conventionalFlow = !state.conventionalFlow;
+            const lbl = document.getElementById('carrier-mode-label');
+            if (state.conventionalFlow) {
+                lbl.textContent = 'Conventional (I)';
+                lbl.className = 'text-amber-400 font-semibold';
+            } else {
+                lbl.textContent = 'Electron Flow (e⁻)';
+                lbl.className = 'text-sky-400 font-semibold';
+            }
+        }
+
+        function swapDividerPosition() {
+            state.sensorAtBottom = !state.sensorAtBottom;
+            const btnText = document.getElementById('swap-btn-text');
+            btnText.textContent = state.sensorAtBottom
+                ? 'Sensor at Bottom (V_out across Sensor)'
+                : 'Sensor at Top (V_out across R₁)';
+            updateUIReadouts();
+        }
+
+        function updateCircuitSliders() {
+            state.Vin = parseFloat(document.getElementById('slider-vin').value);
+            state.R1 = parseFloat(document.getElementById('slider-r1').value);
+            document.getElementById('label-vin').textContent = state.Vin.toFixed(1) + ' V';
+            document.getElementById('label-r1').textContent = formatResistance(state.R1);
+            updateUIReadouts();
+        }
+
+        function onEnvironmentChange() {
+            state.tempC = parseFloat(document.getElementById('slider-temp').value);
+            state.lux = parseFloat(document.getElementById('slider-lux').value);
+            updateUIReadouts();
+        }
+
+        function updateUIReadouts() {
+            calculatePhysics();
+
+            const envIcon = document.getElementById('env-icon');
+            const envTitle = document.getElementById('env-slider-title');
+            const envSubtitle = document.getElementById('env-slider-subtitle');
+            const envReadoutLabel = document.getElementById('env-readout-label');
+            const envReadoutVal = document.getElementById('env-readout-val');
+            const sensorRLabel = document.getElementById('sensor-r-label');
+            const sensorRVal = document.getElementById('sensor-r-val');
+            const formulaTitle = document.getElementById('formula-title');
+            const formulaBox = document.getElementById('live-formula-box');
+            const ohmReadout = document.getElementById('ohm-law-readout');
+
+            if (state.mode === 'thermistor') {
+                const tempK = Math.round(state.tempC + 273.15);
+                envIcon.textContent = state.tempC > 60 ? '🔥' : (state.tempC < 5 ? '❄️' : '🌡️');
+                envTitle.textContent = 'External Energy Input: Temperature (T)';
+                envSubtitle.textContent = 'Increase heat to promote outer-shell electrons to the Conduction Band; cool to recombine';
+                envReadoutLabel.textContent = 'Temperature (T)';
+                envReadoutVal.textContent = `${state.tempC} °C (${tempK} K)`;
+                envReadoutVal.className = state.tempC > 60 ? 'font-mono text-base sm:text-lg font-bold text-orange-400' : (state.tempC < 5 ? 'font-mono text-base sm:text-lg font-bold text-sky-400' : 'font-mono text-base sm:text-lg font-bold text-amber-300');
+                sensorRLabel.textContent = 'Thermistor R₂';
+                sensorRVal.textContent = formatResistance(state.R2);
+
+            } else if (state.mode === 'ldr') {
+                envIcon.textContent = state.lux > 500 ? '☀️' : (state.lux < 80 ? '🌑' : '💡');
+                envTitle.textContent = 'External Energy Input: Light Wave Intensity (L)';
+                envSubtitle.textContent = 'Adjust incident electromagnetic light waves to promote outer-shell electrons across the band gap';
+                envReadoutLabel.textContent = 'Light Intensity';
+                envReadoutVal.textContent = `${state.lux} lx`;
+                envReadoutVal.className = 'font-mono text-base sm:text-lg font-bold text-yellow-300';
+                sensorRLabel.textContent = 'LDR Resistance R₂';
+                sensorRVal.textContent = formatResistance(state.R2);
+            }
+
+            // Update Formula & Telemetry Box
+            formulaTitle.textContent = 'Potential Divider Formula (Live Readout)';
+            ohmReadout.textContent = `I = V_in / (R₁ + R₂) = ${state.I_mA.toFixed(2)} mA`;
+            const rBottom = state.sensorAtBottom ? state.R2 : state.R1;
+            const rSymbol = state.sensorAtBottom ? 'R₂' : 'R₁';
+            formulaBox.textContent = `V_out = V_in x (${rSymbol} / (R₁ + R₂)) = ${state.Vin.toFixed(1)} V x (${rBottom.toFixed(2)} / (${state.R1.toFixed(2)} + ${state.R2.toFixed(2)})) = ${state.V_bottom.toFixed(2)} V`;
+
+            // Update Practical Application Status Card & Exam Steps
+            updateEducationalText();
+        }
+
+        function updateEducationalText() {
+            const appTitle = document.getElementById('app-title');
+            const appDesc = document.getElementById('app-description');
+            const appDot = document.getElementById('app-indicator-dot');
+            const appBadge = document.getElementById('app-status-badge');
+
+            const regimeBadge = document.getElementById('regime-badge');
+            const s1 = document.getElementById('step-1-text');
+            const s2 = document.getElementById('step-2-text');
+            const s3 = document.getElementById('step-3-text');
+            const s4 = document.getElementById('step-4-text');
+
+            const gTitle = document.getElementById('graph-title');
+            const gSub = document.getElementById('graph-subtitle');
+
+            const isTriggered = state.V_bottom >= (state.Vin * 0.5);
+
+            if (state.mode === 'thermistor') {
+                gTitle.textContent = state.graphType === 'R'
+                    ? 'Characteristic Curve: Resistance R₂ vs Temperature T'
+                    : 'Sensing Output: V_out vs Temperature T';
+                gSub.textContent = 'Exponential NTC resistance drop as thermal energy promotes charge carriers';
+
+                if (state.sensorAtBottom) {
+                    appTitle.textContent = 'Automatic Frost / Heater Controller (V_out across Thermistor)';
+                    appDesc.textContent = 'As temperature drops, R₂ rises so V_out rises above 0.5 x V_in to switch ON a heater.';
+                } else {
+                    appTitle.textContent = 'Automatic Cooling Fan Controller (V_out across Fixed R₁)';
+                    appDesc.textContent = 'As temperature rises, R₂ drops so V_out across R₁ rises above 0.5 x V_in to switch ON a fan.';
+                }
+
+                if (state.tempC >= 60) {
+                    regimeBadge.textContent = 'High Temp (Low R₂)';
+                    regimeBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40';
+                    s1.textContent = `At ${state.tempC} °C, strong thermal energy causes vigorous semiconductor atomic vibrations.`;
+                    s2.textContent = 'Outer-shell electrons (Valence Band) absorb heat, jump into the Conduction Band, and are pulled right by the p.d.';
+                    s3.textContent = `Charge carrier number density (n, in m⁻³) is high, so thermistor resistance drops to ${formatResistance(state.R2)}.`;
+                } else if (state.tempC <= 5) {
+                    regimeBadge.textContent = 'Cold (High R₂)';
+                    regimeBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+                    s1.textContent = `At ${state.tempC} °C, thermal energy is removed so conduction electrons recombine back into the outer atomic shells.`;
+                    s2.textContent = 'Almost all electrons remain bound in the outer shell (Valence Band); very few remain in the Conduction Band.';
+                    s3.textContent = `Charge carrier density (n) is very low, so thermistor resistance is high (${formatResistance(state.R2)}).`;
+                } else {
+                    regimeBadge.textContent = 'Moderate Temp';
+                    regimeBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                    s1.textContent = `At ${state.tempC} °C, moderate thermal energy vibrates the semiconductor atoms.`;
+                    s2.textContent = 'Outer-shell valence electrons absorb thermal energy, promote to the Conduction Band, and drift towards (+) under the p.d.';
+                    s3.textContent = `Carrier density (n) gives a thermistor resistance of ${formatResistance(state.R2)} (from I = nAvq).`;
+                }
+
+                s4.textContent = state.sensorAtBottom
+                    ? `V_out across the thermistor is ${state.V_bottom.toFixed(2)} V while fixed resistor R₁ takes ${state.V_top.toFixed(2)} V.`
+                    : `V_out across fixed resistor R₁ is ${state.V_bottom.toFixed(2)} V while the thermistor takes ${state.V_top.toFixed(2)} V.`;
+
+            } else if (state.mode === 'ldr') {
+                gTitle.textContent = state.graphType === 'R'
+                    ? 'Characteristic Curve: Resistance R₂ vs Light Intensity L'
+                    : 'Sensing Output: V_out vs Light Intensity L';
+                gSub.textContent = 'Non-linear resistance drop as incident electromagnetic light waves liberate outer-shell electrons';
+
+                if (state.sensorAtBottom) {
+                    appTitle.textContent = 'Automatic Street Light Sensor (V_out across LDR)';
+                    appDesc.textContent = 'In darkness, LDR resistance R₂ is very high so V_out rises above threshold to switch ON the lamp.';
+                } else {
+                    appTitle.textContent = 'Daylight / Solar Tracker Trigger (V_out across Fixed R₁)';
+                    appDesc.textContent = 'In bright light, LDR resistance drops so V_out across R₁ rises to activate solar equipment.';
+                }
+
+                if (state.lux >= 500) {
+                    regimeBadge.textContent = 'Bright Light (Low R₂)';
+                    regimeBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/40';
+                    s1.textContent = `At ${state.lux} lx, intense electromagnetic light waves transfer energy to the semiconductor atoms.`;
+                    s2.textContent = 'Outer-shell valence electrons absorb wave energy, jump into the Conduction Band, and are pulled towards (+) by the p.d.';
+                    s3.textContent = `Free electron density (n, in m⁻³) surges, reducing LDR resistance to ${formatResistance(state.R2)}.`;
+                } else if (state.lux <= 60) {
+                    regimeBadge.textContent = 'Darkness (High R₂)';
+                    regimeBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-600';
+                    s1.textContent = `At ${state.lux} lx (dim/darkness), light wave energy drops so electrons recombine back into the outer shells.`;
+                    s2.textContent = 'Almost all electrons remain orbiting in the outer shell (Valence Band); minimal electrons stay in the Conduction Band.';
+                    s3.textContent = `With minimal free charge carriers (n), LDR resistance climbs to ${formatResistance(state.R2)}.`;
+                } else {
+                    regimeBadge.textContent = 'Indoor Light Waves';
+                    regimeBadge.className = 'text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+                    s1.textContent = `At ${state.lux} lx, continuous light waves transfer energy to the semiconductor atoms.`;
+                    s2.textContent = 'Outer-shell electrons absorb wave energy, jump into the Conduction Band, and are pulled towards (+) by the p.d.';
+                    s3.textContent = `Increased charge carrier density (n) sets LDR resistance to ${formatResistance(state.R2)}.`;
+                }
+
+                s4.textContent = state.sensorAtBottom
+                    ? `V_out across the LDR is ${state.V_bottom.toFixed(2)} V while fixed resistor R₁ takes ${state.V_top.toFixed(2)} V.`
+                    : `V_out across fixed resistor R₁ is ${state.V_bottom.toFixed(2)} V while the LDR takes ${state.V_top.toFixed(2)} V.`;
+            }
+
+            // Update application badge state
+            if (isTriggered) {
+                appDot.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]';
+                appBadge.className = 'inline-block px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                appBadge.textContent = 'OUTPUT ON (V_out ≥ 0.5 V_in)';
+            } else {
+                appDot.className = 'w-3 h-3 rounded-full bg-slate-600';
+                appBadge.className = 'inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700';
+                appBadge.textContent = 'OUTPUT OFF (V_out < 0.5 V_in)';
+            }
+        }
+
+        // ============================================================================
+        // CANVAS RESIZE HANDLER
+        // ============================================================================
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            [circuitCanvas, microCanvas, graphCanvas].forEach(canvas => {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                const ctx = canvas.getContext('2d');
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            });
+        }
+        window.addEventListener('resize', resizeCanvases);
+
+        // ============================================================================
+        // HELPER: CONTINUOUS SINUSOIDAL ELECTROMAGNETIC LIGHT WAVE RENDERER
+        // ============================================================================
+        function drawLightWaveTrain(ctx, x1, y1, x2, y2, phase, amplitude, wavelength, alpha) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const len = Math.hypot(dx, dy);
+            if (len < 10) return;
+            const angle = Math.atan2(dy, dx);
+
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(angle);
+
+            // Propagating sinusoidal electromagnetic wave
+            ctx.strokeStyle = `rgba(250, 204, 21, ${alpha})`;
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            const headSpace = 9;
+            const waveLen = Math.max(8, len - headSpace);
+            for (let d = 0; d <= waveLen; d += 2) {
+                // Taper envelope slightly near source and tip for clean wave appearance
+                const env = Math.min(1, d / 10) * Math.min(1, (waveLen - d) / 8);
+                const wY = Math.sin((d / wavelength) * Math.PI * 2 - phase) * amplitude * env;
+                if (d === 0) ctx.moveTo(d, wY);
+                else ctx.lineTo(d, wY);
+            }
+            ctx.stroke();
+
+            // Subtle E-field transverse oscillation bars at crests/troughs
+            ctx.strokeStyle = `rgba(254, 240, 138, ${alpha * 0.45})`;
+            ctx.lineWidth = 1.0;
+            for (let d = 10; d < waveLen - 8; d += wavelength / 2) {
+                const env = Math.min(1, d / 10) * Math.min(1, (waveLen - d) / 8);
+                const wY = Math.sin((d / wavelength) * Math.PI * 2 - phase) * amplitude * env;
+                ctx.beginPath();
+                ctx.moveTo(d, 0);
+                ctx.lineTo(d, wY);
+                ctx.stroke();
+            }
+
+            // Propagation direction arrowhead at the wavefront tip
+            ctx.fillStyle = `rgba(250, 204, 21, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(len, 0);
+            ctx.lineTo(len - 8, -4);
+            ctx.lineTo(len - 8, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 1. MACROSCOPIC CIRCUIT SCHEMATIC RENDERER (BRITISH STANDARD SYMBOLS)
+        // ============================================================================
+        function drawCircuitCanvas() {
+            const w = circuitCanvas.parentElement.clientWidth;
+            const h = circuitCanvas.parentElement.clientHeight;
+            const ctx = ctxCircuit;
+            ctx.clearRect(0, 0, w, h);
+
+            // Subtle engineering grid
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            const gridSize = 24;
+            for (let x = 0; x < w; x += gridSize) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            drawPotentialDividerCircuit(ctx, w, h);
+        }
+
+        function drawPotentialDividerCircuit(ctx, w, h) {
+            const leftX = Math.max(55, w * 0.14);
+            const midX = w * 0.50;
+            const voltX = Math.min(w - 50, w * 0.82);
+            const topY = 38;
+            const botY = h - 38;
+            const midY = (topY + botY) / 2;
+
+            // Main Loop Wires
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(leftX, topY);
+            ctx.lineTo(midX, topY);
+            ctx.lineTo(midX, botY);
+            ctx.lineTo(leftX, botY);
+            ctx.lineTo(leftX, topY);
+            ctx.stroke();
+
+            // Draw animated current particles around the loop
+            const speed = Math.min(3.5, Math.max(0.15, state.I_mA * 0.45));
+            const dir = state.conventionalFlow ? 1 : -1;
+            state.circuitPhase = (state.circuitPhase + speed * dir + 1000) % 40;
+
+            ctx.fillStyle = state.conventionalFlow ? '#fbbf24' : '#38bdf8';
+            const loopPerim = 2 * ((midX - leftX) + (botY - topY));
+            for (let d = state.circuitPhase; d < loopPerim; d += 40) {
+                let px, py;
+                const seg1 = midX - leftX;
+                const seg2 = seg1 + (botY - topY);
+                const seg3 = seg2 + (midX - leftX);
+                if (d < seg1) {
+                    px = leftX + d; py = topY;
+                } else if (d < seg2) {
+                    px = midX; py = topY + (d - seg1);
+                } else if (d < seg3) {
+                    px = midX - (d - seg2); py = botY;
+                } else {
+                    px = leftX; py = botY - (d - seg3);
+                }
+                ctx.beginPath();
+                ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // DC Power Supply on Left Branch
+            const batY = midY;
+            ctx.fillStyle = '#080d1a';
+            ctx.fillRect(leftX - 18, batY - 26, 36, 52);
+            // Long positive line (top) & short thick negative line (bottom)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(leftX - 16, batY - 8); ctx.lineTo(leftX + 16, batY - 8);
+            ctx.stroke();
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(leftX - 9, batY + 8); ctx.lineTo(leftX + 9, batY + 8);
+            ctx.stroke();
+
+            // + and - signs and Vin readout
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('+', leftX - 12, batY - 14);
+            ctx.fillText('-', leftX - 12, batY + 22);
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillText(`V_in = ${state.Vin.toFixed(1)} V`, leftX, batY + 42);
+
+            // Ammeter in Top Wire
+            const ammX = (leftX + midX) / 2;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(ammX, topY, 16, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 12px "Inter", sans-serif';
+            ctx.fillText('A', ammX, topY + 4);
+            // Ammeter Digital Pill
+            drawTelemetryPill(ctx, ammX, topY + 29, `I = ${state.I_mA.toFixed(2)} mA`, '#38bdf8');
+
+            // Top and Bottom Divider Positions
+            const compTopY = topY + (midY - topY) * 0.52;
+            const compBotY = midY + (botY - midY) * 0.48;
+
+            // Parallel Voltmeter Wires for Top and Bottom components
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 1.5;
+            // Top Voltmeter branch
+            ctx.beginPath();
+            ctx.moveTo(midX, topY + 18);
+            ctx.lineTo(voltX, topY + 18);
+            ctx.lineTo(voltX, midY - 8);
+            ctx.lineTo(midX, midY - 8);
+            ctx.stroke();
+
+            // Bottom Voltmeter branch (V_out)
+            ctx.strokeStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(midX, midY + 8);
+            ctx.lineTo(voltX, midY + 8);
+            ctx.lineTo(voltX, botY - 18);
+            ctx.lineTo(midX, botY - 18);
+            ctx.stroke();
+
+            // Junction dots
+            [topY + 18, midY - 8, midY + 8, botY - 18].forEach(jy => {
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath(); ctx.arc(midX, jy, 3, 0, Math.PI * 2); ctx.fill();
+            });
+
+            // Draw Top and Bottom Components (Fixed Resistor vs Sensor)
+            if (state.sensorAtBottom) {
+                drawBritishResistor(ctx, midX, compTopY, `R₁ = ${formatResistance(state.R1)}`, '#fbbf24');
+                drawBritishSensor(ctx, midX, compBotY, state.mode, `R₂ = ${formatResistance(state.R2)}`);
+            } else {
+                drawBritishSensor(ctx, midX, compTopY, state.mode, `R₂ = ${formatResistance(state.R2)}`);
+                drawBritishResistor(ctx, midX, compBotY, `R₁ = ${formatResistance(state.R1)}`, '#fbbf24');
+            }
+
+            // Draw Top Voltmeter V1
+            drawVoltmeterSymbol(ctx, voltX, compTopY, 'V₁', `${state.V_top.toFixed(2)} V`, '#94a3b8');
+            // Draw Bottom Voltmeter V_out
+            drawVoltmeterSymbol(ctx, voltX, compBotY, 'V_out', `${state.V_bottom.toFixed(2)} V`, '#10b981');
+        }
+
+        function drawBritishResistor(ctx, x, y, label, color) {
+            const rw = 22, rh = 48;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(x - rw / 2, y - rh / 2, rw, rh);
+            ctx.strokeRect(x - rw / 2, y - rh / 2, rw, rh);
+
+            // Component label to the left
+            ctx.fillStyle = color;
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText(label, x - rw / 2 - 10, y + 4);
+        }
+
+        function drawBritishSensor(ctx, x, y, mode, label) {
+            const rw = 22, rh = 48;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = mode === 'thermistor' ? '#f97316' : '#facc15';
+            ctx.lineWidth = 2.5;
+
+            if (mode === 'ldr') {
+                // Circle around LDR
+                ctx.beginPath();
+                ctx.arc(x, y, 32, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            ctx.fillRect(x - rw / 2, y - rh / 2, rw, rh);
+            ctx.strokeRect(x - rw / 2, y - rh / 2, rw, rh);
+
+            if (mode === 'thermistor') {
+                // Standard British NTC Thermistor hockey-stick line
+                ctx.strokeStyle = '#f97316';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(x - 18, y + 20);
+                ctx.lineTo(x - 10, y + 20);
+                ctx.lineTo(x + 16, y - 22);
+                ctx.stroke();
+                ctx.fillStyle = '#fdba74';
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('NTC Thermistor', x - 22, y - 6);
+                ctx.fillStyle = '#f97316';
+                ctx.fillText(label, x - 22, y + 10);
+            } else {
+                // Incoming wavy light rays for LDR symbol
+                for (let i = -1; i <= 0; i++) {
+                    const ay = y - 10 + i * 15;
+                    drawLightWaveTrain(ctx, x - 48, ay - 16, x - 23, ay + 2, state.time * 0.18, 2.8, 12, 0.95);
+                }
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'right';
+                ctx.fillText('LDR Sensor', x - 50, y - 2);
+                ctx.fillStyle = '#facc15';
+                ctx.fillText(label, x - 50, y + 14);
+            }
+        }
+
+        function drawVoltmeterSymbol(ctx, x, y, symbol, reading, color) {
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y - 10, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = color;
+            ctx.font = 'bold 11px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('V', x, y - 6);
+
+            drawTelemetryPill(ctx, x, y + 20, `${symbol} = ${reading}`, color);
+        }
+
+        function drawTelemetryPill(ctx, x, y, text, borderColor) {
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            const tw = ctx.measureText(text).width + 14;
+            ctx.fillStyle = '#090d16';
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(x - tw / 2, y - 10, tw, 20, 6);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, x, y + 4);
+        }
+
+        // ============================================================================
+        // 2. MICROSCOPIC SEMICONDUCTOR & BAND DIAGRAM RENDERER
+        // ============================================================================
+        function drawMicroCanvas() {
+            const w = microCanvas.parentElement.clientWidth;
+            const h = microCanvas.parentElement.clientHeight;
+            const ctx = ctxMicro;
+            ctx.clearRect(0, 0, w, h);
+
+            if (state.microView === 'split') {
+                const splitX = Math.floor(w * 0.52);
+                drawSemiconductorLattice(ctx, 0, 0, splitX - 6, h);
+                // Divider line
+                ctx.strokeStyle = '#334155';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(splitX, 10); ctx.lineTo(splitX, h - 10); ctx.stroke();
+                drawEnergyBandDiagram(ctx, splitX + 6, 0, w - splitX - 6, h);
+            } else if (state.microView === 'lattice') {
+                drawSemiconductorLattice(ctx, 0, 0, w, h);
+            } else {
+                drawEnergyBandDiagram(ctx, 0, 0, w, h);
+            }
+        }
+
+        function drawSemiconductorLattice(ctx, x0, y0, w, h) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x0, y0, w, h);
+            ctx.clip();
+
+            const padX = 28;
+            const padY = 36;
+            const chanW = w - padX * 2;
+            const chanH = h - padY * 2;
+            const chanX = x0 + padX;
+            const chanY = y0 + padY;
+
+            // Background glow for thermal or light energy
+            if (state.mode === 'thermistor') {
+                const heatAlpha = Math.max(0, (state.tempC + 20) / 140) * 0.28;
+                const grad = ctx.createLinearGradient(chanX, chanY + chanH, chanX, chanY);
+                grad.addColorStop(0, `rgba(249, 115, 22, ${heatAlpha})`);
+                grad.addColorStop(1, 'rgba(15, 23, 42, 0.2)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(chanX, chanY, chanW, chanH);
+            } else if (state.mode === 'ldr') {
+                const lightAlpha = (state.lux / 1000) * 0.25;
+                const grad = ctx.createLinearGradient(chanX, chanY, chanX, chanY + chanH);
+                grad.addColorStop(0, `rgba(250, 204, 21, ${lightAlpha})`);
+                grad.addColorStop(1, 'rgba(15, 23, 42, 0.2)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(chanX, chanY, chanW, chanH);
+            }
+
+            // Semiconductor Block Border & Electrodes
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(chanX, chanY, chanW, chanH);
+
+            // Left Negative Electrode & Right Positive Electrode
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+            ctx.fillRect(chanX - 10, chanY, 10, chanH);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.18)';
+            ctx.fillRect(chanX + chanW, chanY, 10, chanH);
+
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#38bdf8';
+            ctx.textAlign = 'left';
+            ctx.fillText('(-) Cathode', chanX, chanY - 10);
+            ctx.fillStyle = '#fb7185';
+            ctx.textAlign = 'right';
+            ctx.fillText('(+) Anode [Drift of e⁻ ▶]', chanX + chanW, chanY - 10);
+
+            // Crystal Lattice Ions Grid (4x3)
+            const cols = 5, rows = 3;
+            const vibAmp = state.mode === 'thermistor'
+                ? 0.4 + Math.max(0, (state.tempC + 25) / 145) * 4.8
+                : 1.2;
+
+            let holeCount = 0;
+            const maxHoles = Math.round(state.carrierDensityNorm * 12);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    const bx = chanX + (c + 0.5) * (chanW / cols);
+                    const by = chanY + (r + 0.5) * (chanH / rows);
+                    const vx = Math.sin(state.time * 0.18 + r * 2 + c) * vibAmp;
+                    const vy = Math.cos(state.time * 0.21 + c * 3 - r) * vibAmp;
+
+                    // Covalent bond lines
+                    ctx.strokeStyle = 'rgba(71, 85, 105, 0.4)';
+                    ctx.lineWidth = 2;
+                    if (c < cols - 1) {
+                        ctx.beginPath(); ctx.moveTo(bx + vx, by + vy); ctx.lineTo(bx + (chanW / cols), by); ctx.stroke();
+                    }
+                    if (r < rows - 1) {
+                        ctx.beginPath(); ctx.moveTo(bx + vx, by + vy); ctx.lineTo(bx, by + (chanH / rows)); ctx.stroke();
+                    }
+
+                    // Lattice Atom Core
+                    ctx.fillStyle = '#334155';
+                    ctx.strokeStyle = '#64748b';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(bx + vx, by + vy, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Show positive Hole (h+) if an electron was liberated
+                    if (holeCount < maxHoles && (r + c) % 2 === 0) {
+                        holeCount++;
+                        ctx.strokeStyle = '#fb7185';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.arc(bx + vx + 13, by + vy - 10, 4.5, 0, Math.PI * 2);
+                        ctx.stroke();
+                    } else {
+                        // Bound valence electron oscillating slightly
+                        ctx.fillStyle = '#64748b';
+                        ctx.beginPath();
+                        ctx.arc(bx + vx + 12, by + vy - 9, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // Free Conduction Electrons drifting toward (+) Anode on right
+            const activeElectrons = Math.max(2, Math.round(state.carrierDensityNorm * 38));
+            const driftSpeed = 0.002 + (state.I_mA / 25) * 0.012;
+
+            for (let i = 0; i < activeElectrons; i++) {
+                const p = freeElectrons[i];
+                p.x = (p.x + driftSpeed) % 1.0;
+                p.y += p.vy;
+                if (p.y < 0.1 || p.y > 0.9) p.vy *= -1;
+
+                const ex = chanX + p.x * chanW;
+                const ey = chanY + p.y * chanH;
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.shadowColor = '#38bdf8';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(ex, ey, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // Incident Continuous Light Waves for LDR mode (NO discrete photon particles)
+            if (state.mode === 'ldr' && state.lux > 10) {
+                const numWaves = Math.max(1, Math.ceil((state.lux / 1000) * 5));
+                const waveAmp = 3.0 + (state.lux / 1000) * 3.5;
+                const alpha = 0.45 + (state.lux / 1000) * 0.50;
+                for (let i = 0; i < numWaves; i++) {
+                    const wx = chanX + ((i + 0.5) / numWaves) * chanW;
+                    drawLightWaveTrain(
+                        ctx,
+                        wx - 16,
+                        chanY - 16,
+                        wx + 8,
+                        chanY + chanH * 0.48,
+                        state.time * 0.16 + i * 1.1,
+                        waveAmp,
+                        18,
+                        alpha
+                    );
+                }
+            }
+
+            // Bottom readout caption
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            const carrierPct = Math.round(state.carrierDensityNorm * 100);
+            ctx.fillText(`Active Conduction Electrons (n): ${activeElectrons} units (${carrierPct}% density)`, x0 + w / 2, h - 10);
+
+            ctx.restore();
+        }
+
+        function drawEnergyBandDiagram(ctx, x0, y0, w, h) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x0, y0, w, h);
+            ctx.clip();
+
+            const padX = 32;
+            const bx = x0 + padX;
+            const bw = w - padX * 2;
+            const isCompact = w < 480;
+            const numAtoms = isCompact ? 3 : 4;
+
+            // Synchronize the 1-to-1 electron promotion / recombination state with current temperature/light
+            syncElectronPromotionState(numAtoms);
+
+            // 1. CONDUCTION BAND CHANNEL (TOP) WITH (-) AND (+) P.D. TERMINALS
+            const cbY = 24;
+            const cbH = 68;
+            // Strict vertical clamping bounds inside Conduction Band so electrons NEVER escape above or below it
+            const cbMinY = cbY + 24;
+            const cbMaxY = cbY + cbH - 10;
+
+            // Electric field gradient across the Conduction Band showing applied p.d.
+            const cbGrad = ctx.createLinearGradient(bx, cbY, bx + bw, cbY);
+            cbGrad.addColorStop(0, 'rgba(56, 189, 248, 0.20)');
+            cbGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.10)');
+            cbGrad.addColorStop(1, 'rgba(244, 63, 94, 0.24)');
+            ctx.fillStyle = cbGrad;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.8;
+            ctx.fillRect(bx, cbY, bw, cbH);
+            ctx.strokeRect(bx, cbY, bw, cbH);
+
+            // Left Negative (-) Terminal Plate
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(bx - 12, cbY - 2, 12, cbH + 4);
+            ctx.fillStyle = '#e0f2fe';
+            ctx.font = 'bold 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('−', bx - 6, cbY + cbH / 2 + 4);
+
+            // Right Positive (+) Terminal Plate
+            ctx.fillStyle = '#e11d48';
+            ctx.fillRect(bx + bw, cbY - 2, 12, cbH + 4);
+            ctx.fillStyle = '#ffe4e6';
+            ctx.fillText('+', bx + bw + 6, cbY + cbH / 2 + 4);
+
+            // Header & P.D. Pull Indicator inside Conduction Band
+            ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#7dd3fc';
+            ctx.textAlign = 'left';
+            ctx.fillText('CONDUCTION BAND (Promoted e⁻ pulled right by p.d.)', bx + 8, cbY + 14);
+
+            const sensorPd = state.sensorAtBottom ? state.V_bottom : state.V_top;
+            ctx.fillStyle = '#fda4af';
+            ctx.textAlign = 'right';
+            ctx.fillText(`p.d. = ${sensorPd.toFixed(2)} V ➔ (+)`, bx + bw - 8, cbY + 14);
+
+            // Subtle background electric force arrows inside Conduction Band
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.28)';
+            ctx.lineWidth = 1.2;
+            const arrowY = cbY + cbH - 10;
+            ctx.beginPath();
+            ctx.moveTo(bx + 16, arrowY);
+            ctx.lineTo(bx + bw - 16, arrowY);
+            ctx.stroke();
+            for (let ax = bx + 65; ax < bx + bw - 20; ax += 85) {
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.42)';
+                ctx.beginPath();
+                ctx.moveTo(ax, arrowY);
+                ctx.lineTo(ax - 7, arrowY - 3.5);
+                ctx.lineTo(ax - 7, arrowY + 3.5);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // 2. BAND GAP REGION (MIDDLE)
+            const gapY = cbY + cbH;
+            const gapH = 38;
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.4)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(bx, gapY + gapH / 2);
+            ctx.lineTo(bx + bw, gapY + gapH / 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            const energyLabel = state.mode === 'thermistor'
+                ? '▲ Promotion across Band Gap (Thermal Energy)  |  ▼ Recombination on Cooling'
+                : '▲ Promotion across Band Gap (Light Wave Energy)  |  ▼ Recombination on Dimming';
+            ctx.fillText(energyLabel, bx + bw / 2, gapY + gapH / 2 - 4);
+
+            // 3. CONVENTIONAL BOHR ATOMIC SHELLS (VALENCE BAND = OUTER SHELL)
+            const atomZoneY = gapY + gapH;
+            const atomZoneH = h - atomZoneY - 18;
+            const atomCenterY = atomZoneY + atomZoneH * 0.52;
+            const outerRadius = Math.min(35, Math.max(23, Math.min(bw / (numAtoms * 2.55), atomZoneH * 0.46)));
+            const innerRadius = outerRadius * 0.50;
+
+            // Band Bracket Label for Outer Shells
+            ctx.fillStyle = '#d8b4fe';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('VALENCE BAND (Outer Atomic Shells)', bx + 4, atomZoneY + 11);
+
+            // Thermal vibration amplitude for nuclei
+            const vibAmp = state.mode === 'thermistor'
+                ? 0.3 + Math.max(0, (state.tempC + 25) / 145) * 3.6
+                : 0.6;
+
+            const atomCenters = [];
+            for (let a = 0; a < numAtoms; a++) {
+                const axBase = bx + (a + 0.5) * (bw / numAtoms);
+                const vx = Math.sin(state.time * 0.22 + a * 1.7) * vibAmp;
+                const vy = Math.cos(state.time * 0.25 + a * 2.3) * vibAmp;
+                const ax = axBase + vx;
+                const ay = atomCenterY + vy;
+                atomCenters.push({ x: ax, y: ay });
+
+                // Thermal glow around atom in thermistor mode
+                if (state.mode === 'thermistor' && state.tempC > 10) {
+                    const heatAlpha = Math.min(0.35, ((state.tempC + 20) / 140) * 0.32);
+                    const radGrad = ctx.createRadialGradient(ax, ay, 4, ax, ay, outerRadius * 1.35);
+                    radGrad.addColorStop(0, `rgba(249, 115, 22, ${heatAlpha})`);
+                    radGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                    ctx.fillStyle = radGrad;
+                    ctx.beginPath();
+                    ctx.arc(ax, ay, outerRadius * 1.35, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Inner Shell (Core Electrons)
+                ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(ax, ay, innerRadius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 2 Inner Shell Orbiting Electrons (always tightly bound)
+                for (let ie = 0; ie < 2; ie++) {
+                    const iAngle = state.time * 0.045 + ie * Math.PI + a;
+                    const iex = ax + Math.cos(iAngle) * innerRadius;
+                    const iey = ay + Math.sin(iAngle) * innerRadius;
+                    ctx.fillStyle = '#64748b';
+                    ctx.beginPath();
+                    ctx.arc(iex, iey, 2.6, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Outer Shell = VALENCE BAND
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(ax, ay, outerRadius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Positive Atomic Nucleus (+Z)
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.arc(ax, ay, 8.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#fda4af';
+                ctx.font = 'bold 8px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('+Z', ax, ay + 3);
+            }
+
+            // 4. INCIDENT CONTINUOUS ELECTROMAGNETIC LIGHT WAVES (LDR MODE)
+            if (state.mode === 'ldr' && state.lux > 10) {
+                const waveAlpha = 0.40 + (state.lux / 1000) * 0.55;
+                const waveAmp = 2.8 + (state.lux / 1000) * 3.8;
+                for (let a = 0; a < numAtoms; a++) {
+                    const targetAtom = atomCenters[a];
+                    drawLightWaveTrain(
+                        ctx,
+                        targetAtom.x - 24,
+                        gapY - 4,
+                        targetAtom.x - 4,
+                        targetAtom.y - outerRadius + 2,
+                        state.time * 0.18 + a * 0.9,
+                        waveAmp,
+                        16,
+                        waveAlpha
+                    );
+                }
+            }
+
+            // 5. UPDATE & DRAW EVERY VALENCE SLOT (BOUND, PROMOTING, CONDUCTING, OR RECOMBINING)
+            const totalSlots = numAtoms * 4;
+            const driftSpeed = 0.0038 + (state.I_mA / 18) * 0.012;
+            let activeConductionCount = 0;
+
+            for (let i = 0; i < totalSlots; i++) {
+                const sl = valenceSlots[i];
+                const atomIdx = i % numAtoms;
+                const shellSlot = Math.floor(i / numAtoms); // 0..3 around outer shell
+                const atom = atomCenters[atomIdx];
+
+                // Instantaneous position of this slot on the atom's outer valence shell
+                const vAngle = state.time * 0.024 + (shellSlot * Math.PI / 2) + atomIdx * 0.5;
+                const shellX = atom.x + Math.cos(vAngle) * outerRadius;
+                const shellY = atom.y + Math.sin(vAngle) * outerRadius;
+
+                // Strictly clamped target Y inside the Conduction Band
+                const laneY = Math.min(cbMaxY, Math.max(cbMinY, cbMinY + sl.cbLane * ((cbMaxY - cbMinY) / 2)));
+
+                if (sl.status === 'bound') {
+                    // Draw bound valence electron orbiting on the outer shell
+                    ctx.fillStyle = '#c084fc';
+                    ctx.beginPath();
+                    ctx.arc(shellX, shellY, 3.8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                } else {
+                    // Slot is empty in the outer shell -> always draw the positive Hole (h+) on the outer shell
+                    ctx.strokeStyle = '#fb7185';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.arc(shellX, shellY, 4.0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    if (sl.status === 'promoting') {
+                        activeConductionCount++;
+                        if (sl.progress === 0) {
+                            sl.startX = atom.x;
+                            sl.startY = atom.y - outerRadius;
+                        }
+                        sl.progress = Math.min(1.0, sl.progress + 0.045);
+
+                        // Interpolate strictly from top of outer shell UP to laneY inside Conduction Band
+                        const curX = sl.startX;
+                        const curY = Math.max(cbMinY, sl.startY + (laneY - sl.startY) * sl.progress);
+
+                        // Dashed upward promotion arrow
+                        ctx.strokeStyle = state.mode === 'thermistor' ? '#f97316' : '#facc15';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([2, 2]);
+                        ctx.beginPath();
+                        ctx.moveTo(sl.startX, sl.startY);
+                        ctx.lineTo(curX, curY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Promoting Electron
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.shadowColor = '#38bdf8';
+                        ctx.shadowBlur = 8;
+                        ctx.beginPath();
+                        ctx.arc(curX, curY, 4.3, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+
+                        if (sl.progress >= 1.0) {
+                            sl.status = 'conducting';
+                            // Enter Conduction Band at this atom's horizontal X coordinate
+                            sl.cbNormX = Math.min(0.98, Math.max(0.02, (curX - (bx + 10)) / (bw - 20)));
+                        }
+
+                    } else if (sl.status === 'conducting') {
+                        activeConductionCount++;
+                        // Drift horizontally to the right toward (+) terminal, wrapping cleanly from (-) to (+)
+                        sl.cbNormX = (sl.cbNormX + driftSpeed) % 1.0;
+                        const cx = bx + 10 + sl.cbNormX * (bw - 20);
+                        // Strictly confined vertically inside Conduction Band [cbMinY, cbMaxY]
+                        const cy = laneY;
+
+                        // Motion streak showing pull toward (+) terminal
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                        ctx.lineWidth = 2.0;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.max(bx + 6, cx - 15), cy);
+                        ctx.lineTo(cx, cy);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#38bdf8';
+                        ctx.shadowColor = '#38bdf8';
+                        ctx.shadowBlur = 7;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+
+                    } else if (sl.status === 'recombining') {
+                        // Cooling / dimming: Electron drops DOWN from the Conduction Band back into the outer-shell hole
+                        if (sl.progress === 0) {
+                            sl.startX = bx + 10 + sl.cbNormX * (bw - 20);
+                            sl.startY = laneY;
+                        }
+                        sl.progress = Math.min(1.0, sl.progress + 0.05);
+
+                        const curX = sl.startX + (shellX - sl.startX) * sl.progress;
+                        const curY = Math.max(cbMinY, sl.startY + (shellY - sl.startY) * sl.progress);
+
+                        // Downward recombination trail
+                        ctx.strokeStyle = 'rgba(192, 132, 252, 0.65)';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([2, 2]);
+                        ctx.beginPath();
+                        ctx.moveTo(sl.startX, sl.startY);
+                        ctx.lineTo(curX, curY);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.fillStyle = '#c084fc';
+                        ctx.beginPath();
+                        ctx.arc(curX, curY, 4.0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (sl.progress >= 1.0) {
+                            sl.status = 'bound';
+                        }
+                    }
+                }
+            }
+
+            // Bottom summary caption
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                `Outer-Shell Valence e⁻ in Conduction Band: ${activeConductionCount}/${totalSlots}  |  Pulled to (+) by p.d. (I = ${state.I_mA.toFixed(2)} mA)`,
+                x0 + w / 2,
+                h - 5
+            );
+
+            ctx.restore();
+        }
+
+        // ============================================================================
+        // 3. LIVE DYNAMIC CHARACTERISTIC GRAPH RENDERER
+        // ============================================================================
+        function drawGraphCanvas() {
+            const w = graphCanvas.parentElement.clientWidth;
+            const h = graphCanvas.parentElement.clientHeight;
+            const ctx = ctxGraph;
+            ctx.clearRect(0, 0, w, h);
+
+            const padL = 52, padR = 22, padT = 18, padB = 34;
+            const gw = w - padL - padR;
+            const gh = h - padT - padB;
+
+            // Grid lines
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const gy = padT + (i / 4) * gh;
+                ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + gw, gy); ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(padL, padT);
+            ctx.lineTo(padL, padT + gh);
+            ctx.lineTo(padL + gw, padT + gh);
+            ctx.stroke();
+
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#94a3b8';
+
+            if (state.mode === 'thermistor') {
+                // X axis: -20 to 120 °C
+                ctx.textAlign = 'center';
+                ctx.fillText('-20 °C', padL, h - 8);
+                ctx.fillText('50 °C', padL + gw * 0.5, h - 8);
+                ctx.fillText('120 °C', padL + gw, h - 8);
+
+                ctx.beginPath();
+                ctx.strokeStyle = state.graphType === 'R' ? '#f97316' : '#10b981';
+                ctx.lineWidth = 2.5;
+
+                for (let px = 0; px <= gw; px += 3) {
+                    const t = -20 + (px / gw) * 140;
+                    const tk = t + 273.15;
+                    const r = Math.max(0.08, Math.min(25.0, 2.5 * Math.exp(3100 * ((1 / tk) - (1 / 298.15)))));
+                    let normY;
+                    if (state.graphType === 'R') {
+                        normY = r / 20.0;
+                    } else {
+                        const rOut = state.sensorAtBottom ? r : state.R1;
+                        const vOut = state.Vin * (rOut / (state.R1 + r));
+                        normY = vOut / state.Vin;
+                    }
+                    const py = padT + gh - Math.min(1, Math.max(0, normY)) * gh;
+                    if (px === 0) ctx.moveTo(padL + px, py);
+                    else ctx.lineTo(padL + px, py);
+                }
+                ctx.stroke();
+
+                // Operating point cursor
+                const curX = padL + ((state.tempC + 20) / 140) * gw;
+                const curNormY = state.graphType === 'R' ? (state.R2 / 20.0) : (state.V_bottom / state.Vin);
+                const curY = padT + gh - Math.min(1, Math.max(0, curNormY)) * gh;
+                drawOperatingPoint(ctx, curX, curY, state.graphType === 'R' ? `${formatResistance(state.R2)}` : `${state.V_bottom.toFixed(2)} V`, padL, padT + gh);
+
+                // Y-axis labels
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(state.graphType === 'R' ? '20 kΩ' : `${state.Vin.toFixed(0)} V`, padL - 6, padT + 8);
+                ctx.fillText('0', padL - 6, padT + gh);
+
+            } else if (state.mode === 'ldr') {
+                // X axis: 0 to 1000 lx
+                ctx.textAlign = 'center';
+                ctx.fillText('0 lx', padL, h - 8);
+                ctx.fillText('500 lx', padL + gw * 0.5, h - 8);
+                ctx.fillText('1000 lx', padL + gw, h - 8);
+
+                ctx.beginPath();
+                ctx.strokeStyle = state.graphType === 'R' ? '#facc15' : '#10b981';
+                ctx.lineWidth = 2.5;
+
+                for (let px = 0; px <= gw; px += 3) {
+                    const lx = (px / gw) * 1000;
+                    const r = Math.max(0.20, Math.min(20.0, 85 * Math.pow(lx + 8, -0.72)));
+                    let normY;
+                    if (state.graphType === 'R') {
+                        normY = r / 20.0;
+                    } else {
+                        const rOut = state.sensorAtBottom ? r : state.R1;
+                        const vOut = state.Vin * (rOut / (state.R1 + r));
+                        normY = vOut / state.Vin;
+                    }
+                    const py = padT + gh - Math.min(1, Math.max(0, normY)) * gh;
+                    if (px === 0) ctx.moveTo(padL + px, py);
+                    else ctx.lineTo(padL + px, py);
+                }
+                ctx.stroke();
+
+                const curX = padL + (state.lux / 1000) * gw;
+                const curNormY = state.graphType === 'R' ? (state.R2 / 20.0) : (state.V_bottom / state.Vin);
+                const curY = padT + gh - Math.min(1, Math.max(0, curNormY)) * gh;
+                drawOperatingPoint(ctx, curX, curY, state.graphType === 'R' ? `${formatResistance(state.R2)}` : `${state.V_bottom.toFixed(2)} V`, padL, padT + gh);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(state.graphType === 'R' ? '20 kΩ' : `${state.Vin.toFixed(0)} V`, padL - 6, padT + 8);
+                ctx.fillText('0', padL - 6, padT + gh);
+            }
+        }
+
+        function drawOperatingPoint(ctx, x, y, label, axisX, axisY) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x, y); ctx.lineTo(x, axisY);
+            ctx.moveTo(x, y); ctx.lineTo(axisX, y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = x > 180 ? 'right' : 'left';
+            ctx.fillText(label, x + (x > 180 ? -10 : 10), Math.max(16, y - 8));
+        }
+
+        // ============================================================================
+        // MAIN 60FPS ANIMATION LOOP
+        // ============================================================================
+        function animateLoop() {
+            state.time += 1;
+            drawCircuitCanvas();
+            drawMicroCanvas();
+            drawGraphCanvas();
+            requestAnimationFrame(animateLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvases();
+            setMicroView('band');
+            updateUIReadouts();
+            animateLoop();
+        };
+    </script>
+</body>
+</html>
