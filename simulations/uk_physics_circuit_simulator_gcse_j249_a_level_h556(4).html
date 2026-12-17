@@ -1,0 +1,3755 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232563eb'/><path d='M4 16H9M23 16H28' stroke='white' stroke-width='2.6' stroke-linecap='round'/><circle cx='16' cy='16' r='7.5' fill='none' stroke='white' stroke-width='2.6'/><path d='M11.5 11.5L20.5 20.5M20.5 11.5L11.5 20.5' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>">
+    <meta name="sim-level" content="GCSE, A-Level">
+    <meta name="sim-spec" content="J249 P3.2, H556 4.2, H556 4.3, H556 6.1">
+    <meta name="sim-topic" content="Electricity">
+    <meta name="description" content="Build and test UK circuit diagrams using BS EN 60617 symbols, from GCSE I-V characteristics for resistors, filament lamps, diodes, and LDRs to A-Level potential dividers, internal resistance, and capacitor charging and discharging. Toggle between conventional current and electron flow, log live voltmeter and ammeter readings, and analyse I-V, V-I, and capacitor time-base graphs.">
+    <meta name="keywords" content="circuits, electricity, i-v characteristics, potential divider, internal resistance, capacitors, ohm's law, kirchhoff's laws">
+    <template id="sim-icon">
+      <svg viewBox="0 0 240 120" class="w-full h-full p-3" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M44 54 V24 H94 M146 24 H196 V44 M196 76 V96 H157 M147 96 H106 M78 96 H44 V66" stroke="#64748b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M32 54 H56" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M37 66 H51" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round"/>
+        <rect x="94" y="15" width="52" height="18" rx="2" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-width="2.5"/>
+        <circle cx="196" cy="60" r="22" fill="#f59e0b" fill-opacity="0.18"/>
+        <circle cx="196" cy="60" r="16" fill="#fbbf24" fill-opacity="0.22" stroke="#f59e0b" stroke-width="2.5"/>
+        <path d="M185 49 L207 71 M207 49 L185 71" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="92" cy="96" r="14" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-width="2.5"/>
+        <path d="M87 102 L92 90 L97 102 M89 98.5 H95" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M147 84 V108 M157 84 V108" stroke="#8b5cf6" stroke-width="2.8" stroke-linecap="round"/>
+        <polygon points="73,24 65,19.5 67,24 65,28.5" fill="#ef4444"/>
+        <polygon points="177,24 169,19.5 171,24 169,28.5" fill="#ef4444"/>
+        <polygon points="121,96 129,91.5 127,96 129,100.5" fill="#ef4444"/>
+      </svg>
+    </template>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UK Physics Circuit Lab — GCSE J249 &amp; A-Level H556</title>
+    <style>
+        :root {
+            --bg-app: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-panel-alt: #f8fafc;
+            --bg-header: #0f172a;
+            --bg-header-btn: #1e293b;
+            --bg-header-btn-hover: #334155;
+            --border: #e2e8f0;
+            --border-dark: #334155;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-light: #94a3b8;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #059669;
+            --success-soft: #ecfdf5;
+            --danger: #dc2626;
+            --danger-soft: #fef2f2;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --purple: #7c3aed;
+            --purple-soft: #f5f3ff;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: var(--font-sans);
+            background: var(--bg-app);
+            color: var(--text-main);
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Top Toolbar */
+        .topbar {
+            background: var(--bg-header);
+            color: #ffffff;
+            padding: 8px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+            z-index: 30;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand h1 { font-size: 14px; font-weight: 700; line-height: 1.2; }
+        .brand p { font-size: 11px; color: #94a3b8; line-height: 1.2; }
+
+        .toolbar-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .segmented {
+            display: flex;
+            background: var(--bg-header-btn);
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            padding: 2px;
+        }
+
+        .tb-btn {
+            background: var(--bg-header-btn);
+            color: #e2e8f0;
+            border: 1px solid var(--border-dark);
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.12s, color 0.12s, border-color 0.12s;
+            white-space: nowrap;
+        }
+        .tb-btn:hover { background: var(--bg-header-btn-hover); color: #ffffff; }
+        .tb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .tb-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+        .tb-btn.danger:hover { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+        .tb-btn.ortho-on {
+            background: rgba(5, 150, 105, 0.22);
+            border-color: rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+
+        .segmented .tb-btn {
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            padding: 4px 10px;
+        }
+        .segmented .tb-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .tb-sep { width: 1px; height: 22px; background: var(--border-dark); margin: 0 2px; }
+
+        .tb-select-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-header-btn);
+            border: 1px solid var(--border-dark);
+            border-radius: 7px;
+            padding: 4px 8px;
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .tb-select-wrap select {
+            background: var(--bg-header-btn);
+            color: #f8fafc;
+            border: none;
+            font-size: 12px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+        .tb-select-wrap select.preset-sel { color: #fcd34d; }
+
+        /* Workspace */
+        .workspace {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Left Palette */
+        .palette {
+            width: 215px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .panel-header {
+            padding: 9px 12px;
+            background: var(--bg-panel-alt);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .panel-header h2 {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+        .palette-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .palette-cat { margin-bottom: 12px; }
+        .palette-cat-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-light);
+            margin-bottom: 6px;
+            padding-left: 2px;
+        }
+        .palette-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .palette-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 9px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: #ffffff;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-main);
+            cursor: grab;
+            transition: all 0.12s ease;
+        }
+        .palette-item:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+        }
+        .palette-item:active { cursor: grabbing; }
+        .palette-item.active-place {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+        .palette-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Centre Canvas */
+        .canvas-stage {
+            flex: 1;
+            position: relative;
+            background: #ffffff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        #circuitCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Diagnostic Banners */
+        .alerts-stack {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-width: 520px;
+            width: calc(100% - 24px);
+            pointer-events: none;
+        }
+        .alert-banner {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+            border: 1px solid transparent;
+        }
+        .alert-banner.error { background: var(--danger-soft); border-color: #fca5a5; color: #991b1b; }
+        .alert-banner.warn  { background: var(--warning-soft); border-color: #fcd34d; color: #92400e; }
+        .alert-banner.info  { background: var(--primary-soft); border-color: #93c5fd; color: #1e40af; }
+        .alert-action {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .alert-action:hover { background: #b91c1c; }
+
+        /* Contextual On-Canvas Floating Slider */
+        .float-slider-card {
+            position: absolute;
+            z-index: 22;
+            width: 224px;
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 9px 11px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+            pointer-events: auto;
+            display: none;
+            flex-direction: column;
+            gap: 7px;
+            backdrop-filter: blur(4px);
+        }
+        .float-slider-card .fs-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .float-slider-card .fs-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .float-slider-card .fs-val {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+        .float-slider-card input[type="range"] {
+            height: 7px;
+            background: #e2e8f0;
+        }
+        .float-slider-card input[type="range"]::-webkit-slider-thumb {
+            width: 18px;
+            height: 18px;
+            background: var(--primary);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+        }
+        .float-slider-card input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+            cursor: pointer;
+        }
+        .float-slider-arrow {
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            width: 11px;
+            height: 11px;
+            background: #ffffff;
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
+            transform: translateX(-50%) rotate(45deg);
+            pointer-events: none;
+        }
+        .float-slider-card.flipped-below .float-slider-arrow {
+            bottom: auto;
+            top: -6px;
+            border-right: none;
+            border-bottom: none;
+            border-left: 1px solid #cbd5e1;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            width: 360px;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+            transition: width 0.2s ease;
+        }
+        .right-panel.collapsed {
+            width: 0;
+            border-left: none;
+            overflow: hidden;
+        }
+        .collapse-toggle {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 25;
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+        .collapse-toggle:hover { background: var(--bg-panel-alt); color: var(--text-main); }
+
+        .tabs-bar {
+            display: flex;
+            background: var(--bg-panel-alt);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 6px;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.12s;
+        }
+        .tab-btn:hover { color: var(--text-main); }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: #ffffff;
+        }
+
+        .tab-panel {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 12px;
+            gap: 10px;
+        }
+        .tab-panel.active { display: flex; }
+
+        .card {
+            background: var(--bg-panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .card-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .metrics-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .metrics-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .metric-box {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 6px;
+            text-align: center;
+        }
+        .metric-box.blue { background: var(--primary-soft); border-color: #bfdbfe; color: #1e3a8a; }
+        .metric-box.green { background: var(--success-soft); border-color: #a7f3d0; color: #065f46; }
+        .metric-box.amber { background: var(--warning-soft); border-color: #fde68a; color: #78350f; }
+        .metric-box.purple { background: var(--purple-soft); border-color: #ddd6fe; color: #4c1d95; }
+        .metric-label { font-size: 10px; font-weight: 600; opacity: 0.85; margin-bottom: 2px; }
+        .metric-val { font-size: 13px; font-weight: 700; }
+
+        .form-row { margin-top: 8px; }
+        .form-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .input-std, .select-std {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 12px;
+            background: #ffffff;
+            color: var(--text-main);
+            outline: none;
+        }
+        .input-std:focus, .select-std:focus { border-color: var(--primary); }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #cbd5e1;
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+
+        .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+        .btn {
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.12s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+        .btn:hover { background: #f1f5f9; }
+        .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-success { background: var(--success); border-color: var(--success); color: #ffffff; }
+        .btn-success:hover { background: #047857; }
+        .btn-danger { background: var(--danger-soft); border-color: #fca5a5; color: #b91c1c; }
+        .btn-danger:hover { background: #fee2e2; }
+        .btn-flex { flex: 1; }
+
+        .check-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .graph-box {
+            position: relative;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 225px;
+            flex-shrink: 0;
+        }
+        .graph-box canvas { width: 100%; height: 100%; display: block; }
+        .graph-tooltip {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            font-size: 10.5px;
+            padding: 4px 7px;
+            border-radius: 6px;
+            display: none;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .data-table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 120px;
+            flex: 1;
+            background: #ffffff;
+        }
+        .data-table-head {
+            display: grid;
+            grid-template-columns: 28px 1fr 1fr 1fr 24px;
+            background: var(--bg-panel-alt);
+            border-bottom: 1px solid var(--border);
+            padding: 5px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .data-table-body {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 11px;
+        }
+        .data-row {
+            display: grid;
+            grid-template-columns: 28px 1fr 1fr 1fr 24px;
+            padding: 4px 8px;
+            border-bottom: 1px solid #f1f5f9;
+            align-items: center;
+        }
+        .data-row:hover { background: #f8fafc; }
+        .del-row-btn {
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .del-row-btn:hover { color: var(--danger); }
+
+        .fit-banner {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #312e81;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .statusbar {
+            background: #1e293b;
+            color: #cbd5e1;
+            padding: 5px 12px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-top: 1px solid #334155;
+            flex-shrink: 0;
+        }
+        .statusbar kbd {
+            background: #334155;
+            color: #ffffff;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-family: var(--font-mono);
+        }
+
+        @media (max-width: 960px) {
+            .palette { width: 175px; }
+            .right-panel { width: 310px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+
+    <!-- ==================== TOP TOOLBAR ==================== -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                </svg>
+            </div>
+            <div>
+                <h1>UK Physics Circuit Lab</h1>
+                <p>GCSE J249 &amp; A-Level H556</p>
+            </div>
+        </div>
+
+        <div class="toolbar-group">
+            <div class="segmented">
+                <button id="toolSelect" class="tb-btn active" title="Select &amp; Move (V)">Select</button>
+                <button id="toolWire" class="tb-btn" title="Draw Wire (W)">Wire</button>
+            </div>
+
+            <button id="btnOrtho" class="tb-btn ortho-on" title="Toggle 90° Orthogonal Wire Routing">90° Snap: ON</button>
+
+            <div class="tb-sep"></div>
+
+            <button id="btnUndo" class="tb-btn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+            <button id="btnRedo" class="tb-btn" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+            <button id="btnFlip" class="tb-btn" title="Flip Polarity (F) — keeps wires connected">⇄ Flip Polarity (F)</button>
+            <button id="btnRotate" class="tb-btn" title="Rotate Selected 90° (R)">↻ Rotate 90° (R)</button>
+            <button id="btnDelete" class="tb-btn danger" title="Delete Selected (Del)">✕ Delete</button>
+            <button id="btnClear" class="tb-btn danger" title="Clear Canvas">Clear</button>
+
+            <div class="tb-sep"></div>
+
+            <div class="tb-select-wrap">
+                <span>Flow:</span>
+                <select id="flowMode">
+                    <option value="conventional" selected>Conventional (+ to −)</option>
+                    <option value="electron">Electron Flow (− to +)</option>
+                    <option value="off">Off (Exam View)</option>
+                </select>
+            </div>
+
+            <div class="tb-select-wrap">
+                <select id="presetSelect" class="preset-sel">
+                    <option value="">Presets...</option>
+                    <option value="blank">1. Blank Canvas</option>
+                    <option value="iv_resistor">2. I-V: Fixed Resistor</option>
+                    <option value="iv_lamp">3. I-V: Filament Lamp</option>
+                    <option value="iv_diode">4. I-V: Diode / LED</option>
+                    <option value="iv_ldr">5. I-V: LDR</option>
+                    <option value="pot_divider">6. Potential Divider (Potentiometer)</option>
+                    <option value="internal_r">7. Internal Resistance (H556)</option>
+                    <option value="rc_charge">8. Capacitor Charge &amp; Discharge (H556)</option>
+                </select>
+            </div>
+
+            <div class="segmented">
+                <button id="btnZoomOut" class="tb-btn" title="Zoom Out">−</button>
+                <button id="btnResetView" class="tb-btn mono" title="Reset Zoom &amp; Pan">100%</button>
+                <button id="btnZoomIn" class="tb-btn" title="Zoom In">+</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== WORKSPACE ==================== -->
+    <div class="workspace">
+
+        <!-- LEFT: COMPONENT PALETTE -->
+        <aside class="palette">
+            <div class="panel-header">
+                <h2>Components</h2>
+                <span style="font-size:10px;color:#94a3b8;">Drag or click</span>
+            </div>
+            <div id="paletteBody" class="palette-body"></div>
+        </aside>
+
+        <!-- CENTRE: INTERACTIVE CANVAS -->
+        <main class="canvas-stage">
+            <div id="alertsStack" class="alerts-stack"></div>
+            <div id="floatingSlider" class="float-slider-card"></div>
+            <button id="btnTogglePanel" class="collapse-toggle" title="Show/Hide Analysis Panel">Hide Panel ▸</button>
+            <canvas id="circuitCanvas"></canvas>
+        </main>
+
+        <!-- RIGHT: COLLAPSIBLE 3-TAB PANEL -->
+        <aside id="rightPanel" class="right-panel">
+            <div class="tabs-bar">
+                <button class="tab-btn active" data-tab="inspector">Inspector</button>
+                <button class="tab-btn" data-tab="iv">I-V / V-I Graph</button>
+                <button class="tab-btn" data-tab="cap">Capacitor V-t</button>
+            </div>
+
+            <!-- TAB 1: INSPECTOR & LIVE READOUTS -->
+            <div id="tab-inspector" class="tab-panel active">
+                <div class="card">
+                    <div class="card-title">
+                        <span>Selected Component</span>
+                        <span id="inspBadge" class="badge">None</span>
+                    </div>
+                    <div id="inspBody" style="font-size:12px;color:#64748b;line-height:1.45;">
+                        Click any component on the canvas to inspect live electrical values and adjust its properties.
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span>Live Meter &amp; Resistance Calculator</span>
+                    </div>
+                    <div class="metrics-grid-2" style="margin-bottom:8px;">
+                        <div>
+                            <div style="font-size:10px;font-weight:700;color:#64748b;margin-bottom:3px;">VOLTMETER (V)</div>
+                            <select id="calcVoltSel" class="select-std"></select>
+                        </div>
+                        <div>
+                            <div style="font-size:10px;font-weight:700;color:#64748b;margin-bottom:3px;">AMMETER (I)</div>
+                            <select id="calcAmpSel" class="select-std"></select>
+                        </div>
+                    </div>
+                    <div class="metrics-grid-2">
+                        <div class="metric-box blue">
+                            <div class="metric-label">Potential Diff. (V)</div>
+                            <div id="calcV" class="metric-val mono">0.00 V</div>
+                        </div>
+                        <div class="metric-box green">
+                            <div class="metric-label">Current (I)</div>
+                            <div id="calcI" class="metric-val mono">0.00 A</div>
+                        </div>
+                        <div class="metric-box amber">
+                            <div class="metric-label">Resistance (R = V/I)</div>
+                            <div id="calcR" class="metric-val mono">—</div>
+                        </div>
+                        <div class="metric-box purple">
+                            <div class="metric-label">Power (P = V×I)</div>
+                            <div id="calcP" class="metric-val mono">0.00 W</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: I-V / V-I GRAPH & DATA TABLE -->
+            <div id="tab-iv" class="tab-panel">
+                <div class="btn-row">
+                    <button id="modeIV" class="btn btn-primary btn-flex">I against V (I-V)</button>
+                    <button id="modeVI" class="btn btn-flex">V against I (Internal r)</button>
+                </div>
+
+                <div class="btn-row">
+                    <button id="btnRecordPt" class="btn btn-primary btn-flex">+ Log Data Point</button>
+                    <label class="check-pill"><input type="checkbox" id="chkLiveTrace"> Live Trace</label>
+                    <label class="check-pill"><input type="checkbox" id="chkBestFit"> Best Fit</label>
+                </div>
+
+                <div id="fitBanner" class="fit-banner mono">
+                    <span>Best Fit:</span>
+                    <span id="fitText">—</span>
+                </div>
+
+                <div class="graph-box">
+                    <canvas id="ivCanvas"></canvas>
+                </div>
+
+                <div class="btn-row" style="justify-content:space-between;">
+                    <span style="font-size:11px;font-weight:700;color:#475569;">Logged Measurements</span>
+                    <div class="btn-row">
+                        <button id="btnClearIV" class="btn btn-danger" style="padding:4px 8px;">Clear Data</button>
+                        <button id="btnExportCSV" class="btn" style="padding:4px 8px;">Export CSV</button>
+                    </div>
+                </div>
+
+                <div class="data-table-wrap">
+                    <div class="data-table-head">
+                        <span>#</span>
+                        <span style="text-align:right;">V (V)</span>
+                        <span style="text-align:right;">I (A)</span>
+                        <span style="text-align:right;">R (Ω)</span>
+                        <span></span>
+                    </div>
+                    <div id="ivTableBody" class="data-table-body mono">
+                        <div style="padding:14px;text-align:center;color:#94a3b8;font-family:var(--font-sans);">No data points logged yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: CAPACITOR TIME-BASE PLOTTER -->
+            <div id="tab-cap" class="tab-panel">
+                <div class="metrics-grid-2">
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:#64748b;margin-bottom:3px;">CAPACITOR</div>
+                        <select id="capSelect" class="select-std"></select>
+                    </div>
+                    <div>
+                        <div style="font-size:10px;font-weight:700;color:#64748b;margin-bottom:3px;">TIME SCALE</div>
+                        <select id="simSpeedSel" class="select-std mono">
+                            <option value="0.2">0.2×</option>
+                            <option value="0.5">0.5×</option>
+                            <option value="1" selected>1×</option>
+                            <option value="2">2×</option>
+                            <option value="5">5×</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button id="btnPlayPause" class="btn btn-success btn-flex">⏸ Pause</button>
+                    <button id="btnResetTime" class="btn">↺ Reset</button>
+                    <button id="btnCapDischarge" class="btn">⚡ Discharge</button>
+                </div>
+
+                <div class="btn-row">
+                    <label class="check-pill" style="color:#1d4ed8;"><input type="checkbox" id="chkPlotV" checked> V<sub>C</sub> (V)</label>
+                    <label class="check-pill" style="color:#047857;"><input type="checkbox" id="chkPlotI" checked> I<sub>C</sub> (mA)</label>
+                    <label class="check-pill" style="color:#6d28d9;"><input type="checkbox" id="chkPlotQ"> Q (mC)</label>
+                </div>
+
+                <div class="metrics-grid-2">
+                    <div class="metric-box"><div class="metric-label">Time (t)</div><div id="capT" class="metric-val mono">0.00 s</div></div>
+                    <div class="metric-box blue"><div class="metric-label">Voltage (V<sub>C</sub>)</div><div id="capV" class="metric-val mono">0.00 V</div></div>
+                    <div class="metric-box green"><div class="metric-label">Current (I<sub>C</sub>)</div><div id="capI" class="metric-val mono">0.00 mA</div></div>
+                    <div class="metric-box purple"><div class="metric-label">Charge (Q)</div><div id="capQ" class="metric-val mono">0.00 mC</div></div>
+                </div>
+
+                <div class="graph-box" style="flex:1;min-height:205px;">
+                    <canvas id="capCanvas"></canvas>
+                    <div id="capTooltip" class="graph-tooltip mono"></div>
+                </div>
+                <p id="tauHint" style="font-size:11px;color:#64748b;line-height:1.4;">
+                    Hover over the graph to read exact (t, V, I, Q) values to verify the time constant τ = RC (63% / 37%).
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== STATUS BAR ==================== -->
+    <footer class="statusbar">
+        <div id="statusHint">
+            Click grid points to route wire, click a terminal to connect, <kbd>F</kbd> Flip Polarity, <kbd>R</kbd> Rotate 90°, <kbd>Space</kbd>+Drag Pan, <kbd>Esc</kbd> Cancel
+        </div>
+        <div class="mono" style="display:flex;gap:14px;flex-shrink:0;">
+            <span id="statusClock">t = 0.00 s</span>
+            <span id="statusCounts">0 components • 0 wires</span>
+        </div>
+    </footer>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. CONSTANTS & UK / OCR COMPONENT CATALOGUE (BS EN 60617)
+    // =========================================================================
+    const GRID = 20;
+
+    const CATALOG = [
+        {
+            cat: 'Power & Wiring', color: '#dc2626',
+            items: [
+                { type: 'cell', name: 'Cell', defaults: { emf: 1.5, internalR: 0.0 } },
+                { type: 'power_supply', name: 'DC Power Supply', defaults: { emf: 6.0, internalR: 0.0 } },
+                { type: 'junction', name: 'Wire Junction Node', defaults: {} }
+            ]
+        },
+        {
+            cat: 'Resistors & Sensors', color: '#2563eb',
+            items: [
+                { type: 'resistor', name: 'Fixed Resistor', defaults: { resistance: 10 } },
+                { type: 'var_resistor', name: 'Variable Resistor', defaults: { maxResistance: 100, position: 0.25 } },
+                { type: 'potentiometer', name: 'Potentiometer (3-Term)', defaults: { resistance: 100, wiper: 0.5 } },
+                { type: 'ldr', name: 'LDR (Light-Dependent)', defaults: { light: 50 } },
+                { type: 'thermistor', name: 'NTC Thermistor', defaults: { temperature: 25 } }
+            ]
+        },
+        {
+            cat: 'Output & Protection', color: '#d97706',
+            items: [
+                { type: 'lamp', name: 'Filament Lamp', defaults: { coldR: 2.0 } },
+                { type: 'diode', name: 'Diode (Silicon)', defaults: {} },
+                { type: 'led', name: 'LED (Red / Green / Blue)', defaults: { colour: 'red' } },
+                { type: 'fuse', name: 'Fuse', defaults: { rating: 3, blown: false } }
+            ]
+        },
+        {
+            cat: 'Switching & Storage', color: '#7c3aed',
+            items: [
+                { type: 'switch', name: 'Switch (SPST)', defaults: { closed: true } },
+                { type: 'spdt', name: 'Two-Way Switch (SPDT)', defaults: { throwPos: 'A' } },
+                { type: 'capacitor', name: 'Capacitor', defaults: { capacitance: 470, voltage: 0 } }
+            ]
+        },
+        {
+            cat: 'Meters', color: '#059669',
+            items: [
+                { type: 'ammeter', name: 'Ammeter', defaults: {} },
+                { type: 'voltmeter', name: 'Voltmeter', defaults: {} }
+            ]
+        }
+    ];
+
+    const LED_SPECS = {
+        red:   { label: 'Red (~1.8 V)',   hex: '#ef4444', rgb: '239,68,68',  Is: 1e-18, n: 2.0 },
+        green: { label: 'Green (~2.2 V)', hex: '#22c55e', rgb: '34,197,94',  Is: 1e-21, n: 2.1 },
+        blue:  { label: 'Blue (~3.0 V)',  hex: '#3b82f6', rgb: '59,130,246', Is: 1e-26, n: 2.3 }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & UNDO/REDO
+    // =========================================================================
+    let nextId = 1;
+    const state = {
+        components: [],
+        wires: [],
+        tool: 'select',           // 'select' | 'wire'
+        placingType: null,
+        orthoSnap: true,
+        flowMode: 'conventional', // 'conventional' | 'electron' | 'off'
+
+        selectedId: null,
+        selectedKind: null,       // 'component' | 'wire'
+        selectedWpIdx: null,
+
+        panX: 0, panY: 0, zoom: 1,
+        spaceHeld: false,
+        isPanning: false, panStart: { x: 0, y: 0 },
+        isDraggingComp: false, dragOffset: { x: 0, y: 0 },
+        isDraggingWp: false,
+        wireDraft: null,
+        mouseWorld: { x: 0, y: 0 },
+
+        simRunning: true,
+        simTime: 0,
+        simSpeed: 1,
+        alerts: [],
+
+        voltmeterId: null,
+        ammeterId: null,
+        ivMode: 'IV',
+        ivData: [],
+        liveTrace: false,
+        bestFit: false,
+        lastTraceV: null, lastTraceI: null,
+
+        capId: null,
+        capHistory: [],
+        plotV: true, plotI: true, plotQ: false,
+        capHoverX: null,
+
+        undoStack: [],
+        redoStack: []
+    };
+
+    function snapshotState() {
+        return JSON.stringify({
+            components: state.components.map(c => {
+                const copy = { ...c };
+                delete copy.liveV; delete copy.liveI; delete copy.liveP; delete copy.liveQ;
+                delete copy.liveI_L; delete copy.liveI_R; delete copy.liveI_W;
+                delete copy.termIOut; delete copy.phase; delete copy.phaseL; delete copy.phaseR; delete copy.phaseW;
+                delete copy._dragMoved;
+                return copy;
+            }),
+            wires: state.wires.map(w => ({ id: w.id, points: w.points.map(p => ({ x: p.x, y: p.y })) }))
+        });
+    }
+
+    function pushUndo() {
+        const snap = snapshotState();
+        if (state.undoStack.length && state.undoStack[state.undoStack.length - 1] === snap) return;
+        state.undoStack.push(snap);
+        if (state.undoStack.length > 40) state.undoStack.shift();
+        state.redoStack = [];
+        updateUndoButtons();
+    }
+
+    function restoreSnapshot(json) {
+        const data = JSON.parse(json);
+        state.components = data.components.map(c => ({
+            ...c, liveV: 0, liveI: 0, liveP: 0, liveQ: 0,
+            liveI_L: 0, liveI_R: 0, liveI_W: 0,
+            termIOut: [0, 0, 0], phase: 0, phaseL: 0, phaseR: 0, phaseW: 0
+        }));
+        state.wires = data.wires.map(w => ({ ...w, current: 0, phase: 0 }));
+        state.selectedId = null;
+        state.selectedKind = null;
+        state.wireDraft = null;
+        refreshSelectors();
+        updateInspector();
+        renderFloatingSlider();
+        updateUndoButtons();
+    }
+
+    function updateUndoButtons() {
+        document.getElementById('btnUndo').disabled = state.undoStack.length <= 1;
+        document.getElementById('btnRedo').disabled = state.redoStack.length === 0;
+    }
+
+    // =========================================================================
+    // 3. GEOMETRY & TERMINAL TRANSFORMS (FLIP NEVER MOVES TERMINALS!)
+    // =========================================================================
+    const snap = v => Math.round(v / GRID) * GRID;
+    const clampZero = v => (Math.abs(v) < 1e-6 ? 0 : v);
+
+    function getLocalTerminals(comp) {
+        if (comp.type === 'junction') return [{ id: '0', x: 0, y: 0 }];
+        if (comp.type === 'potentiometer') {
+            return [
+                { id: 'A', x: -40, y: 0 },
+                { id: 'B', x: 40, y: 0 },
+                { id: 'W', x: 0, y: -40 }
+            ];
+        }
+        if (comp.type === 'spdt') {
+            return [
+                { id: 'C', x: -40, y: 0 },
+                { id: 'A', x: 40, y: -20 },
+                { id: 'B', x: 40, y: 20 }
+            ];
+        }
+        return [
+            { id: '0', x: -40, y: 0 },
+            { id: '1', x: 40, y: 0 }
+        ];
+    }
+
+    // IMPORTANT: localToWorld depends ONLY on rotation, NOT on comp.flipped.
+    // This guarantees flipping polarity NEVER moves terminal world (x, y) coordinates!
+    function localToWorld(comp, lx, ly) {
+        const rad = (comp.rotation * Math.PI) / 180;
+        const cos = Math.round(Math.cos(rad));
+        const sin = Math.round(Math.sin(rad));
+        return {
+            x: comp.x + lx * cos - ly * sin,
+            y: comp.y + lx * sin + ly * cos
+        };
+    }
+
+    function getWorldTerminals(comp) {
+        return getLocalTerminals(comp).map((t, idx) => {
+            const p = localToWorld(comp, t.x, t.y);
+            return { idx, id: t.id, x: p.x, y: p.y };
+        });
+    }
+
+    function screenToWorld(sx, sy) {
+        return { x: (sx - state.panX) / state.zoom, y: (sy - state.panY) / state.zoom };
+    }
+
+    function distPtToSeg(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const l2 = dx * dx + dy * dy;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    }
+
+    function polylineLength(pts) {
+        let len = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+            len += Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        }
+        return len;
+    }
+
+    function createComponent(type, x, y, overrides = {}) {
+        let defaults = {};
+        for (const cat of CATALOG) {
+            const found = cat.items.find(i => i.type === type);
+            if (found) { defaults = JSON.parse(JSON.stringify(found.defaults)); break; }
+        }
+        const prefixMap = {
+            cell: 'E', power_supply: 'PSU', junction: 'J', resistor: 'R', var_resistor: 'RV',
+            potentiometer: 'P', ldr: 'LDR', thermistor: 'TH', lamp: 'L', diode: 'D', led: 'LED',
+            capacitor: 'C', switch: 'S', spdt: 'SW', fuse: 'F', ammeter: 'A', voltmeter: 'V'
+        };
+        const prefix = prefixMap[type] || 'X';
+        const num = state.components.filter(c => c.type === type).length + 1;
+        const comp = {
+            id: 'c_' + (nextId++),
+            type,
+            label: prefix + num,
+            x: snap(x),
+            y: snap(y),
+            rotation: 0,
+            flipped: false,
+            ...defaults,
+            ...overrides,
+            liveV: 0, liveI: 0, liveP: 0, liveQ: 0,
+            liveI_L: 0, liveI_R: 0, liveI_W: 0,
+            termIOut: [0, 0, 0],
+            phase: 0, phaseL: 0, phaseR: 0, phaseW: 0
+        };
+        state.components.push(comp);
+        refreshSelectors();
+        return comp;
+    }
+
+    function getEffectiveLinearR(comp) {
+        switch (comp.type) {
+            case 'resistor': return Math.max(0.1, comp.resistance);
+            case 'var_resistor': return Math.max(0.1, comp.maxResistance * comp.position);
+            case 'ldr': return 100000 * Math.pow(0.001, comp.light / 100);
+            case 'thermistor': {
+                const T = comp.temperature + 273.15;
+                return 4700 * Math.exp(3950 * (1 / T - 1 / 298.15));
+            }
+            case 'ammeter': return 1e-4;
+            case 'voltmeter': return 1e7;
+            case 'switch': return comp.closed ? 1e-4 : 1e9;
+            case 'fuse': return comp.blown ? 1e9 : 0.005;
+            default: return 100;
+        }
+    }
+
+    // =========================================================================
+    // 4. TWO-STAGE EXACT ELECTRICAL SOLVER (MNA + GRAPH LAPLACIAN KCL)
+    // =========================================================================
+    function solveLinearSystem(A, b) {
+        const n = b.length;
+        const M = new Array(n);
+        for (let i = 0; i < n; i++) {
+            const row = new Float64Array(n + 1);
+            row.set(A[i]);
+            row[n] = b[i];
+            M[i] = row;
+        }
+        for (let col = 0; col < n; col++) {
+            let maxRow = col, maxVal = Math.abs(M[col][col]);
+            for (let r = col + 1; r < n; r++) {
+                const v = Math.abs(M[r][col]);
+                if (v > maxVal) { maxVal = v; maxRow = r; }
+            }
+            if (maxVal < 1e-18) continue;
+            if (maxRow !== col) { const tmp = M[col]; M[col] = M[maxRow]; M[maxRow] = tmp; }
+            const piv = M[col][col];
+            for (let r = col + 1; r < n; r++) {
+                const f = M[r][col] / piv;
+                if (f === 0) continue;
+                for (let c = col; c <= n; c++) M[r][c] -= f * M[col][c];
+            }
+        }
+        const x = new Float64Array(n);
+        for (let r = n - 1; r >= 0; r--) {
+            let sum = M[r][n];
+            for (let c = r + 1; c < n; c++) sum -= M[r][c] * x[c];
+            x[r] = Math.abs(M[r][r]) > 1e-18 ? sum / M[r][r] : 0;
+        }
+        return x;
+    }
+
+    function evalDiode(v, Is, n) {
+        const nVt = n * 0.02585;
+        const gLeak = 1e-9;
+        const gCap = 0.5; // R_s = 2 Ω
+        const vCrit = nVt * Math.log((gCap * nVt) / Is);
+        let i, g;
+        if (v <= vCrit) {
+            const ex = Math.exp(Math.max(-40, v / nVt));
+            i = Is * (ex - 1) + gLeak * v;
+            g = (Is / nVt) * ex + gLeak;
+        } else {
+            const iCrit = Is * (Math.exp(vCrit / nVt) - 1);
+            i = iCrit + gCap * (v - vCrit) + gLeak * v;
+            g = gCap + gLeak;
+        }
+        return { i, g };
+    }
+
+    function evalLamp(v, coldR) {
+        // Smooth symmetric thermal model: R(V) = coldR * (1 + (|V| / V_ref)^0.85), dI/dV > 0
+        const absV = Math.abs(v);
+        const Vref = 3.0, p = 0.85;
+        const u = Math.pow((absV + 1e-6) / Vref, p);
+        const R = coldR * (1 + u);
+        const i = v / R;
+        const dRdv = coldR * p * u / (absV + 1e-6) * (v >= 0 ? 1 : -1);
+        const g = Math.max(1e-6, (R - v * dRdv) / (R * R));
+        return { i, g };
+    }
+
+    let prevNodeVoltages = new Float64Array(0);
+    let vertexDegrees = new Map();
+
+    function solveCircuit(dt) {
+        const ptKeyToIdx = new Map();
+        const pts = [];
+        function getPtIdx(x, y) {
+            const rx = Math.round(x), ry = Math.round(y);
+            const k = rx + ',' + ry;
+            if (ptKeyToIdx.has(k)) return ptKeyToIdx.get(k);
+            const idx = pts.length;
+            pts.push({ x: rx, y: ry, k });
+            ptKeyToIdx.set(k, idx);
+            return idx;
+        }
+
+        const compTermPtIdx = new Map();
+        for (const comp of state.components) {
+            if (comp.type === 'junction') {
+                getPtIdx(comp.x, comp.y);
+                compTermPtIdx.set(comp.id, []);
+                continue;
+            }
+            compTermPtIdx.set(comp.id, getWorldTerminals(comp).map(t => getPtIdx(t.x, t.y)));
+        }
+
+        const deg = new Map();
+        const incDeg = (x, y) => {
+            const k = Math.round(x) + ',' + Math.round(y);
+            deg.set(k, (deg.get(k) || 0) + 1);
+        };
+
+        const wireEndPtIdx = state.wires.map(w => {
+            const p0 = w.points[0], p1 = w.points[w.points.length - 1];
+            incDeg(p0.x, p0.y);
+            incDeg(p1.x, p1.y);
+            return [getPtIdx(p0.x, p0.y), getPtIdx(p1.x, p1.y)];
+        });
+        vertexDegrees = deg;
+
+        const parent = pts.map((_, i) => i);
+        const find = i => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+        const union = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[ra] = rb; };
+
+        for (const [a, b] of wireEndPtIdx) union(a, b);
+
+        const rootToNet = new Map();
+        let N = 0;
+        for (let i = 0; i < pts.length; i++) {
+            const r = find(i);
+            if (!rootToNet.has(r)) rootToNet.set(r, N++);
+        }
+        if (N === 0) {
+            state.alerts = [];
+            return;
+        }
+
+        const compNets = new Map();
+        for (const comp of state.components) {
+            compNets.set(comp.id, compTermPtIdx.get(comp.id).map(idx => rootToNet.get(find(idx))));
+        }
+
+        // Ground one node per connected island
+        const adj = Array.from({ length: N }, () => []);
+        for (const comp of state.components) {
+            const ns = compNets.get(comp.id);
+            for (let i = 0; i < ns.length; i++) {
+                for (let j = i + 1; j < ns.length; j++) {
+                    adj[ns[i]].push(ns[j]);
+                    adj[ns[j]].push(ns[i]);
+                }
+            }
+        }
+        const visited = new Uint8Array(N);
+        const groundNets = new Set();
+        for (let i = 0; i < N; i++) {
+            if (!visited[i]) {
+                groundNets.add(i);
+                const q = [i]; visited[i] = 1;
+                while (q.length) {
+                    const u = q.shift();
+                    for (const v of adj[u]) if (!visited[v]) { visited[v] = 1; q.push(v); }
+                }
+            }
+        }
+
+        const V = new Float64Array(N);
+        if (prevNodeVoltages.length === N) V.set(prevNodeVoltages);
+
+        const hasNonlinear = state.components.some(c => c.type === 'diode' || c.type === 'led' || c.type === 'lamp');
+        const maxIter = hasNonlinear ? 35 : 1;
+
+        for (let iter = 0; iter < maxIter; iter++) {
+            const A = Array.from({ length: N }, () => new Float64Array(N));
+            const b = new Float64Array(N);
+
+            const stampG = (n1, n2, g) => {
+                if (n1 === n2) return;
+                A[n1][n1] += g; A[n2][n2] += g;
+                A[n1][n2] -= g; A[n2][n1] -= g;
+            };
+            const stampI = (nFrom, nTo, curr) => {
+                b[nFrom] -= curr;
+                b[nTo] += curr;
+            };
+
+            for (let i = 0; i < N; i++) A[i][i] += 1e-12;
+
+            for (const comp of state.components) {
+                if (comp.type === 'junction') continue;
+                const ns = compNets.get(comp.id);
+
+                if (comp.type === 'cell' || comp.type === 'power_supply') {
+                    // When flipped=false: term 1 (+40) is +, term 0 (-40) is -.
+                    // When flipped=true:  term 0 (-40) is +, term 1 (+40) is -.
+                    const posTerm = comp.flipped ? 0 : 1;
+                    const negTerm = comp.flipped ? 1 : 0;
+                    const nPos = ns[posTerm], nNeg = ns[negTerm];
+                    const rEff = Math.max(comp.internalR || 0, 1e-4);
+                    const g = 1 / rEff;
+                    stampG(nNeg, nPos, g);
+                    stampI(nNeg, nPos, comp.emf * g);
+                } else if (comp.type === 'potentiometer') {
+                    const [nA, nB, nW] = ns;
+                    const alpha = Math.max(0.001, Math.min(0.999, comp.wiper));
+                    const rL = Math.max(0.01, alpha * comp.resistance);
+                    const rR = Math.max(0.01, (1 - alpha) * comp.resistance);
+                    stampG(nA, nW, 1 / rL);
+                    stampG(nW, nB, 1 / rR);
+                } else if (comp.type === 'spdt') {
+                    const [nC, nA, nB] = ns;
+                    stampG(nC, nA, 1 / (comp.throwPos === 'A' ? 1e-4 : 1e9));
+                    stampG(nC, nB, 1 / (comp.throwPos === 'B' ? 1e-4 : 1e9));
+                } else if (comp.type === 'capacitor') {
+                    const [n0, n1] = ns;
+                    const C = comp.capacitance * 1e-6;
+                    if (dt > 0 && state.simRunning) {
+                        const gEq = C / dt;
+                        stampG(n0, n1, gEq);
+                        b[n0] += gEq * comp.voltage;
+                        b[n1] -= gEq * comp.voltage;
+                    } else {
+                        const gHold = 1e4;
+                        stampG(n0, n1, gHold);
+                        b[n0] += gHold * comp.voltage;
+                        b[n1] -= gHold * comp.voltage;
+                    }
+                } else if (comp.type === 'diode' || comp.type === 'led') {
+                    const aIdx = comp.flipped ? 1 : 0;
+                    const kIdx = comp.flipped ? 0 : 1;
+                    const nA = ns[aIdx], nK = ns[kIdx];
+                    const vd = V[nA] - V[nK];
+                    const spec = comp.type === 'diode' ? { Is: 1e-12, n: 1.6 } : LED_SPECS[comp.colour || 'red'];
+                    const { i, g } = evalDiode(vd, spec.Is, spec.n);
+                    stampG(nA, nK, g);
+                    stampI(nA, nK, i - g * vd);
+                } else if (comp.type === 'lamp') {
+                    const [n0, n1] = ns;
+                    const vl = V[n0] - V[n1];
+                    const { i, g } = evalLamp(vl, comp.coldR || 2.0);
+                    stampG(n0, n1, g);
+                    stampI(n0, n1, i - g * vl);
+                } else {
+                    const R = getEffectiveLinearR(comp);
+                    stampG(ns[0], ns[1], 1 / R);
+                }
+            }
+
+            for (const gNet of groundNets) {
+                for (let c = 0; c < N; c++) A[gNet][c] = 0;
+                A[gNet][gNet] = 1;
+                b[gNet] = 0;
+            }
+
+            const sol = solveLinearSystem(A, b);
+
+            let maxDiff = 0;
+            for (let i = 0; i < N; i++) {
+                let d = sol[i] - V[i];
+                if (hasNonlinear && Math.abs(d) > 0.2) d = Math.sign(d) * 0.2;
+                V[i] += d;
+                if (Math.abs(d) > maxDiff) maxDiff = Math.abs(d);
+            }
+            if (maxDiff < 1e-6) break;
+        }
+        prevNodeVoltages = V;
+
+        // --- COMPUTE EXACT SIGNED TERMINAL CURRENTS I_out[c, k] ---
+        const alerts = [];
+        const sources = state.components.filter(c => c.type === 'cell' || c.type === 'power_supply');
+
+        for (const comp of state.components) {
+            if (comp.type === 'junction') continue;
+            const ns = compNets.get(comp.id);
+
+            if (comp.type === 'cell' || comp.type === 'power_supply') {
+                const posTerm = comp.flipped ? 0 : 1;
+                const negTerm = comp.flipped ? 1 : 0;
+                const vTerm = V[ns[posTerm]] - V[ns[negTerm]];
+                const rEff = Math.max(comp.internalR || 0, 1e-4);
+                const iDis = (comp.emf - vTerm) / rEff; // conventional current leaving posTerm
+                comp.liveV = vTerm;
+                comp.liveI = iDis;
+                comp.liveP = vTerm * iDis;
+                comp.termIOut = [0, 0];
+                comp.termIOut[posTerm] = +iDis;
+                comp.termIOut[negTerm] = -iDis;
+                if (Math.abs(iDis) > 40) {
+                    alerts.push({ type: 'error', text: `Short circuit! ${comp.label} is supplying ${formatCurrent(Math.abs(iDis))}.` });
+                }
+            } else if (comp.type === 'potentiometer') {
+                const [nA, nB, nW] = ns;
+                const alpha = Math.max(0.001, Math.min(0.999, comp.wiper));
+                const rL = Math.max(0.01, alpha * comp.resistance);
+                const rR = Math.max(0.01, (1 - alpha) * comp.resistance);
+                const i02 = (V[nA] - V[nW]) / rL; // left terminal A -> wiper junction
+                const i21 = (V[nW] - V[nB]) / rR; // wiper junction -> right terminal B
+                const iWOut = i02 - i21;          // wiper junction -> terminal 2 (W)
+                comp.liveV = V[nA] - V[nB];
+                comp.liveI = i02;
+                comp.liveI_L = i02;
+                comp.liveI_R = i21;
+                comp.liveI_W = iWOut;
+                comp.liveP = i02 * i02 * rL + i21 * i21 * rR;
+                comp.termIOut = [-i02, +i21, +iWOut];
+            } else if (comp.type === 'spdt') {
+                const [nC, nA, nB] = ns;
+                const iCA = (V[nC] - V[nA]) / (comp.throwPos === 'A' ? 1e-4 : 1e9);
+                const iCB = (V[nC] - V[nB]) / (comp.throwPos === 'B' ? 1e-4 : 1e9);
+                comp.liveV = comp.throwPos === 'A' ? (V[nC] - V[nA]) : (V[nC] - V[nB]);
+                comp.liveI = comp.throwPos === 'A' ? iCA : iCB;
+                comp.liveP = 0;
+                comp.termIOut = [-(iCA + iCB), +iCA, +iCB];
+            } else if (comp.type === 'capacitor') {
+                const [n0, n1] = ns;
+                const vNew = V[n0] - V[n1];
+                const C = comp.capacitance * 1e-6;
+                let iCap = 0;
+                if (dt > 0 && state.simRunning) {
+                    iCap = C * (vNew - comp.voltage) / dt;
+                    comp.voltage = vNew;
+                }
+                comp.liveV = comp.voltage;
+                comp.liveI = iCap;
+                comp.liveQ = C * comp.voltage;
+                comp.liveP = comp.liveV * comp.liveI;
+                comp.termIOut = [-iCap, +iCap];
+            } else if (comp.type === 'diode' || comp.type === 'led') {
+                const aIdx = comp.flipped ? 1 : 0;
+                const kIdx = comp.flipped ? 0 : 1;
+                const vd = V[ns[aIdx]] - V[ns[kIdx]];
+                const spec = comp.type === 'diode' ? { Is: 1e-12, n: 1.6 } : LED_SPECS[comp.colour || 'red'];
+                const { i } = evalDiode(vd, spec.Is, spec.n);
+                comp.liveV = vd;
+                comp.liveI = i;
+                comp.liveP = vd * i;
+                comp.termIOut = [0, 0];
+                comp.termIOut[aIdx] = -i;
+                comp.termIOut[kIdx] = +i;
+                if (vd < -0.5 && Math.abs(i) < 1e-5) {
+                    alerts.push({ type: 'info', text: `${comp.label} is reverse-biased (${vd.toFixed(2)} V) and blocking current.` });
+                }
+            } else if (comp.type === 'lamp') {
+                const [n0, n1] = ns;
+                const vl = V[n0] - V[n1];
+                const { i } = evalLamp(vl, comp.coldR || 2.0);
+                comp.liveV = vl;
+                comp.liveI = i;
+                comp.liveP = vl * i;
+                comp.termIOut = [-i, +i];
+            } else {
+                const R = getEffectiveLinearR(comp);
+                const v01 = V[ns[0]] - V[ns[1]];
+                const i01 = v01 / R;
+                comp.termIOut = [-i01, +i01];
+
+                if (comp.type === 'ammeter' || comp.type === 'voltmeter') {
+                    const sign = comp.flipped ? -1 : 1;
+                    comp.liveV = sign * v01;
+                    comp.liveI = sign * i01;
+                    comp.liveP = v01 * i01;
+                } else {
+                    comp.liveV = v01;
+                    comp.liveI = i01;
+                    comp.liveP = v01 * i01;
+                }
+
+                if (comp.type === 'fuse') {
+                    if (!comp.blown && Math.abs(i01) > comp.rating) comp.blown = true;
+                    if (comp.blown) {
+                        alerts.push({ type: 'error', text: `Fuse ${comp.label} (${comp.rating} A) has blown!`, fuseId: comp.id });
+                    }
+                }
+                if (comp.type === 'ammeter' && Math.abs(i01) > 25) {
+                    alerts.push({ type: 'error', text: `Short circuit through Ammeter ${comp.label} (${formatCurrent(Math.abs(i01))})! Connect ammeters in series.` });
+                }
+                if (comp.type === 'voltmeter' && Math.abs(v01) > 0.5 && sources.length > 0) {
+                    const maxSrcI = Math.max(...sources.map(c => Math.abs(c.liveI)));
+                    if (maxSrcI > 1e-9 && maxSrcI < 1e-5) {
+                        alerts.push({ type: 'warn', text: `Voltmeter ${comp.label} (10 MΩ) appears to be in series, restricting circuit current to near zero.` });
+                    }
+                }
+            }
+        }
+        state.alerts = alerts;
+
+        // --- STAGE 2: PER-NET GRAPH LAPLACIAN KCL SOLVER FOR WIRE CURRENTS ---
+        const netWires = Array.from({ length: N }, () => []);
+        for (let wi = 0; wi < state.wires.length; wi++) {
+            const netId = rootToNet.get(find(wireEndPtIdx[wi][0]));
+            netWires[netId].push(state.wires[wi]);
+        }
+
+        const pointInjection = new Map();
+        for (const comp of state.components) {
+            if (comp.type === 'junction') continue;
+            const terms = getWorldTerminals(comp);
+            for (let k = 0; k < terms.length; k++) {
+                const key = Math.round(terms[k].x) + ',' + Math.round(terms[k].y);
+                pointInjection.set(key, (pointInjection.get(key) || 0) + (comp.termIOut[k] || 0));
+            }
+        }
+
+        for (let netId = 0; netId < N; netId++) {
+            const ws = netWires[netId];
+            if (ws.length === 0) continue;
+
+            const vKeyToLocal = new Map();
+            const localKeys = [];
+            const getLocal = (x, y) => {
+                const k = Math.round(x) + ',' + Math.round(y);
+                if (vKeyToLocal.has(k)) return vKeyToLocal.get(k);
+                const idx = localKeys.length;
+                localKeys.push(k);
+                vKeyToLocal.set(k, idx);
+                return idx;
+            };
+
+            const edges = ws.map(w => {
+                const p0 = w.points[0], p1 = w.points[w.points.length - 1];
+                const u = getLocal(p0.x, p0.y);
+                const v = getLocal(p1.x, p1.y);
+                const gE = 1 / Math.max(1, polylineLength(w.points));
+                return { w, u, v, gE };
+            });
+
+            const K = localKeys.length;
+            if (K <= 1) {
+                for (const e of edges) e.w.current = 0;
+                continue;
+            }
+
+            const L = Array.from({ length: K }, () => new Float64Array(K));
+            const J = new Float64Array(K);
+            for (let i = 0; i < K; i++) J[i] = pointInjection.get(localKeys[i]) || 0;
+
+            for (const { u, v, gE } of edges) {
+                if (u === v) continue;
+                L[u][u] += gE; L[v][v] += gE;
+                L[u][v] -= gE; L[v][u] -= gE;
+            }
+
+            for (let c = 0; c < K; c++) L[0][c] = 0;
+            L[0][0] = 1;
+            J[0] = 0;
+
+            const phi = solveLinearSystem(L, J);
+            for (const { w, u, v, gE } of edges) {
+                w.current = (u === v) ? 0 : gE * (phi[u] - phi[v]);
+            }
+        }
+    }
+
+    // =========================================================================
+    // 5. FORMATTING & SPEED MAPPING
+    // =========================================================================
+    function formatCurrent(i) {
+        const v = clampZero(i);
+        const abs = Math.abs(v);
+        if (abs < 1e-6) return '0.00 A';
+        if (abs < 0.001) return (v * 1e6).toFixed(1) + ' µA';
+        if (abs < 1) return (v * 1000).toFixed(1) + ' mA';
+        return v.toFixed(2) + ' A';
+    }
+    function formatVoltage(v) { return clampZero(v).toFixed(2) + ' V'; }
+    function formatResistance(r) {
+        if (!isFinite(r) || r > 1e8) return '∞ Ω';
+        if (r >= 1e6) return (r / 1e6).toFixed(2) + ' MΩ';
+        if (r >= 1e3) return (r / 1e3).toFixed(2) + ' kΩ';
+        return r.toFixed(1) + ' Ω';
+    }
+    function formatCharge(q) {
+        const v = clampZero(q);
+        const abs = Math.abs(v);
+        if (abs < 1e-6) return (v * 1e9).toFixed(1) + ' nC';
+        if (abs < 1e-3) return (v * 1e6).toFixed(1) + ' µC';
+        return (v * 1e3).toFixed(2) + ' mC';
+    }
+    function speedFromCurrent(absI) {
+        // Smooth logarithmic speed mapping so both mA capacitor currents and A lamp currents flow clearly
+        return 14 + 26 * Math.log10(1 + Math.min(absI, 10) * 180);
+    }
+
+    // =========================================================================
+    // 6. CANVAS RENDERING (UK / OCR SYMBOLS & EXACT DIRECTIONAL CHARGES)
+    // =========================================================================
+    const canvas = document.getElementById('circuitCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeMainCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawChargeArrow(x, y, angle, isElectron) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = isElectron ? '#2563eb' : '#dc2626';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(5.5, 0);
+        ctx.lineTo(-3.5, -3.5);
+        ctx.lineTo(-1.8, 0);
+        ctx.lineTo(-3.5, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawPolylineCharges(pts, current, phase) {
+        if (state.flowMode === 'off') return;
+        const isElectron = state.flowMode === 'electron';
+        const iDisp = isElectron ? -current : current;
+        if (Math.abs(iDisp) < 1e-6) return;
+
+        const spacing = 28;
+        const offset = ((phase % spacing) + spacing) % spacing;
+
+        let acc = 0;
+        for (let s = 0; s < pts.length - 1; s++) {
+            const p1 = pts[s], p2 = pts[s + 1];
+            const dx = p2.x - p1.x, dy = p2.y - p1.y;
+            const segLen = Math.hypot(dx, dy);
+            if (segLen < 1) continue;
+            const baseAngle = Math.atan2(dy, dx);
+            const arrowAngle = iDisp < 0 ? baseAngle + Math.PI : baseAngle;
+
+            let d = offset - (acc % spacing);
+            if (d < 0) d += spacing;
+            while (d <= segLen) {
+                const t = d / segLen;
+                drawChargeArrow(p1.x + dx * t, p1.y + dy * t, arrowAngle, isElectron);
+                d += spacing;
+            }
+            acc += segLen;
+        }
+    }
+
+    function drawGrid(w, h) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        const step = GRID * state.zoom;
+        if (step < 8) return;
+
+        const sx = ((state.panX % step) + step) % step;
+        const sy = ((state.panY % step) + step) % step;
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = sx; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+        for (let y = sy; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+        ctx.stroke();
+
+        const major = step * 5;
+        const mx = ((state.panX % major) + major) % major;
+        const my = ((state.panY % major) + major) % major;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        for (let x = mx; x < w; x += major) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+        for (let y = my; y < h; y += major) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+        ctx.stroke();
+    }
+
+    function drawComponent(comp, isSel) {
+        if (comp.type === 'junction') {
+            ctx.save();
+            if (isSel) {
+                ctx.strokeStyle = '#2563eb';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(comp.x, comp.y, 10, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(comp.x, comp.y, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+            return;
+        }
+
+        ctx.save();
+        ctx.translate(comp.x, comp.y);
+        ctx.rotate((comp.rotation * Math.PI) / 180);
+        if (comp.flipped) ctx.scale(-1, 1);
+
+        if (isSel) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.roundRect(-44, -30, 88, 60, 8);
+            ctx.fill(); ctx.stroke();
+            ctx.restore();
+        }
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.fillStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        switch (comp.type) {
+            case 'cell': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-6, 0);
+                ctx.moveTo(6, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.lineWidth = 4.2;
+                ctx.beginPath(); ctx.moveTo(-6, -10); ctx.lineTo(-6, 10); ctx.stroke();
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(6, -18); ctx.lineTo(6, 18); ctx.stroke();
+                break;
+            }
+            case 'power_supply': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-18, 0);
+                ctx.moveTo(18, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                // Dashed DC battery pack / power supply symbol
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(-18, -10); ctx.lineTo(-18, 10); ctx.stroke();
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-10, -18); ctx.lineTo(-10, 18); ctx.stroke();
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(8, 0); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(10, -10); ctx.lineTo(10, 10); ctx.stroke();
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(18, -18); ctx.lineTo(18, 18); ctx.stroke();
+                break;
+            }
+            case 'resistor': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-22, 0);
+                ctx.moveTo(22, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-22, -9, 44, 18);
+                ctx.strokeRect(-22, -9, 44, 18);
+                break;
+            }
+            case 'var_resistor': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-22, 0);
+                ctx.moveTo(22, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-22, -9, 44, 18);
+                ctx.strokeRect(-22, -9, 44, 18);
+                ctx.beginPath(); ctx.moveTo(-18, 16); ctx.lineTo(18, -16); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(18, -16); ctx.lineTo(10, -14); ctx.lineTo(15, -8); ctx.closePath(); ctx.fill();
+                break;
+            }
+            case 'potentiometer': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-22, 0);
+                ctx.moveTo(22, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-22, -9, 44, 18);
+                ctx.strokeRect(-22, -9, 44, 18);
+                const wx = -18 + 36 * comp.wiper;
+                ctx.beginPath();
+                ctx.moveTo(0, -40); ctx.lineTo(0, -24); ctx.lineTo(wx, -24); ctx.lineTo(wx, -9);
+                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(wx, -9); ctx.lineTo(wx - 4, -15); ctx.lineTo(wx + 4, -15); ctx.closePath(); ctx.fill();
+                break;
+            }
+            case 'ldr': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-18, 0);
+                ctx.moveTo(18, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillRect(-15, -7, 30, 14); ctx.strokeRect(-15, -7, 30, 14);
+                ctx.lineWidth = 1.6;
+                for (const off of [-6, 2]) {
+                    ctx.beginPath(); ctx.moveTo(-24 + off, -26); ctx.lineTo(-12 + off, -14); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(-12 + off, -14); ctx.lineTo(-17 + off, -15); ctx.lineTo(-13 + off, -19); ctx.closePath(); ctx.fill();
+                }
+                break;
+            }
+            case 'thermistor': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-22, 0);
+                ctx.moveTo(22, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-22, -9, 44, 18); ctx.strokeRect(-22, -9, 44, 18);
+                ctx.beginPath(); ctx.moveTo(-20, 15); ctx.lineTo(-10, 15); ctx.lineTo(14, -15); ctx.stroke();
+                break;
+            }
+            case 'lamp': {
+                const power = Math.abs(comp.liveP);
+                if (power > 0.03) {
+                    const intensity = Math.min(1, Math.pow(power / 6, 0.5));
+                    const grad = ctx.createRadialGradient(0, 0, 3, 0, 0, 38);
+                    grad.addColorStop(0, `rgba(254,240,138,${0.95 * intensity})`);
+                    grad.addColorStop(0.5, `rgba(251,146,60,${0.5 * intensity})`);
+                    grad.addColorStop(1, 'rgba(251,146,60,0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-16, 0);
+                ctx.moveTo(16, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = power > 0.03 ? `rgba(254,240,138,${Math.min(0.95, power / 4)})` : '#ffffff';
+                ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                const d = 11.3;
+                ctx.beginPath();
+                ctx.moveTo(-d, -d); ctx.lineTo(d, d);
+                ctx.moveTo(-d, d); ctx.lineTo(d, -d);
+                ctx.stroke();
+                break;
+            }
+            case 'diode':
+            case 'led': {
+                const spec = LED_SPECS[comp.colour || 'red'];
+                if (comp.type === 'led' && comp.liveI > 0.001) {
+                    const intensity = Math.min(1, Math.pow(comp.liveI / 0.02, 0.5));
+                    const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+                    grad.addColorStop(0, `rgba(${spec.rgb},${0.9 * intensity})`);
+                    grad.addColorStop(1, `rgba(${spec.rgb},0)`);
+                    ctx.fillStyle = grad;
+                    ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(40, 0); ctx.stroke();
+                ctx.fillStyle = comp.type === 'led' ? spec.hex : '#ffffff';
+                ctx.beginPath(); ctx.moveTo(-11, -11); ctx.lineTo(-11, 11); ctx.lineTo(11, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(11, -11); ctx.lineTo(11, 11); ctx.stroke();
+                if (comp.type === 'led') {
+                    ctx.lineWidth = 1.6; ctx.fillStyle = '#0f172a';
+                    for (const off of [-4, 5]) {
+                        ctx.beginPath(); ctx.moveTo(off, -13); ctx.lineTo(off + 10, -23); ctx.stroke();
+                        ctx.beginPath(); ctx.moveTo(off + 10, -23); ctx.lineTo(off + 5, -22); ctx.lineTo(off + 9, -18); ctx.closePath(); ctx.fill();
+                    }
+                }
+                break;
+            }
+            case 'capacitor': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-5, 0);
+                ctx.moveTo(5, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(-5, -16); ctx.lineTo(-5, 16);
+                ctx.moveTo(5, -16); ctx.lineTo(5, 16);
+                ctx.stroke();
+                break;
+            }
+            case 'switch': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-16, 0);
+                ctx.moveTo(16, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(-16, 0, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(16, 0, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(-13, -1);
+                if (comp.closed) ctx.lineTo(13, -1);
+                else ctx.lineTo(14, -16);
+                ctx.stroke();
+                break;
+            }
+            case 'spdt': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-16, 0);
+                ctx.moveTo(16, -20); ctx.lineTo(40, -20);
+                ctx.moveTo(16, 20); ctx.lineTo(40, 20);
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(-16, 0, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(16, -20, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(16, 20, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.6;
+                ctx.beginPath();
+                ctx.moveTo(-13, 0);
+                ctx.lineTo(13, comp.throwPos === 'A' ? -19 : 19);
+                ctx.stroke();
+                break;
+            }
+            case 'fuse': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-22, 0);
+                ctx.moveTo(22, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = comp.blown ? '#fef2f2' : '#ffffff';
+                ctx.strokeStyle = comp.blown ? '#dc2626' : '#0f172a';
+                ctx.fillRect(-22, -9, 44, 18); ctx.strokeRect(-22, -9, 44, 18);
+                ctx.beginPath();
+                if (!comp.blown) { ctx.moveTo(-22, 0); ctx.lineTo(22, 0); }
+                else { ctx.moveTo(-22, 0); ctx.lineTo(-5, 0); ctx.moveTo(5, 0); ctx.lineTo(22, 0); }
+                ctx.stroke();
+                break;
+            }
+            case 'ammeter':
+            case 'voltmeter': {
+                ctx.beginPath();
+                ctx.moveTo(-40, 0); ctx.lineTo(-17, 0);
+                ctx.moveTo(17, 0); ctx.lineTo(40, 0);
+                ctx.stroke();
+                ctx.fillStyle = comp.type === 'ammeter' ? '#ecfdf5' : '#eff6ff';
+                ctx.strokeStyle = comp.type === 'ammeter' ? '#059669' : '#2563eb';
+                ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                break;
+            }
+        }
+        ctx.restore();
+
+        // Upright polarity +/- signs for cells, power supplies, and meters
+        if (comp.type === 'cell' || comp.type === 'power_supply' || comp.type === 'ammeter' || comp.type === 'voltmeter') {
+            const isSource = comp.type === 'cell' || comp.type === 'power_supply';
+            const posLocalX = isSource ? (comp.flipped ? -22 : 22) : (comp.flipped ? 25 : -25);
+            const negLocalX = -posLocalX;
+            const pPos = localToWorld(comp, posLocalX, -13);
+            const pNeg = localToWorld(comp, negLocalX, -13);
+            ctx.save();
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#dc2626'; ctx.fillText('+', pPos.x, pPos.y);
+            ctx.fillStyle = '#2563eb'; ctx.fillText('−', pNeg.x, pNeg.y);
+            ctx.restore();
+        }
+
+        // Exact internal continuous charge animation through component
+        if (state.flowMode !== 'off') {
+            const terms = getWorldTerminals(comp);
+            if (comp.type === 'cell' || comp.type === 'power_supply') {
+                const posTerm = comp.flipped ? 0 : 1;
+                const negTerm = comp.flipped ? 1 : 0;
+                drawPolylineCharges([terms[negTerm], terms[posTerm]], comp.liveI, comp.phase);
+            } else if (comp.type === 'diode' || comp.type === 'led') {
+                const aIdx = comp.flipped ? 1 : 0;
+                const kIdx = comp.flipped ? 0 : 1;
+                drawPolylineCharges([terms[aIdx], terms[kIdx]], comp.liveI, comp.phase);
+            } else if (comp.type === 'potentiometer') {
+                // THREE DISTINCT INTERNAL PATHS matching exact geometry & KCL
+                const wx = -18 + 36 * comp.wiper;
+                const pWContact = localToWorld(comp, wx, 0);
+                const pWElbow1 = localToWorld(comp, wx, -24);
+                const pWElbow2 = localToWorld(comp, 0, -24);
+                drawPolylineCharges([terms[0], pWContact], comp.liveI_L, comp.phaseL);
+                drawPolylineCharges([pWContact, terms[1]], comp.liveI_R, comp.phaseR);
+                drawPolylineCharges([pWContact, pWElbow1, pWElbow2, terms[2]], comp.liveI_W, comp.phaseW);
+            } else if (comp.type === 'spdt') {
+                const target = comp.throwPos === 'A' ? terms[1] : terms[2];
+                drawPolylineCharges([terms[0], target], comp.liveI, comp.phase);
+            } else if (comp.type === 'ammeter') {
+                const i01 = comp.flipped ? -comp.liveI : comp.liveI;
+                drawPolylineCharges([terms[0], terms[1]], i01, comp.phase);
+            } else if (comp.type !== 'voltmeter') {
+                drawPolylineCharges([terms[0], terms[1]], comp.liveI, comp.phase);
+            }
+        }
+
+        // Upright labels & live meter readouts
+        ctx.save();
+        ctx.translate(comp.x, comp.y);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (comp.type === 'ammeter' || comp.type === 'voltmeter') {
+            ctx.font = 'bold 15px sans-serif';
+            ctx.fillStyle = comp.type === 'ammeter' ? '#047857' : '#1d4ed8';
+            ctx.fillText(comp.type === 'ammeter' ? 'A' : 'V', 0, 1);
+
+            const valStr = comp.type === 'ammeter' ? formatCurrent(comp.liveI) : formatVoltage(comp.liveV);
+            ctx.font = '600 11px monospace';
+            const tw = ctx.measureText(valStr).width + 12;
+            const yOff = (comp.rotation % 180 === 0) ? 28 : 0;
+            const xOff = (comp.rotation % 180 === 0) ? 0 : 48;
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.roundRect(xOff - tw / 2, yOff - 9, tw, 18, 5); ctx.fill();
+            ctx.fillStyle = comp.type === 'ammeter' ? '#34d399' : '#60a5fa';
+            ctx.fillText(valStr, xOff, yOff);
+        } else {
+            let sub = '';
+            if (comp.type === 'cell' || comp.type === 'power_supply') {
+                sub = `${comp.emf.toFixed(1)}V` + (comp.internalR > 0 ? ` (r=${comp.internalR}Ω)` : '');
+            } else if (comp.type === 'resistor') sub = formatResistance(comp.resistance);
+            else if (comp.type === 'var_resistor') sub = formatResistance(getEffectiveLinearR(comp));
+            else if (comp.type === 'potentiometer') sub = `${Math.round(comp.wiper * 100)}%`;
+            else if (comp.type === 'ldr') sub = `${comp.light}% (${formatResistance(getEffectiveLinearR(comp))})`;
+            else if (comp.type === 'thermistor') sub = `${comp.temperature}°C (${formatResistance(getEffectiveLinearR(comp))})`;
+            else if (comp.type === 'capacitor') sub = `${comp.capacitance}µF (${formatVoltage(comp.voltage)})`;
+            else if (comp.type === 'fuse') sub = comp.blown ? 'BLOWN' : `${comp.rating}A`;
+            else if (comp.type === 'led') sub = comp.colour.toUpperCase();
+
+            const text = `${comp.label}${sub ? ' · ' + sub : ''}`;
+            ctx.font = '600 10.5px sans-serif';
+            const yOff = (comp.rotation % 180 === 0) ? 26 : 0;
+            const xOff = (comp.rotation % 180 === 0) ? 0 : 54;
+            ctx.fillStyle = '#334155';
+            ctx.fillText(text, xOff, yOff);
+        }
+        ctx.restore();
+
+        // Terminal dots
+        for (const t of getWorldTerminals(comp)) {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(t.x, t.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+    }
+
+    function renderMainCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        drawGrid(rect.width, rect.height);
+
+        ctx.save();
+        ctx.translate(state.panX, state.panY);
+        ctx.scale(state.zoom, state.zoom);
+
+        // Draw wires
+        for (const w of state.wires) {
+            const isSel = state.selectedKind === 'wire' && state.selectedId === w.id;
+            ctx.save();
+            ctx.strokeStyle = isSel ? '#2563eb' : '#1e293b';
+            ctx.lineWidth = isSel ? 3 : 2.3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            w.points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.stroke();
+
+            if (isSel) {
+                for (const p of w.points) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.strokeStyle = '#2563eb';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                }
+                // Midpoint '+' handles to insert new bends
+                for (let s = 0; s < w.points.length - 1; s++) {
+                    const mx = (w.points[s].x + w.points[s + 1].x) / 2;
+                    const my = (w.points[s].y + w.points[s + 1].y) / 2;
+                    if (Math.hypot(w.points[s + 1].x - w.points[s].x, w.points[s + 1].y - w.points[s].y) >= 40) {
+                        ctx.fillStyle = '#eff6ff';
+                        ctx.strokeStyle = '#2563eb';
+                        ctx.lineWidth = 1.2;
+                        ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#2563eb';
+                        ctx.font = 'bold 10px sans-serif';
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('+', mx, my + 0.5);
+                    }
+                }
+            }
+            ctx.restore();
+
+            drawPolylineCharges(w.points, w.current, w.phase);
+        }
+
+        // Visible solder dots at wire T-junctions (degree >= 3)
+        ctx.fillStyle = '#0f172a';
+        for (const [k, d] of vertexDegrees.entries()) {
+            if (d >= 3) {
+                const [x, y] = k.split(',').map(Number);
+                ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        // Draw components
+        for (const comp of state.components) {
+            drawComponent(comp, state.selectedKind === 'component' && state.selectedId === comp.id);
+        }
+
+        // Draw in-progress wire draft
+        if (state.wireDraft) {
+            const pts = state.wireDraft.points;
+            const target = { x: snap(state.mouseWorld.x), y: snap(state.mouseWorld.y) };
+            const last = pts[pts.length - 1];
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            if (state.orthoSnap) {
+                if (Math.abs(target.x - last.x) >= Math.abs(target.y - last.y)) {
+                    ctx.lineTo(target.x, last.y); ctx.lineTo(target.x, target.y);
+                } else {
+                    ctx.lineTo(last.x, target.y); ctx.lineTo(target.x, target.y);
+                }
+            } else {
+                ctx.lineTo(target.x, target.y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#2563eb';
+            for (const p of pts) { ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+            ctx.restore();
+        }
+
+        // Ghost preview for click-to-place
+        if (state.placingType) {
+            ctx.save();
+            ctx.globalAlpha = 0.45;
+            const ghost = {
+                type: state.placingType, label: '', x: snap(state.mouseWorld.x), y: snap(state.mouseWorld.y),
+                rotation: 0, flipped: false, wiper: 0.5, closed: true, throwPos: 'A', colour: 'red',
+                emf: 6, internalR: 0, resistance: 10, maxResistance: 100, position: 0.25,
+                light: 50, temperature: 25, capacitance: 470, voltage: 0, rating: 3, blown: false,
+                liveV: 0, liveI: 0, liveP: 0, liveI_L: 0, liveI_R: 0, liveI_W: 0,
+                phase: 0, phaseL: 0, phaseR: 0, phaseW: 0
+            };
+            drawComponent(ghost, false);
+            ctx.restore();
+        }
+
+        ctx.restore();
+    }
+
+    // =========================================================================
+    // 7. CANVAS INTERACTION, WAYPOINTS & T-JUNCTION SPLITTING
+    // =========================================================================
+    function findTerminalAt(wx, wy, rad = 11) {
+        for (const comp of state.components) {
+            for (const t of getWorldTerminals(comp)) {
+                if (Math.hypot(wx - t.x, wy - t.y) <= rad) return { comp, t };
+            }
+        }
+        return null;
+    }
+
+    function findComponentAt(wx, wy) {
+        for (let i = state.components.length - 1; i >= 0; i--) {
+            const c = state.components[i];
+            const r = c.type === 'junction' ? 12 : 28;
+            if (Math.hypot(wx - c.x, wy - c.y) <= r) return c;
+        }
+        return null;
+    }
+
+    function findWireHit(wx, wy, tol = 7) {
+        for (let i = state.wires.length - 1; i >= 0; i--) {
+            const w = state.wires[i];
+            for (let s = 0; s < w.points.length - 1; s++) {
+                if (distPtToSeg(wx, wy, w.points[s].x, w.points[s].y, w.points[s + 1].x, w.points[s + 1].y) <= tol) {
+                    return { wire: w, segIdx: s };
+                }
+            }
+        }
+        return null;
+    }
+
+    function splitWireAtPoint(wire, segIdx, pt) {
+        const sx = snap(pt.x), sy = snap(pt.y);
+        const pts1 = wire.points.slice(0, segIdx + 1).concat([{ x: sx, y: sy }]);
+        const pts2 = [{ x: sx, y: sy }].concat(wire.points.slice(segIdx + 1));
+
+        state.wires = state.wires.filter(w => w.id !== wire.id);
+        if (polylineLength(pts1) >= 2) state.wires.push({ id: 'w_' + (nextId++), points: pts1, current: 0, phase: 0 });
+        if (polylineLength(pts2) >= 2) state.wires.push({ id: 'w_' + (nextId++), points: pts2, current: 0, phase: 0 });
+        return { x: sx, y: sy };
+    }
+
+    function finishWire(endPt) {
+        if (!state.wireDraft) return;
+        const pts = state.wireDraft.points;
+        const last = pts[pts.length - 1];
+        if (state.orthoSnap && endPt.x !== last.x && endPt.y !== last.y) {
+            if (Math.abs(endPt.x - last.x) >= Math.abs(endPt.y - last.y)) pts.push({ x: endPt.x, y: last.y });
+            else pts.push({ x: last.x, y: endPt.y });
+        }
+        if (endPt.x !== pts[pts.length - 1].x || endPt.y !== pts[pts.length - 1].y) {
+            pts.push({ x: endPt.x, y: endPt.y });
+        }
+        if (pts.length >= 2 && polylineLength(pts) >= 2) {
+            const w = { id: 'w_' + (nextId++), points: pts, current: 0, phase: 0 };
+            state.wires.push(w);
+            state.selectedId = w.id;
+            state.selectedKind = 'wire';
+            pushUndo();
+        }
+        state.wireDraft = null;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        const rect = canvas.getBoundingClientRect();
+        const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+        state.mouseWorld = w;
+
+        if (e.button === 2) {
+            state.wireDraft = null;
+            state.placingType = null;
+            updatePaletteActive();
+            return;
+        }
+        if (e.button === 1 || (e.button === 0 && (state.spaceHeld || e.altKey))) {
+            state.isPanning = true;
+            state.panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+            return;
+        }
+
+        if (state.placingType) {
+            const c = createComponent(state.placingType, w.x, w.y);
+            state.selectedId = c.id; state.selectedKind = 'component';
+            state.placingType = null;
+            updatePaletteActive(); updateInspector(); renderFloatingSlider(); pushUndo();
+            return;
+        }
+
+        const hitTerm = findTerminalAt(w.x, w.y);
+
+        if (state.wireDraft) {
+            if (hitTerm) { finishWire({ x: hitTerm.t.x, y: hitTerm.t.y }); renderFloatingSlider(); return; }
+            const hitW = findWireHit(w.x, w.y);
+            if (hitW) {
+                const jPt = splitWireAtPoint(hitW.wire, hitW.segIdx, w);
+                finishWire(jPt);
+                renderFloatingSlider();
+                return;
+            }
+            const pts = state.wireDraft.points;
+            const last = pts[pts.length - 1];
+            const np = { x: snap(w.x), y: snap(w.y) };
+            if (state.orthoSnap && np.x !== last.x && np.y !== last.y) {
+                if (Math.abs(np.x - last.x) >= Math.abs(np.y - last.y)) pts.push({ x: np.x, y: last.y });
+                else pts.push({ x: last.x, y: np.y });
+            }
+            pts.push(np);
+            return;
+        }
+
+        if (hitTerm) {
+            state.wireDraft = { points: [{ x: hitTerm.t.x, y: hitTerm.t.y }] };
+            renderFloatingSlider();
+            return;
+        }
+
+        if (state.tool === 'wire') {
+            const hitW = findWireHit(w.x, w.y);
+            if (hitW) {
+                const jPt = splitWireAtPoint(hitW.wire, hitW.segIdx, w);
+                state.wireDraft = { points: [jPt] };
+                renderFloatingSlider();
+                return;
+            }
+            state.wireDraft = { points: [{ x: snap(w.x), y: snap(w.y) }] };
+            renderFloatingSlider();
+            return;
+        }
+
+        // Waypoint & midpoint '+' handle drag on selected wire
+        if (state.selectedKind === 'wire') {
+            const selW = state.wires.find(x => x.id === state.selectedId);
+            if (selW) {
+                // Check existing vertices
+                for (let i = 0; i < selW.points.length; i++) {
+                    if (Math.hypot(w.x - selW.points[i].x, w.y - selW.points[i].y) <= 9) {
+                        state.isDraggingWp = true;
+                        state.selectedWpIdx = i;
+                        return;
+                    }
+                }
+                // Check midpoint '+' handles to insert a new bend
+                for (let s = 0; s < selW.points.length - 1; s++) {
+                    const mx = (selW.points[s].x + selW.points[s + 1].x) / 2;
+                    const my = (selW.points[s].y + selW.points[s + 1].y) / 2;
+                    if (Math.hypot(selW.points[s + 1].x - selW.points[s].x, selW.points[s + 1].y - selW.points[s].y) >= 40 &&
+                        Math.hypot(w.x - mx, w.y - my) <= 9) {
+                        const newPt = { x: snap(mx), y: snap(my) };
+                        selW.points.splice(s + 1, 0, newPt);
+                        state.isDraggingWp = true;
+                        state.selectedWpIdx = s + 1;
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Hit-test component
+        const hitComp = findComponentAt(w.x, w.y);
+        if (hitComp) {
+            state.selectedId = hitComp.id;
+            state.selectedKind = 'component';
+            state.isDraggingComp = true;
+            state.dragOffset = { x: w.x - hitComp.x, y: w.y - hitComp.y };
+            hitComp._dragMoved = false;
+            updateInspector();
+            renderFloatingSlider();
+            return;
+        }
+
+        // Hit-test wire
+        const hitW = findWireHit(w.x, w.y);
+        if (hitW) {
+            state.selectedId = hitW.wire.id;
+            state.selectedKind = 'wire';
+            updateInspector();
+            renderFloatingSlider();
+            return;
+        }
+
+        // Clicked empty canvas: deselect
+        state.selectedId = null;
+        state.selectedKind = null;
+        updateInspector();
+        renderFloatingSlider();
+    });
+
+    canvas.addEventListener('pointermove', e => {
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const w = screenToWorld(sx, sy);
+        state.mouseWorld = w;
+
+        if (state.isPanning) {
+            state.panX = e.clientX - state.panStart.x;
+            state.panY = e.clientY - state.panStart.y;
+            return;
+        }
+
+        if (state.isDraggingComp && state.selectedKind === 'component') {
+            const comp = state.components.find(c => c.id === state.selectedId);
+            if (comp) {
+                const nx = snap(w.x - state.dragOffset.x);
+                const ny = snap(w.y - state.dragOffset.y);
+                if (nx !== comp.x || ny !== comp.y) {
+                    comp.x = nx;
+                    comp.y = ny;
+                    comp._dragMoved = true;
+                }
+            }
+            return;
+        }
+
+        if (state.isDraggingWp && state.selectedKind === 'wire') {
+            const wire = state.wires.find(x => x.id === state.selectedId);
+            if (wire && state.selectedWpIdx !== null && wire.points[state.selectedWpIdx]) {
+                wire.points[state.selectedWpIdx].x = snap(w.x);
+                wire.points[state.selectedWpIdx].y = snap(w.y);
+            }
+            return;
+        }
+
+        // Update hover cursor
+        if (state.spaceHeld) {
+            canvas.style.cursor = 'grab';
+        } else if (state.tool === 'wire' || state.wireDraft || findTerminalAt(w.x, w.y)) {
+            canvas.style.cursor = 'crosshair';
+        } else if (findComponentAt(w.x, w.y)) {
+            canvas.style.cursor = 'move';
+        } else {
+            canvas.style.cursor = 'default';
+        }
+    });
+
+    canvas.addEventListener('pointerup', e => {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+        }
+        if (state.isPanning) {
+            state.isPanning = false;
+            return;
+        }
+        if (state.isDraggingComp) {
+            state.isDraggingComp = false;
+            const comp = state.components.find(c => c.id === state.selectedId);
+            if (comp) {
+                if (comp._dragMoved) {
+                    pushUndo();
+                } else if (comp.type === 'switch') {
+                    comp.closed = !comp.closed;
+                    updateInspector();
+                    pushUndo();
+                } else if (comp.type === 'spdt') {
+                    comp.throwPos = comp.throwPos === 'A' ? 'B' : 'A';
+                    updateInspector();
+                    pushUndo();
+                }
+                comp._dragMoved = false;
+            }
+            return;
+        }
+        if (state.isDraggingWp) {
+            state.isDraggingWp = false;
+            state.selectedWpIdx = null;
+            pushUndo();
+        }
+    });
+
+    canvas.addEventListener('dblclick', e => {
+        const rect = canvas.getBoundingClientRect();
+        const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+        if (state.wireDraft) {
+            finishWire({ x: snap(w.x), y: snap(w.y) });
+            renderFloatingSlider();
+            return;
+        }
+        // Double-click interior wire waypoint to remove bend
+        if (state.selectedKind === 'wire') {
+            const selW = state.wires.find(x => x.id === state.selectedId);
+            if (selW && selW.points.length > 2) {
+                for (let i = 1; i < selW.points.length - 1; i++) {
+                    if (Math.hypot(w.x - selW.points[i].x, w.y - selW.points[i].y) <= 10) {
+                        selW.points.splice(i, 1);
+                        pushUndo();
+                        return;
+                    }
+                }
+            }
+        }
+    });
+
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+        const newZoom = Math.max(0.4, Math.min(2.5, state.zoom * factor));
+        state.panX = mx - (mx - state.panX) * (newZoom / state.zoom);
+        state.panY = my - (my - state.panY) * (newZoom / state.zoom);
+        state.zoom = newZoom;
+        document.getElementById('btnResetView').textContent = Math.round(state.zoom * 100) + '%';
+    }, { passive: false });
+
+    // Drag-and-drop from left component palette onto canvas
+    canvas.addEventListener('dragover', e => e.preventDefault());
+    canvas.addEventListener('drop', e => {
+        e.preventDefault();
+        const type = e.dataTransfer.getData('text/plain');
+        if (!type) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+        const c = createComponent(type, w.x, w.y);
+        state.selectedId = c.id;
+        state.selectedKind = 'component';
+        state.placingType = null;
+        updatePaletteActive();
+        updateInspector();
+        renderFloatingSlider();
+        pushUndo();
+    });
+
+    // =========================================================================
+    // 8. PALETTE, INSPECTOR, TOOLBAR & KEYBOARD SHORTCUTS
+    // =========================================================================
+    function buildPalette() {
+        const body = document.getElementById('paletteBody');
+        body.innerHTML = '';
+        for (const group of CATALOG) {
+            const catEl = document.createElement('div');
+            catEl.className = 'palette-cat';
+            catEl.innerHTML = `<div class="palette-cat-title">${group.cat}</div><div class="palette-list"></div>`;
+            const list = catEl.querySelector('.palette-list');
+            for (const item of group.items) {
+                const el = document.createElement('div');
+                el.className = 'palette-item';
+                el.draggable = true;
+                el.dataset.type = item.type;
+                el.innerHTML = `<span class="palette-dot" style="background:${group.color};"></span><span>${item.name}</span>`;
+                el.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('text/plain', item.type);
+                    state.placingType = null;
+                    updatePaletteActive();
+                });
+                el.addEventListener('click', () => {
+                    state.placingType = (state.placingType === item.type) ? null : item.type;
+                    state.wireDraft = null;
+                    updatePaletteActive();
+                });
+                list.appendChild(el);
+            }
+            body.appendChild(catEl);
+        }
+    }
+
+    function updatePaletteActive() {
+        document.querySelectorAll('.palette-item').forEach(el => {
+            el.classList.toggle('active-place', el.dataset.type === state.placingType);
+        });
+    }
+
+    function refreshSelectors() {
+        const vSel = document.getElementById('calcVoltSel');
+        const aSel = document.getElementById('calcAmpSel');
+        const cSel = document.getElementById('capSelect');
+
+        const vms = state.components.filter(c => c.type === 'voltmeter');
+        const ams = state.components.filter(c => c.type === 'ammeter');
+        const caps = state.components.filter(c => c.type === 'capacitor');
+
+        const fillSel = (sel, list, currentId, emptyLabel) => {
+            if (!list.length) {
+                sel.innerHTML = `<option value="">${emptyLabel}</option>`;
+                return null;
+            }
+            sel.innerHTML = list.map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+            const valid = list.some(c => c.id === currentId) ? currentId : list[0].id;
+            sel.value = valid;
+            return valid;
+        };
+
+        state.voltmeterId = fillSel(vSel, vms, state.voltmeterId, 'No Voltmeter');
+        state.ammeterId = fillSel(aSel, ams, state.ammeterId, 'No Ammeter');
+        state.capId = fillSel(cSel, caps, state.capId, 'No Capacitor');
+    }
+
+    document.getElementById('calcVoltSel').addEventListener('change', e => state.voltmeterId = e.target.value || null);
+    document.getElementById('calcAmpSel').addEventListener('change', e => state.ammeterId = e.target.value || null);
+    document.getElementById('capSelect').addEventListener('change', e => {
+        state.capId = e.target.value || null;
+        state.capHistory = [];
+    });
+
+    function setTool(tool) {
+        state.tool = tool;
+        state.placingType = null;
+        if (tool === 'select') state.wireDraft = null;
+        document.getElementById('toolSelect').classList.toggle('active', tool === 'select');
+        document.getElementById('toolWire').classList.toggle('active', tool === 'wire');
+        updatePaletteActive();
+    }
+
+    function flipSelected() {
+        if (state.selectedKind !== 'component') return;
+        const c = state.components.find(x => x.id === state.selectedId);
+        if (!c || c.type === 'junction') return;
+        c.flipped = !c.flipped;
+        updateInspector();
+        pushUndo();
+    }
+
+    function rotateSelected() {
+        if (state.selectedKind !== 'component') return;
+        const c = state.components.find(x => x.id === state.selectedId);
+        if (!c || c.type === 'junction') return;
+        c.rotation = (c.rotation + 90) % 360;
+        updateInspector();
+        pushUndo();
+    }
+
+    function deleteSelected() {
+        if (state.selectedKind === 'component') {
+            state.components = state.components.filter(c => c.id !== state.selectedId);
+            state.selectedId = null;
+            state.selectedKind = null;
+            refreshSelectors();
+            updateInspector();
+            renderFloatingSlider();
+            pushUndo();
+        } else if (state.selectedKind === 'wire') {
+            state.wires = state.wires.filter(w => w.id !== state.selectedId);
+            state.selectedId = null;
+            state.selectedKind = null;
+            updateInspector();
+            renderFloatingSlider();
+            pushUndo();
+        }
+    }
+
+    function updateInspector() {
+        const badge = document.getElementById('inspBadge');
+        const body = document.getElementById('inspBody');
+
+        if (state.selectedKind === 'wire') {
+            const w = state.wires.find(x => x.id === state.selectedId);
+            badge.textContent = 'Wire';
+            body.innerHTML = `
+                <div style="font-size:12px;color:#475569;margin-bottom:8px;">
+                    Drag blue corner handles to reshape, click a <strong>+</strong> midpoint to add a bend, or double-click a bend to remove it.
+                </div>
+                <div class="metric-box green" style="margin-bottom:8px;">
+                    <div class="metric-label">Wire Current</div>
+                    <div class="metric-val mono">${w ? formatCurrent(Math.abs(w.current)) : '0.00 A'}</div>
+                </div>
+                <button id="inspDelWire" class="btn btn-danger" style="width:100%;">Delete Wire</button>
+            `;
+            document.getElementById('inspDelWire').addEventListener('click', deleteSelected);
+            return;
+        }
+
+        if (state.selectedKind !== 'component') {
+            badge.textContent = 'None';
+            body.innerHTML = 'Click any component on the canvas to inspect live electrical values and adjust its properties.';
+            return;
+        }
+
+        const c = state.components.find(x => x.id === state.selectedId);
+        if (!c) {
+            badge.textContent = 'None';
+            body.innerHTML = 'Click any component on the canvas to inspect live electrical values and adjust its properties.';
+            return;
+        }
+
+        badge.textContent = c.type.replace('_', ' ').toUpperCase();
+
+        let controlsHtml = '';
+        if (c.type === 'cell' || c.type === 'power_supply') {
+            const maxV = c.type === 'cell' ? 12 : 24;
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>EMF (ε)</span><span class="mono" data-sync-val="emf">${c.emf.toFixed(1)} V</span></div>
+                    <input type="range" min="0" max="${maxV}" step="0.1" value="${c.emf}" data-sync-key="emf">
+                </div>
+                <div class="form-row">
+                    <div class="form-label"><span>Internal Resistance (r)</span><span class="mono" data-sync-val="internalR">${(c.internalR || 0).toFixed(1)} Ω</span></div>
+                    <input type="range" min="0" max="10" step="0.1" value="${c.internalR || 0}" data-sync-key="internalR">
+                </div>`;
+        } else if (c.type === 'resistor') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Resistance (R)</span><span class="mono" data-sync-val="resistance">${formatResistance(c.resistance)}</span></div>
+                    <input type="number" class="input-std mono" min="0.5" max="1000000" step="1" value="${c.resistance}" data-sync-key="resistance">
+                </div>`;
+        } else if (c.type === 'var_resistor') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Active Resistance</span><span class="mono" data-sync-val="position">${formatResistance(getEffectiveLinearR(c))}</span></div>
+                    <input type="range" min="0" max="1" step="0.01" value="${c.position}" data-sync-key="position">
+                </div>
+                <div class="form-row">
+                    <div class="form-label"><span>Max Resistance (Ω)</span></div>
+                    <input type="number" class="input-std mono" min="1" max="100000" step="10" value="${c.maxResistance}" id="inspMaxR">
+                </div>`;
+        } else if (c.type === 'potentiometer') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Wiper Position</span><span class="mono" data-sync-val="wiper">${Math.round(c.wiper * 100)}%</span></div>
+                    <input type="range" min="0" max="1" step="0.01" value="${c.wiper}" data-sync-key="wiper">
+                </div>
+                <div class="form-row">
+                    <div class="form-label"><span>Track Resistance (Ω)</span></div>
+                    <input type="number" class="input-std mono" min="1" max="100000" step="10" value="${c.resistance}" id="inspPotR">
+                </div>`;
+        } else if (c.type === 'ldr') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Light Intensity</span><span class="mono" data-sync-val="light">${c.light}% (${formatResistance(getEffectiveLinearR(c))})</span></div>
+                    <input type="range" min="0" max="100" step="1" value="${c.light}" data-sync-key="light">
+                </div>`;
+        } else if (c.type === 'thermistor') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Temperature</span><span class="mono" data-sync-val="temperature">${c.temperature}°C (${formatResistance(getEffectiveLinearR(c))})</span></div>
+                    <input type="range" min="0" max="100" step="1" value="${c.temperature}" data-sync-key="temperature">
+                </div>`;
+        } else if (c.type === 'lamp') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Cold Resistance (Ω)</span></div>
+                    <input type="number" class="input-std mono" min="0.5" max="100" step="0.5" value="${c.coldR || 2.0}" id="inspColdR">
+                </div>`;
+        } else if (c.type === 'led') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>LED Colour (Threshold V)</span></div>
+                    <select class="select-std" id="inspLedCol">
+                        <option value="red" ${c.colour === 'red' ? 'selected' : ''}>Red (~1.8 V)</option>
+                        <option value="green" ${c.colour === 'green' ? 'selected' : ''}>Green (~2.2 V)</option>
+                        <option value="blue" ${c.colour === 'blue' ? 'selected' : ''}>Blue (~3.0 V)</option>
+                    </select>
+                </div>`;
+        } else if (c.type === 'capacitor') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Capacitance</span><span class="mono" data-sync-val="capacitance">${c.capacitance} µF</span></div>
+                    <input type="range" min="10" max="2200" step="10" value="${c.capacitance}" data-sync-key="capacitance">
+                </div>
+                <div class="form-row">
+                    <button id="inspZeroCap" class="btn" style="width:100%;">⚡ Discharge Capacitor (0 V)</button>
+                </div>`;
+        } else if (c.type === 'switch') {
+            controlsHtml += `
+                <div class="form-row">
+                    <button id="inspToggleSw" class="btn btn-primary" style="width:100%;">${c.closed ? 'Switch is CLOSED — Click to Open' : 'Switch is OPEN — Click to Close'}</button>
+                </div>`;
+        } else if (c.type === 'spdt') {
+            controlsHtml += `
+                <div class="form-row">
+                    <button id="inspToggleSpdt" class="btn btn-primary" style="width:100%;">Throw Position: ${c.throwPos} — Toggle A / B</button>
+                </div>`;
+        } else if (c.type === 'fuse') {
+            controlsHtml += `
+                <div class="form-row">
+                    <div class="form-label"><span>Current Rating</span></div>
+                    <select class="select-std" id="inspFuseRate">
+                        <option value="1" ${c.rating == 1 ? 'selected' : ''}>1 A</option>
+                        <option value="3" ${c.rating == 3 ? 'selected' : ''}>3 A</option>
+                        <option value="5" ${c.rating == 5 ? 'selected' : ''}>5 A</option>
+                        <option value="13" ${c.rating == 13 ? 'selected' : ''}>13 A</option>
+                    </select>
+                </div>
+                ${c.blown ? `<div class="form-row"><button id="inspRepFuse" class="btn btn-danger" style="width:100%;">Replace Blown Fuse</button></div>` : ''}`;
+        }
+
+        body.innerHTML = `
+            ${c.type !== 'junction' ? `
+            <div class="metrics-grid-3" style="margin-bottom:8px;">
+                <div class="metric-box blue"><div class="metric-label">V</div><div id="iLiveV" class="metric-val mono">${formatVoltage(c.liveV)}</div></div>
+                <div class="metric-box green"><div class="metric-label">I</div><div id="iLiveI" class="metric-val mono">${formatCurrent(c.liveI)}</div></div>
+                <div class="metric-box purple"><div class="metric-label">P</div><div id="iLiveP" class="metric-val mono">${Math.abs(c.liveP).toFixed(2)}W</div></div>
+            </div>` : ''}
+            <div class="form-row" style="margin-top:0;">
+                <div class="form-label"><span>Label</span></div>
+                <input type="text" id="inspLabel" class="input-std" value="${c.label}">
+            </div>
+            ${controlsHtml}
+            <div class="btn-row" style="margin-top:10px;">
+                ${c.type !== 'junction' ? '<button id="inspFlip" class="btn btn-flex">⇄ Flip</button><button id="inspRot" class="btn btn-flex">↻ Rotate</button>' : ''}
+                <button id="inspDel" class="btn btn-danger">✕</button>
+            </div>
+        `;
+
+        document.getElementById('inspLabel').addEventListener('input', e => {
+            c.label = e.target.value;
+            refreshSelectors();
+        });
+        document.getElementById('inspLabel').addEventListener('change', () => pushUndo());
+
+        if (document.getElementById('inspFlip')) document.getElementById('inspFlip').addEventListener('click', flipSelected);
+        if (document.getElementById('inspRot')) document.getElementById('inspRot').addEventListener('click', rotateSelected);
+        document.getElementById('inspDel').addEventListener('click', deleteSelected);
+
+        // Bind synced variable inputs (Inspector -> Component + Floating Slider)
+        body.querySelectorAll('[data-sync-key]').forEach(inp => {
+            const key = inp.dataset.syncKey;
+            inp.addEventListener('input', () => {
+                const v = parseFloat(inp.value);
+                if (isNaN(v)) return;
+                c[key] = v;
+                syncVariableDisplay(c, key, 'inspector');
+            });
+            inp.addEventListener('change', () => pushUndo());
+        });
+
+        const bindEl = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+        bindEl('inspMaxR', 'change', e => { c.maxResistance = Math.max(1, parseFloat(e.target.value) || 100); syncVariableDisplay(c, 'position', 'all'); pushUndo(); });
+        bindEl('inspPotR', 'change', e => { c.resistance = Math.max(1, parseFloat(e.target.value) || 100); pushUndo(); });
+        bindEl('inspColdR', 'change', e => { c.coldR = Math.max(0.5, parseFloat(e.target.value) || 2.0); pushUndo(); });
+        bindEl('inspLedCol', 'change', e => { c.colour = e.target.value; pushUndo(); });
+        bindEl('inspZeroCap', 'click', () => { c.voltage = 0; c.liveV = 0; c.liveQ = 0; });
+        bindEl('inspToggleSw', 'click', () => { c.closed = !c.closed; updateInspector(); pushUndo(); });
+        bindEl('inspToggleSpdt', 'click', () => { c.throwPos = c.throwPos === 'A' ? 'B' : 'A'; updateInspector(); pushUndo(); });
+        bindEl('inspFuseRate', 'change', e => { c.rating = parseFloat(e.target.value) || 3; pushUndo(); });
+        bindEl('inspRepFuse', 'click', () => { c.blown = false; updateInspector(); pushUndo(); });
+    }
+
+    // Topbar Controls
+    document.getElementById('toolSelect').addEventListener('click', () => setTool('select'));
+    document.getElementById('toolWire').addEventListener('click', () => setTool('wire'));
+    document.getElementById('btnOrtho').addEventListener('click', () => {
+        state.orthoSnap = !state.orthoSnap;
+        const btn = document.getElementById('btnOrtho');
+        btn.textContent = state.orthoSnap ? '90° Snap: ON' : '90° Snap: OFF';
+        btn.classList.toggle('ortho-on', state.orthoSnap);
+    });
+    document.getElementById('btnUndo').addEventListener('click', () => {
+        if (state.undoStack.length <= 1) return;
+        state.redoStack.push(state.undoStack.pop());
+        restoreSnapshot(state.undoStack[state.undoStack.length - 1]);
+    });
+    document.getElementById('btnRedo').addEventListener('click', () => {
+        if (!state.redoStack.length) return;
+        const snap = state.redoStack.pop();
+        state.undoStack.push(snap);
+        restoreSnapshot(snap);
+    });
+    document.getElementById('btnFlip').addEventListener('click', flipSelected);
+    document.getElementById('btnRotate').addEventListener('click', rotateSelected);
+    document.getElementById('btnDelete').addEventListener('click', deleteSelected);
+    document.getElementById('btnClear').addEventListener('click', () => {
+        state.components = [];
+        state.wires = [];
+        state.ivData = [];
+        state.capHistory = [];
+        state.selectedId = null;
+        state.selectedKind = null;
+        state.wireDraft = null;
+        refreshSelectors();
+        updateInspector();
+        renderFloatingSlider();
+        renderIVTable();
+        pushUndo();
+    });
+    document.getElementById('flowMode').addEventListener('change', e => { state.flowMode = e.target.value; });
+    document.getElementById('btnZoomIn').addEventListener('click', () => {
+        state.zoom = Math.min(2.5, state.zoom * 1.15);
+        document.getElementById('btnResetView').textContent = Math.round(state.zoom * 100) + '%';
+    });
+    document.getElementById('btnZoomOut').addEventListener('click', () => {
+        state.zoom = Math.max(0.4, state.zoom / 1.15);
+        document.getElementById('btnResetView').textContent = Math.round(state.zoom * 100) + '%';
+    });
+    document.getElementById('btnResetView').addEventListener('click', () => {
+        state.zoom = 1; state.panX = 0; state.panY = 0;
+        document.getElementById('btnResetView').textContent = '100%';
+    });
+
+    // Collapsible Right Panel & Tabs
+    document.getElementById('btnTogglePanel').addEventListener('click', () => {
+        const panel = document.getElementById('rightPanel');
+        const collapsed = panel.classList.toggle('collapsed');
+        document.getElementById('btnTogglePanel').textContent = collapsed ? '◂ Show Panel' : 'Hide Panel ▸';
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+    });
+
+    // Keyboard Shortcuts (guarded when focused inside form inputs)
+    window.addEventListener('keydown', e => {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+        if (e.code === 'Space') {
+            state.spaceHeld = true;
+            e.preventDefault();
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+            e.preventDefault();
+            if (e.shiftKey) document.getElementById('btnRedo').click();
+            else document.getElementById('btnUndo').click();
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+            e.preventDefault();
+            document.getElementById('btnRedo').click();
+            return;
+        }
+        const k = e.key.toLowerCase();
+        if (k === 'v') setTool('select');
+        else if (k === 'w') setTool('wire');
+        else if (k === 'f') flipSelected();
+        else if (k === 'r') rotateSelected();
+        else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
+        else if (e.key === 'Escape') {
+            state.wireDraft = null;
+            state.placingType = null;
+            state.selectedId = null;
+            state.selectedKind = null;
+            updatePaletteActive();
+            updateInspector();
+            renderFloatingSlider();
+        }
+    });
+    window.addEventListener('keyup', e => {
+        if (e.code === 'Space') state.spaceHeld = false;
+    });
+
+    // =========================================================================
+    // 9. CONTEXTUAL ON-CANVAS FLOATING SLIDER (CLICK-ONLY)
+    // =========================================================================
+    const floatEl = document.getElementById('floatingSlider');
+    floatEl.addEventListener('pointerdown', e => e.stopPropagation());
+
+    function getVariableSliderSpecs(c) {
+        switch (c.type) {
+            case 'var_resistor':
+                return [{ key: 'position', label: 'Variable R', min: 0, max: 1, step: 0.01, format: () => formatResistance(getEffectiveLinearR(c)) }];
+            case 'potentiometer':
+                return [{ key: 'wiper', label: 'Wiper Position', min: 0, max: 1, step: 0.01, format: () => `${Math.round(c.wiper * 100)}%` }];
+            case 'ldr':
+                return [{ key: 'light', label: 'Light Intensity', min: 0, max: 100, step: 1, format: () => `${c.light}% (${formatResistance(getEffectiveLinearR(c))})` }];
+            case 'thermistor':
+                return [{ key: 'temperature', label: 'Temperature', min: 0, max: 100, step: 1, format: () => `${c.temperature}°C (${formatResistance(getEffectiveLinearR(c))})` }];
+            case 'power_supply':
+                return [{ key: 'emf', label: 'Supply EMF', min: 0, max: 24, step: 0.1, format: () => `${c.emf.toFixed(1)} V` }];
+            case 'cell':
+                return [
+                    { key: 'emf', label: 'Cell EMF (ε)', min: 0, max: 12, step: 0.1, format: () => `${c.emf.toFixed(1)} V` },
+                    { key: 'internalR', label: 'Internal r', min: 0, max: 10, step: 0.1, format: () => `${(c.internalR || 0).toFixed(1)} Ω` }
+                ];
+            case 'resistor': {
+                const isHigh = c.resistance > 1000;
+                return [{
+                    key: 'resistance', label: 'Resistance',
+                    min: isHigh ? 100 : 1,
+                    max: isHigh ? Math.max(20000, c.resistance) : 1000,
+                    step: isHigh ? 100 : 1,
+                    format: () => formatResistance(c.resistance)
+                }];
+            }
+            case 'capacitor':
+                return [{ key: 'capacitance', label: 'Capacitance', min: 10, max: 2200, step: 10, format: () => `${c.capacitance} µF` }];
+            default:
+                return [];
+        }
+    }
+
+    function syncVariableDisplay(c, key, source) {
+        const specs = getVariableSliderSpecs(c);
+        const spec = specs.find(s => s.key === key);
+        const formatted = spec ? spec.format() : String(c[key]);
+
+        if (source !== 'inspector') {
+            const inspInp = document.querySelector(`#inspBody [data-sync-key="${key}"]`);
+            if (inspInp) inspInp.value = c[key];
+        }
+        const inspVal = document.querySelector(`#inspBody [data-sync-val="${key}"]`);
+        if (inspVal) inspVal.textContent = formatted;
+
+        if (source !== 'float') {
+            const fsInp = floatEl.querySelector(`[data-fs-key="${key}"]`);
+            if (fsInp) fsInp.value = c[key];
+        }
+        const fsVal = floatEl.querySelector(`[data-fs-val="${key}"]`);
+        if (fsVal) fsVal.textContent = formatted;
+    }
+
+    function renderFloatingSlider() {
+        if (state.wireDraft || state.selectedKind !== 'component' || !state.selectedId) {
+            floatEl.style.display = 'none';
+            floatEl.innerHTML = '';
+            return;
+        }
+        const c = state.components.find(x => x.id === state.selectedId);
+        if (!c) {
+            floatEl.style.display = 'none';
+            floatEl.innerHTML = '';
+            return;
+        }
+        const specs = getVariableSliderSpecs(c);
+        if (!specs.length) {
+            floatEl.style.display = 'none';
+            floatEl.innerHTML = '';
+            return;
+        }
+
+        floatEl.innerHTML = specs.map(s => `
+            <div class="fs-row">
+                <div class="fs-head">
+                    <span>${s.label}</span>
+                    <span class="fs-val mono" data-fs-val="${s.key}">${s.format()}</span>
+                </div>
+                <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${c[s.key]}" data-fs-key="${s.key}">
+            </div>
+        `).join('') + '<div class="float-slider-arrow"></div>';
+
+        floatEl.querySelectorAll('input[type="range"]').forEach(inp => {
+            const key = inp.dataset.fsKey;
+            inp.addEventListener('input', () => {
+                const v = parseFloat(inp.value);
+                if (isNaN(v)) return;
+                c[key] = v;
+                syncVariableDisplay(c, key, 'float');
+            });
+            inp.addEventListener('change', () => pushUndo());
+        });
+
+        floatEl.style.display = 'flex';
+        updateFloatingSliderPosition();
+    }
+
+    function updateFloatingSliderPosition() {
+        if (floatEl.style.display === 'none' || state.selectedKind !== 'component') return;
+        const c = state.components.find(x => x.id === state.selectedId);
+        if (!c) { floatEl.style.display = 'none'; return; }
+
+        const stageRect = canvas.parentElement.getBoundingClientRect();
+        const sx = c.x * state.zoom + state.panX;
+        const sy = c.y * state.zoom + state.panY;
+
+        const cardW = floatEl.offsetWidth || 224;
+        const cardH = floatEl.offsetHeight || 58;
+        const gap = Math.max(36, 40 * state.zoom);
+
+        let left = sx - cardW / 2;
+        left = Math.max(10, Math.min(stageRect.width - cardW - 10, left));
+
+        let top = sy - gap - cardH;
+        let flippedBelow = false;
+        if (top < 10) {
+            top = sy + gap;
+            flippedBelow = true;
+        }
+
+        floatEl.classList.toggle('flipped-below', flippedBelow);
+        floatEl.style.left = Math.round(left) + 'px';
+        floatEl.style.top = Math.round(top) + 'px';
+
+        const arrow = floatEl.querySelector('.float-slider-arrow');
+        if (arrow) {
+            const arrowLeft = Math.max(14, Math.min(cardW - 14, sx - left));
+            arrow.style.left = Math.round(arrowLeft) + 'px';
+        }
+    }
+
+    // =========================================================================
+    // 10. I-V / V-I GRAPHING, LINEAR FIT & CSV EXPORT
+    // =========================================================================
+    const ivCanvas = document.getElementById('ivCanvas');
+
+    function recordIVPoint() {
+        const vm = state.components.find(c => c.id === state.voltmeterId);
+        const am = state.components.find(c => c.id === state.ammeterId);
+        if (!vm || !am) return;
+        const v = clampZero(vm.liveV);
+        const i = clampZero(am.liveI);
+        state.ivData.push({ v, i });
+        renderIVTable();
+    }
+
+    function renderIVTable() {
+        const tbody = document.getElementById('ivTableBody');
+        if (!state.ivData.length) {
+            tbody.innerHTML = '<div style="padding:14px;text-align:center;color:#94a3b8;font-family:var(--font-sans);">No data points logged yet.</div>';
+            return;
+        }
+        tbody.innerHTML = state.ivData.map((pt, idx) => {
+            const rStr = Math.abs(pt.i) > 1e-5 ? formatResistance(Math.abs(pt.v / pt.i)) : '—';
+            return `
+                <div class="data-row">
+                    <span>${idx + 1}</span>
+                    <span style="text-align:right;">${pt.v.toFixed(2)}</span>
+                    <span style="text-align:right;">${pt.i.toFixed(3)}</span>
+                    <span style="text-align:right;">${rStr}</span>
+                    <button class="del-row-btn" data-idx="${idx}" title="Remove point">×</button>
+                </div>`;
+        }).join('');
+        tbody.querySelectorAll('.del-row-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = parseInt(btn.dataset.idx, 10);
+                if (!isNaN(idx)) {
+                    state.ivData.splice(idx, 1);
+                    renderIVTable();
+                }
+            });
+        });
+    }
+
+    function computeLinearFit(pts) {
+        const n = pts.length;
+        if (n < 2) return null;
+        let sx = 0, sy = 0, sxx = 0, sxy = 0;
+        for (const p of pts) {
+            sx += p.x; sy += p.y;
+            sxx += p.x * p.x; sxy += p.x * p.y;
+        }
+        const denom = n * sxx - sx * sx;
+        if (Math.abs(denom) < 1e-12) return null;
+        const m = (n * sxy - sx * sy) / denom;
+        const c = (sy - m * sx) / n;
+        return { m, c };
+    }
+
+    function drawIVGraph() {
+        const rect = ivCanvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (ivCanvas.width !== Math.round(rect.width * dpr) || ivCanvas.height !== Math.round(rect.height * dpr)) {
+            ivCanvas.width = Math.round(rect.width * dpr);
+            ivCanvas.height = Math.round(rect.height * dpr);
+        }
+        const g = ivCanvas.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = rect.width, H = rect.height;
+        g.fillStyle = '#ffffff';
+        g.fillRect(0, 0, W, H);
+
+        const padL = 38, padR = 16, padT = 18, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const isVI = state.ivMode === 'VI';
+
+        const vm = state.components.find(c => c.id === state.voltmeterId);
+        const am = state.components.find(c => c.id === state.ammeterId);
+        const liveV = vm ? clampZero(vm.liveV) : null;
+        const liveI = am ? clampZero(am.liveI) : null;
+
+        const mapped = state.ivData.map(pt => isVI ? { x: pt.i, y: pt.v } : { x: pt.v, y: pt.i });
+        const allPts = [...mapped];
+        if (liveV !== null && liveI !== null) {
+            allPts.push(isVI ? { x: liveI, y: liveV } : { x: liveV, y: liveI });
+        }
+
+        let maxX = isVI ? 1.0 : 6.0;
+        let maxY = isVI ? 6.0 : 1.0;
+        let hasNegX = false, hasNegY = false;
+
+        for (const p of allPts) {
+            if (Math.abs(p.x) * 1.15 > maxX) maxX = Math.abs(p.x) * 1.15;
+            if (Math.abs(p.y) * 1.15 > maxY) maxY = Math.abs(p.y) * 1.15;
+            if (p.x < -1e-4) hasNegX = true;
+            if (p.y < -1e-4) hasNegY = true;
+        }
+
+        const xMin = (!isVI && hasNegX) ? -maxX : (isVI && hasNegX ? -maxX : (isVI ? 0 : -maxX));
+        const xMax = maxX;
+        const yMin = (!isVI && hasNegY) ? -maxY : (isVI && hasNegY ? -maxY : (isVI ? 0 : -maxY));
+        const yMax = maxY;
+
+        const toX = x => padL + ((x - xMin) / (xMax - xMin)) * pw;
+        const toY = y => padT + ((yMax - y) / (yMax - yMin)) * ph;
+
+        // Subtle grid
+        g.strokeStyle = '#f1f5f9';
+        g.lineWidth = 1;
+        for (let k = 0; k <= 4; k++) {
+            const gx = padL + (pw * k) / 4;
+            const gy = padT + (ph * k) / 4;
+            g.beginPath(); g.moveTo(gx, padT); g.lineTo(gx, H - padB); g.stroke();
+            g.beginPath(); g.moveTo(padL, gy); g.lineTo(W - padR, gy); g.stroke();
+        }
+
+        // Axes through origin
+        const ox = Math.max(padL, Math.min(W - padR, toX(0)));
+        const oy = Math.max(padT, Math.min(H - padB, toY(0)));
+        g.strokeStyle = '#64748b';
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(padL, oy); g.lineTo(W - padR, oy);
+        g.moveTo(ox, padT); g.lineTo(ox, H - padB);
+        g.stroke();
+
+        // Axis labels & scale bounds
+        g.fillStyle = '#475569';
+        g.font = '600 10px sans-serif';
+        g.fillText(isVI ? 'I (A)' : 'V (V)', W - padR - 26, oy - 5 > padT + 8 ? oy - 5 : oy + 12);
+        g.fillText(isVI ? 'V (V)' : 'I (A)', ox + 5 < W - padR - 30 ? ox + 5 : ox - 30, padT + 10);
+
+        g.fillStyle = '#64748b';
+        g.font = '10px monospace';
+        g.fillText(yMax.toFixed(1), 4, padT + 8);
+        g.fillText(yMin.toFixed(1), 4, H - padB);
+        g.fillText(xMax.toFixed(1), W - padR - 22, H - 8);
+        if (xMin < 0) g.fillText(xMin.toFixed(1), padL, H - 8);
+
+        // Linear best-fit line & readout
+        const fitBanner = document.getElementById('fitBanner');
+        const fitText = document.getElementById('fitText');
+        if (state.bestFit && mapped.length >= 2) {
+            const fit = computeLinearFit(mapped);
+            if (fit) {
+                g.save();
+                g.strokeStyle = '#dc2626';
+                g.lineWidth = 1.6;
+                g.setLineDash([5, 4]);
+                g.beginPath();
+                g.moveTo(toX(xMin), toY(fit.m * xMin + fit.c));
+                g.lineTo(toX(xMax), toY(fit.m * xMax + fit.c));
+                g.stroke();
+                g.restore();
+
+                fitBanner.style.display = 'flex';
+                if (isVI) {
+                    fitText.textContent = `ε = ${fit.c.toFixed(2)} V, r = ${(-fit.m).toFixed(2)} Ω`;
+                } else {
+                    const rEst = Math.abs(fit.m) > 1e-6 ? formatResistance(Math.abs(1 / fit.m)) : '∞ Ω';
+                    fitText.textContent = `m = ${fit.m.toFixed(3)} A/V (R ≈ ${rEst})`;
+                }
+            } else {
+                fitBanner.style.display = 'none';
+            }
+        } else {
+            fitBanner.style.display = 'none';
+        }
+
+        // Logged points (sorted along x for smooth curve guide)
+        if (mapped.length > 0) {
+            const sorted = [...mapped].sort((a, b) => a.x - b.x);
+            g.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+            g.lineWidth = 1.6;
+            g.beginPath();
+            sorted.forEach((p, idx) => idx === 0 ? g.moveTo(toX(p.x), toY(p.y)) : g.lineTo(toX(p.x), toY(p.y)));
+            g.stroke();
+
+            g.fillStyle = '#2563eb';
+            for (const p of mapped) {
+                g.beginPath();
+                g.arc(toX(p.x), toY(p.y), 3.6, 0, Math.PI * 2);
+                g.fill();
+            }
+        }
+
+        // Live operating point marker
+        if (liveV !== null && liveI !== null) {
+            const lp = isVI ? { x: liveI, y: liveV } : { x: liveV, y: liveI };
+            g.fillStyle = '#dc2626';
+            g.strokeStyle = '#ffffff';
+            g.lineWidth = 1.5;
+            g.beginPath();
+            g.arc(toX(lp.x), toY(lp.y), 4.5, 0, Math.PI * 2);
+            g.fill();
+            g.stroke();
+        }
+    }
+
+    document.getElementById('modeIV').addEventListener('click', () => {
+        state.ivMode = 'IV';
+        document.getElementById('modeIV').classList.add('btn-primary');
+        document.getElementById('modeVI').classList.remove('btn-primary');
+    });
+    document.getElementById('modeVI').addEventListener('click', () => {
+        state.ivMode = 'VI';
+        document.getElementById('modeVI').classList.add('btn-primary');
+        document.getElementById('modeIV').classList.remove('btn-primary');
+    });
+    document.getElementById('btnRecordPt').addEventListener('click', recordIVPoint);
+    document.getElementById('chkLiveTrace').addEventListener('change', e => {
+        state.liveTrace = e.target.checked;
+        state.lastTraceV = null;
+        state.lastTraceI = null;
+    });
+    document.getElementById('chkBestFit').addEventListener('change', e => {
+        state.bestFit = e.target.checked;
+    });
+    document.getElementById('btnClearIV').addEventListener('click', () => {
+        state.ivData = [];
+        state.lastTraceV = null;
+        state.lastTraceI = null;
+        renderIVTable();
+    });
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+        const rows = ['Point,Voltage (V),Current (A),Resistance (Ohm)'];
+        state.ivData.forEach((pt, idx) => {
+            const r = Math.abs(pt.i) > 1e-5 ? Math.abs(pt.v / pt.i).toFixed(2) : '';
+            rows.push(`${idx + 1},${pt.v.toFixed(4)},${pt.i.toFixed(6)},${r}`);
+        });
+        const csv = rows.join('\n');
+
+        // Copy to clipboard using iframe-safe execCommand
+        const ta = document.createElement('textarea');
+        ta.value = csv;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+
+        // Also offer direct file download
+        try {
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'circuit_iv_data.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        } catch (_) {}
+
+        const btn = document.getElementById('btnExportCSV');
+        const oldTxt = btn.textContent;
+        btn.textContent = 'Copied CSV ✓';
+        setTimeout(() => { btn.textContent = oldTxt; }, 1600);
+    });
+
+    // Capacitor Time-Base Controls
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+        state.simRunning = !state.simRunning;
+        document.getElementById('btnPlayPause').textContent = state.simRunning ? '⏸ Pause' : '▶ Play';
+    });
+    document.getElementById('btnResetTime').addEventListener('click', () => { state.simTime = 0; state.capHistory = []; });
+    document.getElementById('btnCapDischarge').addEventListener('click', () => {
+        const cap = state.components.find(c => c.id === state.capId);
+        if (cap) { cap.voltage = 0; cap.liveV = 0; cap.liveQ = 0; }
+    });
+    document.getElementById('simSpeedSel').addEventListener('change', e => state.simSpeed = parseFloat(e.target.value));
+    document.getElementById('chkPlotV').addEventListener('change', e => state.plotV = e.target.checked);
+    document.getElementById('chkPlotI').addEventListener('change', e => state.plotI = e.target.checked);
+    document.getElementById('chkPlotQ').addEventListener('change', e => state.plotQ = e.target.checked);
+
+    const capCanvas = document.getElementById('capCanvas');
+    capCanvas.addEventListener('pointermove', e => {
+        const rect = capCanvas.getBoundingClientRect();
+        state.capHoverX = e.clientX - rect.left;
+    });
+    capCanvas.addEventListener('pointerleave', () => {
+        state.capHoverX = null;
+        document.getElementById('capTooltip').style.display = 'none';
+    });
+
+    function drawCapGraph() {
+        const rect = capCanvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        if (capCanvas.width !== Math.round(rect.width * dpr) || capCanvas.height !== Math.round(rect.height * dpr)) {
+            capCanvas.width = Math.round(rect.width * dpr); capCanvas.height = Math.round(rect.height * dpr);
+        }
+        const g = capCanvas.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const W = rect.width, H = rect.height;
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+
+        const padL = 36, padR = 12, padT = 16, padB = 22;
+        const pw = W - padL - padR, ph = H - padT - padB;
+
+        g.strokeStyle = '#94a3b8'; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(padL, padT); g.lineTo(padL, H - padB); g.lineTo(W - padR, H - padB); g.stroke();
+        g.fillStyle = '#64748b'; g.font = '600 10px sans-serif';
+        g.fillText('t (s)', W - 26, H - 6);
+
+        const hist = state.capHistory;
+        if (hist.length < 2) return;
+
+        const tMin = hist[0].t;
+        const tMax = Math.max(tMin + 5, hist[hist.length - 1].t);
+
+        const series = [];
+        if (state.plotV) series.push({ key: 'v', mult: 1, col: '#2563eb' });
+        if (state.plotI) series.push({ key: 'i', mult: 1000, col: '#059669' });
+        if (state.plotQ) series.push({ key: 'q', mult: 1000, col: '#7c3aed' });
+        if (!series.length) return;
+
+        let minY = 0, maxY = 1;
+        for (const s of series) {
+            for (const h of hist) {
+                const v = h[s.key] * s.mult;
+                if (v > maxY) maxY = v * 1.1;
+                if (v < minY) minY = v * 1.1;
+            }
+        }
+        const spanY = Math.max(1e-4, maxY - minY);
+
+        if (minY < 0) {
+            const zy = padT + ph * (maxY / spanY);
+            g.strokeStyle = '#cbd5e1'; g.setLineDash([3, 3]);
+            g.beginPath(); g.moveTo(padL, zy); g.lineTo(W - padR, zy); g.stroke(); g.setLineDash([]);
+        }
+
+        for (const s of series) {
+            g.strokeStyle = s.col; g.lineWidth = 2;
+            g.beginPath();
+            hist.forEach((h, idx) => {
+                const x = padL + ((h.t - tMin) / (tMax - tMin)) * pw;
+                const y = padT + ph * ((maxY - h[s.key] * s.mult) / spanY);
+                idx === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+            });
+            g.stroke();
+        }
+
+        g.fillStyle = '#64748b'; g.font = '10px monospace';
+        g.fillText(maxY.toFixed(1), 3, padT + 6);
+        g.fillText(minY.toFixed(1), 3, H - padB);
+
+        const tip = document.getElementById('capTooltip');
+        if (state.capHoverX !== null && state.capHoverX >= padL && state.capHoverX <= W - padR) {
+            const frac = (state.capHoverX - padL) / pw;
+            const targetT = tMin + frac * (tMax - tMin);
+            let best = hist[0], bestD = Infinity;
+            for (const h of hist) {
+                const d = Math.abs(h.t - targetT);
+                if (d < bestD) { bestD = d; best = h; }
+            }
+            const hx = padL + ((best.t - tMin) / (tMax - tMin)) * pw;
+            g.strokeStyle = '#475569'; g.lineWidth = 1; g.setLineDash([3, 3]);
+            g.beginPath(); g.moveTo(hx, padT); g.lineTo(hx, H - padB); g.stroke(); g.setLineDash([]);
+
+            tip.style.display = 'block';
+            tip.style.left = Math.min(W - 145, Math.max(8, hx + 8)) + 'px';
+            tip.style.top = '10px';
+            tip.innerHTML = `t=${best.t.toFixed(2)}s | V=${best.v.toFixed(2)}V<br>I=${(best.i * 1000).toFixed(2)}mA | Q=${(best.q * 1000).toFixed(2)}mC`;
+        }
+    }
+
+    // =========================================================================
+    // 11. EIGHT VERIFIED CLASSROOM PRESETS (ALL I-V PRESETS USE VARIABLE RESISTOR)
+    // =========================================================================
+    function addWire(pts) {
+        state.wires.push({ id: 'w_' + (nextId++), points: pts.map(p => ({ x: p[0], y: p[1] })), current: 0, phase: 0 });
+    }
+
+    function buildSeriesIVPreset(supplyEmf, testType, testOverrides, extraProtector = false) {
+        // Top row: DC Power Supply (flippable) + Variable Resistor (rheostat in series)
+        // Bottom row: Ammeter (series) + [optional 10Ω protector] + Test Component + Voltmeter in parallel
+        createComponent('power_supply', 240, 120, { emf: supplyEmf, internalR: 0 });
+        createComponent('var_resistor', 440, 120, { maxResistance: 100, position: 0.25 });
+
+        if (extraProtector) {
+            createComponent('resistor', 540, 200, { resistance: 10, rotation: 90 });
+            createComponent('ammeter', 460, 280, { flipped: true });
+            createComponent(testType, 280, 280, { flipped: true, ...testOverrides });
+            createComponent('voltmeter', 280, 400, { flipped: true });
+            addWire([[280, 120], [400, 120]]);
+            addWire([[480, 120], [540, 120], [540, 160]]);
+            addWire([[540, 240], [540, 280], [500, 280]]);
+            addWire([[420, 280], [360, 280]]);
+            addWire([[360, 280], [320, 280]]);
+            addWire([[240, 280], [200, 280]]);
+            addWire([[200, 280], [140, 280], [140, 120], [200, 120]]);
+            addWire([[360, 280], [360, 400], [320, 400]]);
+            addWire([[200, 280], [200, 400], [240, 400]]);
+        } else {
+            createComponent('ammeter', 440, 280, { flipped: true });
+            createComponent(testType, 260, 280, testOverrides);
+            createComponent('voltmeter', 260, 400, { flipped: true });
+            addWire([[280, 120], [400, 120]]);
+            addWire([[480, 120], [540, 120], [540, 280], [480, 280]]);
+            addWire([[400, 280], [340, 280]]);
+            addWire([[340, 280], [300, 280]]);
+            addWire([[220, 280], [180, 280]]);
+            addWire([[180, 280], [140, 280], [140, 120], [200, 120]]);
+            addWire([[340, 280], [340, 400], [300, 400]]);
+            addWire([[180, 280], [180, 400], [220, 400]]);
+        }
+    }
+
+    function loadPreset(name) {
+        state.components = []; state.wires = []; state.ivData = []; state.capHistory = [];
+        state.simTime = 0; state.selectedId = null; state.selectedKind = null;
+        state.zoom = 1; state.panX = 0; state.panY = 0;
+        document.getElementById('btnResetView').textContent = '100%';
+
+        if (name === 'blank') {
+            // Empty canvas
+        } else if (name === 'iv_resistor') {
+            buildSeriesIVPreset(6.0, 'resistor', { resistance: 10 }, false);
+        } else if (name === 'iv_lamp') {
+            buildSeriesIVPreset(12.0, 'lamp', { coldR: 2.0 }, false);
+        } else if (name === 'iv_diode') {
+            buildSeriesIVPreset(6.0, 'diode', {}, true);
+        } else if (name === 'iv_ldr') {
+            buildSeriesIVPreset(6.0, 'ldr', { light: 50 }, false);
+        } else if (name === 'pot_divider') {
+            // DC Power Supply (6V) + 3-Terminal Potentiometer driving 20Ω Load + Ammeter + Voltmeter
+            createComponent('power_supply', 320, 80, { emf: 6.0, internalR: 0 });
+            createComponent('potentiometer', 320, 200, { resistance: 100, wiper: 0.6, rotation: 180 });
+            createComponent('ammeter', 200, 320, {});
+            createComponent('resistor', 360, 320, { resistance: 20 });
+            createComponent('voltmeter', 360, 440, {});
+            addWire([[280, 80], [160, 80], [160, 200], [280, 200]]);
+            addWire([[360, 80], [480, 80], [480, 200]]);
+            addWire([[480, 200], [360, 200]]);
+            addWire([[320, 240], [320, 260], [120, 260], [120, 320], [160, 320]]);
+            addWire([[240, 320], [300, 320]]);
+            addWire([[300, 320], [320, 320]]);
+            addWire([[400, 320], [420, 320]]);
+            addWire([[420, 320], [480, 320], [480, 200]]);
+            addWire([[300, 320], [300, 440], [320, 440]]);
+            addWire([[420, 320], [420, 440], [400, 440]]);
+        } else if (name === 'internal_r') {
+            createComponent('cell', 280, 120, { emf: 6.0, internalR: 1.5 });
+            createComponent('voltmeter', 280, 240, { flipped: true });
+            createComponent('switch', 440, 120, { closed: true });
+            createComponent('ammeter', 440, 340, { flipped: true });
+            createComponent('var_resistor', 280, 340, { maxResistance: 50, position: 0.4 });
+            addWire([[200, 120], [240, 120]]);
+            addWire([[320, 120], [360, 120]]);
+            addWire([[360, 120], [400, 120]]);
+            addWire([[480, 120], [520, 120], [520, 340], [480, 340]]);
+            addWire([[400, 340], [320, 340]]);
+            addWire([[240, 340], [160, 340], [160, 120], [200, 120]]);
+            addWire([[200, 120], [200, 240], [240, 240]]);
+            addWire([[360, 120], [360, 240], [320, 240]]);
+            document.querySelector('[data-tab="iv"]').click();
+            document.getElementById('modeVI').click();
+        } else if (name === 'rc_charge') {
+            createComponent('cell', 140, 240, { emf: 6.0, rotation: 270 });
+            createComponent('spdt', 260, 140, { throwPos: 'A', rotation: 180 });
+            createComponent('resistor', 380, 140, { resistance: 10000 });
+            createComponent('ammeter', 500, 140, {});
+            createComponent('capacitor', 560, 260, { capacitance: 470, voltage: 0, rotation: 90 });
+            createComponent('voltmeter', 680, 260, { rotation: 90 });
+            addWire([[140, 200], [140, 160], [220, 160]]);
+            addWire([[140, 280], [140, 360], [200, 360]]);
+            addWire([[220, 120], [200, 120], [200, 360]]);
+            addWire([[200, 360], [560, 360]]);
+            addWire([[300, 140], [340, 140]]);
+            addWire([[420, 140], [460, 140]]);
+            addWire([[540, 140], [560, 140], [560, 200]]);
+            addWire([[560, 200], [560, 220]]);
+            addWire([[560, 300], [560, 360]]);
+            addWire([[560, 200], [680, 200], [680, 220]]);
+            addWire([[560, 360], [680, 360], [680, 300]]);
+            document.querySelector('[data-tab="cap"]').click();
+            document.getElementById('tauHint').textContent = 'Theoretical time constant τ = RC = 10 kΩ × 470 µF = 4.70 s (63% charge / 37% discharge). Hover graph to read exact values.';
+        }
+
+        refreshSelectors(); updateInspector(); renderFloatingSlider(); renderIVTable(); pushUndo();
+    }
+
+    document.getElementById('presetSelect').addEventListener('change', e => {
+        if (e.target.value) { loadPreset(e.target.value); e.target.value = ''; }
+    });
+
+    // =========================================================================
+    // 12. MAIN SIMULATION & RENDERING LOOP
+    // =========================================================================
+    let lastNow = performance.now();
+    let capTimer = 0;
+
+    function updateUI() {
+        if (state.selectedKind === 'component') {
+            const c = state.components.find(x => x.id === state.selectedId);
+            if (c) {
+                const vEl = document.getElementById('iLiveV');
+                if (vEl) {
+                    vEl.textContent = formatVoltage(c.liveV);
+                    document.getElementById('iLiveI').textContent = formatCurrent(c.liveI);
+                    document.getElementById('iLiveP').textContent = Math.abs(c.liveP).toFixed(2) + 'W';
+                }
+            }
+        }
+
+        const vm = state.components.find(c => c.id === state.voltmeterId);
+        const am = state.components.find(c => c.id === state.ammeterId);
+        const v = vm ? clampZero(vm.liveV) : 0;
+        const i = am ? clampZero(am.liveI) : 0;
+        document.getElementById('calcV').textContent = formatVoltage(v);
+        document.getElementById('calcI').textContent = formatCurrent(i);
+        document.getElementById('calcR').textContent = (vm && am && Math.abs(i) > 1e-5) ? formatResistance(Math.abs(v / i)) : '—';
+        document.getElementById('calcP').textContent = Math.abs(v * i).toFixed(2) + ' W';
+
+        if (state.liveTrace && vm && am) {
+            if (state.lastTraceV === null || Math.abs(v - state.lastTraceV) > 0.15 || Math.abs(i - state.lastTraceI) > 0.01) {
+                state.lastTraceV = v; state.lastTraceI = i;
+                recordIVPoint();
+            }
+        }
+
+        const cap = state.components.find(c => c.id === state.capId);
+        document.getElementById('capT').textContent = state.simTime.toFixed(2) + ' s';
+        if (cap) {
+            document.getElementById('capV').textContent = formatVoltage(cap.liveV);
+            document.getElementById('capI').textContent = formatCurrent(cap.liveI);
+            document.getElementById('capQ').textContent = formatCharge(cap.liveQ);
+        }
+
+        const stack = document.getElementById('alertsStack');
+        if (state.alerts.length === 0) {
+            stack.innerHTML = '';
+        } else {
+            const top = state.alerts[0];
+            stack.innerHTML = `
+                <div class="alert-banner ${top.type}">
+                    <span>${top.text}</span>
+                    ${top.fuseId ? `<button class="alert-action" data-fuse="${top.fuseId}">Replace Fuse</button>` : ''}
+                </div>`;
+            const repBtn = stack.querySelector('[data-fuse]');
+            if (repBtn) {
+                repBtn.addEventListener('click', () => {
+                    const f = state.components.find(c => c.id === repBtn.dataset.fuse);
+                    if (f) { f.blown = false; updateInspector(); }
+                });
+            }
+        }
+
+        document.getElementById('statusClock').textContent = `t = ${state.simTime.toFixed(2)} s`;
+        document.getElementById('statusCounts').textContent = `${state.components.length} components • ${state.wires.length} wires`;
+    }
+
+    function tick(now) {
+        const realDt = Math.min(0.05, (now - lastNow) / 1000);
+        lastNow = now;
+        const simDt = state.simRunning ? realDt * state.simSpeed : 0;
+
+        const subSteps = state.simSpeed > 2 ? 12 : 6;
+        for (let s = 0; s < subSteps; s++) {
+            solveCircuit(simDt / subSteps);
+        }
+
+        if (state.simRunning) {
+            state.simTime += simDt;
+
+            const isElectron = state.flowMode === 'electron';
+            for (const w of state.wires) {
+                const iDisp = isElectron ? -w.current : w.current;
+                if (Math.abs(iDisp) >= 1e-6) {
+                    w.phase += realDt * Math.sign(iDisp) * speedFromCurrent(Math.abs(iDisp));
+                }
+            }
+            for (const c of state.components) {
+                if (c.type === 'junction' || c.type === 'voltmeter') continue;
+                if (c.type === 'potentiometer') {
+                    const iL = isElectron ? -c.liveI_L : c.liveI_L;
+                    const iR = isElectron ? -c.liveI_R : c.liveI_R;
+                    const iW = isElectron ? -c.liveI_W : c.liveI_W;
+                    if (Math.abs(iL) >= 1e-6) c.phaseL += realDt * Math.sign(iL) * speedFromCurrent(Math.abs(iL));
+                    if (Math.abs(iR) >= 1e-6) c.phaseR += realDt * Math.sign(iR) * speedFromCurrent(Math.abs(iR));
+                    if (Math.abs(iW) >= 1e-6) c.phaseW += realDt * Math.sign(iW) * speedFromCurrent(Math.abs(iW));
+                } else {
+                    const rawI = c.type === 'ammeter' ? (c.flipped ? -c.liveI : c.liveI) : c.liveI;
+                    const iDisp = isElectron ? -rawI : rawI;
+                    if (Math.abs(iDisp) >= 1e-6) {
+                        c.phase += realDt * Math.sign(iDisp) * speedFromCurrent(Math.abs(iDisp));
+                    }
+                }
+            }
+
+            if (state.capId) {
+                capTimer += realDt;
+                if (capTimer >= 0.05) {
+                    capTimer = 0;
+                    const cap = state.components.find(c => c.id === state.capId);
+                    if (cap) {
+                        state.capHistory.push({ t: state.simTime, v: cap.liveV, i: cap.liveI, q: cap.liveQ });
+                        if (state.capHistory.length > 500) state.capHistory.shift();
+                    }
+                }
+            }
+        }
+
+        renderMainCanvas();
+        updateFloatingSliderPosition();
+        drawIVGraph();
+        drawCapGraph();
+        updateUI();
+
+        requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 13. INITIALISATION
+    // =========================================================================
+    const ro = new ResizeObserver(() => resizeMainCanvas());
+    ro.observe(canvas.parentElement);
+
+    window.onload = function () {
+        buildPalette();
+        resizeMainCanvas();
+        refreshSelectors();
+        pushUndo();
+        requestAnimationFrame(tick);
+    };
+})();
+</script>
+</body>
+</html>
